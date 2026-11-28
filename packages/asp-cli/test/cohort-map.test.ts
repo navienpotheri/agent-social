@@ -10,7 +10,9 @@ import { runInNewContext } from "node:vm";
 import { main } from "../src/cli.ts";
 import { PLACES } from "../src/cohort/expedition.ts";
 import { areaOfCall, mapDataOf, totalsOf, type MapData } from "../src/cohort/map-data.ts";
-import { mapCmd, MapUsage, parseAt, readRun } from "../src/cohort/map-cmd.ts";
+import { mapCmd, MapUsage, messageList, parseAt, readRun } from "../src/cohort/map-cmd.ts";
+import { headlineOf } from "../src/cohort/map-headline.ts";
+import { excerptOf, screenText } from "../src/cohort/map-text.ts";
 import { clientScript, renderMapPage } from "../src/cohort/map-page.ts";
 import { endTree, findBrowser, storySeconds, VIDEO_ARGS } from "../src/cohort/map-render.ts";
 import { runFolderOf, serveMap, Tail } from "../src/cohort/map-serve.ts";
@@ -133,40 +135,43 @@ test("DK731: where each call takes an agent", () => {
 });
 
 // ------------------------------------------------------------------ the drawing, without a browser
-const fakeContext = (texts: string[], marks: [number, number][]) => new Proxy({}, {
+const fakeContext = (texts: string[]) => new Proxy({}, {
   get: (t: Record<string, unknown>, k: string) => {
     if (k in t) return t[k];
     if (k === "fillText") return (s: string) => texts.push(String(s));
-    if (k === "measureText") return (s: string) => ({ width: String(s).length * 8 });
-    if (k === "arc") return (x: number, y: number) => marks.push([x, y]);
+    if (k === "measureText") return (s: string) => ({ width: String(s).length * 10 });
     return () => undefined;
   },
   set: (t: Record<string, unknown>, k: string, v) => { t[k] = v; return true; },
 });
 const loadClient = () => { const sandbox: Record<string, unknown> = {}; sandbox.window = sandbox; runInNewContext(clientScript(), sandbox); return sandbox.AspMap as any; };
 
-test("DK731: the drawing runs without a browser in both layouts at every moment, every agent stays on the page, no two agents share a place's slot, and the video's cards and counts are drawn", () => {
+test("DK731: the pixel city is drawn without a browser in both layouts at every moment: every agent stays on the page, four agents have four marks, the panel, the cards and the numbers are drawn, every pixel letter exists, and no agent's words appear unless they were asked for", () => {
   const d = mapDataOf(synthetic());
   const M = loadClient();
   assert.deepEqual([...M.PLACES].sort(), [...PLACES].sort(), "the thirteen places of the run's world");
-  const model = M.create(d, {});
+  const pixels: string[] = [], words: string[] = [];
+  // A stand-in canvas, so that the still part of the city is drawn once, as in a browser.
+  const makeCanvas = (w: number, h: number) => ({ width: w, height: h, getContext: () => fakeContext([]) });
+  const model = M.create(d, { onPixelText: (s: string) => pixels.push(s), onText: (s: string) => words.push(s), makeCanvas });
   for (const layout of ["wide", "tall"]) {
     const L = M.LAYOUTS[layout];
     for (const mode of ["story", "1", "60"]) {
       const tl = M.timeline(d, mode, 12);
-      const texts: string[] = [], marks: [number, number][] = [];
-      const ctx = fakeContext(texts, marks);
+      const ctx = fakeContext(words);
       for (let p = 0; p <= tl.total + 1; p += tl.total / 41) model.draw(ctx, layout, tl, p, mode === "1" ? { live: true, finished: false } : null);
-      for (let v = 0; v < 1.6 + tl.total + 4; v += 0.7) model.drawVideo(ctx, layout, tl, v, { intro: 1.6, outro: 4 });
-      assert.ok(texts.includes("Jobs delivered") && texts.includes("Credits paid") && texts.includes("Market") && texts.includes("01"));
-      assert.ok(texts.includes("What happened in this run") && texts.includes("jobs posted by agents"), "the held counts at the end");
-      assert.ok(texts.some((x) => x.startsWith("Replay of a local, exploratory run")) && texts.some((x) => /not money/.test(x)));
-      assert.equal(texts.some((x) => x.includes(SECRET)), false);
+      for (let v = 0; v < 3 + tl.total + 7; v += 0.7) model.drawVideo(ctx, layout, tl, v, { intro: 3, outro: 7 });
       for (let n = 1; n <= 4; n++) for (let p = 0; p <= tl.total; p += tl.total / 23) { const xy = model.position(layout, tl, n, p); if (!xy) continue; assert.ok(xy[0] >= 0 && xy[0] <= L.w && xy[1] >= 0 && xy[1] <= L.h, `agent ${n} at ${p} in ${layout}: ${xy}`); }
       const end = [1, 2, 3, 4].map((n) => model.position(layout, tl, n, tl.total + 30).join(","));
       assert.equal(new Set(end).size, 4, "four agents, four marks");
     }
   }
+  for (const expected of ["MESSAGES", "TO AGENTS", "TO HOUSE", "FORUM", "REGISTRY", "TOWN HALL", "DESERT CROSSING", "agent-01", "ONE HOUR IN THE SOCIETY", "10 MINUTES IN THE SOCIETY", "JOBS POSTED BY AGENTS"]) assert.ok(pixels.includes(expected) || (expected === "ONE HOUR IN THE SOCIETY" && pixels.includes("10 MINUTES IN THE SOCIETY")), expected);
+  assert.ok(pixels.some((x) => x.includes("NOT MONEY")));
+  assert.equal([...pixels, ...words].some((x) => x.includes(SECRET)), false, "no words of an agent unless asked for");
+  assert.ok(words.includes("(words not shown)"), "the panel still lists who wrote to whom");
+  const missing = [...new Set(pixels.join("").split(""))].filter((ch) => !(ch in M.GLYPHS) && !(ch.toUpperCase() in M.GLYPHS));
+  assert.deepEqual(missing, [], "every pixel letter has a shape");
   const story = M.timeline(d, "story", 36);
   assert.ok(Math.abs(story.total - 36) < 0.01);
   let before = -1;
@@ -174,9 +179,82 @@ test("DK731: the drawing runs without a browser in both layouts at every moment,
   const busy = story.pOf(60) - story.pOf(10), quiet = story.pOf(560) - story.pOf(510);
   assert.ok(busy > quiet * 4, "the replay spends its time where things happen");
   assert.equal(model.stats(d.lengthS).byAgents, 1);
-  assert.deepEqual([model.stats(d.lengthS).messages, model.stats(d.lengthS).toHouse], [2, 1]);
+  assert.deepEqual([model.stats(d.lengthS).messages, model.stats(d.lengthS).toHouse, model.stats(d.lengthS).posts], [2, 1, 2]);
   assert.equal(model.agentStats(1, d.lengthS).paid, 12);
   assert.equal(model.nightAlpha(3), model.nightAlpha(3 + 480), "the same hour of the next day looks the same");
+});
+
+test("DK731: an agent walks from one building to the next and goes in", () => {
+  const d = mapDataOf(synthetic());
+  const M = loadClient(), model = M.create(d, {}), tl = M.timeline(d, "1");
+  const move = d.events.find((e) => e.k === "move" && e.a === 1) as { t: number };
+  const walking = model.state(tl, 1, tl.pOf(move.t) + 0.2);
+  assert.ok(walking.walking && walking.to === "market" && Number.isFinite(walking.x), JSON.stringify(walking));
+  assert.equal(model.state(tl, 1, tl.pOf(move.t) + 1.2).inside, "market");
+  const desert = d.events.find((e) => e.k === "move" && e.a === 1 && e.p === "desert") as { t: number };
+  assert.equal(model.state(tl, 1, tl.pOf(desert.t) + 1.2).desert, true, "in the desert it stands by its beacon");
+});
+
+test("DK731: with the owner's --messages the feed carries short screened excerpts of messages and posts, the drawing shows them, and the list for the owner names every one", () => {
+  const s = synthetic();
+  const long = "I lit the north beacon. " + "Please light the east one soon. ".repeat(8);
+  const trace = s.trace.replace(JSON.stringify({ to: "agent-01", text: SECRET, kind: "note" }), JSON.stringify({ to: "agent-01", text: long, kind: "note" })).replace(JSON.stringify({ to: "agent-02", text: SECRET, reply_to: "sha256:abc" }), JSON.stringify({ to: "agent-02", text: "Key sk-ant-api03-FAKEFAKEFAKE1234 at https://x.example/y, contract sha256:0decefe92225fbf4f49c, did:key:z6MkFAKE, mail a@b.org, user zed-owner", reply_to: "sha256:abc" }));
+  const d = mapDataOf({ ...s, trace }, { messages: true, personal: ["zed-owner"] });
+  const talk = d.events.filter((e) => e.k === "msg") as Array<{ text?: string; cut?: boolean; removed?: number; a: number }>;
+  assert.equal(d.messages, true);
+  const first = talk.find((e) => e.a === 2)!, second = talk.find((e) => e.a === 1)!;
+  assert.ok(first.text!.length <= 120 && first.cut && first.text!.endsWith("…"));
+  assert.equal(second.text, "Key [removed] at [removed], contract [removed] mail [removed], user [removed]");
+  assert.ok(second.removed! >= 5);
+  for (const bad of ["sk-ant", "x.example", "0decefe9", "z6Mk", "a@b.org", "zed-owner"]) assert.equal(JSON.stringify(d).includes(bad), false, bad);
+  const M = loadClient(), words: string[] = [], model = M.create(d, { onText: (x: string) => words.push(x) }), tl = M.timeline(d, "story", 12);
+  for (let p = 0; p <= tl.total; p += 0.3) model.draw(fakeContext(words), "wide", tl, p, null);
+  assert.ok(words.some((x) => x.startsWith("I lit the north beacon.")), "a bubble and a panel line show the words");
+  for (const layout of ["wide", "tall"]) {
+    const L = M.LAYOUTS[layout], boxes = model.placed(layout, tl) as Array<{ box: number[]; born: number; death: number }>, signs = model.signs(layout) as number[][];
+    assert.ok(boxes.length >= 3, `${layout}: bubbles are placed`);
+    for (const b of boxes) {
+      const [x, y, w, h] = b.box as [number, number, number, number];
+      assert.ok(x >= L.map[0] && y >= L.map[1] && x + w <= L.map[0] + L.map[2] && y + h <= L.map[1] + L.map[3], `${layout}: inside the map ${b.box}`);
+      for (const [sx, sy, sw, sh] of signs as Array<[number, number, number, number]>) assert.equal(x < sx + sw && x + w > sx && y < sy + sh && y + h > sy, false, `${layout}: a bubble covers a name ${b.box} over ${[sx, sy, sw, sh]}`);
+      assert.ok(boxes.filter((o) => o.born <= b.born && o.death > b.born).length <= L.bubbles, "no more bubbles than the layout shows");
+    }
+  }
+  const card: string[] = [];
+  const plain = M.create(d, { onPixelText: (x: string) => card.push(x), noAgentJobsTile: true });
+  plain.drawVideo(fakeContext([]), "wide", tl, 3 + tl.total + 6.5, { intro: 3, outro: 7 });
+  plain.drawVideo(fakeContext([]), "wide", tl, 1, { intro: 3, outro: 7 });
+  assert.ok(card.includes("JOBS DELIVERED") && !card.includes("JOBS POSTED BY AGENTS"), "the end card without the jobs-posted tile");
+  assert.ok(card.includes("THEY MESSAGE, WORK AND SIT COURSES"), card.filter((x) => x.startsWith("THEY")).join("; "));
+  assert.equal(card.some((x) => /LEARN/i.test(x)), false, "no claim of learning");
+  const list = messageList({ ...d, full: headlineOf(d) } as never, "v.mp4");
+  assert.match(list, /Every message and forum post shown in v\.mp4\. Read this before you post it\./);
+  assert.equal(list.split("\n").filter((l) => /^\d\d:\d\d {2}agent-\d\d -> /.test(l)).length, 5, "three messages and two posts");
+  assert.match(list, /agent-01 -> agent-02 \(reply\) \[\d+ removed\]/);
+  assert.match(renderMapPage(d), /read the list of them before you share it/);
+  assert.doesNotMatch(renderMapPage(mapDataOf(s)), /read the list of them/);
+});
+
+test("the screen takes out keys, identifiers, addresses and personal details and leaves dates, handles, course ids and ordinary numbers", () => {
+  const keep = "agent-15 here: north lit on C-L2-1 for 30 credits on 2026-11-25; market.batch_size and desert_light west.";
+  assert.deepEqual(screenText(keep), { text: keep, removed: [] });
+  for (const [raw, kind] of [["token: abcd1234efgh", "key"], ["ghp_" + "a1".repeat(12), "key"], ["see www.example.com/x", "address"], ["10.0.0.1:8080", "address"], ["C:\\Users\\someone\\key.txt", "address"], ["/home/someone/.ssh", "address"], ["123e4567-e89b-12d3-a456-426614174000", "identifier"], ["call +91 98765 43210", "personal"], ["x".repeat(10) + "1".repeat(20), "identifier"]] as const) {
+    const r = screenText(raw);
+    assert.ok(r.removed.includes(kind), `${raw} -> ${r.text} ${r.removed}`);
+  }
+  assert.equal(excerptOf("short").cut, false);
+  const e = excerptOf("word ".repeat(40), 30);
+  assert.ok(e.cut && e.text.length <= 30 && e.text.endsWith("…"));
+});
+
+test("the end card's numbers come from the run's report where it states them, and a difference is listed, never hidden", () => {
+  const d = mapDataOf(synthetic());
+  const md = ["35 deliveries were accepted in all.", "| now | job pay | faucet | 32 | 2 settlement(s) |", "Groups that finished the desert crossing: 1 of 1.", "| course_sit | grading | 2 | 1 | 1 | 50% |", "0 of 4 agents posted at least one job; 1 jobs were posted by agents, 1 were offered on"].join("\n");
+  const h = headlineOf(d, { md, json: { agents: 4, minutes: 10, messages: { sent: 3, toHouse: 1 }, refusedByRule: { gateway: 1, other: 1 } } });
+  assert.deepEqual([h.agents, h.minutes, h.agentMessages, h.houseMessages, h.delivered, h.creditsPaid, h.crossed, h.groups, h.passes, h.sittings, h.agentJobs, h.refused], [4, 10, 2, 1, 35, 32, 1, 1, 1, 2, 1, 2]);
+  assert.equal(h.from.delivered, "report"); assert.equal(h.from.forumPosts, "counted");
+  assert.ok(h.differences.some((x) => /^delivered: the report says 35, the count of the records gives 2$/.test(x)), h.differences.join("; "));
+  assert.deepEqual(headlineOf(d).differences, []);
 });
 
 test("DK731: the road plan under the map is the website's own road plan", () => {
@@ -325,6 +403,11 @@ test("the command: what it writes, what it refuses, and what it asks the rendere
   assert.equal(existsSync(join(dir, "map.html")), false, "a video or a still alone writes no page into the run folder");
   assert.equal(await mapCmd(dir, {}, x.io), 0);
   assert.ok(existsSync(join(dir, "map.html")));
+  assert.equal(readFileSync(join(dir, "map.html"), "utf8").includes(SECRET), false, "without --messages no words");
+  assert.equal(await mapCmd(dir, { video: "w.mp4", messages: true, "no-agent-jobs-tile": true }, x.io, { render: async (o) => { asked.push(o); return { frames: 1, videoSeconds: 58 }; } }), 0);
+  assert.match((asked[asked.length - 1] as { html: string }).html, /"noAgentJobsTile":true/);
+  assert.match((asked[asked.length - 1] as { html: string }).html, /ZZ-SECRET-WORDS/, "--messages shows the words (they are the run's own messages)");
+  assert.match(readFileSync(join(dir, "w.messages.txt"), "utf8"), /agent-04 -> Forum/);
   assert.equal(await mapCmd(dir, { still: "s.png" }, x.io, { render: async () => { throw new Error("ffmpeg was not found"); } }), 1);
   assert.ok(x.err.some((l) => /ffmpeg was not found/.test(l)));
   let ended!: () => void; const until = new Promise<void>((r) => { ended = r; });

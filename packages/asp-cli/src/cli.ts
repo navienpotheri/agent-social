@@ -633,6 +633,8 @@ export const OPTIONS = {
   subtitle: { type: "string" },
   browser: { type: "string" },
   ffmpeg: { type: "string" },
+  messages: { type: "boolean" },
+  "no-agent-jobs-tile": { type: "boolean" },
   host: { type: "string" },
   tokens: { type: "string" },
   tenant: { type: "string" },
@@ -1461,7 +1463,7 @@ async function mainInner(argv: string[], io: Io): Promise<number> {
     if (cmd === "society" && sub === "cohort") {
       if (rest[0] === "plan") { try { return planCmd({ model: v.model, agents: v.agents, "budget-usd": v["budget-usd"], "total-usd": v["total-usd"], ticks: v.ticks, "price-in": v["price-in"], "price-out": v["price-out"] }, { out: (l) => io.out(l) }); } catch (e) { throw new UsageError((e as Error).message); } }
       if (rest[0] === "closure") return closureCmd(rest[1], { out: (l) => io.out(l) });
-      if (rest[0] === "map") { try { return await mapCmd(rest[1], { out: v.out, serve: v.serve, port: v.port, video: v.video, still: v.still, at: v.at, seconds: v.seconds, portrait: v.portrait, title: v.title, subtitle: v.subtitle, browser: v.browser, ffmpeg: v.ffmpeg }, { out: (l) => io.out(l), err: (l) => io.err(l), env: io.env, cwd: io.cwd }); } catch (e) { if (e instanceof MapUsage) throw new UsageError(e.message); throw e; } }
+      if (rest[0] === "map") { try { return await mapCmd(rest[1], { out: v.out, serve: v.serve, port: v.port, video: v.video, still: v.still, at: v.at, seconds: v.seconds, portrait: v.portrait, title: v.title, subtitle: v.subtitle, browser: v.browser, ffmpeg: v.ffmpeg, messages: v.messages, "no-agent-jobs-tile": v["no-agent-jobs-tile"] }, { out: (l) => io.out(l), err: (l) => io.err(l), env: io.env, cwd: io.cwd }); } catch (e) { if (e instanceof MapUsage) throw new UsageError(e.message); throw e; } }
       if (rest[0] === "smoke-endpoint") {
         if (!v["provider-url"] || !v.model) throw new UsageError("asp society cohort smoke-endpoint --provider-url <url, for example http://localhost:30000> --model <served model name> [--api-key-env <VAR>]");
         const key = v["api-key-env"] ? io.env[String(v["api-key-env"])] : undefined;

@@ -6,7 +6,7 @@ import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, s
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
-import { MapBuilder, type MapData } from "./map-data.ts";
+import { MapBuilder, type MapData, type MapOptions } from "./map-data.ts";
 import { renderMapPage, type MapPageOptions } from "./map-page.ts";
 
 /** The whole new lines of a file that is being written, each once; a half-written last line waits for its end. A file that shrank was replaced: `reset` says so and it is read again from its start. */
@@ -50,15 +50,16 @@ export function runFolderOf(dir: string): string {
 export class RunFollower {
   readonly dir: string;
   version = 0;
-  private builder = new MapBuilder();
+  private builder: MapBuilder;
+  private readonly opts: MapOptions;
   private trace: Tail;
   private log: Tail;
   private reportRead = false;
-  constructor(dir: string) { this.dir = dir; this.trace = new Tail(join(dir, "trace.jsonl")); this.log = new Tail(join(dir, "society", "log", "log.ndjson")); }
+  constructor(dir: string, opts: MapOptions = {}) { this.dir = dir; this.opts = opts; this.builder = new MapBuilder(opts); this.trace = new Tail(join(dir, "trace.jsonl")); this.log = new Tail(join(dir, "society", "log", "log.ndjson")); }
   update(): boolean {
     let t = this.trace.read(), l = this.log.read();
     if (t.reset || l.reset) {
-      this.builder = new MapBuilder(); this.reportRead = false;
+      this.builder = new MapBuilder(this.opts); this.reportRead = false;
       this.trace = new Tail(this.trace.path); this.log = new Tail(this.log.path);
       t = this.trace.read(); l = this.log.read();
     }
@@ -79,8 +80,8 @@ export interface MapServer { url: string; port: number; follower: RunFollower; s
 const HEADERS = { "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "cross-origin-resource-policy": "same-origin" };
 
 /** Serves the map of a run on 127.0.0.1 (port 0 takes a free one). */
-export async function serveMap(dir: string, o: { port?: number; page?: Omit<MapPageOptions, "live" | "version">; minUpdateMs?: number } = {}): Promise<MapServer> {
-  const follower = new RunFollower(dir);
+export async function serveMap(dir: string, o: { port?: number; page?: Omit<MapPageOptions, "live" | "version">; minUpdateMs?: number; data?: MapOptions } = {}): Promise<MapServer> {
+  const follower = new RunFollower(dir, o.data);
   follower.update();
   if (!follower.data()) throw new Error(`${join(dir, "trace.jsonl")} holds no run yet: start the cohort run first`);
   let last = Date.now();

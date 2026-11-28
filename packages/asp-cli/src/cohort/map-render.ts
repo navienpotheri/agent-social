@@ -11,11 +11,11 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const INTRO_S = 1.6;
-export const OUTRO_S = 4;
-export const DEFAULT_VIDEO_S = 42;
+export const INTRO_S = 3;
+export const OUTRO_S = 7;
+export const DEFAULT_VIDEO_S = 58;
 /** H.264 that social sites take: yuv420p with the limited colour range (the frames come as full-range JPEG) and the index at the front. */
-export const VIDEO_ARGS = ["-vf", "scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart"];
+export const VIDEO_ARGS = ["-vf", "scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart"];
 
 /** The seconds of replay inside a video of `total` seconds (the rest is the opening card and the held counts). */
 export const storySeconds = (total: number): number => Math.max(5, total - INTRO_S - OUTRO_S);
@@ -112,20 +112,25 @@ export interface RenderOptions {
   log?: (line: string) => void;
 }
 
-export async function renderMap(o: RenderOptions): Promise<{ frames: number; videoSeconds: number }> {
-  const env = o.env ?? process.env, log = o.log ?? (() => undefined);
-  const browser = findBrowser(o.browser, env);
-  if (!browser) throw new Error("no Edge or Chrome was found to draw with: give --browser <path to the program>, or set ASP_BROWSER (the page itself can also save a PNG and record a video: open it in your browser)");
-  const ffmpeg = o.video ? findFfmpeg(o.ffmpeg, env) : undefined;
-  if (o.video && !ffmpeg) throw new Error("ffmpeg was not found: install it or give --ffmpeg <path to the program> (the page itself can also record a video: open it in your browser)");
-  const fps = o.fps ?? 30, total = o.seconds ?? DEFAULT_VIDEO_S, width = o.portrait ? 1080 : 1920, height = o.portrait ? 1920 : 1080;
+/** A page opened in a headless copy of the browser: `evaluate` runs an expression in it; `close` ends the browser and removes its temporary folder. */
+export interface MapPageHandle { evaluate: <T>(expression: string) => Promise<T>; close: () => Promise<void> }
+export async function openMapPage(browser: string, html: string): Promise<MapPageHandle> {
   const work = mkdtempSync(join(tmpdir(), "asp-map-render-"));
   const profile = join(work, "profile"), page = join(work, "map.html");
   mkdirSync(profile);
-  writeFileSync(page, o.html);
+  writeFileSync(page, html);
   // Its own process group outside Windows, so that the whole browser can be ended together.
   const child = spawn(browser, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-networking", "--disable-component-update", "--disable-default-apps", "--disable-gpu", "--mute-audio", "--hide-scrollbars", "about:blank"], { stdio: "ignore", detached: process.platform !== "win32" });
   let tools: Devtools | undefined;
+  const close = async () => {
+    // Ask the browser to close, give it time, then end it with everything it started; the temporary folder is removed without blocking, and a file still held stays in it.
+    if (tools) { await tools.send("Browser.close", {}, undefined, 5_000).catch(() => undefined); tools.close(); }
+    await exited(child, 10_000);
+    endTree(child);
+    await exited(child, 5_000);
+    child.unref();
+    await Promise.race([rm(work, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }).catch(() => undefined), sleep(20_000)]);
+  };
   try {
     const { port, path } = await portOf(profile, child);
     tools = await Devtools.open(`ws://127.0.0.1:${port}${path}`);
@@ -141,6 +146,20 @@ export async function renderMap(o: RenderOptions): Promise<{ frames: number; vid
     let ready = false;
     for (let i = 0; i < 200 && !ready; i++) { ready = await evaluate<boolean>("!!window.AspRender").catch(() => false); if (!ready) await sleep(100); }
     if (!ready) throw new Error("the page did not become ready to draw");
+    return { evaluate, close };
+  } catch (e) { await close(); throw e; }
+}
+
+export async function renderMap(o: RenderOptions): Promise<{ frames: number; videoSeconds: number }> {
+  const env = o.env ?? process.env, log = o.log ?? (() => undefined);
+  const browser = findBrowser(o.browser, env);
+  if (!browser) throw new Error("no Edge or Chrome was found to draw with: give --browser <path to the program>, or set ASP_BROWSER (the page itself can also save a PNG and record a video: open it in your browser)");
+  const ffmpeg = o.video ? findFfmpeg(o.ffmpeg, env) : undefined;
+  if (o.video && !ffmpeg) throw new Error("ffmpeg was not found: install it or give --ffmpeg <path to the program> (the page itself can also record a video: open it in your browser)");
+  const fps = o.fps ?? 30, total = o.seconds ?? DEFAULT_VIDEO_S, width = o.portrait ? 1080 : 1920, height = o.portrait ? 1920 : 1080;
+  const pageHandle = await openMapPage(browser, o.html);
+  const { evaluate } = pageHandle;
+  try {
     const prepared = await evaluate<{ duration: number }>(`window.AspRender.prepare(${JSON.stringify({ layout: o.portrait ? "tall" : "wide", width, height, seconds: storySeconds(total), intro: INTRO_S, outro: OUTRO_S })})`);
     const bytesOf = (url: string) => Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
     let frames = 0;
@@ -169,13 +188,5 @@ export async function renderMap(o: RenderOptions): Promise<{ frames: number; vid
       writeFileSync(resolve(o.still), bytesOf(await evaluate<string>(`window.AspRender.still(${o.atSeconds === undefined ? "null" : Number(o.atSeconds)})`)));
     }
     return { frames, videoSeconds: prepared.duration };
-  } finally {
-    // Ask the browser to close, give it time, then end it with everything it started; the temporary folder is removed without blocking, and a file still held stays in it.
-    if (tools) { await tools.send("Browser.close", {}, undefined, 5_000).catch(() => undefined); tools.close(); }
-    await exited(child, 10_000);
-    endTree(child);
-    await exited(child, 5_000);
-    child.unref();
-    await Promise.race([rm(work, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }).catch(() => undefined), sleep(20_000)]);
-  }
+  } finally { await pageHandle.close(); }
 }

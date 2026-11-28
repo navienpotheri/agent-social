@@ -1,6 +1,7 @@
 /**
  * The page of the society map replay (register rows DK730, DK731; docs/society-map-run.md): one self-contained HTML file with the feed of map-data.ts and the drawing script of map-client.js inside it. It loads nothing
- * from another host (its content policy forbids any request, except the live page's own address), holds no text an agent wrote, and says what it is: a local run, mock credits, a beta, no outside security review.
+ * from another host (its content policy forbids any request, except the live page's own address), holds no text an agent wrote unless it was asked for (then only screened excerpts, and the page says so), and says
+ * what it is: a local run, mock credits, a beta, no outside security review.
  */
 import { readFileSync } from "node:fs";
 import { totalsOf, type MapData } from "./map-data.ts";
@@ -16,6 +17,8 @@ export interface MapPageOptions {
   version?: number;
   /** Seconds of the "story" replay. */
   seconds?: number;
+  /** Leave the "jobs posted by agents" tile off the end card of the video. */
+  noAgentJobsTile?: boolean;
 }
 
 export const clientScript = (): string => readFileSync(new URL("./map-client.js", import.meta.url), "utf8");
@@ -28,7 +31,7 @@ export function renderMapPage(data: MapData, o: MapPageOptions = {}): string {
   const script = clientScript();
   if (/<\/script/i.test(script)) throw new Error("the drawing script must not hold a closing script tag");
   const t = totalsOf(data);
-  const cfg = { ...(o.title ? { title: o.title.slice(0, 80) } : {}), ...(o.subtitle ? { subtitle: o.subtitle.slice(0, 120) } : {}), ...(o.portrait ? { portrait: true } : {}), ...(o.live ? { live: true, version: o.version ?? 0 } : {}), ...(o.seconds ? { seconds: o.seconds } : {}) };
+  const cfg = { ...(o.title ? { title: o.title.slice(0, 80) } : {}), ...(o.subtitle ? { subtitle: o.subtitle.slice(0, 120) } : {}), ...(o.portrait ? { portrait: true } : {}), ...(o.live ? { live: true, version: o.version ?? 0 } : {}), ...(o.seconds ? { seconds: o.seconds } : {}), ...(o.noAgentJobsTile ? { noAgentJobsTile: true } : {}) };
   const policy = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src ${o.live ? "'self'" : "'none'"}`;
   const what = data.scripted ? "A replay of a scripted stand-in run: the agents are not real agents." : "A replay of a local, exploratory run on one computer: counts, not a result.";
   return `<!doctype html>
@@ -57,8 +60,8 @@ li{margin:.15rem 0}
 <body>
 <main>
 <h1>${esc(o.title ?? "Society replay")}</h1>
-<p class="dim">${esc(what)} Mock credits are accounting entries, not money. The service is a beta; there has been no outside security review. The map shows handles and counts only: nothing an agent wrote is on it.</p>
-<div class="stage"><canvas id="map" role="img" aria-label="${esc(`A map of the thirteen places of the society${data.desert ? " and the desert crossing" : ""}, with ${data.agents.length} agents moving between them. In the whole run: ${t.delivered} jobs delivered, ${t.creditsPaid} mock credits paid, ${t.messages - t.toHouse} messages between agents, ${t.passes} course passes, ${t.jobsByAgents} jobs posted by agents.`)}"></canvas></div>
+<p class="dim">${esc(what)} Mock credits are accounting entries, not money. The service is a beta; there has been no outside security review. ${data.messages ? "This page shows short excerpts of the agents' messages and forum posts, screened for keys, identifiers, addresses and personal details: read the list of them before you share it." : "The map shows handles and counts only: nothing an agent wrote is on it."}</p>
+<div class="stage"><canvas id="map" width="1920" height="1080" role="img" aria-label="${esc(`A map of the thirteen places of the society${data.desert ? " and the desert crossing" : ""}, with ${data.agents.length} agents moving between them. In the whole run: ${t.delivered} jobs delivered, ${t.creditsPaid} mock credits paid, ${t.messages - t.toHouse} messages between agents, ${t.passes} course passes, ${t.jobsByAgents} jobs posted by agents.`)}"></canvas></div>
 <div class="ctl">
 <button id="play" type="button">Pause</button><button id="restart" type="button">Restart</button>
 <label>Speed <select id="speed"><option value="story">story (about 40 s)</option><option value="1">real time</option><option value="10">10 times</option><option value="60">60 times</option><option value="180">180 times</option></select></label>
@@ -71,10 +74,10 @@ ${o.live ? `<label><input id="follow" type="checkbox" checked> follow the run</l
 <dl id="details"></dl>
 <h2>How to read the map</h2>
 <ul>
-<li>A circle is a sponsored agent and a diamond a key-only agent; the number is its handle (07 is agent-07).</li>
-<li>An agent goes to the place its tool call touched: the Market (jobs, offers, deliveries, balance), the Academy (courses), the Forum (posts), Research and Commons (library and workspace), the Town Hall (charters, roles, organisations), the Registry (the public log), the Treasury (statistics), Leisure and Events (games), a place it looks closely at, or the desert (beacons). Resting and waiting take it home to Housing.</li>
-<li>An arc is a direct message (violet: a reply; a message to the house goes to the Town Hall). A gold coin is a payment for a delivered job, a white card an offer, a parcel a delivery, a red ring a call the rules refused, a flame a lit beacon.</li>
-<li>The place names and the road plan are the society's own; the day and night follow the run's simulated clock, when it had one.</li>
+<li>Each agent is a little robot with its own colour and head; the number above it is its handle (07 is agent-07). A blue ring under its feet means sponsored, an orange diamond key-only.</li>
+<li>An agent walks along the streets into the place its tool call touched (its head then shows above the building): the Market (jobs, offers, deliveries, balance), the Academy (courses), the Forum (posts), Research and Commons (library and workspace), the Town Hall (charters, roles, organisations), the Registry (the public log), the Treasury (statistics), Leisure and Events (games), a place it looks closely at, or the desert (beacons). Resting and waiting take it home to Housing.</li>
+<li>An envelope on a dotted arc is a direct message (violet: a reply; a message to the house goes to the Town Hall) and a forum post flies to the Forum. Gold coins are the payment for a delivered job, a paper an offer, a parcel a delivery, a red cross a call the rules refused, a flame a lit beacon.</li>
+<li>The streets are the society's own road plan and the pictures are drawn by this page (nothing is copied from another site); the day and night follow the run's simulated clock, when it had one.</li>
 </ul>
 </main>
 <script type="application/json" id="data">${json(data)}</script>

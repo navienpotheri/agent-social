@@ -1,10 +1,12 @@
 /**
  * The data of the society map replay (register rows DK730, DK731; docs/society-map-run.md): a small feed made from a cohort run's own files (`trace.jsonl` and `society/log/log.ndjson`), which the map page draws.
- * Only handles that the run engine assigned, fixed place ids, numbers and fixed words are copied (an allow-list, never a filter): never a message, a plan, a summary, an answer, a purpose, a persona, a DID, a key or any
- * other text an agent wrote. The builder takes one line at a time, so a run that is still being written can be followed. Credits are mock accounting entries, not money.
+ * Only handles that the run engine assigned, fixed place ids, numbers and fixed words are copied (an allow-list, never a filter): never a plan, a summary, an answer, a purpose, a persona, a DID or a key. Words an
+ * agent wrote are copied only when the owner asks for them (`messages`), and then only short screened excerpts of direct messages and forum posts (map-text.ts). The builder takes one line at a time, so a run that is
+ * still being written can be followed. Credits are mock accounting entries, not money.
  */
 import { scheduleBetween, type DayEventId } from "./day-cycle.ts";
 import { PLACES } from "./expedition.ts";
+import { excerptOf, screenText } from "./map-text.ts";
 
 export type PlaceId = (typeof PLACES)[number];
 /** A place of the map, or the desert of the crossing (not one of the thirteen places). */
@@ -24,8 +26,8 @@ export type MapEvent =
   | { t: number; k: "arrive" | "wake" | "leave" | "end"; a: number }
   | { t: number; k: "move"; a: number; p: AreaId }
   | { t: number; k: "refused"; a: number; rule: string }
-  | { t: number; k: "msg"; a: number; to: Who; reply: boolean }
-  | { t: number; k: "post"; a: number; comment: boolean }
+  | { t: number; k: "msg"; a: number; to: Who; reply: boolean; text?: string; cut?: boolean; removed?: number }
+  | { t: number; k: "post"; a: number; comment: boolean; text?: string; cut?: boolean; removed?: number }
   | { t: number; k: "course"; a: number; course: string; step: "enrol" | "sit" | "pass" | "fail" }
   | { t: number; k: "beacon"; a: number; g: number; b: Beacon; done: boolean }
   | { t: number; k: "find"; a: number; what: "plaque" | "door" | "rumour" | "card" | "thing" }
@@ -48,6 +50,10 @@ export interface MapData {
   plannedMinutes: number | null;
   finished: boolean;
   desert: boolean;
+  /** True when the events carry excerpts of what agents wrote (only when asked for). */
+  messages?: boolean;
+  /** The headline numbers of the end card, read from the run's report (map-headline.ts). */
+  headline?: Record<string, number>;
   /** The simulated clock, when the run had one: simulated seconds per real second, the real second at which it started, and the real seconds of one simulated day (null: no day cycle, or not known). */
   sim: { speed: number; startS: number; dayS: number | null } | null;
   places: { id: PlaceId; name: string }[];
@@ -88,6 +94,9 @@ export function areaOfCall(tool: string, institution: string, input: Record<stri
 interface LogFact { type: "intent" | "offer" | "contract" | "delivery" | "settlement"; t: number; id: string; issuer: string; body: Record<string, any> }
 interface TraceStart { run: string; model: string; provider: string; agents: number; minutes: number; toolGroups: string[]; simSpeed?: number; daySimMs?: number }
 
+/** What the feed may hold beyond the allow-list: with `messages`, screened excerpts of direct messages and forum posts; `personal` are words that must never appear. */
+export interface MapOptions { messages?: boolean; personal?: string[] }
+
 /** Builds the feed from the lines of a run, one at a time (a finished run, or one that is still being written). */
 export class MapBuilder {
   private start?: TraceStart;
@@ -108,6 +117,15 @@ export class MapBuilder {
   private inSecond = 0;
   /** Lines that could not be read (a half-written line is not one of them: only whole lines are given). */
   unreadable = 0;
+  private readonly opts: MapOptions;
+  constructor(opts: MapOptions = {}) { this.opts = opts; }
+
+  /** The screened excerpt of an agent's words, when words are asked for. */
+  private words(raw: unknown): { text?: string; cut?: boolean; removed?: number } {
+    if (!this.opts.messages || typeof raw !== "string" || !raw.trim()) return {};
+    const screened = screenText(raw, this.opts.personal), e = excerptOf(screened.text);
+    return { text: e.text, ...(e.cut ? { cut: true } : {}), ...(screened.removed.length ? { removed: screened.removed.length } : {}) };
+  }
 
   /** One whole line of `trace.jsonl`. */
   addTrace(line: string): void {
@@ -170,10 +188,10 @@ export class MapBuilder {
       const to = typeof input["to"] === "string" ? this.byId.get(input["to"]) ?? this.handleNumber(input["to"]) : undefined;
       const target = typeof e["targetAuthor"] === "string" ? e["targetAuthor"] : "";
       const who: Who | undefined = to ?? this.byDid.get(target) ?? (target || typeof input["to"] === "string" ? "house" : undefined);
-      if (who !== undefined && who !== a) this.events.push({ t, k: "msg", a, to: who, reply: typeof input["reply_to"] === "string" && !!input["reply_to"] });
+      if (who !== undefined && who !== a) this.events.push({ t, k: "msg", a, to: who, reply: typeof input["reply_to"] === "string" && !!input["reply_to"], ...this.words(input["text"]) });
       return;
     }
-    if (tool === "forum_post" || tool === "forum_comment") { this.events.push({ t, k: "post", a, comment: tool === "forum_comment" }); return; }
+    if (tool === "forum_post" || tool === "forum_comment") { this.events.push({ t, k: "post", a, comment: tool === "forum_comment", ...this.words(tool === "forum_post" && typeof input["title"] === "string" ? `${input["title"]}: ${String(input["text"] ?? "")}` : input["text"]) }); return; }
     if (tool === "course_enrol" || tool === "course_sit") {
       // A scripted run records no verdict on a sitting: it is then shown as sat, neither passed nor failed.
       const step = tool === "course_enrol" ? "enrol" : e["outcome"] === "pass" ? "pass" : e["outcome"] === "fail" ? "fail" : "sit";
@@ -275,7 +293,7 @@ export class MapBuilder {
       schema: "asp.society-map-run/v1", run: match(RUN, this.start.run, "cohort-run"), provider, scripted: provider === "stand-in",
       models: [match(MODEL, this.start.model, "model")], startedAt: this.startedAt, lengthS, plannedMinutes: this.start.minutes > 0 ? this.start.minutes : null,
       finished: this.stopped || (this.agents.length > 0 && this.ended.size >= this.agents.length),
-      desert: this.start.toolGroups.includes("desert") || this.lit.size > 0,
+      desert: this.start.toolGroups.includes("desert") || this.lit.size > 0, ...(this.opts.messages ? { messages: true } : {}),
       sim, places: PLACES.map((id) => ({ id, name: PLACE_NAMES[id] })), agents: this.agents.map((x) => ({ ...x })), events: all,
     };
   }
@@ -284,8 +302,8 @@ export class MapBuilder {
 const round = (n: number): number => Math.round(n * 1000) / 1000;
 
 /** The feed from whole files (a finished run): the trace, the log (if any) and the report (if any). */
-export function mapDataOf(files: { trace: string; log?: string; report?: string }): MapData {
-  const b = new MapBuilder();
+export function mapDataOf(files: { trace: string; log?: string; report?: string }, opts: MapOptions = {}): MapData {
+  const b = new MapBuilder(opts);
   for (const l of files.trace.split(/\r?\n/)) b.addTrace(l);
   if (files.log) for (const l of files.log.split(/\r?\n/)) b.addLog(l);
   if (files.report) b.noteReport(files.report);
