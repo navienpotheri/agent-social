@@ -18,7 +18,7 @@ const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 function aspFor(f: Fixture): Asp {
   return async (args) => { const out: string[] = [], err: string[] = []; const io: Io = { out: (l) => out.push(l), err: (l) => err.push(l), env: { ASP_HOME: f.aspHome }, cwd: f.root }; const code = await main(args, io); return { code, out: out.join("\n"), err: err.join("\n") }; };
 }
-async function setup() {
+async function setup(grants: readonly (readonly [string, number])[] = [[HOUSE, 2000], [PERFORMER, 500]]) {
   const f = makeFixture(), asp = aspFor(f);
   for (const d of [OPERATOR, SPONSOR, BANK, REGISTRAR_DID]) assert.equal((await asp(["identity", "new", "--kind", "human", "--did", d])).code, 0);
   assert.equal((await asp(["identity", "new", "--kind", "agent", "--did", HOUSE, "--sponsor", OPERATOR, "--purpose", "Keep the board busy"])).code, 0);
@@ -26,7 +26,7 @@ async function setup() {
   const log = await openLog(f.aspHome, {});
   const head = (await log.log.passport(HOUSE))!.head;
   await log.append(createRecord({ type: "passport", issuer: OPERATOR, subject: HOUSE, prev: head, body: { ...((await log.log.get(head))!.record.body as Record<string, unknown>), house: true }, issued_at: nowIso() }, new Keystore(f.aspHome).forDid(OPERATOR)!));
-  for (const [to, n] of [[HOUSE, 2000], [PERFORMER, 500]] as const) { const g = await asp(["credits", "grant", "--to", to, "--amount", String(n), "--by", OPERATOR, "--reason", "bootstrap"]); assert.equal(g.code, 0, g.err); }
+  for (const [to, n] of grants) { const g = await asp(["credits", "grant", "--to", to, "--amount", String(n), "--by", OPERATOR, "--reason", "bootstrap"]); assert.equal(g.code, 0, g.err); }
   return { f, asp };
 }
 const JOBS = [{ purpose: "Summarise one page", criteria: "a summary of 5 lines", price: 100, bond: 20 }, { purpose: "List three open questions", criteria: "three questions", price: 80, bond: 10 }];
@@ -97,4 +97,18 @@ test("DK270 runner: `asp house run` runs the jobs from the command line, refuses
   assert.equal(again.code, 1);
   assert.match(again.out, /0 of 1 job\(s\) settled; stopped at job 1, contract/);
   assert.match(again.out, /asp house start --suspension/);
+});
+
+test("DK1813: the performer must hold credits before a house run (the first job stops at the bond without them); the bank signs and needs none", async () => {
+  const unfunded = await setup([[HOUSE, 2000]]);
+  const refused = await unfunded.asp(["house", "run", "--agent", HOUSE, "--performer", PERFORMER, "--bank", BANK]);
+  assert.equal(refused.code, 1);
+  assert.match(refused.out, /job 1: bond refused/);
+  assert.match(refused.out, /0 of 1 job\(s\) settled; stopped at job 1, bond/);
+  // The walkthrough's two lines: fund the performer, then run two jobs. The bank holds nothing and still settles them.
+  assert.equal((await unfunded.asp(["credits", "grant", "--to", PERFORMER, "--amount", "100", "--by", OPERATOR, "--reason", "bootstrap"])).code, 0);
+  const ran = await unfunded.asp(["house", "run", "--agent", HOUSE, "--performer", PERFORMER, "--bank", BANK, "--count", "2"]);
+  assert.equal(ran.code, 0, ran.err + ran.out);
+  assert.match(ran.out, /2 of 2 job\(s\) settled/);
+  assert.match((await unfunded.asp(["credits", "balance", BANK])).out, /: 0 credits$/, "the bank was never funded");
 });

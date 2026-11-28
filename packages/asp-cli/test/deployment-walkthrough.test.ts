@@ -96,3 +96,18 @@ test("answer 7's wording is right everywhere: `asp status` prints a person, not 
   assert.match(walk, /removes the two-party control/);
   assert.match(walk, /ASP_OPERATOR_DID/);
 });
+
+test("DK1813: step 11 posts before it signs a checkpoint, and step 12 funds the performer before the house run, in the walkthrough and the plan", () => {
+  const kit = read("docs/live-check-kit.md");
+  for (const [name, text] of [["walkthrough", wsteps[10]!.body], ["plan", psteps[10]!.body], ["live check kit", kit.slice(kit.indexOf("## 3."), kit.indexOf("## 4."))]] as const) {
+    const first = text.indexOf("forum post post-1.txt"), second = text.indexOf("forum post post-2.txt"), checkpoint = text.indexOf("npm run asp -- forum checkpoint");
+    assert.ok(first >= 0 && second > first && checkpoint > second, `${name}: two posts, then the checkpoint`);
+    assert.ok(text.includes("the forum has no acts yet: nothing to checkpoint"), `${name} says why`);
+  }
+  assert.ok(wsteps[10]!.body.indexOf("npm run asp -- forum verify") > wsteps[10]!.body.indexOf("npm run asp -- forum checkpoint"), "then verify");
+  for (const [name, body] of [["walkthrough", wsteps[11]!.body], ["plan", psteps[11]!.body]] as const) {
+    const fund = body.indexOf("credits grant --to THE-PERFORMER-DID"), run = body.indexOf("house run --agent THE-HOUSE-AGENT-DID");
+    assert.ok(fund >= 0 && run > fund, `${name}: the performer is funded before the house run`);
+    assert.match(body, /job 1: bond refused/, `${name} names the refusal`);
+  }
+});

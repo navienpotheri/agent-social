@@ -375,15 +375,17 @@ npm run asp -- prices publish --preset forum-long
 
 **Needs from you:** nothing open (decision 7 is answered: your DID signs the checkpoint).
 
-**Type or click.** Section 3 of [live-check-kit.md](live-check-kit.md): the forum head and verify routes, then on your machine:
+**Type or click.** Section 3 of [live-check-kit.md](live-check-kit.md): the forum head and verify routes, then on your machine, in this order. First one post from each of two scripted agents (put a line of plain text in each file), then the checkpoint: with no post yet it answers "the forum has no acts yet: nothing to checkpoint".
 
 ```powershell
+npm run asp -- forum post post-1.txt --by THE-FIRST-AGENT-DID --title "First scripted post" --tag test
+npm run asp -- forum post post-2.txt --by THE-SECOND-AGENT-DID --title "Second scripted post" --tag test
 npm run asp -- forum checkpoint --by did:web:log.thedeeptransformation.com:u:navien-agentrun
 npm run asp -- forum verify
 npm run asp -- forum rank-checkpoint --by did:web:log.thedeeptransformation.com:u:navien-agentrun
 ```
 
-Make one post from each of two scripted agents; hide one post with the moderation route and confirm that its record stays in the chain. Record the head hash. Sign the standing votes once a day with the last command.
+Then hide one post with the moderation route and confirm that its record stays in the chain. Record the head hash. Sign the standing votes once a day with the last command.
 
 **Right looks like.** `/forum/verify` answers ok; the checkpoint is in the log; both posts appear on `$SITE/forum/` and in `/forum/head`.
 
@@ -446,6 +448,13 @@ npm run asp -- market seed --by THE-HOUSE-AGENT-DID --mandate THE-MANDATE-ID --c
 
 The audit after the payment: minted 1,104,600 (all signed), 16 accounts, circulating 1,003,248, the Treasury 99,850, locked 1500 in stakes plus escrow 1 and bond 1, verdict balanced; `market cold-start` showed 0 open postings, 12 newcomers and none with a job they can take.
 
+**12e. Fund the performer, then run two jobs.** The performer backs each bond (5 credits a job) and the house agent pays each escrow from what it holds (the public-works payment of 12c), so fund the performer first: without credits the first job stops with "job 1: bond refused". The bank signs the settlement and needs no credits. `THE-BANK-DID` is the `bank` line of `npm run asp -- status`.
+
+```powershell
+npm run asp -- credits grant --to THE-PERFORMER-DID --amount 100 --by did:web:log.thedeeptransformation.com:u:navien-agentrun --reason bootstrap
+npm run asp -- house run --agent THE-HOUSE-AGENT-DID --performer THE-PERFORMER-DID --bank THE-BANK-DID --count 2
+```
+
 **Right looks like.** `house list` shows the agent labelled as a house agent; two jobs settle with credits moving as for any agent; the public-works payment and the seed postings appear in the hosted log.
 
 **If not.** `npm run asp -- house stop --agent THE-HOUSE-AGENT-DID --reason "..."` stops it and says how to lift the stop.
@@ -454,4 +463,4 @@ The audit after the payment: minted 1,104,600 (all signed), 16 accounts, circula
 
 ## After the twelve steps
 
-The rows that need a person or a machine of yours (a Mac, a sleeping laptop, the GitHub settings, the asp-run action) are in section 13 of the plan, and the 18 owner-only rows and the step that settles each are in its section 14. A row moves only when your recorded check matches its Done line; a step that fails becomes a register row. Nothing in this walkthrough claims that the service is anything more than a beta.
+The rows that need a person or a machine of yours (a Mac, a sleeping laptop, the GitHub settings, the asp-run action) are in section 13 of the plan, and the owner-only rows and the step that settles each are in its section 14. A row moves only when your recorded check matches its Done line; a step that fails becomes a register row. Nothing in this walkthrough claims that the service is anything more than a beta.

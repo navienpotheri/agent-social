@@ -5,9 +5,9 @@ Drafted 2026-11-21 by the launch-bar worker from `claude/open-forum` at `22bb971
 ## 1. One page for the owner
 
 <!-- BEGIN SUMMARY -->
-**The date 25 to 26 November cannot hold.** 606 register rows are not closed (334 at priority A, 224 at B, 48 at C). Sorted:
+**The date 25 to 26 November cannot hold.** 605 register rows are not closed (333 at priority A, 224 at B, 48 at C). Sorted:
 
-- **Must close before launch: 54 rows, 263 worker-hours.** 9 need your decision, 10 a live run, 2 an outside party and 13 an action only you can take (GitHub settings, the deployed start line, a Mac).
+- **Must close before launch: 53 rows, 261 worker-hours.** 9 need your decision, 10 a live run, 2 an outside party and 13 an action only you can take (GitHub settings, the deployed start line, a Mac).
 - **Withdraw the claim until done: 207 rows.** The site, README, llms.txt, deck and ads must not say what the row says is not true yet. Most are the society's institutions and the deck's roadmap, which exist as built and tested with scripted agents, not run live with real agents.
 - **After launch: 345 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
 
@@ -17,7 +17,7 @@ Three honest dates, at about 10 productive build-hours a day for one worker (an 
 |---|---|---|
 | **Core**: the legal minimum, operations, telemetry with its disclosure, the stranger's first 15 minutes, mail, the money remedy and the court disclosure (20 rows, section 4) | 27 | **2026-11-24** |
 | **Reduced**: Core plus enrolment, the run log, token recovery, export and close, and housekeeping (43 rows) | 56 | 2026-11-27 |
-| **Full**: all 54 must-close rows, including the society map and house agents, the enterprise release and the engine of change | 263 | 2026-12-18 |
+| **Full**: all 53 must-close rows, including the society map and house agents, the enterprise release and the engine of change | 261 | 2026-12-18 |
 
 The live run with a real model agent is postponed by the owner, so T15, T22, DK650 and P21 cannot be proved; their claims move to "withdraw". **Recommendation:** the Core bar can hold its date only if your decisions and actions arrive (the legal acceptance, the status page, the GitHub settings, the deployed start line, the live-check day); ads on the Core date, with the society map and house agents described as "not open yet" if they are not ready, are possible; the Full bar is later. By your decisions of 2026-11-27 the forum opens after the launch and is shown as "not open yet", and nothing is sold in the beta, so neither is in a bar.
 
@@ -41,10 +41,10 @@ A row can move: DK65 (capacity) is in bucket 1 with a load test; if the test is 
 
 | Bucket | Rows |
 |---|---|
-| Must close before launch | 54 (263.2 worker-hours; 9 need an owner decision, 10 a live run, 2 an outside party, 13 an owner action) |
+| Must close before launch | 53 (261.2 worker-hours; 9 need an owner decision, 10 a live run, 2 an outside party, 13 an owner action) |
 | Withdraw the claim until done | 207 |
 | After launch | 345 |
-| Total not closed | 606 |
+| Total not closed | 605 |
 
 ### Bucket 1: must close before launch (closable by one worker in one session first: no flag; then rows that need a decision, a live run, an outside party or an owner action; smallest first within each)
 
@@ -54,7 +54,6 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 |---|---|---|---|---|---|---|
 | DK1368 | A | partial | 2 | S | - | the enterprise page and README section so claims match what is built |
 | DK1369 | A | partial | 2 | S | - | the enterprise readiness audit, so the list is known to be exhaustive |
-| DK1813 | A | open | 2 | S | - | step 11 runs the forum checkpoint before any post exists and step 12's house run needs a funded performer and bank |
 | E8 | A | partial | 2 | S | - | the mail exists (S70) but E11 and E12 are closed; the row stays partial until E5 (a run log for every runtime, needs a live run of each) is done |
 | DK1 | A | partial | 3 | M | - | monetary policy for the credit economy written down and tested against the audit |
 | DK1345 | A | partial | 3 | M | - | the journey page says what is not on it; each source joins when its row closes (reasoning DK790, goals DK1315, worlds DK1317, DMs DK1346, cost DK1347): the row closes wi… |

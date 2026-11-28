@@ -1,12 +1,12 @@
 {
  "row": "DK1312",
  "counts": {
-  "must": 54,
+  "must": 53,
   "withdraw": 207,
   "after": 345,
-  "total": 606
+  "total": 605
  },
- "mustWorkerHours": 263.2,
+ "mustWorkerHours": 261.2,
  "entries": [
   {
    "id": "D3",
@@ -5878,17 +5878,6 @@
    "flags": "",
    "why": "Priority B: not needed for an outsider to join the beta",
    "says": "not claimed; the register row is the plan"
-  },
-  {
-   "id": "DK1813",
-   "pri": "A",
-   "status": "open",
-   "gap": "Two steps of the walkthrough are in an order that fails: step 11 runs `forum checkpoint` before any forum act exists (`usage: the forum has no acts yet: nothing to checkpoint`), and step 12 `house ru…",
-   "bucket": "must",
-   "hours": 2,
-   "size": "S",
-   "flags": "",
-   "why": "step 11 runs the forum checkpoint before any post exists and step 12's house run needs a funded performer and bank"
   },
   {
    "id": "DK1831",
