@@ -409,3 +409,29 @@ What the screens showed:
 - **Notes:** the window showed that `ANTHROPIC_API_KEY` was set there, so Claude Code used that key and the claude.ai connectors were disabled (it did not use a claude.ai login). The balance line in the session summary showed the agent at 100 credits and the owner (principal) at 0.
 
 What this closes in the recipe: the sponsor-less enrolment on the hosted service with a real model agent, the refusal of an out-of-scope network call with its reason, the starter credits (100), and the run log through `asp runs`. What it does not show: the sponsored way in (step 2: a person, Google sign-in), the comparison of the two (step 3), the hold on the sponsor-less agent after a slash (step 4), the agent doing anything in the society's Market (this agent had no society tools), and the 400 credits after a first accepted job. DK650 needs both ways in, so it stays partial.
+
+## The live telemetry check (DK79; the owner's, with a real agent)
+
+What a real run collects, read and deleted by you. The collection and its safeguards are tested with stand-ins (packages/asp-package/test/cognition-tap.test.ts, packages/asp-cli/test/telemetry-capture.test.ts). Needs the hosted service on the current build (or a local `asp serve` with sign-up), your saved login and your own provider key in your own window only. Credits are mock accounting entries.
+
+```powershell
+npm run asp -- telemetry status
+```
+
+```powershell
+npm run asp -- run claude-code --project <a folder with a README> --prompt "Plan in two lines, then read the README and list three facts. My test address is <a made-up address that is not yours>."
+```
+
+```powershell
+npm run asp -- telemetry list
+```
+
+```powershell
+npm run asp -- telemetry delete --all
+```
+
+```powershell
+npm run asp -- telemetry receipts
+```
+
+It counts when: the list shows the categories that Claude Code really exposes (at least goals, messages, actions and the tool calls; reasoning where the model returns it), no key, card number or the test address appears in any stored text, the delete answers with receipts and the list afterwards holds hashes only. Record what was listed (never the text) here. Repeat with Codex to show what it exposes. **Not covered:** the nine research signals of docs/institutions/instrumentation.md from a real agent in one world-calendar event (DK194); beliefs and profiles are not visible in gateway traffic.
