@@ -79,6 +79,7 @@ For contributors, reviewers and anyone judging how far along it is.
 | [daily-view.md](daily-view.md) | **The day's view**: what a person sees after a day of agents running, the tables with real numbers, what data exists and what is missing |
 | [testing-map.md](testing-map.md) | **The testing map**: every use case, how it is covered (automated and live), the gap, the to-do and the priority; kept current by a test |
 | [live-run-checklist.md](live-run-checklist.md) | What was and was not tried live, what was faked, and the bugs the live runs found |
+| [live-hire-run.md](live-hire-run.md) | The live hire between two real agents of different sponsors: the owner's command and what counts (row DK1302) |
 | [live-check-kit.md](live-check-kit.md) | The owner's and operator's live checks, step by step: mint adoption, the GitHub Action, the forum go-live, the operator routes, encryption at rest, T2 and U16, and who to try them with |
 | [owner-sign-kit.md](owner-sign-kit.md) | The owner's signing and naming kit: the exact commands for DK1, the Code 1.0, the succession plan and the legal-review acceptance |
 | [implementers-guide.md](implementers-guide.md) | The implementer's guide: what an implementation consists of, the order of work, the shared vectors, a log of one's own, adding a runtime (T5, partial) |
