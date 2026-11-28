@@ -64,3 +64,16 @@ test("a Windows path is written with forward slashes in the statement", () => {
   const r = ratifyPolicy({ policy: "p", file: s.file, out: s.out, signer: signer(), now: "2026-11-22T00:00:00Z" });
   assert.ok(!r.file.includes("\\"), r.file);
 });
+
+test("a signature made on a checkout with Windows line endings verifies on one with plain ones, and the other way round; a changed word is still caught", () => {
+  for (const [signed, checked] of [["\r\n", "\n"], ["\n", "\r\n"]] as const) {
+    const s = setup();
+    const text = (nl: string, line = "Credits are mock accounting entries.") => ["# A policy", "", line, "No money moves.", ""].join(nl);
+    writeFileSync(s.file, text(signed));
+    ratifyPolicy({ policy: "monetary-policy", file: s.file, out: s.out, signer: signer(), now: "2026-11-29T00:00:00Z" });
+    writeFileSync(s.file, text(checked));
+    assert.deepEqual(verifyRatification({ statement: s.out, file: s.file }).problems, [], `signed with ${JSON.stringify(signed)}, checked with ${JSON.stringify(checked)}`);
+    writeFileSync(s.file, text(checked, "Credits are money."));
+    assert.match(verifyRatification({ statement: s.out, file: s.file }).problems.join(" "), /has changed since it was signed/);
+  }
+});

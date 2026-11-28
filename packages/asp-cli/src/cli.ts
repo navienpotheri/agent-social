@@ -1437,7 +1437,8 @@ async function mainInner(argv: string[], io: Io): Promise<number> {
       const by = (() => { try { return (JSON.parse(readFileSync(out, "utf8")) as { by?: string }).by; } catch { return undefined; } })();
       const key = v["public-key"] ? Uint8Array.from(Buffer.from(v["public-key"], "hex")) : by ? (new Keystore(home).forDid(by) as { publicKey?: Uint8Array } | undefined)?.publicKey : undefined;
       const res = verifyRatification({ statement: out, file, ...(key ? { publicKey: key } : {}) });
-      io.out(res.ok ? `the monetary policy is signed by ${res.by} and the text has not changed since (sha256 ${res.sha256!.slice(0, 12)}...)` : "the monetary policy is NOT signed as it stands");
+      const what = policyName === "monetary-policy" ? "monetary policy" : `document of policy ${policyName}`;
+      io.out(res.ok ? `the ${what} is signed by ${res.by} and the text has not changed since (sha256 ${res.sha256!.slice(0, 12)}...)` : `the ${what} is NOT signed as it stands`);
       for (const p of res.problems) io.err(`  problem: ${p}`);
       return res.ok ? 0 : 1;
     }

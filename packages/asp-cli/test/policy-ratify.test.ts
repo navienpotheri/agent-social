@@ -37,3 +37,18 @@ test("the owner signs the monetary policy; the check passes until the text chang
   assert.equal(changed.code, 1);
   assert.match(changed.err, /has changed since it was signed/);
 });
+
+test("another signed document says its own name when checked, not the monetary policy's", async () => {
+  const f = makeFixture();
+  const asp = async (args: string[]) => { const out: string[] = []; const err: string[] = []; const io: Io = { out: (l) => out.push(l), err: (l) => err.push(l), env: { ASP_HOME: f.aspHome }, cwd: f.root }; return { code: await main(args, io), out: out.join("\n"), err: err.join("\n") }; };
+  const owner = "did:web:example.com:users:owner";
+  assert.equal((await asp(["identity", "new", "--kind", "human", "--did", owner])).code, 0);
+  const plan = join(f.root, "succession-plan.md");
+  writeFileSync(plan, "# Succession plan\n\nTwo of three.\n");
+  assert.match((await asp(["credits", "ratify", "--file", plan, "--policy", "succession-plan"])).out, /the document of policy succession-plan is NOT signed as it stands/);
+  assert.equal((await asp(["credits", "ratify", "--by", owner, "--file", plan, "--policy", "succession-plan"])).code, 0);
+  const check = await asp(["credits", "ratify", "--file", plan, "--policy", "succession-plan"]);
+  assert.equal(check.code, 0, check.err);
+  assert.match(check.out, /the document of policy succession-plan is signed by did:web:example\.com:users:owner and the text has not changed/);
+  assert.equal(existsSync(join(f.root, "succession-plan.succession-plan.ratified.json")), true);
+});

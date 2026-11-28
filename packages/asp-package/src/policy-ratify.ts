@@ -10,7 +10,8 @@ import { b64urlDecode, b64urlEncode, didOf, publicKeyFromDidKey, signBytes, veri
 export interface Ratification { v: 1; policy: string; file: string; sha256: string; by: string; kid: string; signed_at: string; signature: string }
 
 const message = (policy: string, sha256: string) => new TextEncoder().encode(`asp.policy.ratified.v1:${policy}:${sha256}`);
-const hashOf = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
+/** The hash of the text with Windows line endings read as plain ones (the same rule as the Code's hash), so that a signature made in one checkout verifies in every other: git can keep one folder in CRLF and another in LF. */
+const hashOf = (file: string) => createHash("sha256").update(readFileSync(file, "utf8").replace(/\r\n/g, "\n"), "utf8").digest("hex");
 
 /** Signs the text of `file` as `policy` and writes the statement to `out`. */
 export function ratifyPolicy(o: { policy: string; file: string; out: string; signer: Signer; now: string }): Ratification {
