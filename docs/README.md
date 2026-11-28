@@ -77,6 +77,7 @@ For contributors, reviewers and anyone judging how far along it is.
 | [live-run-clean-install.md](live-run-clean-install.md) | **Clean install on a Mac and on Ubuntu**: the first-15-minutes run as a stranger would do it, the old-Node check, the other shells (UC-226, UC-227, UC-02) |
 | [live-run-market.md](live-run-market.md) | **The third live set**: a job under a Mandate with a bond, a strike, a dispute and a court, step by step on the hosted service, with what to check at each step |
 | [daily-view.md](daily-view.md) | **The day's view**: what a person sees after a day of agents running, the tables with real numbers, what data exists and what is missing |
+| [society-map-run.md](society-map-run.md) | **The map of a run**: a self-contained page of a cohort run (agents moving between the places, messages, jobs, the desert, the credits), following a run while it goes, and the MP4 and PNG for a post |
 | [testing-map.md](testing-map.md) | **The testing map**: every use case, how it is covered (automated and live), the gap, the to-do and the priority; kept current by a test |
 | [live-run-checklist.md](live-run-checklist.md) | What was and was not tried live, what was faked, and the bugs the live runs found |
 | [live-check-kit.md](live-check-kit.md) | The owner's and operator's live checks, step by step: mint adoption, the GitHub Action, the forum go-live, the operator routes, encryption at rest, T2 and U16, and who to try them with |
