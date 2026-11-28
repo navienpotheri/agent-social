@@ -184,6 +184,32 @@ test("DK731: the pixel city is drawn without a browser in both layouts at every 
   assert.equal(model.nightAlpha(3), model.nightAlpha(3 + 480), "the same hour of the next day looks the same");
 });
 
+test("DK731: no coin sum, label or handle that moves is drawn over the name of a place", () => {
+  const d = mapDataOf(synthetic());
+  const M = loadClient(), drawn: Array<{ s: string; x: number; y: number; k: number; align: string }> = [];
+  const model = M.create(d, { onPixelText: (s: string, x: number, y: number, k: number, align: string) => drawn.push({ s, x, y, k, align }) });
+  let checked = 0;
+  for (const layout of ["wide", "tall"]) {
+    // The names' own boxes: the bubble check's rectangles less their margin.
+    const names = (model.signs(layout) as number[][]).slice(0, PLACES.length + 1).map(([x, y, w, h]) => [x! + 6, y! + 6, w! - 12, h! - 12]);
+    for (const mode of ["story", "1"]) {
+      const tl = M.timeline(d, mode, 30);
+      for (let p = 0; p <= tl.total + 1; p += tl.total / 240) {
+        drawn.length = 0;
+        model.draw(fakeContext([]), layout, tl, p, null);
+        for (const t of drawn) {
+          const pop = t.k === 3 && /^\+\d+$/.test(t.s), tag = t.k === 2 && t.align === "center" && /^\d\d$/.test(t.s), word = t.k === 2 && /^(SAT|NEW JOB|ENROLLED|✓ PASSED|✗ NOT YET|GROUP \d+ CROSSED!)$/.test(t.s);
+          if (!pop && !tag && !word) continue;
+          const w = t.s.length * 6 * t.k - t.k, box = [t.x - w / 2, t.y, w, 7 * t.k] as const;
+          checked++;
+          for (const [x, y, nw, nh] of names as Array<[number, number, number, number]>) assert.equal(box[0] < x + nw && box[0] + box[2] > x && box[1] < y + nh && box[1] + box[3] > y, false, `${layout} at ${p.toFixed(2)}: "${t.s}" at ${box} over the name at ${[x, y, nw, nh]}`);
+        }
+      }
+    }
+  }
+  assert.ok(checked > 200, `enough moving words were checked: ${checked}`);
+});
+
 test("DK731: an agent walks from one building to the next and goes in", () => {
   const d = mapDataOf(synthetic());
   const M = loadClient(), model = M.create(d, {}), tl = M.timeline(d, "1");

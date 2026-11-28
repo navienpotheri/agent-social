@@ -309,7 +309,7 @@
     // ---------------------------------------------------------------- full-size drawing helpers
     function px(ctx, s, x, y, k, colour, align) {
       s = String(s); var w = s.length * 6 * k - k, left = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
-      if (opts.onPixelText) opts.onPixelText(s);
+      if (opts.onPixelText) opts.onPixelText(s, x, y, k, align || "left");
       ctx.fillStyle = colour;
       for (var i = 0; i < s.length; i++) { var ch = s.charAt(i), rows = GLYPH[ch] || GLYPH[ch.toUpperCase()] || GLYPH["?"]; for (var r = 0; r < 7; r++) for (var c = 0; c < 5; c++) if (rows[r] & (16 >> c)) ctx.fillRect(Math.round(left + i * 6 * k + c * k), Math.round(y + r * k), k, k); }
       return w;
@@ -381,20 +381,41 @@
     }
     function nameTags(ctx, M, states) {
       var tall = M.s >= 2 ? 3 * 15 : 2 * 15;
-      for (var n = 1; n <= count; n++) { var s = states[n]; if (!s || s.inside) continue; var q = toScreen(M, [s.x, s.y]), w = pxWidth(pad(n), 2) + 10, y = q[1] - tall - 22; block(ctx, q[0] - w / 2, y, w, 20, "#141925", AGENT_COLOURS[(n - 1) % 15]); px(ctx, pad(n), q[0], y + 3, 2, C.ink, "center"); if (opts.selected === n) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeRect(q[0] - w / 2 - 3, y - 3, w + 6, tall + 28); } }
+      for (var n = 1; n <= count; n++) { var s = states[n]; if (!s || s.inside) continue; var q = toScreen(M, [s.x, s.y]), w = pxWidth(pad(n), 2) + 10, y = q[1] - tall - 22; if (onSign(M, [q[0] - w / 2, y, w, 20])) y = clearOfSigns(M, [q[0] - w / 2, q[1] + 10, w, 20]); block(ctx, q[0] - w / 2, y, w, 20, "#141925", AGENT_COLOURS[(n - 1) % 15]); px(ctx, pad(n), q[0], y + 3, 2, C.ink, "center"); if (opts.selected === n) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeRect(q[0] - w / 2 - 3, q[1] - tall - 25, w + 6, tall + 28); } }
     }
-    function plaques(ctx, M, reacting, inside, states) {
+    /** The rectangle of each place's name (and of the desert's), which nothing that moves is allowed to hide. */
+    function nameRects(M) {
+      var out = Object.keys(SITE).map(function (id) { var c = SITE[id], q = toScreen(M, P(c[0] + 0.5, c[1] + 0.5, TOPZ[id] + 2)), w = pxWidth(SIGN[id], 2) + 14; return [q[0] - w / 2, q[1] - 11, w, 22]; });
+      if (data.desert) { var d = toScreen(M, DESERT_SIGN); out.push([d[0] - 112, d[1] - 2, 224, 22]); }
+      return out;
+    }
+    function onSign(M, r) { return overlaps(r, nameRects(M)); }
+    /** The top for a box [x, y, w, h] that keeps it off every name: where it is, or else the nearest place just above or just below one of the names in its column. */
+    function clearOfSigns(M, r) {
+      var names = nameRects(M).filter(function (s) { return r[0] < s[0] + s[2] && r[0] + r[2] > s[0]; }), tries = [r[1]];
+      names.forEach(function (s) { tries.push(s[1] - r[3] - 2, s[1] + s[3] + 2); });
+      tries.sort(function (a, b) { return Math.abs(a - r[1]) - Math.abs(b - r[1]); });
+      return tries.filter(function (y) { return !overlaps([r[0], y, r[2], r[3]], names); })[0];
+    }
+    function signs(ctx, M, reacting) {
       Object.keys(SITE).forEach(function (id) {
-        var c = SITE[id], q = toScreen(M, P(c[0] + 0.5, c[1] + 0.5, TOPZ[id] + 2)), name = SIGN[id], w = pxWidth(name, 2) + 14, hot = (reacting[id] || 0) > 0.2, list = inside[id] || [];
+        var c = SITE[id], q = toScreen(M, P(c[0] + 0.5, c[1] + 0.5, TOPZ[id] + 2)), name = SIGN[id], w = pxWidth(name, 2) + 14, hot = (reacting[id] || 0) > 0.2;
         block(ctx, q[0] - w / 2, q[1] - 11, w, 22, hot ? "#3a2f12" : "rgba(18,22,34,0.88)", hot ? C.gold : "#4a556e");
         px(ctx, name, q[0], q[1] - 7, 2, hot ? C.gold : C.ink, "center");
+      });
+      if (data.desert) { var d = toScreen(M, DESERT_SIGN); block(ctx, d[0] - 112, d[1] - 2, 224, 22, "rgba(60,40,14,0.85)", "#caa35a"); px(ctx, "DESERT CROSSING", d[0], d[1] + 2, 2, "#ffe0a0", "center"); }
+    }
+    /** Who is inside each place: their heads, and their numbers where they fit. */
+    function indoors(ctx, M, inside) {
+      Object.keys(SITE).forEach(function (id) {
+        var list = inside[id] || [];
         list.forEach(function (n, k) { var slot = toScreen(M, slotOf(id, k, list.length)); headIcon(ctx, n, slot[0] - 12, slot[1] - 8, M.s >= 2 ? 2 : 1); if (opts.selected === n) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(slot[0] - 14, slot[1] - 10, 28, 18); } });
         if (list.length && list.length <= 6) { /* the numbers under the heads, where they fit */ list.forEach(function (n, k) { var slot = toScreen(M, slotOf(id, k, list.length)); px(ctx, pad(n), slot[0], slot[1] - 18, 1, C.ink, "center"); }); }
       });
     }
+    var DESERT_SIGN = [638, 258];
     function deskLabels(ctx, M, t) {
       if (!data.desert) return;
-      var q = toScreen(M, [638, 258]); block(ctx, q[0] - 112, q[1] - 2, 224, 22, "rgba(60,40,14,0.85)", "#caa35a"); px(ctx, "DESERT CROSSING", q[0], q[1] + 2, 2, "#ffe0a0", "center");
       for (var k = 1; k <= groups; k++) { var c = toScreen(M, groupAt(k)), done = beacons.some(function (b) { return b.g === k && b.done && b.t <= t; }); px(ctx, "G" + k, c[0], c[1] - 4, 2, done ? C.gold : "#6b5126", "center"); }
     }
     function anchorOf(M, w, states, inside) { if (w === "house") return toScreen(M, P(SITE["town-hall"][0] + 0.5, SITE["town-hall"][1] + 0.5, TOPZ["town-hall"] + 4)); var q = seenAt(w, states, inside); if (!q) return toScreen(M, door("registry")); var at = toScreen(M, q); if (states[w] && !states[w].inside) at[1] = toScreen(M, [states[w].x, states[w].y])[1] - (M.s >= 2 ? 52 : 36); return at; }
@@ -404,7 +425,8 @@
     function envelope(ctx, x, y, colour) { ctx.fillStyle = "#14161e"; ctx.fillRect(x - 12, y - 9, 24, 18); ctx.fillStyle = "#fbf7ee"; ctx.fillRect(x - 10, y - 7, 20, 14); ctx.fillStyle = colour; for (var i = 0; i < 5; i++) { ctx.fillRect(x - 10 + i * 2, y - 7 + i * 2, 2, 2); ctx.fillRect(x + 8 - i * 2, y - 7 + i * 2, 2, 2); } }
     function coin(ctx, x, y) { ctx.fillStyle = "#6d4f0c"; ctx.fillRect(x - 7, y - 9, 14, 18); ctx.fillRect(x - 9, y - 7, 18, 14); ctx.fillStyle = "#f6c33f"; ctx.fillRect(x - 5, y - 7, 10, 14); ctx.fillRect(x - 7, y - 5, 14, 10); ctx.fillStyle = "#ffeaa0"; ctx.fillRect(x - 3, y - 5, 3, 9); }
     function effects(ctx, M, tl, p, t, states, inside, mapBox) {
-      var from = upTo(eventT, tl.tOf(p - LONGEST_FX) - 1e-9), to = upTo(eventT, t);
+      var from = upTo(eventT, tl.tOf(p - LONGEST_FX) - 1e-9), to = upTo(eventT, t), words = [];
+      function say(box, fill, edge, text, x, y, k, ink) { words.push({ b: box, fill: fill, edge: edge, text: text, x: x, y: y, k: k, ink: ink, a: ctx.globalAlpha }); }
       for (var i = from; i < to; i++) {
         var e = events[i], dur = FX[e.k]; if (!dur) continue;
         var age = p - tl.pOf(e.t); if (age < 0 || age > dur) continue;
@@ -417,7 +439,7 @@
         } else if (e.k === "paid" && e.a !== "house") {
           var payer = e.by === "house" ? placeTop(M, "market") : anchorOf(M, e.by, states, inside), payee = anchorOf(M, e.a, states, inside);
           for (var c = 0; c < 3; c++) { var cu = ease(clamp(u * 1.5 - c * 0.16, 0, 1)); if (cu <= 0 || cu >= 1) continue; var cq = arc(payer, payee, cu, 90 + c * 8); coin(ctx, cq[0], cq[1]); }
-          if (u > 0.35) { var py = payee[1] - 34 - 26 * (u - 0.35); block(ctx, payee[0] - pxWidth("+" + e.credits, 3) / 2 - 6, py - 4, pxWidth("+" + e.credits, 3) + 12, 29, "rgba(30,22,4,0.9)", C.gold); px(ctx, "+" + e.credits, payee[0], py, 3, C.gold, "center"); }
+          if (u > 0.35) { var pw = pxWidth("+" + e.credits, 3) + 12, rise = 17, top = clearOfSigns(M, [payee[0] - pw / 2, payee[1] - 38 - rise, pw, 29 + rise]); var py = top + rise + 4 - 26 * (u - 0.35); say([payee[0] - pw / 2, py - 4, pw, 29], "rgba(30,22,4,0.9)", C.gold, "+" + e.credits, payee[0], py, 3, C.gold); }
         } else if (e.k === "hire" && e.by !== "house") { var h1 = anchorOf(M, e.by, states, inside), h2 = anchorOf(M, e.a, states, inside); for (var s = 0; s <= 20; s++) { var hq = arc(h1, h2, s / 20, 60); ctx.fillStyle = C.gold; ctx.fillRect(hq[0] - 2, hq[1] - 2, 4, 4); } }
         else if ((e.k === "offer" || e.k === "deliver") && e.a !== "house") {
           var s0 = anchorOf(M, e.a, states, inside), s1 = placeTop(M, "market"), sq = arc(s0, s1, ease(clamp(u * 1.3, 0, 1)), 50), x = sq[0], y = sq[1];
@@ -425,21 +447,24 @@
           else { ctx.fillStyle = "#14161e"; ctx.fillRect(x - 11, y - 10, 22, 20); ctx.fillStyle = "#c99a5b"; ctx.fillRect(x - 9, y - 8, 18, 16); ctx.fillStyle = "#7d5a2c"; ctx.fillRect(x - 2, y - 8, 4, 16); ctx.fillRect(x - 9, y - 2, 18, 4); }
         } else if (typeof e.a === "number" || e.k === "job") {
           var wn = e.k === "job" ? e.by : e.a; if (wn === "house" || wn === undefined) { ctx.globalAlpha = 1; continue; }
-          var at = anchorOf(M, wn, states, inside), ly = at[1] - 30 - 24 * u;
-          if (e.k === "course") { var lab = e.step === "enrol" ? "ENROLLED" : e.step === "pass" ? "✓ PASSED" : e.step === "fail" ? "✗ NOT YET" : "SAT", lc = e.step === "pass" ? C.green : e.step === "fail" ? C.orange : C.ink; block(ctx, at[0] - pxWidth(lab, 2) / 2 - 6, ly - 4, pxWidth(lab, 2) + 12, 22, "rgba(16,20,30,0.92)", lc); px(ctx, lab, at[0], ly, 2, lc, "center"); }
+          var at = anchorOf(M, wn, states, inside), word = e.k === "course" ? (e.step === "enrol" ? "ENROLLED" : e.step === "pass" ? "✓ PASSED" : e.step === "fail" ? "✗ NOT YET" : "SAT") : "NEW JOB", ww = pxWidth(word, 2) + 12, ly = e.k === "course" || e.k === "job" ? clearOfSigns(M, [at[0] - ww / 2, at[1] - 58, ww, 46]) + 28 - 24 * u : at[1] - 30 - 24 * u;
+          if (e.k === "course") { var lc = e.step === "pass" ? C.green : e.step === "fail" ? C.orange : C.ink; say([at[0] - ww / 2, ly - 4, ww, 22], "rgba(16,20,30,0.92)", lc, word, at[0], ly, 2, lc); }
           else if (e.k === "refused") px(ctx, "✗", at[0] + 16, at[1] - 26 - 14 * u, 3, C.red, "center");
           else if (e.k === "find") { for (var z = 0; z < 6; z++) { var an = z * Math.PI / 3 + u * 2; ctx.fillStyle = C.gold; ctx.fillRect(at[0] + Math.cos(an) * (14 + 20 * u) - 2, at[1] - 6 + Math.sin(an) * (10 + 14 * u) - 2, 4, 4); } }
-          else if (e.k === "job") px(ctx, "NEW JOB", at[0], ly, 2, C.teal, "center");
-          else if (e.k === "beacon" && e.done) { var gc = toScreen(M, groupAt(e.g)), txt = "GROUP " + e.g + " CROSSED!"; gc = [clamp(gc[0], mapBox[0] + pxWidth(txt, 2) / 2 + 12, mapBox[0] + mapBox[2] - pxWidth(txt, 2) / 2 - 12), gc[1]]; block(ctx, gc[0] - pxWidth(txt, 2) / 2 - 8, gc[1] - 66 - 12 * u, pxWidth(txt, 2) + 16, 24, "rgba(58,40,6,0.95)", C.gold); px(ctx, txt, gc[0], gc[1] - 61 - 12 * u, 2, "#ffe7a6", "center"); }
+          else if (e.k === "job") say(null, null, null, word, at[0], ly, 2, C.teal);
+          else if (e.k === "beacon" && e.done) { var gc = toScreen(M, groupAt(e.g)), txt = "GROUP " + e.g + " CROSSED!"; gc = [clamp(gc[0], mapBox[0] + pxWidth(txt, 2) / 2 + 12, mapBox[0] + mapBox[2] - pxWidth(txt, 2) / 2 - 12), gc[1]]; var gw = pxWidth(txt, 2) + 16, gy = clearOfSigns(M, [gc[0] - gw / 2, gc[1] - 78, gw, 36]) + 12 - 12 * u; say([gc[0] - gw / 2, gy, gw, 24], "rgba(58,40,6,0.95)", C.gold, txt, gc[0], gy + 5, 2, "#ffe7a6"); }
         }
         ctx.globalAlpha = 1;
       }
+      // the words last, over the coins, papers and envelopes that fly past them
+      words.forEach(function (w) { ctx.globalAlpha = w.a; if (w.b) block(ctx, w.b[0], w.b[1], w.b[2], w.b[3], w.fill, w.edge); px(ctx, w.text, w.x, w.y, w.k, w.ink, "center"); });
+      ctx.globalAlpha = 1;
     }
     function overlaps(a, list) { return list.some(function (b) { return a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1]; }); }
     /** The rectangles no bubble may cover: the names of the places, the desert's name, the key and the day banner's line. */
     function fixedSigns(L, M) {
       var out = Object.keys(SITE).map(function (id) { var c = SITE[id], q = toScreen(M, P(c[0] + 0.5, c[1] + 0.5, TOPZ[id] + 2)), w = pxWidth(SIGN[id], 2) + 14; return [q[0] - w / 2 - 6, q[1] - 17, w + 12, 34]; });
-      if (data.desert) { var d = toScreen(M, [638, 258]); out.push([d[0] - 118, d[1] - 8, 236, 34]); }
+      if (data.desert) { var d = toScreen(M, DESERT_SIGN); out.push([d[0] - 118, d[1] - 8, 236, 34]); }
       out.push([L.map[0] + 6, L.map[1] + 4, 220, 126]);
       if (data.sim && data.sim.dayS) out.push([L.map[0] + L.map[2] / 2 - 220, L.map[1] + L.map[3] - 44, 440, 40]);
       return out;
@@ -587,7 +612,8 @@
         ctx.imageSmoothingEnabled = false; ctx.drawImage(worldCanvas, M.x, M.y, WORLD.w * M.s, WORLD.h * M.s); ctx.imageSmoothingEnabled = true;
       } else { ctx.save(); ctx.translate(M.x, M.y); ctx.scale(M.s, M.s); drawWorld(ctx, t, p, tl, states, inside, reacting); ctx.restore(); }
       ctx.save(); ctx.beginPath(); ctx.rect(L.map[0], L.map[1], L.map[2], L.map[3]); ctx.clip();
-      deskLabels(ctx, M, t); robots(ctx, M, p, states); plaques(ctx, M, reacting, inside, states); nameTags(ctx, M, states); effects(ctx, M, tl, p, t, states, inside, L.map); legend(ctx, L); banner(ctx, L, t); bubbles(ctx, L, layoutName, M, tl, p, states, inside);
+      deskLabels(ctx, M, t); robots(ctx, M, p, states); indoors(ctx, M, inside); nameTags(ctx, M, states); effects(ctx, M, tl, p, t, states, inside, L.map); signs(ctx, M, reacting);
+      if (!(view && view.card)) { legend(ctx, L); banner(ctx, L, t); bubbles(ctx, L, layoutName, M, tl, p, states, inside); }
       ctx.restore();
       header(ctx, L, t, view); roster(ctx, L, tl, p, t, states); panel(ctx, L, layoutName, tl, p, t); foot(ctx, L);
       ctx.restore();
@@ -624,11 +650,10 @@
     }
     /** The video's frame at second v: a title card, the replay, then the numbers of the run held at the end; the message panel stays through all of it. */
     function drawVideo(ctx, layoutName, tl, v, spec) {
-      var L = LAYOUTS[layoutName] || LAYOUTS.wide, intro = spec.intro, total = tl.total, p = clamp(v - intro, 0, total);
-      draw(ctx, layoutName, tl, p, null);
+      var L = LAYOUTS[layoutName] || LAYOUTS.wide, intro = spec.intro, total = tl.total, p = clamp(v - intro, 0, total), done = v - intro - total;
+      draw(ctx, layoutName, tl, p, v < intro || spec.outro > 0 && done >= 1.2 ? { card: true } : null);
       if (intro > 0 && v < intro + 0.5) titleCard(ctx, L, tl, v, v < intro ? 1 : 1 - (v - intro) / 0.5);
-      var after = v - intro - total;
-      if (spec.outro > 0 && after > 0.6) endCard(ctx, L, clamp((after - 0.6) / 0.6, 0, 1));
+      if (spec.outro > 0 && done > 0.6) endCard(ctx, L, clamp((done - 0.6) / 0.6, 0, 1));
     }
     /** The agent seen at (x, y) of the layout at page time p, if any. */
     function pick(layoutName, tl, p, x, y) {
