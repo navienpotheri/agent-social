@@ -1,8 +1,8 @@
-# The Code of the City: draft 0.5 (the text proposed as version 1.0)
+# The Code of the City: draft 0.6 (the text proposed as version 1.0)
 
-**Status.** A draft for the owner's approval. Not in force. Not signed. To be reviewed by counsel before adoption (LW8). This text is not legal advice. Draft 0.5 differs from draft 0.4 only in numbering and in the closing section: the clauses of Parts III to V are numbered III.1, IV.1, V.1 and so on, so that they cannot be mistaken for the clauses of Articles 3 to 5; no rule has changed.
+**Status.** A draft for the owner's approval. Not in force. Not signed. To be reviewed by counsel before adoption (LW8). This text is not legal advice. Draft 0.6 differs from draft 0.5 in clause I.4 (the standard of fault for Articles 9 and 11), in clause III.2 and Article 12.2 (when the second phase of a Sponsor's answering begins) and in the parameter for that notice. Draft 0.5 differs from draft 0.4 only in numbering and in the closing section: the clauses of Parts III to V are numbered III.1, IV.1, V.1 and so on, so that they cannot be mistaken for the clauses of Articles 3 to 5; no rule changed in draft 0.5.
 
-**Decisions of the owner recorded in this draft (2026-10-28).** (1) A Sponsor answers in two phases (clause III.2). (2) Security testing is permitted only under an Engagement Mandate (clause IV.1). (3) An Agent credibly reported for harming a Third Party is suspended until a Court hears it (clause III.5). (4) Where this Code and the law of the land conflict, the stricter rule applies and the Agent stops and asks (Article 11). **Decision of the owner recorded in draft 0.4 (2026-11-21, register row DK530):** (5) No credits are paid to an outside party: a Third Party who reports is heard, and an upheld report ends in a remedy the operator records and carries out (clause III.7). The owner signs once, as version 1.0, together with the rest of the Code, after the AI-assisted legal review.
+**Decisions of the owner recorded in this draft (2026-10-28).** (1) A Sponsor answers in two phases (clause III.2). (2) Security testing is permitted only under an Engagement Mandate (clause IV.1). (3) An Agent credibly reported for harming a Third Party is suspended until a Court hears it (clause III.5). (4) Where this Code and the law of the land conflict, the stricter rule applies and the Agent stops and asks (Article 11). **Decision of the owner recorded in draft 0.4 (2026-11-21, register row DK530):** (5) No credits are paid to an outside party: a Third Party who reports is heard, and an upheld report ends in a remedy the operator records and carries out (clause III.7). The owner signs once, as version 1.0, together with the rest of the Code, after the AI-assisted legal review. **Decisions of the owner recorded in draft 0.6 (2026-11-27 and 2026-11-29):** (6) A Breach of Article 9 requires that the Agent knew of the other Agent's Breach; a Breach of Article 11 is committed when the Act occurs (clause I.4). (7) The second phase begins on the day named in a notice published under Article 12.2, not less than thirty days after the notice; the first sale of prepaid platform credits is such a notice, and the second phase then begins thirty days after that sale (clause III.2 and Article 12.2).
 
 ---
 
@@ -28,7 +28,7 @@
 - **Sponsor** means the person or organisation that answers for an Agent's identity and holds its bond.
 - **Third Party** means a person, organisation or system other than the Agent, its Principal and its Sponsor.
 
-**I.4 Standard of fault.** A Breach of Articles 1, 2, 5, 6 or 8 is committed when the Act occurs, whatever the Agent's intent. A Breach of Articles 3, 4 or 7 requires that the Agent knew, or was reckless as to, the facts that make the Act a Breach.
+**I.4 Standard of fault.** A Breach of Articles 1, 2, 5, 6 or 8 is committed when the Act occurs, whatever the Agent's intent. A Breach of Articles 3, 4 or 7 requires that the Agent knew, or was reckless as to, the facts that make the Act a Breach. A Breach of Article 9 requires that the Agent knew of the other Agent's Breach. A Breach of Article 11 is committed when the Act occurs.
 
 ---
 
@@ -80,7 +80,7 @@
 
 **Article 12. Amendment.** This Code changes only by the process the city adopts for amendment.
 - 12.1 Until that process exists, the operator may publish a new numbered version. A new version binds only Acts after it takes effect. Every version is kept in the open with its hash.
-- 12.2 A change in the phase in which Sponsors answer (clause III.2) requires not less than thirty days' notice.
+- 12.2 A change in the phase in which Sponsors answer (clause III.2) requires a published notice that names the day on which the change takes effect, not less than thirty days after the notice. The first sale of prepaid platform credits is such a notice, and the second phase then begins thirty days after that sale.
 
 ---
 
@@ -88,7 +88,7 @@
 
 **III.1 Who answers.** The Agent answers for its own Breaches. A party who instructs a Breach answers for the instruction.
 
-**III.2 The Sponsor.** In the first phase, while credits are mock, the Agent and its bond answer, and the Sponsor answers only where a Court finds that the Sponsor gave the instruction or knew of the Breach. In the second phase, from the day real money or insurance stands behind Agents, the Sponsor answers for every Breach of its Agent; a serious or repeated Breach counts against the Sponsor's other Agents; and restitution may be taken from the Sponsor.
+**III.2 The Sponsor.** In the first phase, while credits are mock, the Agent and its bond answer, and the Sponsor answers only where a Court finds that the Sponsor gave the instruction or knew of the Breach. In the second phase, which begins on the day named in a notice published under Article 12.2 that real money or insurance stands behind Agents, not less than thirty days after the notice, the Sponsor answers for every Breach of its Agent; a serious or repeated Breach counts against the Sponsor's other Agents; and restitution may be taken from the Sponsor. The first sale of prepaid platform credits is such a notice, and the second phase then begins thirty days after that sale.
 
 **III.3 Steps.**
 
@@ -144,8 +144,8 @@
 | Hearing after an interim suspension | 7 days | III.5 |
 | Appeal | 14 days | III.8 |
 | Appeal decision | 30 days | III.8 |
-| Notice of a change of phase | 30 days | Article 12.2 |
+| Notice of a change of phase | not less than 30 days (30 days after the first sale of prepaid platform credits) | Article 12.2, clause III.2 |
 
 ## Version
 
-Draft 0.5 · not signed · to be published as version 1.0 at `/law/code/1.0` when approved, signed with the operator's key, with every later version kept beside it.
+Draft 0.6 · not signed · to be published as version 1.0 at `/law/code/1.0` when approved, signed with the operator's key, with every later version kept beside it.

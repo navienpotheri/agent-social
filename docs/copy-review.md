@@ -157,12 +157,12 @@ The owner took the recommended wording for the open questions (relayed by the le
 
 | # | State | What was done |
 |---|---|---|
-| 1 | Waiting | The two records of the answer differ on whether a sale of prepaid credits begins the second phase; the question is open. The Code is not changed yet. |
-| 4 | Waiting | Applied together with question 1, as one new version of the Code (0.6). |
+| 1 | Applied | The owner decided on 2026-11-29 that the first sale of prepaid platform credits does start the second phase, thirty days after the sale (the two earlier records differed: owner-decisions.md). Clause III.2, Article 12.2 and the parameter table of draft 0.6. |
+| 4 | Applied | Clause I.4 states the standard of fault for Articles 9 and 11, in draft 0.6, pinned and unsigned. |
 | 5 | Waiting by design | Applied on the day sales start, not before. |
 | 7 | Applied in part | credits.md has the table "Decisions taken on signing" in section 11 and its first-person wording is neutral. The "today" cells of finding 1 are not renewed; the reading note of 2026-11-22 covers them. |
 | 8 | Applied | Section 4.4 stands before 4.5 and CR-22 before CR-23. |
 | 9 | Applied | Item A8 carries the recommended sentence, the row for the forum's assessments is opened (DK1860), and the review speaks of itself as "this review". |
-| 10 | Applied | Items 1 to 3 of the succession plan follow the fuller recommended text: the owner alone signs ordinary acts while available, two of three apply from the successor's case, and the plan says "owner" throughout. |
+| 10 | Applied | Items 1 to 3 of the succession plan are the fuller recommended text: the owner alone signs ordinary acts while available, two of three apply once the successor acts, and the plan says "owner" throughout. |
 
 Seen while applying and not changed (outside the answers): credits.md 5.2 (T15 and T16) still describes the 30-day Bank deposit and its monthly reward, and does not describe the weekly interest cycle that row DK1458 built after the policy was written; legal-review.md (item 4 of "What the beta does") says the forum is live at the beta launch (FD2), which the owner's decision of 2026-11-27 replaced (the forum opens after the launch).

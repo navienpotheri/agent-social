@@ -363,8 +363,14 @@ Answers in short: engage counsel this week; approve the /join terms and privacy 
 
 | Question ([copy-review.md](copy-review.md), third pass) | Answer | State |
 |---|---|---|
-| 1: when the second phase of Sponsor liability begins (Code, clause III.2 and Article 12.2) | The recommended wording is taken; its two records differ on whether a sale of prepaid credits begins the phase | To be confirmed before the Code is changed |
-| 4: the standard of fault (Code, clause I.4) | "A Breach of Article 9 requires that the Agent knew of the other Agent's Breach. A Breach of Article 11 is committed when the Act occurs." | Waits for question 1, as one new version of the Code |
+| 1: when the second phase of Sponsor liability begins (Code, clause III.2 and Article 12.2) | Superseded by the answer of 2026-11-29 below | Applied 2026-11-29 (draft 0.6) |
+| 4: the standard of fault (Code, clause I.4) | "A Breach of Article 9 requires that the Agent knew of the other Agent's Breach. A Breach of Article 11 is committed when the Act occurs." | Applied 2026-11-29 (draft 0.6) |
 | 7 and 8: the monetary policy | A table "Decisions taken on signing" for decisions 1 to 11 with the recommended answers; neutral wording; 4.4 before 4.5; CR-22 before CR-23 | Applied 2026-11-29 |
 | 9: the legal review, item A8 | "A row is to be opened before the forum opens; until then this item is tracked in DK1340", the row opened now (DK1860), no first person | Applied 2026-11-29 |
 | 10: the succession plan | The operator's ordinary acts are signed by the owner alone while the owner is available; "owner" in place of "founder" | Applied 2026-11-29 |
+
+## 2026-11-29: the second phase of Sponsor liability (Code, clause III.2; relayed by the lead)
+
+**The owner's answer (2026-11-29):** the sale of prepaid platform credits **does** start the second phase. The clause reads: "In the second phase, which begins on the day named in a notice published under Article 12.2 that real money or insurance stands behind Agents, not less than thirty days after the notice, the Sponsor answers for every Breach of its Agent; a serious or repeated Breach counts against the Sponsor's other Agents; and restitution may be taken from the Sponsor. The first sale of prepaid platform credits is such a notice, and the second phase then begins thirty days after that sale." Applied in Code draft 0.6 (clause III.2, Article 12.2 and the parameter table), pinned and unsigned.
+
+**The lead's misquote, recorded at the lead's request:** the written recommendation of 2026-11-22 (copy-review.md, third pass, question 1) said that a sale of prepaid credits does **not** begin the second phase; the lead's relay of 2026-11-27 said that the first sale was such a notice, which says the opposite. The launch worker held the Code unchanged and asked; the lead corrected the relay and the owner answered as above.

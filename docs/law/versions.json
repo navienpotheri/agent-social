@@ -19,6 +19,11 @@
       "version": "0.5",
       "sha256": "ecee0c10f8e48fda53a0cf5b64bcd2b7eea11cd64522a11f65c6b18bbf20c2ee",
       "status": "draft"
+    },
+    {
+      "version": "0.6",
+      "sha256": "a051da1f00d40fd9d178d220973abb30a5efb31e1dbd9444a1292bb907b58ccd",
+      "status": "draft"
     }
   ]
 }

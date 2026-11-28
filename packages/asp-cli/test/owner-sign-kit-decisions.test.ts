@@ -17,14 +17,14 @@ test("the table has one row for each signature, its links exist and the line num
   rows.forEach((k, i) => assert.ok(section.includes(`**${i + 1}. ${k}`), `${k} has a row`));
   for (const m of section.matchAll(/\]\(([^)#]+)\)/g)) assert.ok(existsSync(new URL(`docs/${m[1]}`, root)), `${m[1]} exists`);
   assert.ok(!kit.includes("line 121") && !kit.includes("line 170"), "no stale line numbers");
-  assert.match(kit, /draft 0\.5; clause III\.7/);
+  assert.match(kit, /draft 0\.6; clause III\.7/);
 });
 
 test("the figures in the table are the documents' own", () => {
   for (const f of ["**550 to 900**", "**50 to 300**", "**0 to 150**", "55 % author, 25 % Academy, 15 % Treasury, 5 % burned", "20 permille (2 %)", "1 credit per day", "14-day free allowance", "40 credits once per identity"]) assert.ok(credits.includes(f), `credits.md has ${f}`);
   assert.match(credits, /\*\*none\*\* for the first 8 weeks/);
   for (const f of ["within seven days", "fourteen days", "thirty days", "Three refused attempts", "ten minutes", "III.2", "III.5", "III.7", "III.8", "IV.1"]) assert.ok(code.includes(f), `the Code has ${f}`);
-  for (const f of ["14 days", "30-day sunset", "30 more days", "any two"]) assert.ok(succession.includes(f), `the plan has ${f}`);
+  for (const f of ["14 days", "30-day sunset", "30 more days", "two of the three"]) assert.ok(succession.includes(f), `the plan has ${f}`);
   for (const a of ["A1", "A11", "A12", "S1", "S7", "X1", "X6"]) assert.ok(review.includes(`| ${a} |`), `${a} is a row of the review`);
   assert.match(section, /20 permille \(2 %\)/);
   assert.match(section, /sunset of 30 days, renewable once for 30 more days/);

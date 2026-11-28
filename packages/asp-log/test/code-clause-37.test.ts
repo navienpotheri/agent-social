@@ -20,7 +20,7 @@ test("clause III.7 of the Code draft pays no credits to an outside party and nam
 });
 
 test("the draft records the owner's decision and says it is not signed or in force", () => {
-  assert.match(code, /^# The Code of the City: draft 0\.5/m);
+  assert.match(code, /^# The Code of the City: draft 0\.6/m);
   assert.match(code, /Not in force\. Not signed\./);
   assert.match(code, /register row DK530/);
 });

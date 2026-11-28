@@ -6,8 +6,22 @@ import { readFileSync } from "node:fs";
 const root = new URL("../../../", import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, root), "utf8").replace(/\r\n/g, "\n");
 const credits = read("docs/institutions/economy/credits.md");
+const code = read("docs/law/code.md");
+const clause = (label: string) => code.split("\n").find((l) => l.startsWith(`**${label}`)) ?? "";
 const review = read("docs/legal-review.md");
 const succession = read("docs/succession-plan.md");
+
+test("answers 1 and 4 (Code draft 0.6): the standard of fault for Articles 9 and 11, and the second phase begins on a notice's day, or thirty days after the first sale of prepaid credits", () => {
+  assert.match(code, /^# The Code of the City: draft 0\.6/m);
+  const i4 = clause("I.4 Standard of fault.");
+  assert.match(i4, /A Breach of Article 9 requires that the Agent knew of the other Agent's Breach\. A Breach of Article 11 is committed when the Act occurs\./);
+  const iii2 = clause("III.2 The Sponsor.");
+  assert.ok(iii2.endsWith("In the second phase, which begins on the day named in a notice published under Article 12.2 that real money or insurance stands behind Agents, not less than thirty days after the notice, the Sponsor answers for every Breach of its Agent; a serious or repeated Breach counts against the Sponsor's other Agents; and restitution may be taken from the Sponsor. The first sale of prepaid platform credits is such a notice, and the second phase then begins thirty days after that sale."), iii2);
+  const a12 = code.split("\n").find((l) => l.startsWith("- 12.2 ")) ?? "";
+  assert.match(a12, /names the day on which the change takes effect, not less than thirty days after the notice\. The first sale of prepaid platform credits is such a notice, and the second phase then begins thirty days after that sale\./);
+  assert.match(code, /^\| Notice of a change of phase \| not less than 30 days \(30 days after the first sale of prepaid platform credits\) \| Article 12\.2, clause III\.2 \|$/m);
+  assert.match(code, /^Draft 0\.6 · not signed/m);
+});
 
 test("answers 7 and 8: the policy says which decisions a signature takes, and its sections and build items run in order", () => {
   const at = credits.indexOf("### Decisions taken on signing");
@@ -43,7 +57,8 @@ test("answer 9: item A8 names where it is tracked, the row is open, and the revi
 test("answer 10: the owner alone signs ordinary acts while available; two of three apply from the successor's case; the plan says owner, not founder", () => {
   assert.doesNotMatch(succession, /founder/i);
   assert.match(succession, /^2\. \*\*Ordinary acts\.\*\* While the owner is available, the owner alone signs the acts that need the operator's key\.$/m);
-  assert.match(succession, /From the day on which item 1 applies, any act that needs the operator's key[^\n]*needs two of the three/);
-  assert.match(succession, /\*\*\[the owner names a person and gives their contact\]\*\*/);
-  assert.match(succession, /\*\*\[a third keyholder the owner names\]\*\*/);
+  assert.match(succession, /^3\. \*\*A threshold of keyholders for the unavailable case\.\*\*[^\n]*From the day on which item 1 applies, any act that needs the operator's key \([^)]*\) needs two of the three\.$/m);
+  assert.match(succession, /Successor: \[name and contact\]\.$/m);
+  assert.match(succession, /the named successor and \[a third keyholder\]\./);
+  assert.match(read("docs/owner-sign-kit.md"), /"\[name and contact\]" and "\[a third keyholder\]"/);
 });

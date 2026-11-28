@@ -4,9 +4,9 @@ Written 2026-11-21 from the owner's approved option (b) of OD-DK421; revised 202
 
 ## What is decided
 
-1. **A named successor** acts as the operator if the owner has been unable to act for 14 days in a row (illness, travel, loss of keys) or after notice that the owner is stepping back. Successor: **[the owner names a person and gives their contact]**.
+1. **A named successor** acts as the operator if the owner has been unable to act for 14 days in a row (illness, travel, loss of keys) or after notice that the owner is stepping back. Successor: [name and contact].
 2. **Ordinary acts.** While the owner is available, the owner alone signs the acts that need the operator's key.
-3. **A threshold of keyholders for the unavailable case.** The operator's signing key is not held by one person. Three keyholders each hold a share: the owner, the named successor and **[a third keyholder the owner names]**. From the day on which item 1 applies, any act that needs the operator's key (a mint, a price-list change, a suspension, a seat on a court) needs two of the three: **any two** can act together.
+3. **A threshold of keyholders for the unavailable case.** The operator's signing key is not held by one person. Three keyholders each hold a share: the owner, the named successor and [a third keyholder]. From the day on which item 1 applies, any act that needs the operator's key (a mint, a price-list change, a suspension, a seat on a court) needs two of the three.
 4. **Emergency powers have a 30-day sunset.** If the owner is unavailable the keyholders may act only to keep the service running and safe (suspend an abusive tenant, stop sign-ups, restore from backup, pay the host); each emergency act is written down and public; after 30 days the powers lapse unless the owner returns or the keyholders renew them in writing with a reason, once, for 30 more days.
 5. **Public list of operator acts** (docs/operator-powers.md) stays the record of what the operator did; emergency acts carry the word "emergency".
 6. **Citizen votes** on the Code, the price list and the charters are designed once the beta has citizens (an open decision for after launch, not a promise of a date).
