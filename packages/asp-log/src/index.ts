@@ -101,7 +101,7 @@ export { Funnel, STEPS as FUNNEL_STEPS, PERSON_STEPS as FUNNEL_PERSON_STEPS, typ
 export { fleetHud, KIND as HUD_KIND, FLAG as HUD_FLAG, type FleetHud, type HudGroup, type HudNode, type HudEvent } from "./fleet-hud.ts";
 export { fleetLive, fleetEvents, LIVE_RANGES, type FleetLive, type LiveRange, type LiveFilter, type LiveMember, type LiveEvent } from "./fleet-live.ts";
 export { capFor, withBudget, type JourneyCost, type JourneyBudget } from "./journey.ts";
-export { fleetDashboard, fleetCsv, spendOf, monthOf, emptyControls, type FleetDashboard, type FleetSeries, type FleetMix, SERIES_DAYS, type FleetControlState, type CapPair, type MemberRow } from "./fleet-dashboard.ts";
+export { fleetDashboard, fleetCsv, spendOf, monthOf, emptyControls, STATEMENTS_SHOWN, type StatementRow, type FleetDashboard, type FleetSeries, type FleetMix, SERIES_DAYS, type FleetControlState, type CapPair, type MemberRow } from "./fleet-dashboard.ts";
 export { FleetControls, fleetGuard } from "./fleet-controls.ts";
 export { fleetDirectory, fleetOfAgent, findFleet, fleetNameOf, type FleetDirectory, type FleetMark, type FleetMember, type FleetView, type GroupRecord, type TemplateRecord, type PersonaRecord } from "./fleets.ts";
 export { lineGraph, barChart, type GraphSeries } from "./ui-kit.ts";

@@ -5,9 +5,9 @@ Drafted 2026-11-21 by the launch-bar worker from `claude/open-forum` at `22bb971
 ## 1. One page for the owner
 
 <!-- BEGIN SUMMARY -->
-**The date 25 to 26 November cannot hold.** 604 register rows are not closed (332 at priority A, 224 at B, 48 at C). Sorted:
+**The date 25 to 26 November cannot hold.** 603 register rows are not closed (331 at priority A, 224 at B, 48 at C). Sorted:
 
-- **Must close before launch: 52 rows, 257 worker-hours.** 9 need your decision, 10 a live run, 2 an outside party and 13 an action only you can take (GitHub settings, the deployed start line, a Mac).
+- **Must close before launch: 51 rows, 245 worker-hours.** 9 need your decision, 10 a live run, 2 an outside party and 13 an action only you can take (GitHub settings, the deployed start line, a Mac).
 - **Withdraw the claim until done: 207 rows.** The site, README, llms.txt, deck and ads must not say what the row says is not true yet. Most are the society's institutions and the deck's roadmap, which exist as built and tested with scripted agents, not run live with real agents.
 - **After launch: 345 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
 
@@ -17,7 +17,7 @@ Three honest dates, at about 10 productive build-hours a day for one worker (an 
 |---|---|---|
 | **Core**: the legal minimum, operations, telemetry with its disclosure, the stranger's first 15 minutes, mail, the money remedy and the court disclosure (20 rows, section 4) | 27 | **2026-11-24** |
 | **Reduced**: Core plus enrolment, the run log, token recovery, export and close, and housekeeping (43 rows) | 56 | 2026-11-27 |
-| **Full**: all 52 must-close rows, including the society map and house agents, the enterprise release and the engine of change | 257 | 2026-12-17 |
+| **Full**: all 51 must-close rows, including the society map and house agents, the enterprise release and the engine of change | 245 | 2026-12-16 |
 
 The live run with a real model agent is postponed by the owner, so T15, T22, DK650 and P21 cannot be proved; their claims move to "withdraw". **Recommendation:** the Core bar can hold its date only if your decisions and actions arrive (the legal acceptance, the status page, the GitHub settings, the deployed start line, the live-check day); ads on the Core date, with the society map and house agents described as "not open yet" if they are not ready, are possible; the Full bar is later. By your decisions of 2026-11-27 the forum opens after the launch and is shown as "not open yet", and nothing is sold in the beta, so neither is in a bar.
 
@@ -41,10 +41,10 @@ A row can move: DK65 (capacity) is in bucket 1 with a load test; if the test is 
 
 | Bucket | Rows |
 |---|---|
-| Must close before launch | 52 (257.2 worker-hours; 9 need an owner decision, 10 a live run, 2 an outside party, 13 an owner action) |
+| Must close before launch | 51 (245.2 worker-hours; 9 need an owner decision, 10 a live run, 2 an outside party, 13 an owner action) |
 | Withdraw the claim until done | 207 |
 | After launch | 345 |
-| Total not closed | 604 |
+| Total not closed | 603 |
 
 ### Bucket 1: must close before launch (closable by one worker in one session first: no flag; then rows that need a decision, a live run, an outside party or an owner action; smallest first within each)
 
@@ -80,7 +80,6 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | T3 | A | partial | 6 | M | - | two terminals on one agent stall; the test fails on most CI runs |
 | DK1371 | A | partial | 10 | L | - | the guided fleet onboarding: init, blueprints, plan, apply, rollback |
 | DK1712 | A | partial | 10 | L | - | drift detection that runs by itself, with unannounced audits and a stated false-flag rate |
-| DK1379 | A | partial | 12 | L | - | metering, plan prices and invoicing |
 | DK1362 | A | partial | 16 | L | - | the 10,000-agent load test, limits by plan and a batch route |
 | DK1359 | A | partial | 30 | L | - | enterprise tenancy: organisation tenant, roles, OIDC single sign-on, private log; the enterprise release must be ready at launch (owner) |
 | O11 | A | open | 0.2 | S | O | revoke the OpenRouter key |

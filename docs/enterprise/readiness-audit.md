@@ -17,7 +17,7 @@ Written 2026-11-21 from docs/enterprise-fleets.md (the readiness checklist), the
 | 9 | Encryption at rest and in transit | partial | DK1411 | TLS in transit; at rest is the provider's default and not verified by us |
 | 10 | Compliance documents: DPA, security questionnaire; no certification claimed | partial | DK1383, DK1387 | A procurement pack is drafted (AI-reviewed, not a lawyer's); the compliance roadmap is after launch |
 | 11 | Service levels, status, support, incident process | partial | DK1380, DK1341 | Targets drafted in the enterprise terms; the status page, measures and an incident drill are not done |
-| 12 | Billing, invoicing and metering | partial | DK1379, DK1370 | Usage is counted from the log and a statement is priced from a plan the owner signs (`asp meter`); no plan is signed, nothing is billed, credits are mock and nothing can be bought |
+| 12 | Billing, invoicing and metering | partial | DK1379, DK1370 | Usage is counted from the log and a statement is priced from a plan the owner signs (`asp meter`), shown on the fleet dashboard; no plan is signed, nothing is billed, credits are mock and nothing can be bought |
 | 13 | API and SDK stability and versioning | planned | DK1381 | The protocol is versioned (v0.2) and has vectors in two SDKs; no stability promise |
 | 14 | Webhooks and notifications | planned | DK1381 | End-of-job mail and alerts exist; no webhooks |
 | 15 | Rate limits and quotas by plan | partial | DK1362, DK1379 | Limits can be set by plan (`--plans-file`) and a batch route carries a fleet's writes; no plan is on sale and the hosted service has not been load tested |
@@ -71,7 +71,7 @@ Written 2026-11-21 from docs/enterprise-fleets.md (the readiness checklist), the
 | DK1376 | open | key custody for many agents |
 | DK1377 | partial | residency statement and later a region choice |
 | DK1378 | closed | retention and erasure |
-| DK1379 | partial | metering, prices, invoicing |
+| DK1379 | closed | metering, prices, invoicing |
 | DK1380 | partial | enterprise service terms |
 | DK1381 | open | API and SDK stability, webhooks |
 | DK1382 | closed | the sandbox tenant |

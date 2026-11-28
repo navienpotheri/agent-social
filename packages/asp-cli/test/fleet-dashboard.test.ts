@@ -10,8 +10,9 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FleetControls, emptyControls, fleetCsv, fleetDashboard, fleetGuard, monthOf } from "../../asp-log/src/index.ts";
-import { fleetDashboardRoutes } from "../../asp-package/src/fleet-dashboard-routes.ts";
-import { credit, keysOf, kit, mk, party } from "../../asp-log/test/society-kit.ts";
+import { fleetDashboardRoutes, renderFleetDashboard } from "../../asp-package/src/fleet-dashboard-routes.ts";
+import { credit, keysOf, kit, mk, nowIso, operator, owner, party } from "../../asp-log/test/society-kit.ts";
+import { priceStatement, type Plan } from "../../asp-log/src/metering.ts";
 
 const servers: Server[] = [];
 after(() => { for (const s of servers) s.close(); });
@@ -405,4 +406,56 @@ test("DK1360: the dashboard says whether the organisation shares its data or kee
   assert.match(page, /Your data\./);
   assert.match(page, /asp account data-sharing --choice private/);
   assert.match(page, /never public/);
+});
+
+test("DK1379: the fleet's dashboard shows the months closed for it and for its organisation as a whole, newest first, each recounted from the log; another holder's are not shown", async () => {
+  const k = await kit();
+  await k.withPrices();
+  const org = party("did:web:example.com:orgs:dash-co"), other = party("did:web:example.com:orgs:other-co");
+  for (const o of [org, other]) await k.log.append(mk("passport", o, { did: o.did, kind: "org", keys: keysOf(o) }, null, { subject: o.did, cosigners: [operator] }));
+  const fleet = "did:web:example.com:orgs:dash-co:fleets:all";
+  await k.log.append(mk("fleet", org, { did: fleet, org: org.did, name: "Dash", purpose: "work" }, null, { subject: fleet }));
+  const agent = party("did:web:example.com:agents:dash-a");
+  await k.log.append(mk("passport", org, { did: agent.did, kind: "agent", sponsor: org.did, tier: 1, shape: {}, keys: keysOf(agent), fleet }, null, { subject: agent.did }));
+  await k.mint(agent.did, 100);
+  const plan: Plan = { plan: "dash-plan", name: "Test plan", currency: "USD", agent_month: 500, writes_included: 0, writes_per_1000: 20, tokens_included_m: 1, tokens_per_m: 300, storage_included_mb: 1, storage_per_gb: 1500, dashboard_month: 2500 };
+  await k.log.append(mk("usage_plan", operator, { ...plan }, null, { cosigners: [owner] }));
+  const month = nowIso().slice(0, 7);
+  const before = fleetDashboard((await k.log.since(0, 100000)) as never, fleet, { month, now: nowIso() })!;
+  assert.deepEqual(before.statements, []);
+  assert.match(renderFleetDashboard(before), /<h2>Closed months<\/h2>[\s\S]*No month closed yet/);
+
+  const statement = async (holder: string, m: string, forFleet: boolean) => {
+    const u = (await k.log.meter({ ...(forFleet ? { fleet } : { org: holder }), month: m })).usage;
+    const p = priceStatement(plan, u);
+    const record = mk("usage_statement", operator, { holder, ...(forFleet ? { fleet } : {}), month: m, plan: plan.plan, usage: { active_agents: u.activeAgents, writes: u.writes, tokens: u.tokensIn + u.tokensOut, storage_bytes: u.storageBytes }, lines: p.lines, subtotal: p.subtotal, tax: p.tax, total: p.total, currency: plan.currency }, null, { subject: holder });
+    await k.log.append(record);
+    return record.id;
+  };
+  const mandate = await k.openMandate(agent);
+  const contract = ((await k.log.get(mandate))!.record.body as { contract: string }).contract;
+  await k.log.append(mk("action", agent, { contract, scopes_used: [], summary: "work", metrics: { tokens_in: 2_000_000, tokens_out: 500_000 } }, null, { subject: contract }));
+  const past = await statement(org.did, "2020-01", true);
+  const whole = await statement(org.did, month, false);
+  const own = await statement(org.did, month, true);
+  await statement(other.did, month, false);
+
+  const dash = async () => fleetDashboard((await k.log.since(0, 100000)) as never, fleet, { month, now: nowIso() })!;
+  const d = await dash();
+  assert.deepEqual(d.statements.map((x) => [x.id, x.month, x.covers, x.usageMatchesLog]), [[own, month, "fleet", true], [whole, month, "organisation", true], [past, "2020-01", "fleet", true]], "newest month first, the later statement first in a month; another holder's is not shown");
+  const expected = priceStatement(plan, (await k.log.meter({ fleet, month })).usage).total;
+  assert.equal(d.statements[0]!.total, expected);
+  assert.equal(d.statements[0]!.currency, "USD");
+  const html = renderFleetDashboard(d);
+  assert.ok(html.includes(`${(expected / 100).toFixed(2)} USD`), "the total in the plan's currency");
+  assert.match(html, /this fleet<\/td>[\s\S]*the whole organisation<\/td>/);
+  assert.match(html, /not a tax invoice/);
+
+  // Work done after the month was closed: the recount says the statement no longer matches the log, and why.
+  await k.log.append(mk("action", agent, { contract, scopes_used: [], summary: "late" }, null, { subject: contract }));
+  const late = await dash();
+  assert.deepEqual(late.statements.map((x) => x.usageMatchesLog), [false, false, true]);
+  assert.match(late.statements[0]!.differences.join(" "), /writes: the log has \d+, the statement \d+/);
+  assert.match(renderFleetDashboard(late), /no: writes: the log has/);
+  assert.deepEqual(await k.log.checkStatement(own), { ok: false, differences: late.statements[0]!.differences }, "the dashboard's recount is the log's own");
 });

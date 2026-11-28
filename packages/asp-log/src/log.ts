@@ -45,7 +45,7 @@ import { deriveMandate, mandateViolations } from "@agent-social/asp-core";
 import { dataHandlingProblem, readDataHandling, noticeAckProblem, privateScopesProblem, type DataHandling } from "@agent-social/asp-core";
 import { allowedInWindow, hireCycles, tripped, type Hire as BreakerHire } from "./fleet-breaker.ts";
 import { buildAuditExport, type AuditManifest } from "./audit-export.ts";
-import { creditsFor, meterOf, priceStatement, type Plan, type Usage, type AgentUsage } from "./metering.ts";
+import { creditsFor, meterOf, priceStatement, type Plan, type Usage, type AgentUsage, usageDifferences } from "./metering.ts";
 import { LOT_MAX_MS, applyDraw, drawPlan, lotsOf, outstanding, spendable, type Lot } from "./credit-lots.ts";
 import { fleetKind, standingOf, templateOf, type MemberFacts } from "./template-reputation.ts";
 import { modelTrust as modelTrustOf } from "./model-trust.ts";
@@ -3882,11 +3882,7 @@ export class EventLog {
     if (!rec || rec.record.type !== "asp.usage_statement/v0.2") return { ok: false, differences: [`${id} is not a usage statement`] };
     const b = rec.record.body as { holder: string; fleet?: string; month: string; usage: { active_agents: number; writes: number; tokens: number; storage_bytes: number } };
     const m = (await this.meter({ ...(b.fleet ? { fleet: b.fleet } : { org: b.holder }), month: b.month })).usage;
-    const diffs: string[] = [];
-    if (m.activeAgents !== b.usage.active_agents) diffs.push(`active agents: the log has ${m.activeAgents}, the statement ${b.usage.active_agents}`);
-    if (m.writes !== b.usage.writes) diffs.push(`writes: the log has ${m.writes}, the statement ${b.usage.writes}`);
-    if (m.storageBytes !== b.usage.storage_bytes) diffs.push(`stored data: the log has ${m.storageBytes} bytes, the statement ${b.usage.storage_bytes}`);
-    if (m.tokensIn + m.tokensOut !== b.usage.tokens) diffs.push(`tokens: the log has ${m.tokensIn + m.tokensOut}, the statement ${b.usage.tokens}`);
+    const diffs = usageDifferences(m, b.usage);
     return { ok: !diffs.length, differences: diffs };
   }
 

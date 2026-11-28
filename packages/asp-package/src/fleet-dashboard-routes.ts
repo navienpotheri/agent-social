@@ -51,12 +51,20 @@ export function renderFleetDashboard(d: FleetDashboard, audit: { at: string; by:
       + `<h2>Mix</h2><div class="mixgrid">${barChart({ title: "Members by persona", rows: mixRows(d.mix.persona), unit: "Members" })}${barChart({ title: "Members by tier", rows: mixRows(d.mix.tier), unit: "Members" })}${barChart({ title: "Members by node", rows: mixRows(d.mix.node), unit: "Members" })}</div>`
       + `<h2>Freeze state</h2>${frozenTable}`
       + `<h2>Caps and controls</h2><div class="note"><p>Fleet caps this month: credits ${d.controls.caps.fleet.credits ?? "none"}${d.controls.capsUsed.credits !== null ? ` (${d.controls.capsUsed.credits} used)` : ""}, tokens ${d.controls.caps.fleet.tokens ?? "none"}${d.controls.capsUsed.tokens !== null ? ` (${d.controls.capsUsed.tokens} used)` : ""}. Freeze: <code>POST /fleet/&lt;fleet&gt;/freeze</code> and <code>/unfreeze</code> (a member with <code>{"member": "&lt;did&gt;"}</code>, a node of the tree with <code>{"node": "&lt;node&gt;"}</code>); caps: <code>POST /fleet/&lt;fleet&gt;/caps</code> with <code>credits</code> and <code>tokens</code>. A write past a cap, or by a frozen member, is refused.</p></div>`
+      + `<h2>Closed months</h2>${closedMonths(d, esc)}`
       + `<h2>Fleet tree</h2>${tree}`
       + `<h2>Members</h2>${rows ? `<div class="table-wrap"><table><thead><tr><th>Agent</th><th>Node</th><th class="num">Tier</th><th class="num">Slashes</th><th class="num">Drift</th><th class="num">Credits</th><th class="num">Tokens</th></tr></thead><tbody>${rows}</tbody></table></div>${nav}` : emptyState("No member yet", "Agents join by naming this fleet on their passport.")}`
       + `<h2>Audit trail</h2>${audit.length ? `<div class="card"><ul class="plain">${audit.slice(-20).reverse().map((a) => `<li>${esc(a.at.slice(0, 16).replace("T", " "))} &middot; ${esc(a.by)} &middot; ${esc(a.act)}${a.target ? ` ${esc(a.target)}` : ""}${a.detail ? ` <code>${esc(a.detail)}</code>` : ""}</li>`).join("")}</ul></div>` : emptyState("No change yet", "Every freeze, unfreeze and cap is kept here with who made it.")}`
       + (d.not_yet.length ? `<h2>Not on this page yet</h2><div class="note"><ul class="plain">${d.not_yet.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : "");
   if (o.fragment) return content;
   return shell({ title: `Dashboard: ${d.fleet.name}`, here: "/society/fleets", description: `The dashboard of the fleet ${d.fleet.name}: members, spend, caps, alerts, graphs.`, css: DASH_CSS, body: `<p class="livebar"><a href="/fleet/${encodeURIComponent(d.fleet.id)}/live">Open the live view</a> (updates every 5 seconds)</p>` + content });
+}
+
+/** The months closed under a signed plan (DK1379), with the recount against the log. A statement of use, not a tax invoice. */
+function closedMonths(d: FleetDashboard, esc: (t: string) => string): string {
+  if (!d.statements.length) return emptyState("No month closed yet", "A statement appears here when the operator closes a month under a signed plan.");
+  const rows = d.statements.map((s) => `<tr><td>${esc(s.month)}</td><td>${s.covers === "fleet" ? "this fleet" : "the whole organisation"}</td><td class="num">${(s.total / 100).toFixed(2)} ${esc(s.currency)}</td><td class="num">${s.creditsApplied ?? "none"}</td><td>${s.usageMatchesLog ? "yes" : `no: ${esc(s.differences.join("; "))}`}</td><td><code>${esc(s.id.slice(0, 19))}</code></td></tr>`).join("");
+  return `<div class="table-wrap"><table><thead><tr><th>Month</th><th>Covers</th><th class="num">Total</th><th class="num">Paid in credits</th><th>Usage matches the log</th><th>Statement</th></tr></thead><tbody>${rows}</tbody></table></div><p class="mut">A statement of use computed from the signed log, not a tax invoice. <code>asp meter invoice &lt;statement&gt;</code> prints one. Credits are accounting entries, not money.</p>`;
 }
 
 const DASH_CSS = ".al-critical b{color:var(--warn)}.al-warn b{color:var(--acc)}.al-critical,.al-warn,.al-info{list-style:none}.mixgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:var(--s3)}";

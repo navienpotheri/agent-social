@@ -1,12 +1,12 @@
 {
  "row": "DK1312",
  "counts": {
-  "must": 52,
+  "must": 51,
   "withdraw": 207,
   "after": 345,
-  "total": 604
+  "total": 603
  },
- "mustWorkerHours": 257.2,
+ "mustWorkerHours": 245.2,
  "entries": [
   {
    "id": "D3",
@@ -5425,17 +5425,6 @@
    "flags": "",
    "why": "a region choice: the statement of residency comes at launch, the choice after",
    "says": "one region, stated"
-  },
-  {
-   "id": "DK1379",
-   "pri": "A",
-   "status": "partial",
-   "gap": "There is no metering, billing or invoicing: nothing counts what an enterprise's agents use, prices it or produces an invoice.",
-   "bucket": "must",
-   "hours": 12,
-   "size": "L",
-   "flags": "",
-   "why": "metering, plan prices and invoicing"
   },
   {
    "id": "DK1380",

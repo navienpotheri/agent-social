@@ -67,5 +67,15 @@ export function priceStatement(plan: Plan, u: Usage, taxes: { name: string; rate
   return { lines, subtotal, tax, total: subtotal + tax.reduce((n, t) => n + t.amount, 0) };
 }
 
+/** Where the usage a statement states differs from what the records count in its month (S1414); empty when the meter matches the log. The one comparison, used by the log's recount and the fleet dashboard. */
+export function usageDifferences(counted: Usage, stated: { active_agents: number; writes: number; tokens: number; storage_bytes: number }): string[] {
+  const diffs: string[] = [];
+  if (counted.activeAgents !== stated.active_agents) diffs.push(`active agents: the log has ${counted.activeAgents}, the statement ${stated.active_agents}`);
+  if (counted.writes !== stated.writes) diffs.push(`writes: the log has ${counted.writes}, the statement ${stated.writes}`);
+  if (counted.storageBytes !== stated.storage_bytes) diffs.push(`stored data: the log has ${counted.storageBytes} bytes, the statement ${stated.storage_bytes}`);
+  if (counted.tokensIn + counted.tokensOut !== stated.tokens) diffs.push(`tokens: the log has ${counted.tokensIn + counted.tokensOut}, the statement ${stated.tokens}`);
+  return diffs;
+}
+
 /** The most credits a statement may be paid with: whole credits worth no more than the total. */
 export const creditsFor = (plan: Plan, total: number): number => (plan.credit_value && plan.credit_value > 0 ? Math.floor(total / plan.credit_value) : 0);

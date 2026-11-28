@@ -5,6 +5,7 @@
  * organisation tenant (DK1372, DK1359) are separate rows; until they land the dashboard has one level (the fleet and its members) and one role (the tenant that owns the fleet's organisation). Credits are accounting entries, not money.
  */
 import { fleetDirectory, findFleet, type FleetView } from "./fleets.ts";
+import { meterOf, usageDifferences } from "./metering.ts";
 import type { StoredRec } from "./society-story.ts";
 
 const T = (s: string) => `asp.${s}/v0.2`;
@@ -58,12 +59,32 @@ export interface FleetDashboard {
   alerts: Alert[];
   /** The first hour of an organisation that brings a fleet in (DK1371): what is done and what to do next, read from the log. */
   firstHour: { done: number; of: number; items: { step: string; done: boolean; next: string }[] };
+  /** The months closed for this fleet, or for its organisation as a whole (DK1379), the newest first, at most STATEMENTS_SHOWN, each recounted from these records. */
+  statements: StatementRow[];
   /** What the dashboard does not carry yet, and the rows that will add it. */
   not_yet: string[];
   note: string;
 }
 
 export const ROOT_NODE = "root";
+export const STATEMENTS_SHOWN = 12;
+export interface StatementRow { id: string; at: string; month: string; covers: "fleet" | "organisation"; total: number; currency: string; creditsApplied: number | null; usageMatchesLog: boolean; differences: string[] }
+
+function statementsOf(stored: StoredRec[], f: FleetView): StatementRow[] {
+  type Body = { holder: string; fleet?: string; month: string; total: number; currency: string; credits_applied?: number; usage: { active_agents: number; writes: number; tokens: number; storage_bytes: number } };
+  const found = stored.filter((s) => s.record.type === T("usage_statement") && (s.record.body as Body).holder === f.org && ((s.record.body as Body).fleet === undefined || (s.record.body as Body).fleet === f.id));
+  if (!found.length) return [];
+  found.sort((x, y) => ((y.record.body as Body).month < (x.record.body as Body).month ? -1 : (y.record.body as Body).month > (x.record.body as Body).month ? 1 : y.seq - x.seq));
+  const records = stored.map((s) => s.record);
+  const fleetMembers = new Set(f.members.map((m) => m.did));
+  let orgAgents: Set<string> | undefined;
+  const ofOrg = () => (orgAgents ??= new Set(records.filter((r) => r.type === T("passport") && (r.body as { kind?: string; sponsor?: string }).kind === "agent" && (r.body as { sponsor?: string }).sponsor === f.org).map((r) => (r.body as { did: string }).did)));
+  return found.slice(0, STATEMENTS_SHOWN).map((s) => {
+    const b = s.record.body as Body;
+    const differences = usageDifferences(meterOf(records, b.fleet ? fleetMembers : ofOrg(), b.month).total, b.usage);
+    return { id: s.id, at: s.record.issued_at, month: b.month, covers: b.fleet ? "fleet" : "organisation", total: b.total, currency: b.currency, creditsApplied: b.credits_applied ?? null, usageMatchesLog: differences.length === 0, differences };
+  });
+}
 
 /** The first-hour checklist (DK1371) from the log: the fleet declared, a Mandate template signed, members joined, a tree, a spending cap, a first spend. */
 function firstHourOf(stored: StoredRec[], f: FleetView, members: number, treeRows: number, credits: number, cap: CapPair): FleetDashboard["firstHour"] {
@@ -211,7 +232,7 @@ if (r.type === T("passport") && members.has(b.did) && b.kind === "agent") { if (
     tree,
     series: { days, members: sMembers, credits: sCredits, tokens: sTokens, slashes: sSlashes, drift: sDrift },
     mix: { persona: countBy(rows.map((r) => r.persona ?? "none")), node: countBy(rows.map((r) => r.node)), tier: byTier },
-    alerts, firstHour: firstHourOf(stored, f, rows.length, tree.length, totalsCredits, capF), not_yet: NOT_YET,
+    alerts, firstHour: firstHourOf(stored, f, rows.length, tree.length, totalsCredits, capF), statements: statementsOf(stored, f), not_yet: NOT_YET,
     note: "From the log's records and this fleet's controls; credits are accounting entries, not money; this service is a beta.",
   };
 }
