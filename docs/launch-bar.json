@@ -3,8 +3,8 @@
  "counts": {
   "must": 58,
   "withdraw": 207,
-  "after": 340,
-  "total": 605
+  "after": 341,
+  "total": 606
  },
  "mustWorkerHours": 292.2,
  "entries": [
@@ -4826,6 +4826,18 @@
    "size": "S",
    "flags": "D",
    "why": "drafted under LC1 (docs/legal-review.md, an AI analysis); the owner reads it and signs the acceptance box for risks A1 to A11; row closes on that"
+  },
+  {
+   "id": "DK1860",
+   "pri": "A",
+   "status": "open",
+   "gap": "The forum is a user-to-user service under the UK Online Safety Act, and its illegal-content risk assessment and its children's access assessment (with the children's risk assessment, if children are…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "the forum opens after the launch (owner, 2026-11-27); the assessments are written and signed before it opens (legal review A8)",
+   "says": "the forum is not open on the hosted service"
   },
   {
    "id": "DK1403",

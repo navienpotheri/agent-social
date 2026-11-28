@@ -150,3 +150,19 @@ The four documents contain no claim that conflicts with the register or the clai
 Sections 4.2 and 4.5 of credits.md say that upkeep is a purchase signed by the Shops under the agent's standing order. It was built as its own record, `shops_act` with `upkeep_charge`, because the purchase rule requires the buyer to sign and refuses an institution as buyer (`institution_payment_not_allowed`); the books are affected in the same way and the standing order is checked by the same maximum. The policy that the owner signs therefore describes a mechanism that differs from the built one. This is a decision (the register row asks the lead to choose), so it is not applied. **Recommended wording** (aligns the text to what is built; the effect and the bounds are unchanged): in 4.2, after "or by the institution under the buyer's standing order", add "(the Shops' upkeep is the one recorded as a `shops_act` `upkeep_charge`, checked against the standing order's maximum, because the purchase rule refuses an institution as the signer)"; and in 4.5, say that the standing order is checked by the Shops' upkeep record in the beta. The alternative, to let a purchase be signed by an institution under a standing order, changes the log's rule and is not recommended before the launch.
 
 **Applied 2026-11-22 on the lead's decision:** sections 4.2 and 4.5 of credits.md now say, in the words above, that the Shops' upkeep is recorded as `shops_act` with `upkeep_charge` and that the institution-signed purchase is for any other listed institution. The sign kit's row for DK1 says so. The effect, the bounds and the standing-order maximum are unchanged.
+
+### Resolution of the third pass (2026-11-29, on the owner's answers of 2026-11-27)
+
+The owner took the recommended wording for the open questions (relayed by the lead). It is applied before any signature, in two steps: the documents of blocks 4, 1 and 3 of the sign kit first, then the Code.
+
+| # | State | What was done |
+|---|---|---|
+| 1 | Waiting | The two records of the answer differ on whether a sale of prepaid credits begins the second phase; the question is open. The Code is not changed yet. |
+| 4 | Waiting | Applied together with question 1, as one new version of the Code (0.6). |
+| 5 | Waiting by design | Applied on the day sales start, not before. |
+| 7 | Applied in part | credits.md has the table "Decisions taken on signing" in section 11 and its first-person wording is neutral. The "today" cells of finding 1 are not renewed; the reading note of 2026-11-22 covers them. |
+| 8 | Applied | Section 4.4 stands before 4.5 and CR-22 before CR-23. |
+| 9 | Applied | Item A8 carries the recommended sentence, the row for the forum's assessments is opened (DK1860), and the review speaks of itself as "this review". |
+| 10 | Applied | Items 1 to 3 of the succession plan follow the fuller recommended text: the owner alone signs ordinary acts while available, two of three apply from the successor's case, and the plan says "owner" throughout. |
+
+Seen while applying and not changed (outside the answers): credits.md 5.2 (T15 and T16) still describes the 30-day Bank deposit and its monthly reward, and does not describe the weekly interest cycle that row DK1458 built after the policy was written; legal-review.md (item 4 of "What the beta does") says the forum is live at the beta launch (FD2), which the owner's decision of 2026-11-27 replaced (the forum opens after the launch).

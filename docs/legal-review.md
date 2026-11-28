@@ -4,7 +4,7 @@
 
 ## How this was done, and how far to trust it
 
-- **What was read.** For each regime I ran a web search and read the results the search returned: the regulators' own pages where the search returned them (the UK Information Commissioner's Office, Ofcom, the UK Advertising Standards Authority, the Federal Register for COPPA, India's regulator releases through law-firm and news summaries), and otherwise law-firm and news summaries. **I did not fetch and read the full text of any statute.** Every row below therefore says what the sources returned and marks anything the sources did not settle as **to verify**. Where the search did not answer a question, I say so instead of filling the gap from memory.
+- **What was read.** For each regime this review ran a web search and read the results the search returned: the regulators' own pages where the search returned them (the UK Information Commissioner's Office, Ofcom, the UK Advertising Standards Authority, the Federal Register for COPPA, India's regulator releases through law-firm and news summaries), and otherwise law-firm and news summaries. **This review did not fetch and read the full text of any statute.** Every row below therefore says what the sources returned and marks anything the sources did not settle as **to verify**. Where the search did not answer a question, this review says so instead of filling the gap from memory.
 - **No claim from memory.** A statement that no search result supported is written as "not verified" and carries no weight in the fix. The fixes are chosen so that they are right whichever way an unverified point turns out (for example, a rule that an adult holds every tenant).
 - **Dates move.** Several regimes changed in 2025 and 2026 (India's data-protection rules, the EU's AI Act timetable, Canada's children's code, Australia's children's code). The facts are as the sources gave them on 2026-11-21.
 
@@ -102,7 +102,7 @@ Status key: **Fixed** (the text now says it), **Product** (a feature or setting 
 | UAE (PDPL) | Federal Decree-Law 45 of 2021 took effect in January 2022; the executive regulations and the data office's status could not be confirmed. | Unknown. | Verify |
 | China (PIPL) | Article 31 needs a guardian's consent for a minor under 14, and treats minors' data as sensitive. The overseas representative question was not answered. | **Needs separate advice**: an operator outside China serving people in China may be subject to the law; the beta does not target China. | Accept (A10) |
 
-## What I changed in the texts
+## What this review changed in the texts
 
 - **docs/legal/terms.md**: the young-people section now says adults only (X1); section 3 gains the sanctions rule (X3); section 6 states the telemetry plainly (X6); section 10 names the grievance officer with the address and the times (X4); the legal status of the document is stated truthfully (AI review, not a lawyer's).
 - **docs/legal/privacy.md**: header carries the grievance officer and times; section 1 states telemetry plainly and that no tracking cookie is set; section 4 gains the cross-border wording (X2); section 8 states the adults-only rule (X1).
@@ -123,7 +123,7 @@ The beta can launch on the fixed texts if the owner accepts each item below, in 
 | A5 | The legal characterisation of mock credits in every country (money, security, virtual asset). | The sources returned nothing for this; the design is that nothing real moves. | Accept; keep saying credits are mock and not money until the first sale. |
 | A6 | Whether GDPR Article 3(2) applies and an EU representative (Article 27) is needed. | Not settled by the sources. | Accept; revisit with funding. |
 | A7 | EU, UK and other transfers rely on a promise to put standard clauses in place on request, not on signed clauses now. | Signing clauses with every user is not workable in a free beta. | Accept; prepare the clause annex on first request. |
-| A8 | The UK Online Safety Act duties for the forum (illegal-content and children's-access assessments) are not yet written. | A task, not a decision. | Accept the delay only if written before the forum opens; I will open a row. |
+| A8 | The UK Online Safety Act duties for the forum (illegal-content and children's-access assessments) are not yet written. | A task, not a decision. | Accept the delay only if written before the forum opens. A row is to be opened before the forum opens; until then this item is tracked in DK1340. |
 | A9 | US state privacy laws other than California were not checked. | Search did not cover them. | Accept; a new company is unlikely to meet the thresholds. |
 | A10 | China (PIPL) and any regime not listed. | Needs separate advice. | Accept; the beta does not target China. |
 | A11 | Where a source gave a date or figure and another disagreed (India's rules' commencement days; Syria's sanctions status; the EU AI Act timetable), the text does not rely on it. | Verification needs the primary text. | Accept. |

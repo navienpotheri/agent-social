@@ -5,7 +5,7 @@ Written 2026-11-22 for the owner, to be read first. Credits are mock accounting 
 ## 1. Where things stand
 
 <!-- BEGIN NUMBERS -->
-The launch bar lists 605 register rows that are not closed. 9 rows were closed on 2026-11-23. Of the open rows, 58 must close before launch (292.2 worker-hours): 10 need your decision, 13 a live run, 2 an outside party and 16 an action only you can take. 207 rows are claims that the public pages withdraw until the row closes, and 340 are after launch.
+The launch bar lists 606 register rows that are not closed. 9 rows were closed on 2026-11-23. Of the open rows, 58 must close before launch (292.2 worker-hours): 10 need your decision, 13 a live run, 2 an outside party and 16 an action only you can take. 207 rows are claims that the public pages withdraw until the row closes, and 341 are after launch.
 <!-- END NUMBERS -->
 
 The date of 25 to 26 November cannot hold; the three honest dates are in section 1 of [launch-bar.md](launch-bar.md). **Launch date: choose one of the three there.**
@@ -16,8 +16,8 @@ Since yesterday the workers built, among other things: the evening runbook with 
 
 A signature covers the exact text of a document, and any edit after it breaks the signature. Therefore, in this order:
 
-1. **Read the ten wording questions** (item 17 of [owner-questions-all.md](owner-questions-all.md); the findings and the recommended wording are in [copy-review.md](copy-review.md), "Third pass") and read [law/code.md](law/code.md), draft 0.5. Three questions are already applied; answer the other seven.
-2. **Tell the lead your answers.** A worker applies them. A change to the Code is a new version (0.6) that is pinned again; a change to the monetary policy or the legal review is made in the file. Nothing is signed until this is done.
+1. **Your wording answers of 2026-11-27 are applied to the three documents of blocks 4, 1 and 3** (2026-11-29; [copy-review.md](copy-review.md), "Third pass", records each one): the monetary policy has the table "Decisions taken on signing" in its section 11, and the legal review's item A8 and the succession plan are reworded. The Code ([law/code.md](law/code.md)) is still draft 0.5: its edits wait for one question (clause III.2). Read the documents before you sign.
+2. **If you want a change, tell the lead first.** A worker applies it. A change to the Code is a new version that is pinned again; a change to the monetary policy or the legal review is made in the file. Nothing is signed until your text is final.
 3. **Then sign, in this order**, with the blocks of [owner-sign-kit.md](owner-sign-kit.md): block 4 (the legal review, A1 to A11), block 1 (the monetary policy), block 3 (the successor and the third keyholder, then the succession plan), and block 2 last (the Code, signed once as version 1.0 after the legal review; a worker makes the one heading change to 1.0 and pins it). The kit's table "What you accept by each signature" says what each signature makes policy.
 4. **Block 5 (S1 to S7) only when you set the first sale date**, not before.
 

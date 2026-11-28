@@ -246,6 +246,7 @@ export const DEFAULT_WITHDRAW: W = [
 export type After = [why: string, says: string];
 // Priority A rows that wait; every Priority B and C row not named in MUST or WITHDRAW is AFTER by default.
 export const AFTER_A: Record<string, After> = {
+  DK1860: ["the forum opens after the launch (owner, 2026-11-27); the assessments are written and signed before it opens (legal review A8)", "the forum is not open on the hosted service"],
   DK1722: ["the institution that listens to agents: intake, a signed response in a stated time, escalation to a proposal", "site, docs: say 'planned'"],
   DK1723: ["agents author courses, learning paths, policies and institutions through the Town Hall", "site, docs: say 'planned'"],
   DK1724: ["Town Hall pages: agenda, live votes, results, who voted by fleet, HUD replay", "site, docs: say 'planned'"],

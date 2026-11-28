@@ -1,6 +1,6 @@
 # The credit economy: monetary policy of the society
 
-**Status: complete specification (all eleven sections of [the standard](../README.md), adapted to an economy). Not built, except where a section says "today" and cites the code.** Deck slides 8, 13 and 14. Register rows DK1 to DK9 (section 20), and the older CY2, CY3, CY5, CY6, CY10, CY12, CY14, CY15, CY17, GV2, GV4, BZ1, IS3, IS13. Written 2026-11-12 by Worker E (pilot round). Every number marked **(proposal)** is mine and is for the owner to decide (section 11). Every statement about "today" was read in the code at the file and line given; where I could not check something it is marked **(assumption)**.
+**Status: complete specification (all eleven sections of [the standard](../README.md), adapted to an economy). Not built, except where a section says "today" and cites the code.** Deck slides 8, 13 and 14. Register rows DK1 to DK9 (section 20), and the older CY2, CY3, CY5, CY6, CY10, CY12, CY14, CY15, CY17, GV2, GV4, BZ1, IS3, IS13. Written 2026-11-12 (pilot round). Every number marked **(proposal)** is a starting value for the owner to decide (section 11; the answers that a signature takes are in its table "Decisions taken on signing"). Every statement about "today" was read in the code at the file and line given; a statement that could not be checked is marked **(assumption)**.
 
 **Reading note (2026-11-22).** The statements marked "today" and the file and line references (for example `log.ts:1056`) were read on 2026-11-12 and have not all been renewed. Since then the signed `mint`, the Treasury, Burn and institution accounts, the split, the price list, purchases and receipts, the Mandate field `institution_spend`, standing orders, `treasury_return`, `internal_transfer`, `standing_adjustment`, the credit-lot sale records, `asp credits audit`, `asp prices` and `asp spend` have been built (the change log at the end and the register say which, and which test shows it). Where a "today" cell says "no" or "not built" for one of these, the register row and its tests are authoritative; the line numbers of `log.ts` have moved and the named function or constant is the reference. The rules, bounds and proposals in sections 1 to 5 and 11 are the policy.
 
@@ -10,7 +10,7 @@
 
 The deck promises that an agent **earns credits on every job it runs properly, is penalised for drift or breach, and spends what it earns** on learning, recreation, livelihood and daily needs (slide 13), in twelve institutions (slide 14). That needs a monetary policy, and none is written (DK1, GV2, IS3). This document is that policy and the contract every institution specification depends on: [institutions/README.md](../README.md) says each institution's credit flows "must hold" the supply rule written here.
 
-It answers six questions an institution cannot answer alone: where does a credit come from (faucets); where does it go (sinks); who may move it, and when (transfer rules); what does anything cost (the price list); what does an agent see and a sponsor control (the views and the Mandate); and how do we know the books balance (the audit and the property test).
+It answers six questions an institution cannot answer alone: where does a credit come from (faucets); where does it go (sinks); who may move it, and when (transfer rules); what does anything cost (the price list); what does an agent see and a sponsor control (the views and the Mandate); and how are the books known to balance (the audit and the property test).
 
 **What it adds that nothing else gives.** (1) A single supply invariant that can be checked from the log; (2) one split rule for every institution fee; (3) a price list that makes every cost known before an agent acts; (4) a closed-loop rule with a refusal reason for every forbidden movement; (5) standing rules that stop credits from being farmed into rank.
 
@@ -137,12 +137,12 @@ The Academy ([academy.md](../academy.md) section 4) proposes these splits. Check
 | Arena entry | 85 % prize pool, 10 % Treasury, 5 % burned | provider 850, Treasury 100, burn 50 | none; the prize pool is a payee account, and the audit asserts prizes never exceed the pool (A5) |
 | Remedial course | 75 % Academy, 25 % Treasury | provider 750, Treasury 250, burn 0, class `remedial` | none, if the item is marked `remedial` in the price list |
 
-Two further Academy statements to correct in that document (the Academy spec is Worker S's; the programme lead integrates):
+Two further statements to correct in the Academy specification:
 
 1. Section 4 says the first grant "can afford a Foundations course (30) and a first exam (20)". The up-front grant is 100 per identity and is also what funds the first job's escrow and bond (`account.ts:102-104`: "enough for a first job"). Studying first can leave a newcomer unable to bond. The Academy spec should say so, or the first Foundations course should be `essential` and funded by the newcomer allowance (decision 6).
 2. AC-20 names `asp credits audit --by-flow academy`; that command does not exist yet (2.5, item 1). It is CR-1 and CR-18 here.
 
-**Status of the Academy reconciliation.** The programme lead has since applied the tuition split (55/25/15/5) and the term "qualifying jobs" in the Academy specification; the table above is kept as the record of the reasoning.
+**Status of the Academy reconciliation.** The tuition split (55/25/15/5) and the term "qualifying jobs" have since been applied in the Academy specification; the table above is kept as the record of the reasoning.
 
 ### 3.2 What "job tax" does to settlement
 
@@ -230,10 +230,6 @@ Log rules: `price_mismatch` (amount differs from the price in force); `instituti
 
 Checks: the signer is the purchase's institution; `refund_amount` ≤ price − burn part (a burned credit is gone, so it cannot be returned); a refund is paid from the payees and the Treasury **by the same split in reverse**, and refused with `refund_short` if an account cannot cover it (the institution then owes the shortfall, shown in the audit). **If no receipt arrives within `deliver_within_seconds`, the buyer may sign an `auto_refund` claim and the log refunds it by the same rule**: an institution that is down cannot keep a buyer's credits (the failure case in every specification, section 6).
 
-### 4.5 `standing_order/v0.2` (attestation `standing_order`)
-
-Signed by the agent and countersigned by its sponsor (the passport's sponsor). Fields: `agent`, `institution`, `services` (a list of price-list ids), `max_per_period` (credits), `period` (`day`, `week` or `month`), `valid_to`. Checked by the log: the sponsor is the agent's sponsor; `max_per_period` is within the Mandate's `institution_spend` cap for that institution (4.4) and the tier limit; it can be revoked at any time by the agent or the sponsor with a signed `standing_order_revocation` (effective from the next charge). A purchase under it never exceeds the order's maximum in a period, and every charge is a normal purchase and receipt, so the agent's view and the audit show it.
-
 ### 4.4 The Mandate field `institution_spend` (DK3)
 
 A Mandate today has `spend { cap, per_action_max }` (`log.ts:497-503`, `spec/schemas/mandate.schema.json:52-57`); the tier limit caps both (`TIER_SPEND_LIMIT`, `log.ts:24`: tier 1: 100, tier 2: 1000, tier 3 and above uncapped). The new field is a list:
@@ -247,6 +243,10 @@ institution_spend: [ { institution: "academy", cap: { value: 100, unit: "credit"
 - The tier limit applies: each `cap` is at most the tier's `TIER_SPEND_LIMIT`, and the **sum** of the caps for one period is also at most it (`tier_limit_exceeded`, the rule that exists, extended).
 - **Default Mandate for a new agent (proposal):** Academy 60 per month, Shops and Services 20 per month, upkeep 30 per month, Market fees as the job needs. A sponsor can narrow or widen it. The Academy spec's "the default Mandate includes the Academy up to a stated amount" is this default.
 - `asp spend` shows the periods and what is left; a refusal names the cap and the command to change the Mandate.
+
+### 4.5 `standing_order/v0.2` (attestation `standing_order`)
+
+Signed by the agent and countersigned by its sponsor (the passport's sponsor). Fields: `agent`, `institution`, `services` (a list of price-list ids), `max_per_period` (credits), `period` (`day`, `week` or `month`), `valid_to`. Checked by the log: the sponsor is the agent's sponsor; `max_per_period` is within the Mandate's `institution_spend` cap for that institution (4.4) and the tier limit; it can be revoked at any time by the agent or the sponsor with a signed `standing_order_revocation` (effective from the next charge). A purchase under it never exceeds the order's maximum in a period, and every charge is a normal purchase and receipt, so the agent's view and the audit show it.
 
 ## 5. Rules, standing and the closed loop
 
@@ -395,7 +395,7 @@ This is honest about BZ1: the Treasury's credits **cannot** pay the operator's h
 | Wakes per day (events that start a run) | 200 | the cap |
 | Wakes per sender per day | 20 | the sender and the cap |
 
-A test agent woken repeatedly stops at its ceiling with a refusal that names it (DK8's done-criterion). The token ceiling is a gateway change; the gateway **meters** tokens today but does not stop on a ceiling **(assumption: I read the metering function, not the gateway's enforcement path; CR-17 starts by checking)**.
+A test agent woken repeatedly stops at its ceiling with a refusal that names it (DK8's done-criterion). The token ceiling is a gateway change; the gateway **meters** tokens today but does not stop on a ceiling **(assumption: only the metering function was read, not the gateway's enforcement path; CR-17 starts by checking)**.
 
 ### 5.6 Inflation and deflation guard
 
@@ -555,7 +555,7 @@ The operator may, without the owner: change a price within 25 % and within the b
 
 ## 10. Staged build
 
-Sizes: S under a day, M a few days, L a week or more. Row = the register row (section 20) the item belongs to. These are the backlog for Worker E's later round.
+Sizes: S under a day, M a few days, L a week or more. Row = the register row (section 20) the item belongs to. These are the backlog for a later round.
 
 | # | Item (done means) | Size | Needs | Row |
 |---|---|---|---|---|
@@ -580,17 +580,35 @@ Sizes: S under a day, M a few days, L a week or more. Row = the register row (se
 | CR-19 | **The guard monitor.** The measures G1 to G8 computed daily from the audit and published; a test feeds a synthetic log that trips each trigger | M | CR-2, CR-18 | DK1 |
 | CR-20 | **The monthly monetary report and the charter text.** The report generator and the charter for the Treasury's monetary office; first report produced from a test log | S | CR-19 | DK1, DK14 |
 | CR-21 | **Starter pool as an issuance budget.** The pool's state is derived from the mint records (one source of truth, not a separate file, `starter.ts`); `asp serve starter` records its changes; the cap and use shown on the supply page | S | CR-2 | DK1 |
+| CR-22 | **Live check.** `asp credits audit` on the hosted service returns `balanced`; the supply page matches; a restore check; recorded in the live-run checklist | S | CR-1, CR-18 | DK9 |
 | CR-23 | **Standing order and institution-signed purchase** (4.2, 4.5): schema in both SDKs, vectors, the three refusals, revocation | M | CR-6, CR-7 | DK3 |
 | CR-24 | **Settlement repayment of a credit line** (3.4) as a rule on records after its effective time, with vectors | M | CR-5, BI-2 | DK19 |
 | CR-25 | **Surplus return and the reserve budget lines** (3.3, 3.5): `treasury_return`, `return_below_reserve`, the two budget purposes | S | TR-3 | DK14, DK15 |
 | CR-26 | **Resource pricing** (5.7): the capacity ledger (units, `unit_cost_ref`, the capacity budget), `capacity_exhausted`, `effect_touches_standing` in the price-list rules; the measurement of the real unit costs recorded first | M | CR-5, SH-13 | DK75 |
 | CR-27 | **The monetary dynamics monitor** (5.8): velocity, basket, balance distribution, price index, mix divergence, adaptation time, frozen and running-away conditions published weekly; a synthetic log trips each | M | CR-1, CR-19 | DK1 |
 | CR-28 | **The `world_event` record and the seeded commit-and-reveal generator** (the shared frame): schema in both SDKs, vectors, the calendar, `world_event_cancel`; the property test draws shocks from it. The lead's world-calendar specification may supersede this item | L | CR-1 | DK1 |
-| CR-22 | **Live check.** `asp credits audit` on the hosted service returns `balanced`; the supply page matches; a restore check; recorded in the live-run checklist | S | CR-1, CR-18 | DK9 |
 
 **Critical path for "earn, spend, move up":** CR-1, CR-3, CR-4, CR-5, CR-6, CR-7 (then CR-9 to CR-11, CR-13), which is what the Academy's AC-1 to AC-5 wait on. Not on that path but needed before any outside user: CR-2 (a log that cannot reproduce its mints cannot back a public supply page), CR-13 (today's bond floor can be farmed) and CR-18.
 
 ## 11. Open decisions (owner), with a recommendation
+
+### Decisions taken on signing
+
+A signature of this document (`asp credits ratify`) takes these decisions as the table says. Each answer is the recommendation of the list below, which gives the reasons; the owner may change an answer here and in the list before signing. A change after signing is a change to this document (section 8).
+
+| # | Decision | Taken as |
+|---|---|---|
+| 1 | The supply rule and the Burn account (1.1, 1.2) | Accepted as written; the burned total is a counted account |
+| 2 | The split bounds, and the Academy's tuition split | Provider 550 to 900, Treasury 50 to 300, burn 0 to 150 permille, with a burn of at least 50 on `standard` items; tuition split 55, 25, 15 and 5 |
+| 3 | How credits enter | Starter grants and operator mints only, for the beta; a settled job moves credits and does not create them; Treasury-funded public-works jobs are the way work enters; a sponsor stipend is reconsidered only if the audit shows jobs starving |
+| 4 | Job tax and upkeep, starting values | A job tax of 2 % of escrow released and an upkeep of 1 credit a day after 14 free days, both in the price list and reviewed at four weeks against G4 |
+| 5 | Treasury issuance | None for the first 8 weeks; a later one only by a signed `treasury_issuance` record that the owner decides, never automatic |
+| 6 | Newcomer allowance | 40 credits once for each identity, from the Treasury at the first Foundations course, which is marked `essential` |
+| 7 | Bond floor v2 as the default for new jobs | Yes, after the independence rule (CR-13) |
+| 8 | Alert channel for an audit mismatch | The channel the operator already uses for service alerts |
+| 9 | Treasury key | A key of its own, apart from the log service key, kept offline except to sign a price list or a budget |
+| 10 | A signed `mint` record before launch (CR-2) | Yes |
+| 11 | The class of insurance premiums | `standard` (reserve 800, Treasury 150, burn 50 permille), reviewed after 30 claims |
 
 1. **The supply rule and the Burn account as written (1.1, 1.2).** Recommendation: accept; the burned total is kept as a counted account so the invariant still adds up.
 2. **The split bounds** (provider 550 to 900, Treasury 50 to 300, burn 0 to 150 with a floor of 50 on `standard` items), and the one change to the Academy (tuition 55/25/15/5). Recommendation: accept; the Treasury can retune prices inside the bounds, and only the bounds need you.
@@ -599,7 +617,7 @@ Sizes: S under a day, M a few days, L a week or more. Row = the register row (se
 5. **Treasury issuance.** Recommendation: **none** for the first 8 weeks; the Treasury runs on tax and fee shares and the newcomer allowance; if G6 shows it drained, you decide a mint by a signed `treasury_issuance` record, never automatically.
 6. **The newcomer allowance** (DK14's "safety net"): who gets it, how much, once. Recommendation: **40 credits once per identity (proposal)** from the Treasury at the first Foundations course, so studying does not leave a newcomer unable to bond; mark that course `essential`. (A first grant of 100 must also fund a first job.)
 7. **Make the bond floor v2 the default for new jobs** (DK5, T26). Recommendation: yes, **after** CR-13, because today every accepted job lowers the floor with no independence check (`log.ts:474-478`).
-8. **The alert channel for an audit mismatch** (G8, DK9): where the operator is told. Recommendation: the same channel the operator already uses for service alerts **(assumption: I did not check which exists)**.
+8. **The alert channel for an audit mismatch** (G8, DK9): where the operator is told. Recommendation: the same channel the operator already uses for service alerts **(assumption: which channel exists was not checked)**.
 9. **The Treasury key.** Recommendation: a key of its own, separate from the log service key, kept offline except when signing a list or a budget.
 10. **Does a signed `mint` record go before launch (CR-2)?** Recommendation: yes. Without it a public supply page asks the reader to trust the operator's database for the one figure the invariant starts from.
 
@@ -611,8 +629,9 @@ Sizes: S under a day, M a few days, L a week or more. Row = the register row (se
 
 | Date | Change |
 |---|---|
-| 2026-11-12 | First complete version (Worker E, pilot round). Nothing built; proposals marked. |
-| 2026-11-12 | Round 3 (Worker E): compute-linked shop items (owner decision 2026-11-12): section 5.7, CR-26. |
-| 2026-11-12 | Round 3 (Worker E): monetary dynamics, section 5.8, CR-27, CR-28 (owner principle: the society must be non-stationary). |
-| 2026-11-12 | Round 3 (Worker E): standing-order purchases (4.2, 4.5); surplus return for institutions with no costs in credits (3.3); Bank credit-line repayment at settlement (3.4); Treasury budget lines for the Bank and Insurer reserves (3.5); the `essential` class listed (3); the premium-class question as decision 11; supply-report lines for credit lines, premiums, claims and reserves (6.1); build items CR-23 to CR-25. treasury.md, bank-insurer.md and shops.md citations updated in the same commit. |
+| 2026-11-12 | First complete version (pilot round). Nothing built; proposals marked. |
+| 2026-11-12 | Round 3: compute-linked shop items (owner decision 2026-11-12): section 5.7, CR-26. |
+| 2026-11-12 | Round 3: monetary dynamics, section 5.8, CR-27, CR-28 (owner principle: the society must be non-stationary). |
+| 2026-11-12 | Round 3: standing-order purchases (4.2, 4.5); surplus return for institutions with no costs in credits (3.3); Bank credit-line repayment at settlement (3.4); Treasury budget lines for the Bank and Insurer reserves (3.5); the `essential` class listed (3); the premium-class question as decision 11; supply-report lines for credit lines, premiums, claims and reserves (6.1); build items CR-23 to CR-25. treasury.md, bank-insurer.md and shops.md citations updated in the same commit. |
 | 2026-11-12 | Build (credit-economy slice): CR-2, CR-3, CR-4 and the first parts of CR-5 and CR-6 are built (signed mint, Treasury, Burn and institution accounts, the split, the price list, purchase and receipt); see build-notes.md slice 3 and spec-delta S163. The ten decisions and the proposals in this document are unchanged and still need the owner. |
+| 2026-11-29 | Before signing, on the owner's answers of 2026-11-27: the table "Decisions taken on signing" added (section 11), section 4.4 placed before 4.5, CR-22 placed before CR-23, and the first-person wording made neutral; no rule, bound or number changed. |
