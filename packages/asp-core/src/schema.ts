@@ -90,3 +90,8 @@ export function schemaFingerprint(schemaDir: string = join(SPEC_DIR, "schemas"))
   }
   return out;
 }
+
+/** One short id for a whole set of record schemas (8 hex characters over the sorted fingerprints), so that two builds can be shown side by side (DK1803). */
+export function schemaBuildId(fingerprints: Record<string, string>): string {
+  return createHash("sha256").update(Object.keys(fingerprints).sort().map((k) => `${k}=${fingerprints[k]}`).join("\n")).digest("hex").slice(0, 8);
+}

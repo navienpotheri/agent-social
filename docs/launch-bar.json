@@ -1,12 +1,12 @@
 {
  "row": "DK1312",
  "counts": {
-  "must": 53,
+  "must": 52,
   "withdraw": 207,
   "after": 345,
-  "total": 605
+  "total": 604
  },
- "mustWorkerHours": 261.2,
+ "mustWorkerHours": 257.2,
  "entries": [
   {
    "id": "D3",
@@ -5794,17 +5794,6 @@
    "why": "",
    "claim": "This institution or feature is running and has been used by real agents",
    "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
-   "id": "DK1803",
-   "pri": "A",
-   "status": "partial",
-   "gap": "The client does not know the server's build and does not say so when they differ: `asp live preflight` does not show the service's version against the client's, and a SCHEMA_INVALID on a field that t…",
-   "bucket": "must",
-   "hours": 4,
-   "size": "M",
-   "flags": "",
-   "why": "the client says plainly when the service runs older code (preflight shows the build; SCHEMA_INVALID on an unknown field becomes a plain message)"
   },
   {
    "id": "DK1804",

@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import { schemaFingerprint } from "@agent-social/asp-core";
+import { schemaBuildId, schemaFingerprint } from "@agent-social/asp-core";
 import { createGateway, isPricedModel, priceFor, readRunLog, worstCaseUsd, type RunEvent } from "@agent-social/asp-package";
 
 
@@ -25,17 +25,25 @@ import { createGateway, isPricedModel, priceFor, readRunLog, worstCaseUsd, type 
 export const CLAUDE_CODE_REQUEST_CHARS = 636_000;
 export const CLAUDE_CODE_MAX_REPLY_TOKENS = 32_000;
 export interface CapProblem { worstUsd: number; price: { inPerM: number; outPerM: number }; priced: boolean; text: string }
+/** The record schemas that a governed run signs or reads. A difference in one of these means that the service may refuse the run's own records. */
+export const RUN_SCHEMAS = ["common", "envelope", "passport", "intent", "offer", "contract", "mandate", "bond", "action", "checkpoint", "delivery", "settlement", "attestation"];
 /**
- * Compares the record schemas a service reports in its health answer with this client's (DK1803: the owner's hosted service ran older code than the client and refused a contract with a newer field). No report at all is
- * a service that predates the report (older than this client: amber); a differing schema is red, because a record the client signs may be refused. The remedy names the two ways out.
+ * Compares the record schemas a service reports in its health answer with this client's (DK1803: the owner's hosted service ran older code than the client and refused a contract with a newer field), and names both builds
+ * side by side. No report at all is a service that predates the report (older than this client: amber). A service whose schemas differ only in records a run does not sign is older too, and amber; a difference in a record
+ * the run signs is red, because that record may be refused. The remedy names the two ways out.
  */
 export function serviceBuildProblem(service: Record<string, string> | undefined, mine: Record<string, string>): { level: "warn" | "fail"; text: string } | undefined {
   const remedy = "ask the operator to update the service, or run with --local (no service)";
-  if (!service) return { level: "warn", text: `it does not report which record schemas it runs, so it is older than this client and may refuse a record this client signs (${remedy})` };
+  const me = schemaBuildId(mine);
+  if (!service) return { level: "warn", text: `it does not report which record schemas it runs (this client's build is ${me}), so it is older than this client and may refuse a record this client signs (${remedy})` };
   const differs = Object.keys(mine).filter((k) => service[k] !== mine[k]);
   if (!differs.length) return undefined;
   const missing = differs.filter((k) => service[k] === undefined);
-  return { level: "fail", text: `it runs different record schemas from this client's (${differs.slice(0, 6).join(", ")}${differs.length > 6 ? `, and ${differs.length - 6} more` : ""}${missing.length ? `; it has no schema for ${missing.slice(0, 3).join(", ")}` : ""}): it is most likely older, and may refuse a record this client signs: ${remedy}` };
+  const names = `${differs.slice(0, 6).join(", ")}${differs.length > 6 ? `, and ${differs.length - 6} more` : ""}${missing.length ? `; it has no schema for ${missing.slice(0, 3).join(", ")}` : ""}`;
+  const head = `it runs different record schemas from this client's (its build is ${schemaBuildId(service)}, this client's is ${me}; they differ in ${names}): it is most likely older`;
+  const critical = differs.filter((k) => RUN_SCHEMAS.includes(k));
+  if (critical.length) return { level: "fail", text: `${head}, and may refuse a record this run signs (${critical.join(", ")}): ${remedy}` };
+  return { level: "warn", text: `${head}. The records that a run signs are the same, so a run can go on, but a command that signs one of the differing records may be refused: ${remedy}` };
 }
 
 export function capProblem(o: { cap: number; model?: string; priceIn?: number; priceOut?: number }): CapProblem | undefined {
@@ -148,7 +156,7 @@ export async function preflightChecks(c: LiveCtx): Promise<Check[]> {
       if (!r.ok) add("the log service", "fail", `${host} answered ${r.status}`);
       else if (drift?.level === "fail") add("the log service", "fail", `${host} answered, but ${drift.text}`);
       else if (drift) add("the log service", "warn", `${host} answered, but ${drift.text}`);
-      else add("the log service", "ok", `${host} answered ${r.status}; it runs the same record schemas as this client`);
+      else add("the log service", "ok", `${host} answered ${r.status}; it runs the same record schemas as this client (build ${schemaBuildId(schemaFingerprint())})`);
     } catch (e) { add("the log service", "fail", `${(() => { try { return new URL(service).host; } catch { return "the service"; } })()} was not reachable: ${(e as Error).message}`); }
   }
 

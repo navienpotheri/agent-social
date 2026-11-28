@@ -74,7 +74,7 @@ test("no key text appears in the evidence: no private key, no age public key, no
   }
 });
 
-test("steps 5, 6, 8 and the end of step 4 (as relayed): DK95 and DK1503 are closed on their Done lines, DK1802 and DK1803 advance and stay partial, DK9, DK546, DK650 advance only, and DK52 is not advanced", () => {
+test("steps 5, 6, 8 and the end of step 4 (as relayed): DK95 and DK1503 are closed on their Done lines, DK1802 and DK1803 advanced and stayed partial that day (DK1802 closed that evening, DK1803 on 2026-11-29), DK9, DK546, DK650 advance only, and DK52 is not advanced", () => {
   const cell = (id: string, n: number) => rowOf(id).find((r) => r.split("|").length === 9)!.split("|")[n]!.trim();
   assert.equal(cell("DK95", 7), "closed");
   assert.match(cell("DK95", 4), /Closed 2026-11-22/);
@@ -85,8 +85,9 @@ test("steps 5, 6, 8 and the end of step 4 (as relayed): DK95 and DK1503 are clos
   assert.match(cell("DK1503", 4), /The Up mails are to be confirmed by the owner/);
   assert.equal(cell("DK1802", 7), "closed", "DK1802 closed later the same evening, when its Done line was met (see the test on the two live runs)");
   assert.match(cell("DK1802", 4), /Still to run, and so not closed/);
-  assert.equal(cell("DK1803", 7), "partial");
-  assert.match(cell("DK1803", 4), /Not yet shown/);
+  assert.equal(cell("DK1803", 7), "closed", "DK1803 closed on 2026-11-29 (UC-2303), when its Done line was met by tests");
+  assert.match(cell("DK1803", 4), /Not yet shown/, "the note of 2026-11-22 stays");
+  assert.match(cell("DK1803", 5), /CLOSED 2026-11-29[\s\S]*service-build\.test\.ts/);
   for (const id of ["DK9", "DK650"]) { assert.equal(cell(id, 7), "partial", `${id} stays partial`); assert.match(cell(id, 4), /Advanced 2026-11-22/); }
   assert.equal(cell("DK546", 7), "closed", "DK546 closed later the same evening");
   assert.match(cell("DK52", 4), /Seen 2026-11-22/);
@@ -140,7 +141,7 @@ test("the evening's evidence (step 7) closes nothing new: each row that it touch
     const rows = rowOf(c[1]!);
     assert.ok(rows.length >= 1, `${c[1]} is a row of the register`);
     const reg = rows.map((r) => r.split("|").slice(-2)[0]!.trim()).find((st) => /^(open|partial|closed|designed)/.test(st)) ?? "";
-    const later = ["DK1802", "DK546", "O18", "E9", "KO2", "ML4", "DK1602"].includes(c[1]!) && reg.startsWith("closed");   // closed later (the later tables)
+    const later = ["DK1802", "DK1803", "DK546", "O18", "E9", "KO2", "ML4", "DK1602"].includes(c[1]!) && reg.startsWith("closed");   // closed later (the later tables, and DK1803 on 2026-11-29)
     assert.ok(reg.startsWith(c[3]!) || later, `${c[1]}: the table says ${c[3]} and the register says ${reg.slice(0, 12)}`);
     if (c[3] === "closed") closed.push(c[1]!);
   }
