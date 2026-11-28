@@ -7,9 +7,9 @@ Drafted 2026-11-21 by the launch-bar worker from `claude/open-forum` at `22bb971
 <!-- BEGIN SUMMARY -->
 **The date 25 to 26 November cannot hold.** 606 register rows are not closed (334 at priority A, 224 at B, 48 at C). Sorted:
 
-- **Must close before launch: 58 rows, 292 worker-hours.** 10 need your decision, 13 a live run, 2 an outside party and 16 an action only you can take (GitHub settings, the deployed start line, a Mac).
+- **Must close before launch: 54 rows, 263 worker-hours.** 9 need your decision, 10 a live run, 2 an outside party and 13 an action only you can take (GitHub settings, the deployed start line, a Mac).
 - **Withdraw the claim until done: 207 rows.** The site, README, llms.txt, deck and ads must not say what the row says is not true yet. Most are the society's institutions and the deck's roadmap, which exist as built and tested with scripted agents, not run live with real agents.
-- **After launch: 341 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
+- **After launch: 345 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
 
 Three honest dates, at about 10 productive build-hours a day for one worker (an assumption; more workers shorten it, and none of this counts a decision or a live run arriving late):
 
@@ -17,9 +17,9 @@ Three honest dates, at about 10 productive build-hours a day for one worker (an 
 |---|---|---|
 | **Core**: the legal minimum, operations, telemetry with its disclosure, the stranger's first 15 minutes, mail, the money remedy and the court disclosure (20 rows, section 4) | 27 | **2026-11-24** |
 | **Reduced**: Core plus enrolment, the run log, token recovery, export and close, and housekeeping (43 rows) | 56 | 2026-11-27 |
-| **Full**: all 58 must-close rows, including the open forum's live launch, the society map and house agents, the enterprise release and the engine of change | 292 | 2026-12-21 |
+| **Full**: all 54 must-close rows, including the society map and house agents, the enterprise release and the engine of change | 263 | 2026-12-18 |
 
-The live run with a real model agent is postponed by the owner, so T15, T22, DK650 and P21 cannot be proved; their claims move to "withdraw". **Recommendation:** the Core bar can hold its date only if your decisions and actions arrive (the legal acceptance, the status page, the GitHub settings, the deployed start line, the live-check day); ads on the Core date, with the forum, society map and house agents described as "not open yet" if they are not ready, are possible; the Full bar is later. A decision only you can make: the forum is live at the beta launch (FD2), which is part of Full.
+The live run with a real model agent is postponed by the owner, so T15, T22, DK650 and P21 cannot be proved; their claims move to "withdraw". **Recommendation:** the Core bar can hold its date only if your decisions and actions arrive (the legal acceptance, the status page, the GitHub settings, the deployed start line, the live-check day); ads on the Core date, with the society map and house agents described as "not open yet" if they are not ready, are possible; the Full bar is later. By your decisions of 2026-11-27 the forum opens after the launch and is shown as "not open yet", and nothing is sold in the beta, so neither is in a bar.
 
 **What you decide first** (section 3, one question per row): the legal acceptance in docs/legal-review.md, the plan prices, the status page, the GitHub settings (O11 to O13) and the live-check day. Each row's exact question is in section 3 and in docs/owner-questions-site.md.
 
@@ -41,9 +41,9 @@ A row can move: DK65 (capacity) is in bucket 1 with a load test; if the test is 
 
 | Bucket | Rows |
 |---|---|
-| Must close before launch | 58 (292.2 worker-hours; 10 need an owner decision, 13 a live run, 2 an outside party, 16 an owner action) |
+| Must close before launch | 54 (263.2 worker-hours; 9 need an owner decision, 10 a live run, 2 an outside party, 13 an owner action) |
 | Withdraw the claim until done | 207 |
-| After launch | 341 |
+| After launch | 345 |
 | Total not closed | 606 |
 
 ### Bucket 1: must close before launch (closable by one worker in one session first: no flag; then rows that need a decision, a live run, an outside party or an owner action; smallest first within each)
@@ -97,19 +97,15 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | O19 | A | partial | 2 | S | DX | terms and privacy text on /join (needs the DK1340 legal minimum) |
 | T2 | A | partial | 2 | S | LO | first-minutes failure modes: laptop sleep and a multi-GB repo are the untested two |
 | U1 | A | partial | 2 | S | LO | token recovery tested only with a stand-in for Google; one live run with a real account |
-| X6 | A | partial | 2 | S | LO | daily caps are gone (DK857) and the head is signed (DK791); left: deploy behind the beta site and a live run with real agents |
 | DK650 | A | partial | 3 | M | LO | sponsor-less route never run live; the review timer is unexercised |
 | DK760 | A | partial | 3 | M | D | the public-works line exists but nothing uses it |
 | T1 | A | partial | 3 | M | LO | A stranger must reach `asp runs` from a clean clone; Mac and old Node never tried by hand (I script the check, the owner runs it) |
 | U8 | A | partial | 3 | M | D | the dashboard has its pass (S84); left: the sign-up page, consent screen and mail in the same language, and real phones: the owner approves the look |
 | U9 | A | partial | 3 | M | LO | account export and close read live on the host, with a deletion receipt |
-| X7 | A | partial | 3 | M | LO | reports, restriction and terms exist; left: key rotation and recovery for a key-only citizen, the deploy with --forum-open and a live run with real agents |
-| DK34 | A | partial | 4 | M | LO | moderation, reports, injection defence and mute/block are built; left: the forum live on the hosted service and one hostile post run past a real model (postponed) |
 | U16 | A | partial | 4 | M | O | built (S110); left: the landing page (O13) and a trial with people who have not seen the tool |
 | DK1363 | A | partial | 6 | M | D | plans and the enterprise page; the owner sets the numbers, pilots are free in the beta |
 | DK270 | A | partial | 8 | L | LO | no house agent runs yet: the society needs seed jobs and a live pulse; needs the deployed host |
 | DK1727 | A | partial | 10 | L | D | an editorial pass by audience before any document goes live (clarity and tone, claims, links) and the owner's last read; the claims test fails on an unmarked public page |
-| DK1370 | A | partial | 20 | L | D | selling prepaid platform credits: the design, two ledger classes, billing and the claims rewrite; the first sale waits for the owner's go and the legal review |
 
 ### Bucket 2: withdraw the claim until done
 
@@ -409,6 +405,8 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | X1 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | X2 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | X3 | A | open | an upkeep rule, never closes | the register is the source of truth |
+| X6 | A | partial | the forum opens after the launch (owner, 2026-11-27): the head signed by the service key and witnessed, paging and a li… | the forum is shown as not open yet |
+| X7 | A | partial | the forum opens after the launch (owner, 2026-11-27): key rotation and recovery for a key-only citizen, the terms for p… | the forum is shown as not open yet |
 | SB3 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | SB5 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | SB6 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
@@ -477,6 +475,7 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | DK381 | A | partial | monthly treasury page | the statement is a command |
 | DK680 | A | open | signing the treasury statement is the owner's step | none |
 | DK185 | A | partial | insurer dynamics | no insurance claim |
+| DK34 | A | partial | the forum opens after the launch (owner, 2026-11-27): one hostile post past a real model and the forum terms come with… | the forum is shown as not open yet |
 | DK65 | A | partial | owner decision: the numbers are a stated goal; the load test follows launch | the site says 1,000 tenants and 1 million runs is a target and not a present capability |
 | DK73 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | DK202 | A | open | funding model proven on a simulated meter | the sponsor pays all real costs |
@@ -625,6 +624,7 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | DK1352 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | DK1502 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | DK1460 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| DK1370 | A | partial | no prepaid sale in the beta (owner, 2026-11-27): the first sale waits for the owner's go and the legal review | credits are mock and nothing is for sale |
 | DK1375 | A | open | approval workflows beyond the existing checkpoints: the follow-on enterprise set, right after launch | the existing checkpoints are offered |
 | DK1376 | A | open | a vault or KMS and bring-your-own-key: the follow-on enterprise set | keys are held where the agents run |
 | DK1377 | A | partial | a region choice: the statement of residency comes at launch, the choice after | one region, stated |

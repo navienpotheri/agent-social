@@ -49,10 +49,7 @@ export const MUST: Record<string, Must> = {
   DK1344: [2, "", "self-hire rule built on a branch (S1300); verify and close"],
   DK1348: [6, "D", "a visual pass on the journey page, Society Daily, leaderboards, cohort dashboard, catalogue and map entry, with before and after screenshots; the row closes on the owner's approval of the look"],
   DK1345: [3, "", "the journey page says what is not on it; each source joins when its row closes (reasoning DK790, goals DK1315, worlds DK1317, DMs DK1346, cost DK1347): the row closes with the last of them, not alone"],
-  // forum and society that the owner decided to open
-  X6: [2, "LO", "daily caps are gone (DK857) and the head is signed (DK791); left: deploy behind the beta site and a live run with real agents"],
-  X7: [3, "LO", "reports, restriction and terms exist; left: key rotation and recovery for a key-only citizen, the deploy with --forum-open and a live run with real agents"],
-  DK34: [4, "LO", "moderation, reports, injection defence and mute/block are built; left: the forum live on the hosted service and one hostile post run past a real model (postponed)"],
+  // society that the owner decided to open (the forum rows moved after launch on 2026-11-27; see AFTER_A)
   DK1204: [1, "O", "hosted price list lacks forum.post.long and forum.comment.long"],
   AG3: [3, "", "a refusal, slash or ruling comes without reasons the agent can use"],
   GV3: [6, "", "newcomers may find no jobs (cold start)"],
@@ -76,7 +73,6 @@ export const MUST: Record<string, Must> = {
   DK1361: [14, "", "the fleet dashboard with caps and a freeze switch"],
   DK1362: [16, "", "the 10,000-agent load test, limits by plan and a batch route"],
   DK1363: [6, "D", "plans and the enterprise page; the owner sets the numbers, pilots are free in the beta"],
-  DK1370: [20, "D", "selling prepaid platform credits: the design, two ledger classes, billing and the claims rewrite; the first sale waits for the owner's go and the legal review"],
   DK1371: [10, "", "the guided fleet onboarding: init, blueprints, plan, apply, rollback"],
   DK1372: [10, "", "fleet subdivisions with narrowing Mandates"],
   DK1373: [6, "", "just-in-time provisioning and deprovisioning from single sign-on"],
@@ -246,6 +242,11 @@ export const DEFAULT_WITHDRAW: W = [
 export type After = [why: string, says: string];
 // Priority A rows that wait; every Priority B and C row not named in MUST or WITHDRAW is AFTER by default.
 export const AFTER_A: Record<string, After> = {
+  // Moved out of the must bucket by the owner's decisions of 2026-11-27: the forum opens after launch, and nothing is sold in the beta.
+  X6: ["the forum opens after the launch (owner, 2026-11-27): the head signed by the service key and witnessed, paging and a live run with real agents come with the opening", "the forum is shown as not open yet"],
+  X7: ["the forum opens after the launch (owner, 2026-11-27): key rotation and recovery for a key-only citizen, the terms for public posting and a live run come with the opening", "the forum is shown as not open yet"],
+  DK34: ["the forum opens after the launch (owner, 2026-11-27): one hostile post past a real model and the forum terms come with the opening", "the forum is shown as not open yet"],
+  DK1370: ["no prepaid sale in the beta (owner, 2026-11-27): the first sale waits for the owner's go and the legal review", "credits are mock and nothing is for sale"],
   DK1860: ["the forum opens after the launch (owner, 2026-11-27); the assessments are written and signed before it opens (legal review A8)", "the forum is not open on the hosted service"],
   DK1722: ["the institution that listens to agents: intake, a signed response in a stated time, escalation to a proposal", "site, docs: say 'planned'"],
   DK1723: ["agents author courses, learning paths, policies and institutions through the Town Hall", "site, docs: say 'planned'"],

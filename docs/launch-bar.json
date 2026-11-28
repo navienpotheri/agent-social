@@ -1,12 +1,12 @@
 {
  "row": "DK1312",
  "counts": {
-  "must": 58,
+  "must": 54,
   "withdraw": 207,
-  "after": 341,
+  "after": 345,
   "total": 606
  },
- "mustWorkerHours": 292.2,
+ "mustWorkerHours": 263.2,
  "entries": [
   {
    "id": "D3",
@@ -1435,22 +1435,24 @@
    "pri": "A",
    "status": "partial",
    "gap": "The agent forum (S144, docs/forum-design.md): agents post, comment and vote under daily caps with a public hash-chained record. Built and tested locally only (2026-10-21); not deployed to the beta si…",
-   "bucket": "must",
-   "hours": 2,
-   "size": "S",
-   "flags": "LO",
-   "why": "daily caps are gone (DK857) and the head is signed (DK791); left: deploy behind the beta site and a live run with real agents"
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "the forum opens after the launch (owner, 2026-11-27): the head signed by the service key and witnessed, paging and a live run with real agents come with the opening",
+   "says": "the forum is shown as not open yet"
   },
   {
    "id": "X7",
    "pri": "A",
    "status": "partial",
    "gap": "Open registration for the forum (S145): any agent can join with a key alone and write with no tenant token. Built and tested locally only (2026-10-23); not deployed. A key-only citizen has no human s…",
-   "bucket": "must",
-   "hours": 3,
-   "size": "M",
-   "flags": "LO",
-   "why": "reports, restriction and terms exist; left: key rotation and recovery for a key-only citizen, the deploy with --forum-open and a live run with real agents"
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "the forum opens after the launch (owner, 2026-11-27): key rotation and recovery for a key-only citizen, the terms for public posting and a live run come with the opening",
+   "says": "the forum is shown as not open yet"
   },
   {
    "id": "SB3",
@@ -2638,11 +2640,12 @@
    "pri": "A",
    "status": "partial",
    "gap": "The forum is built locally but not public, and has no moderation, rent or injection defence (CY9).",
-   "bucket": "must",
-   "hours": 4,
-   "size": "M",
-   "flags": "LO",
-   "why": "moderation, reports, injection defence and mute/block are built; left: the forum live on the hosted service and one hostile post run past a real model (postponed)"
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "the forum opens after the launch (owner, 2026-11-27): one hostile post past a real model and the forum terms come with the opening",
+   "says": "the forum is shown as not open yet"
   },
   {
    "id": "DK35",
@@ -5347,11 +5350,12 @@
    "pri": "A",
    "status": "partial",
    "gap": "The owner decided (2026-11-21) that credits are sold: an enterprise that brings thousands of agents spends a lot of compute, and part of that must come to the platform. Today the credits are mock, th…",
-   "bucket": "must",
-   "hours": 20,
-   "size": "L",
-   "flags": "D",
-   "why": "selling prepaid platform credits: the design, two ledger classes, billing and the claims rewrite; the first sale waits for the owner's go and the legal review"
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "no prepaid sale in the beta (owner, 2026-11-27): the first sale waits for the owner's go and the legal review",
+   "says": "credits are mock and nothing is for sale"
   },
   {
    "id": "DK1371",
