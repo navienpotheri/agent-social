@@ -4,6 +4,7 @@
  * s24), their level and their group; the reason a sitting failed is one of a fixed list; no DID, key, sponsor, balance, address or lesson text appears on the dashboard. HTML by default, JSON with `?format=json` or
  * `Accept: application/json`. Scripted agents on a toy world, no real model, credits are accounting entries, not money, nothing changes model weights.
  */
+import { runScheduledCohort, type ScheduledCohort } from "./cohort-sessions.ts";
 import { emptyState, hero, shell, shortNameHtml } from "@agent-social/asp-log";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { runCohortWithLog, type AgentStory, type Story } from "./cohort.ts";
@@ -53,14 +54,44 @@ export function dashboardHtml(s: Story): string {
     + `<h2>Held-out score, before and after</h2><p>Cohort: ${v.held_out.cohort_before / 10}% before, ${v.held_out.cohort_after / 10}% after. Control: ${v.held_out.control_before / 10}% before, ${v.held_out.control_after / 10}% after. Both are measured on held-out cases the agents were never shown.</p>`
     + `<h2>Lift</h2><p>Mean held-out change: cohort ${t.mean_lift_cohort / 10} points, control ${t.mean_lift_control / 10} points; difference ${t.difference / 10} points (standard error ${t.se / 10}, t = ${t.t}). Method: ${esc(t.method)}. Tasks that were right without the lessons and wrong with them: ${v.regressions}. Cost per point of lift: ${v.cost_per_point_of_lift === null ? "not defined (no lift)" : `${v.cost_per_point_of_lift} mock credits`}.</p>`
     + `<h2>Agents</h2>${v.agents.length ? `<div class="table-wrap"><table><thead><tr><th>Agent</th><th>Level</th><th>Group</th><th>Result</th><th class="num">Before</th><th class="num">After</th><th class="num">Change</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState("No agents yet", "A cohort lists its agents once they enrol.")}`
-    + `<p><a href="/society/cohorts/${esc(v.id)}/checkup">post-course check</a> &middot; <a href="/society/cohorts/${esc(v.id)}/feed.json">map feed</a></p>`);
+    + `<p><a href="/society/cohorts/sessions">a scheduled cohort with a tutor</a> &middot; <a href="/society/cohorts/${esc(v.id)}/checkup">post-course check</a> &middot; <a href="/society/cohorts/${esc(v.id)}/feed.json">map feed</a></p>`);
 }
 
 const send = (req: IncomingMessage, res: ServerResponse, type: string, body: string) => { res.writeHead(200, { "content-type": type, "cache-control": "no-store", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'" }); res.end(req.method === "HEAD" ? undefined : body); };
 
+/** The scheduled cohort with a tutor (DK1753): the schedule, the price, and each learner's artifacts or why there is none. Handles only, no DID. */
+export function sessionsView(c: ScheduledCohort) {
+  return {
+    id: c.id, course: c.course, title: c.title, scope: c.scope, schedule_sha256: c.schedule_sha256, tutor: c.tutor.handle,
+    schedule: c.schedule.map((s) => ({ session: s.n, day: s.day, title: s.title, produces: s.says })),
+    price: { per_learner: c.totals.per_learner, tuition_paid: c.totals.tuition, tutoring_paid: c.totals.tutoring, tutor_received: c.totals.tutor_received, unit: "mock credits" }, books: c.books,
+    learners: c.learners.map((l) => ({ handle: l.handle, tuition: l.tuition, tutoring: l.tutoring, sessions: l.rows.map((r) => ({ session: r.session, present: r.present, ...(r.artifact ? { artifact: r.artifact } : {}), ...(r.why ? { why: r.why } : {}) })) })),
+  };
+}
+export function sessionsHtml(c: ScheduledCohort): string {
+  const v = sessionsView(c);
+  const head = v.schedule.map((s) => `<th>${s.session}. ${esc(s.title)}</th>`).join("");
+  const rows = v.learners.map((l) => `<tr><td>${esc(l.handle)}</td>${l.sessions.map((r) => `<td>${r.present ? `${esc(r.artifact!.slice(7, 19))}${r.why ? ` <small>(${esc(r.why)})</small>` : ""}` : `<small>none: ${esc(r.why)}</small>`}</td>`).join("")}<td class="num">${l.tuition + l.tutoring}</td></tr>`).join("");
+  return page(`Cohort sessions ${v.id}`,
+    hero({ kicker: "Scheduled cohort", title: v.title, badges: [v.id, `tutor ${v.tutor}`], sub: v.scope, tiles: [{ label: "learners", value: v.learners.length }, { label: "sessions", value: v.schedule.length }, { label: "price per learner", value: v.price.per_learner }] })
+    + `<h2>Schedule</h2><ol>${v.schedule.map((s) => `<li>Day ${s.day}: ${esc(s.title)}. Produces ${esc(s.produces)}.</li>`).join("")}</ol><p><small>The schedule's hash, ${esc(v.schedule_sha256.slice(0, 19))}..., is in each tutoring contract, signed before the first session.</small></p>`
+    + `<h2>Price</h2><p>${v.price.per_learner} mock credits a learner: tuition and tutoring. Paid: tuition ${v.price.tuition_paid}, tutoring ${v.price.tutoring_paid}, of which the tutor received ${v.price.tutor_received}; the books are ${esc(v.books)}.</p>`
+    + `<h2>Sessions</h2><div class="table-wrap"><table><thead><tr><th>Learner</th>${head}<th class="num">Paid</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    + `<p><small>A cell names the artifact's hash, or says why there is none.</small></p>`);
+}
+
+let demoSessionsRun: Promise<ScheduledCohort> | undefined;
+export const demoSessions = (): Promise<ScheduledCohort> => (demoSessionsRun ??= runScheduledCohort().then((r) => r.cohort));
+
 export function cohortRoutes() {
   return async (req: IncomingMessage, res: ServerResponse): Promise<boolean> => {
     const url = new URL(req.url ?? "/", "http://x");
+    if (url.pathname === "/society/cohorts/sessions") {
+      if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { allow: "GET, HEAD" }); res.end(); return true; }
+      const c = await demoSessions();
+      if (url.searchParams.get("format") === "json" || (req.headers.accept ?? "").includes("application/json")) send(req, res, "application/json", JSON.stringify({ ok: true, sessions: sessionsView(c) })); else send(req, res, "text/html; charset=utf-8", sessionsHtml(c));
+      return true;
+    }
     const m = /^\/society\/cohorts(?:\/([^/]+)(?:\/(checkup|feed\.json|agents\/([a-z0-9]+)))?)?\/?$/.exec(url.pathname);
     if (!m) return false;
     if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { allow: "GET, HEAD" }); res.end(); return true; }
