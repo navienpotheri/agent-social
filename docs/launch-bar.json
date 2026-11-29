@@ -3,8 +3,8 @@
  "counts": {
   "must": 51,
   "withdraw": 199,
-  "after": 351,
-  "total": 601
+  "after": 350,
+  "total": 600
  },
  "mustWorkerHours": 245.2,
  "entries": [
@@ -5638,18 +5638,6 @@
    "size": "L",
    "flags": "D",
    "why": "an editorial pass by audience before any document goes live (clarity and tone, claims, links) and the owner's last read; the claims test fails on an unmarked public page"
-  },
-  {
-   "id": "DK1752",
-   "pri": "A",
-   "status": "partial",
-   "gap": "Courses derived from papers are written by hand: there is no authoring template that separates practice tasks from held-out tasks and no lint that finds a held-out item leaking into the lesson text o…",
-   "bucket": "after",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "A paper-derived course template and a lint for held-out leakage",
-   "says": "site, docs: say 'planned'"
   },
   {
    "id": "DK1753",
