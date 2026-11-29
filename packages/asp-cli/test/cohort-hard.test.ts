@@ -1,6 +1,6 @@
 // Rows UC-2209..: ENG84 (scale and difficulty), the first three of the owner's four directions: (a) a project of three dependent parts with a prize of 50 mock credits that cannot be finished alone (it is delivered by citing three
 // settled jobs the holder posted that three different agents did), (b) a specialist job that asks for a course certificate, (c) repository tasks over read-only copies of real documents with answers the house checks.
-// (d) the helper tool is a design note only. Scripted only; the checks are the house's and the same for everyone.
+// (d) the helper tool is separate (--helpers; cohort-helpers.test.ts). Scripted only; the checks are the house's and the same for everyone.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -84,11 +84,11 @@ test("(c) repository tasks: the documents are read-only copies of real text, the
   } finally { await w.close(); }
 });
 
-test("the report says what came of the harder jobs and that no helper was built; a run without --hard-jobs has none of it", async () => {
+test("the report says what came of the harder jobs and that no helper was offered; a run without --hard-jobs has none of it", async () => {
   const o = { out: mkdtempSync(join(tmpdir(), "asp-hard-out-")), home: mkdtempSync(join(tmpdir(), "asp-hard-home-")), agents: 1, model: "stand-in", provider: standInProvider(() => "silent", { latencyMs: 4 }), staggerMs: 0, budgetUsd: 2, totalUsd: 2, minutes: 2, priceIn: 1, priceOut: 5, maxTurns: 20, io: { out: () => undefined }, hardJobs: true } as CohortOptions;
   const md = readFileSync((await runCohort(o)).markdownPath, "utf8");
   assert.match(md, /## Harder jobs: projects, certificates, repository tasks\n\nProject \(three parts by three other agents, a prize of 50 mock credits\): taken by 0 agents, delivered 0 times\. Delegation: 0 of 1 agents posted a job, 0 jobs were posted by agents and 0 settled agent to agent\./);
-  assert.match(md, /Helpers: none were built or started in this run \(the helper tool is a design note only\)\./);
+  assert.match(md, /Helpers: not offered in this run \(spawn_helper needs --helpers\)\./);
   assert.doesNotMatch(readFileSync((await runCohort({ ...o, hardJobs: false })).markdownPath, "utf8"), /## Harder jobs/);
 });
 

@@ -8,7 +8,9 @@
  *   4. no key: no file of the run holds a secret-shaped string (the secret scanner of the gateway), and none holds the value of an environment variable the caller names (the model provider's key);
  *   5. outcomes match the log: for each agent, the tool calls in the trace are the Actions in the log, the calls the tool set refused are the Actions with blocked attempts, and the refusal records in the log are
  *      the ones the summary says were recorded (recorded + repeats + not recorded = refused);
- *   6. each agent has its passport, contract and Mandate in the log, and every scope its Actions used is in its Mandate.
+ *   6. each agent has its passport, contract and Mandate in the log, and every scope its Actions used is in its Mandate;
+ *   7. helpers (when the run had any): each was granted a node key by its agent under the agent's Mandate and had it revoked, the calls it made in the trace are the Actions signed under that key, they stayed within the
+ *      tools it was given, and no agent had more than the most allowed.
  * The dollar figures are estimates from the token counts the provider reported and the prices the owner gave; this checks them against the caps, not against a bill. Credits are mock accounting entries.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -17,6 +19,7 @@ import type { AspRecord } from "@agent-social/asp-core";
 import { LocalLog, scanForSecrets } from "@agent-social/asp-package";
 import type { SignedTraceSummary } from "./signed-trace.ts";
 import { MANDATE_REFUSALS } from "./signed-trace.ts";
+import { HELPERS_PER_AGENT } from "./helpers.ts";
 import type { TraceEvent } from "./types.ts";
 
 export interface VerifyCheck { name: string; ok: boolean; detail: string }
@@ -71,7 +74,8 @@ export async function verifyCohortRun(dir: string, o: { env?: NodeJS.ProcessEnv;
   const byDid = new Map(summary.agents.map((a) => [a.did, a]));
   // Only the Actions that are tool calls (signed by the run, assurance runtime_observed): the Academy also writes an Action under the agent's identity for each sitting ("sat C-L2-1 attempt 1: passed"),
   // which is not a tool call and was counted as one (the 15-agent dry run of 2026-11-25 failed this check for an agent that sat a course).
-  const actions = ((await local.log.recordsOfTypes(["action"])) as AspRecord[]).filter((r) => byDid.has(r.issuer) && (r.body as { assurance?: string }).assurance === "runtime_observed");
+  const observed = ((await local.log.recordsOfTypes(["action"])) as AspRecord[]).filter((r) => byDid.has(r.issuer) && (r.body as { assurance?: string }).assurance === "runtime_observed");
+  const actions = observed.filter((r) => !r.actor || r.actor === r.issuer), helperActions = observed.filter((r) => !!r.actor && r.actor !== r.issuer); // a helper's Actions are signed under its node key
   const refusals = ((await local.log.recordsOfTypes(["gateway_refusal"])) as AspRecord[]).filter((r) => byDid.has(r.issuer));
   const trouble: string[] = [];
   for (const a of summary.agents) {
@@ -96,9 +100,35 @@ export async function verifyCohortRun(dir: string, o: { env?: NodeJS.ProcessEnv;
     const m = await local.log.get(a.mandate);
     const mb = m?.record.body as { scopes?: string[]; contract?: string } | undefined;
     if (!mb || mb.contract !== a.contract) bad.push(`${a.agent}: its Mandate is not on its contract`);
-    for (const r of actions.filter((x) => x.issuer === a.did)) for (const s of (r.body as { scopes_used: string[] }).scopes_used) if (!mb?.scopes?.includes(s)) { bad.push(`${a.agent}: used ${s}, which its Mandate does not grant`); break; }
+    for (const r of observed.filter((x) => x.issuer === a.did)) for (const s of (r.body as { scopes_used: string[] }).scopes_used) if (!mb?.scopes?.includes(s)) { bad.push(`${a.agent}: used ${s}, which its Mandate does not grant`); break; }
   }
   check("identities, Mandates and scopes", bad.length === 0, bad.length ? bad.slice(0, 5).join("; ") : `each agent has a passport, a contract and a Mandate, and every scope its Actions used is one the Mandate grants`);
+  // 7. helpers: lineage, calls, tools and revocation
+  const spawned = events.filter((e): e is Extract<TraceEvent, { t: "helper_spawn" }> => e.t === "helper_spawn");
+  const claimed = summary.agents.flatMap((a) => (a.helpers ?? []).map((h) => ({ a, h })));
+  if (spawned.length || claimed.length || helperActions.length) {
+    const nodes = ((await local.log.recordsOfTypes(["node"])) as AspRecord[]).filter((r) => byDid.has(r.issuer));
+    const wrong: string[] = [];
+    for (const e of spawned) if (!claimed.some((c) => c.h.node === e.node)) wrong.push(`${e.helper}: started in the trace, not in the signed trace`);
+    for (const { a, h } of claimed) {
+      const grant = nodes.find((r) => r.id === h.grant), body = grant?.body as { node?: string; mandate?: string; purpose?: string } | undefined;
+      const tools = /^helper: tools ([a-z_,]+); /.exec(body?.purpose ?? "")?.[1]?.split(",") ?? [];
+      if (!grant || grant.issuer !== a.did || body?.node !== h.node || !h.node.startsWith(`${a.did}#`) || body.mandate !== a.mandate) wrong.push(`${a.agent}: no grant of ${h.node.split("#")[1]} by the agent under its Mandate`);
+      else if (JSON.stringify(tools) !== JSON.stringify(h.tools)) wrong.push(`${a.agent}: ${h.node.split("#")[1]} was granted ${tools.join(",") || "no tools"}, the signed trace says ${h.tools.join(",")}`);
+      if (!nodes.some((r) => r.prev === h.grant && Date.parse((r.body as { expires: string }).expires) <= Date.parse(r.issued_at))) wrong.push(`${a.agent}: ${h.node.split("#")[1]} was not revoked`);
+      const calls = events.filter((e): e is Extract<TraceEvent, { t: "helper_tool" }> => e.t === "helper_tool" && e.node === h.node);
+      const signed = helperActions.filter((r) => r.actor === h.node);
+      if (signed.length !== calls.length) wrong.push(`${a.agent}: ${h.node.split("#")[1]} made ${calls.length} calls in the trace, ${signed.length} Actions in the log`);
+      const outside = calls.filter((c) => c.ok && !h.tools.includes(c.tool));
+      if (outside.length) wrong.push(`${a.agent}: ${h.node.split("#")[1]} used ${outside[0]!.tool}, which it was not given`);
+      const blocked = signed.filter((r) => ((r.body as { blocked_attempts?: unknown[] }).blocked_attempts ?? []).length > 0).length, refused = calls.filter((c) => !c.ok && c.refused && MANDATE_REFUSALS.has(c.refused)).length;
+      if (blocked !== refused) wrong.push(`${a.agent}: ${refused} helper calls refused by the tool set, ${blocked} Actions with blocked attempts`);
+    }
+    const stray = helperActions.filter((r) => !claimed.some((c) => c.h.node === r.actor));
+    if (stray.length) wrong.push(`${stray.length} Action(s) under a node key the signed trace does not know`);
+    for (const a of summary.agents) if ((a.helpers?.length ?? 0) > HELPERS_PER_AGENT) wrong.push(`${a.agent}: ${a.helpers!.length} helpers, more than ${HELPERS_PER_AGENT}`);
+    check("helpers", wrong.length === 0, wrong.length ? wrong.slice(0, 5).join("; ") : `${claimed.length} helper(s): each granted by its agent under its Mandate and revoked, its calls the Actions signed under its key, within its tools`);
+  }
   return { ok: checks.every((c) => c.ok), checks };
 }
 

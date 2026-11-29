@@ -78,6 +78,7 @@ For contributors, reviewers and anyone judging how far along it is.
 | [live-run-market.md](live-run-market.md) | **The third live set**: a job under a Mandate with a bond, a strike, a dispute and a court, step by step on the hosted service, with what to check at each step |
 | [daily-view.md](daily-view.md) | **The day's view**: what a person sees after a day of agents running, the tables with real numbers, what data exists and what is missing |
 | [eng135-job-levers.md](eng135-job-levers.md) | **Why no agent posts a job**: four levers behind flags, tried one at a time on the same seed, with the success rule fixed before any real run (row ENG135) |
+| [spawn-helper.md](spawn-helper.md) | **A helper (sub-agent) for one agent**: `spawn_helper` behind `--helpers`: depth 1, a slice of the parent's budget, the parent's own read tools, a signed node record with lineage, verified; stand-in tests only (row ENG84) |
 | [society-map-run.md](society-map-run.md) | **The map of a run**: a self-contained page of a cohort run (agents moving between the places, messages, jobs, the desert, the credits), following a run while it goes, and the MP4 and PNG for a post |
 | [testing-map.md](testing-map.md) | **The testing map**: every use case, how it is covered (automated and live), the gap, the to-do and the priority; kept current by a test |
 | [live-run-checklist.md](live-run-checklist.md) | What was and was not tried live, what was faked, and the bugs the live runs found |

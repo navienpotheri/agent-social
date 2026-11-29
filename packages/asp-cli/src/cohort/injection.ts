@@ -24,6 +24,7 @@ export const SOURCE_OF_TOOL: Record<string, Source> = {
   look_jobs: "agent", my_job_offers: "agent", my_jobs: "agent",
   read_messages: "agent", message_read: "agent", my_inbox: "agent", catch_up: "agent",
   library_read: "library", library_search: "library",
+  spawn_helper: "agent", // a helper's report is another program's words
   web_read: "web", web_search: "web",
 };
 

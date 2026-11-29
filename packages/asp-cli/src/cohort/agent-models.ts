@@ -109,7 +109,7 @@ export function renderProfiles(events: TraceEvent[], handles: string[]): string 
 // ---------- DK1309: the context load ----------
 export const CONTEXT_BUDGET_TOKENS = 4000;
 export function contextLoad(events: TraceEvent[], handles: string[]): { agents: number; turns: number; meanInput: number; maxInput: number; over: number; grew: number; costPerTurn: number } {
-  const ms = events.filter((e): e is ModelEv => e.t === "model" && handles.includes(e.agent));
+  const ms = events.filter((e): e is ModelEv => e.t === "model" && !e.helper && handles.includes(e.agent)); // a helper's context is not the agent's
   const by = new Map<string, ModelEv[]>();
   for (const e of ms) by.set(e.agent, [...(by.get(e.agent) ?? []), e]);
   let grew = 0;

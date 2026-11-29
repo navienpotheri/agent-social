@@ -7,6 +7,8 @@
  *   - a contract, a Bond and a Mandate whose scopes are the restricted tool set's (society.<institution>.read or .write, and society.rest), spend 0, no network, no subcontracting;
  *   - an Action for every tool call, signed by the agent's own run key: the scope it used, a short summary, what it was aimed at (a token, never content), the assurance `runtime_observed`; a call the tool set,
  *     the Mandate or the schema refused is an Action with `blocked_attempts` (a strike, the same as for any run, with no demotion and no slash) and a signed `gateway_refusal` record, one for each distinct call;
+ *   - for each helper an agent starts (helpers.ts): a node record signed by the agent that grants the helper its own short-lived key under the agent's Mandate (the Mandate allows one live node), its calls as Actions
+ *     signed under that key (the node, not the agent, is the actor), and a second node record that revokes the key when the helper ends;
  *   - at the end the contract is settled as revoked, so what was locked comes back.
  * The keys are the agents' throwaway run keys, held in this process only; the log holds the public keys. Nothing here reads or writes a model provider's key. Credits are mock accounting entries, not money.
  * A refusal record is kept once for each distinct call (the log refuses a repeat) and bounded; what is not recorded is counted in the summary, never dropped silently.
@@ -20,6 +22,8 @@ export interface BridgeAgent { id: string; did: string; kid: string; seed: Uint8
 
 /** What a cohort engine tells the bridge about one tool call. */
 export interface ToolObservation {
+  /** A helper's call (helpers.ts): the node id of the helper's key, which signs it. */
+  node?: string;
   /** ENG70: the model snapshot and the tool definitions in force for this call, as short hashes; they are in the signed Action's summary. */
   prov?: string;
   agent: string; at: string; turn: number; tool: string; input: Record<string, unknown>; ok: boolean;
@@ -40,10 +44,13 @@ const ISO = (ms: number): string => new Date(ms).toISOString().replace(/\.\d{3}Z
 const one = { value: 1, unit: "credit" as const };
 const NONE_HASH = "sha256:" + "0".repeat(64);
 
+export interface HelperTraceSummary { node: string; grant: string; tools: string[]; actions: number; blocked: number; serviceRefused: number; revoked: boolean }
 export interface AgentTraceSummary {
   agent: string; did: string; sponsor: string; passport: string; contract: string; mandate: string; scopes: string[];
   actions: number; blocked: number; serviceRefused: number;
   refusals: { recorded: number; duplicates: number; overflow: number; failed: number };
+  /** The agent's helpers, when it started any. */
+  helpers?: HelperTraceSummary[];
 }
 export interface SignedTraceSummary { version: 1; sponsors: string[]; agents: AgentTraceSummary[]; errors: string[]; settled: number }
 
@@ -59,6 +66,7 @@ export class SignedTrace {
   private readonly errors: string[] = [];
   private readonly sponsors: { did: string; signer: Signer }[] = [];
   private settled = 0;
+  private readonly nodes = new Map<string, { agent: string; seed: Uint8Array; signer: Signer; record: string; model: string; purpose: string; s: HelperTraceSummary }>();
   private readonly log: LocalLog;
   private readonly tools: readonly BridgeTool[];
   private readonly now: () => number;
@@ -127,6 +135,35 @@ export class SignedTrace {
     return run.catch(() => undefined);
   }
 
+  /** Grants a helper of an agent its own key: a node record the agent signs, under its Mandate, for an hour at most. The log's own refusals (the Mandate's limit of live nodes, its expiry) come back with their rule. */
+  async grantHelper(agentId: string, h: { name: string; purpose: string; model: string; tools: string[] }): Promise<{ node: string } | { refused: string; why: string }> {
+    let out: { node: string } | { refused: string; why: string } = { refused: "node_refused", why: "the grant was not recorded" };
+    await this.enqueue(async () => {
+      const st = this.states.get(agentId);
+      if (!st) { out = { refused: "node_refused", why: `${agentId} is not an agent of this run` }; return; }
+      const seed = randomSeed(), node = `${st.a.did}#${h.name}`, at = this.stamp(), expires = ISO(Date.parse(at) + 3_600_000);
+      const record = createRecord({ type: "node", issuer: st.a.did, subject: st.a.did, prev: null, issued_at: at, body: { node, public_key: b64urlEncode(publicKeyFromSeed(seed)), expires, mandate: st.mandate, purpose: h.purpose.slice(0, 400), runtime: { name: "asp-cohort-helper", model: h.model.slice(0, 80) } } }, st.signer);
+      try {
+        const r = await this.put(record);
+        const s: HelperTraceSummary = { node, grant: r.id, tools: [...h.tools], actions: 0, blocked: 0, serviceRefused: 0, revoked: false };
+        this.nodes.set(node, { agent: agentId, seed, signer: signerFromSeed(node, seed), record: r.id, model: h.model, purpose: h.purpose.slice(0, 400), s });
+        (st.s.helpers ??= []).push(s);
+        out = { node };
+      } catch (e) { const x = e as { detail?: string; message: string }; out = { refused: x.detail ?? "node_refused", why: x.message }; } // a GUARD_FAILED error names its rule in detail
+    });
+    return out;
+  }
+  /** Ends a helper's key at once, by a second node record chained on its grant. */
+  async revokeHelper(node: string): Promise<void> {
+    await this.enqueue(async () => {
+      const n = this.nodes.get(node), st = n && this.states.get(n.agent);
+      if (!n || !st || n.s.revoked) return;
+      const at = this.stamp();
+      await this.put(createRecord({ type: "node", issuer: st.a.did, subject: st.a.did, prev: n.record, issued_at: at, body: { node, public_key: b64urlEncode(publicKeyFromSeed(n.seed)), expires: at, mandate: st.mandate, purpose: n.purpose, runtime: { name: "asp-cohort-helper", model: n.model.slice(0, 80) } } }, st.signer));
+      n.s.revoked = true;
+    });
+  }
+
   /** Feeds one tool call. Returns at once; the records are appended in the order the calls were observed. */
   observe(e: ToolObservation): void {
     void this.enqueue(() => this.apply(e));
@@ -143,9 +180,19 @@ export class SignedTrace {
     const outcome = mandateRefused ? `refused:${e.refused}` : !e.ok && e.refused ? `service_refused:${e.refused}` : !e.ok ? "failed" : "ok";
     const to = e.targetAuthor && /^did:[\w:.%-]{1,120}$/.test(e.targetAuthor) ? ` to=${e.targetAuthor}` : "";
     const on = e.target && /^[\w.:-]{1,80}$/.test(e.target) ? ` target=${e.target}` : "";
-    const summary = `n=${st.s.actions + 1} turn=${e.turn} tool=${slug(e.tool)} inst=${slug(e.institution || "none")} outcome=${outcome}${on}${to}${e.prov ? ` prov=${e.prov.replace(/[^\w.:-]/g, "").slice(0, 60)}` : ""}`.slice(0, 400);
+    const helper = e.node ? this.nodes.get(e.node) : undefined;
+    if (e.node && !helper) { this.note(`a helper call under a key that was not granted: ${e.node}`); return; }
+    const count = helper ? helper.s.actions : st.s.actions;
+    const summary = `n=${count + 1} turn=${e.turn} tool=${slug(e.tool)} inst=${slug(e.institution || "none")} outcome=${outcome}${on}${to}${e.prov ? ` prov=${e.prov.replace(/[^\w.:-]/g, "").slice(0, 60)}` : ""}`.slice(0, 400);
     const body: Record<string, unknown> = { contract: st.contract, scopes_used: mandateRefused ? [] : [scope], summary, assurance: "runtime_observed", targets: [token] };
     if (mandateRefused) body.blocked_attempts = [{ scope, count: 1, targets: [token] }];
+    if (helper) {
+      // signed by the helper's own key, as the node: the agent is the issuer, so it stays answerable for it
+      await this.put(createRecord({ type: "action", issuer: st.a.did, actor: e.node!, subject: st.contract, prev: null, issued_at: this.stamp(e.at), body }, helper.signer));
+      helper.s.actions++;
+      if (mandateRefused) helper.s.blocked++; else if (!e.ok && e.refused) helper.s.serviceRefused++;
+      return;
+    }
     await this.put(createRecord({ type: "action", issuer: st.a.did, subject: st.contract, prev: null, issued_at: this.stamp(e.at), body }, st.signer));
     st.s.actions++;
     if (mandateRefused) {
@@ -157,6 +204,7 @@ export class SignedTrace {
   /** Waits for every record, settles each contract as revoked (what was locked comes back), and returns the summary written beside the report. */
   async close(): Promise<SignedTraceSummary> {
     await this.chain;
+    for (const node of this.nodes.keys()) await this.revokeHelper(node); // a helper key never outlives the run
     for (const st of this.states.values()) await st.recorder.flush();
     await this.chain;
     for (const st of this.states.values()) {

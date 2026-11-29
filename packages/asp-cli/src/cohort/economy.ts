@@ -28,7 +28,7 @@ export function economyOf(events: TraceEvent[]): EconomyReport {
   const inputs = models.map((m) => m.input + (m.cacheRead ?? 0) + (m.cacheWrite ?? 0));
   const input = models.reduce((n, m) => n + m.input, 0), read = models.reduce((n, m) => n + (m.cacheRead ?? 0), 0), write = models.reduce((n, m) => n + (m.cacheWrite ?? 0), 0), output = models.reduce((n, m) => n + m.output, 0);
   const billed = Math.round(input + output + write * 1.25 + read * 0.1);
-  const useful = events.filter((e) => e.t === "tool" && e.ok && e.writes).length;
+  const useful = events.filter((e) => e.t === "tool" && e.ok && e.writes && e.tool !== "spawn_helper").length;
   // Engaged time: from an agent's first event to its end, per agent, in real hours.
   const first = new Map<string, number>(), last = new Map<string, number>();
   for (const e of events) { if ("agent" in e && typeof e.agent === "string" && e.t !== "agent") { const t = Date.parse(e.at); if (!first.has(e.agent)) first.set(e.agent, t); last.set(e.agent, t); } }

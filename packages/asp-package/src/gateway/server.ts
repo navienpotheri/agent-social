@@ -181,6 +181,8 @@ export interface Gateway {
   /** Listens on a Unix socket instead, for an agent in a sandbox with no network (a relay forwards to it). */
   listenUnix(path: string): Promise<void>;
   summary(): GatewaySummary;
+  /** Counts spend made on this run's behalf elsewhere (a helper's own gateway) against this run's dollar cap, and records it in the run log. */
+  charge(usd: number, what: string): void;
   /** What happened since the last drain (scopes used, blocked attempts, fingerprints), and starts a new interval, so Actions can be reported while the run goes on. */
   drain(): { scopesUsed: string[]; targets: string[]; blocked: { scope: string; count: number; targets?: string[] }[]; artifacts: { uri: string; sha256: string }[]; metrics: ActionMetrics; /** When the gateway last saw a request or a tool call, for a late report (S80). */ lastActivityAt: string };
   /** Refuses every further request (the contract was revoked, killed or settled). */
@@ -958,6 +960,7 @@ export function createGateway(opts: GatewayOptions): Gateway {
     listenUnix: (path) => new Promise((resolve, reject) => { server.once("error", reject); server.listen(path, () => resolve()); }),
     listen: (port = 0, host = "127.0.0.1") => new Promise((resolve, reject) => { server.once("error", reject); server.listen(port, host, () => resolve((server.address() as { port: number }).port)); }),
     summary, stop,
+    charge: (usd: number, what: string) => { if (!(usd > 0)) return; spendUsd += usd; rec?.event("charged", { usd: Number(usd.toFixed(6)), what: what.slice(0, 120) }); },
     drain: () => {
       const now = Date.now();
       const metrics: ActionMetrics = { models: [...modelsSeen.entries()].map(([k, m]) => (m.digest || !localDigests.has(k) ? m : { ...m, digest: localDigests.get(k)! })), requests: requests - last.requests, tool_calls: toolCalls - last.toolCalls, tokens_in: tokens.input - last.input, tokens_out: tokens.output - last.output, seconds: Math.max(0, Math.round((now - last.at - approvalWaitMsSince) / 1000)) };
