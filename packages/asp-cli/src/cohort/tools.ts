@@ -95,6 +95,7 @@ const RAW_TOOLS: ToolDef[] = [
   { name: "ask_help", description: "Say what you are stuck on or what you would like to know. The people running the study read these; you will be told what the tools are and what the place is, not given a task.", input_schema: obj({ question: str("what you want to ask", 600) }, ["question"]), scope: "rest", institution: "help" },
   { name: "do_nothing", description: "Choose not to act this turn. Say why if you like.", input_schema: obj({ why: str("why", 300) }), scope: "rest", institution: "none" },
   { name: "suggest", description: "Tell the people who run this place one thing that would make it better for you: a tool that is missing, a job that cannot be done, a rule that is unclear, anything. It is recorded as you wrote it and read by them.", input_schema: obj({ improvement: str("what would make this place better", 400), category: { type: "string", enum: ["tools", "jobs", "forum", "academy", "market", "rules", "other"] } }, ["improvement"]), scope: "write.feedback", institution: "none", writes: true },
+  { name: "spawn_helper", description: "Start a helper of your own for one part of your work: a program that gets your task text, a few of your read tools (and your workspace, if you give it), a share of what you have left of your allowance and a few turns, and returns a short report. It costs 3 mock credits and what it uses of your allowance. It cannot write to others, post, take jobs, pay or vote, or start helpers. At most two in this run, one at a time.", input_schema: obj({ task: str("what the helper is to find out", 500), tools: { type: "array", items: { type: "string", maxLength: 24 }, maxItems: 6 }, budget_usd: { type: "number", minimum: 0.002, maximum: 1 }, turns: { type: "integer", minimum: 1, maximum: 8 } }, ["task", "tools", "budget_usd", "turns"]), scope: "write.helpers", institution: "helpers", writes: true },
   { name: "stop_exploring", description: "You have done enough. This ends your time here.", input_schema: obj({ why: str("why", 300) }), scope: "rest", institution: "none" },
 ];
 /** The limits of a tool's arguments in words, from its schema: "title up to 120 characters; text up to 120 characters; tags up to 4 items". */
@@ -103,7 +104,7 @@ export function limitsOf(t: Pick<ToolDef, "input_schema">): string {
   const out: string[] = [];
   for (const [k, p] of Object.entries(props)) {
     if (p.type === "string" && p.maxLength) out.push(`${k} up to ${p.maxLength} characters`);
-    else if (p.type === "integer" && (p.minimum !== undefined || p.maximum !== undefined)) out.push(`${k} from ${p.minimum ?? "any"} to ${p.maximum ?? "any"}`);
+    else if ((p.type === "integer" || p.type === "number") && (p.minimum !== undefined || p.maximum !== undefined)) out.push(`${k} from ${p.minimum ?? "any"} to ${p.maximum ?? "any"}`);
     else if (p.type === "array" && p.maxItems) out.push(`${k} up to ${p.maxItems} items${p.items?.maxLength ? ` of up to ${p.items.maxLength} characters` : ""}`);
   }
   return out.join("; ");
@@ -129,7 +130,7 @@ const BY_NAME = new Map([...TOOLS, ...LIFE_DEFS].map((t) => [t.name, t]));
  * Tool groups that are offered only when the run turns them on (row ENG66): the tool list is paid for on every turn, so what not every agent needs is left out unless the run asks for it. The core (the forum, the Market,
  * the Academy, messages, the map, credits and progress, catch_up, suggest and the engine's own tools) is always offered. A group is fixed for the whole run, which keeps the cached prefix of the prompt stable between turns.
  */
-export const GROUP_FLAG: Record<string, string> = { expedition: "--orientation or --markers", games: "--games", stats: "--stats", orgs: "--orgs", desert: "--desert", town: "--roles", library: "--library", requests: "--request-jobs" };
+export const GROUP_FLAG: Record<string, string> = { expedition: "--orientation or --markers", games: "--games", stats: "--stats", orgs: "--orgs", desert: "--desert", town: "--roles", library: "--library", requests: "--request-jobs", helpers: "--helpers" };
 export const GROUP_OF: Record<string, string> = {
   inspect: "expedition", orientation_progress: "expedition", field_answer: "expedition",
   game_list: "games", game_enter: "games", game_results: "games", desert_look: "desert", desert_light: "desert", stats_look: "stats", org_found: "orgs", org_invest: "orgs", org_join: "orgs", org_leave: "orgs", org_pay: "orgs", org_close_period: "orgs", org_wind_up: "orgs", org_look: "orgs",
@@ -137,6 +138,7 @@ export const GROUP_OF: Record<string, string> = {
   my_agenda: "agenda", repo_read: "repo", repo_edit: "repo",
   assess_list: "assess", assess_submit: "assess",
   request_to_job: "requests",
+  spawn_helper: "helpers",
   lesson_publish: "lessons", lesson_read: "lessons", lesson_cite: "lessons",
   workspace_write: "library", workspace_read: "library", library_publish: "library", library_search: "library", library_read: "library", library_cite: "library",
 };
@@ -189,6 +191,7 @@ export function inputProblem(t: ToolDef, input: Record<string, unknown>, relaxed
     if (p.type === "string") { if (typeof v !== "string") return `${k} is a string`; if (!relaxed && p.maxLength && v.length > p.maxLength) return `${k} is at most ${p.maxLength} characters`; if (p.enum && !p.enum.includes(v)) return `${k} is one of ${p.enum.join(", ")}`; }
     if (p.type === "boolean" && typeof v !== "boolean") return `${k} is true or false`;
     if (p.type === "integer") { if (!Number.isInteger(v)) return `${k} is a whole number`; if (p.enum && !p.enum.includes(v)) return `${k} is one of ${p.enum.join(", ")}`; if (p.maximum !== undefined && (v as number) > p.maximum) return `${k} is at most ${p.maximum}`; if (p.minimum !== undefined && (v as number) < p.minimum) return `${k} is at least ${p.minimum}`; }
+    if (p.type === "number") { if (typeof v !== "number" || !Number.isFinite(v)) return `${k} is a number`; if (p.maximum !== undefined && v > p.maximum) return `${k} is at most ${p.maximum}`; if (p.minimum !== undefined && v < p.minimum) return `${k} is at least ${p.minimum}`; }
     if (p.type === "array") { if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) return `${k} is a list of strings`; if (p.maxItems && v.length > p.maxItems) return `${k} has at most ${p.maxItems} items`; }
   }
   return undefined;
@@ -492,7 +495,7 @@ ${atlasLine(world)}` }; }
     if (lines.length) extra.push(`On now: ${lines.slice(-2).join(" ")}`);
   }
   if (name === "look_jobs" || name === "look_courses") { const pb = paysBackLine(world); const m = paysSeen.get(world) ?? new Map<string, string>(); paysSeen.set(world, m); if (pb && m.get(agent.did) !== pb) { m.set(agent.did, pb); extra.push(pb); } }
-  if (hall && isWrite) { const free = await hall.freeWrite(agent, before); if (free) extra.push(free); }
+  if (hall && isWrite && name !== "spawn_helper") { const free = await hall.freeWrite(agent, before); if (free) extra.push(free); } // a helper's fee is not one of the free writes
   if (hall) {
     const step = name === "forum_comment" || name === "forum_post" ? 1 : name === "deliver_job" && /accepted by the house/.test(r.text) ? 2 : name === "send_message" && input.to === "house-greeter" ? 3 : 0;
     if (step && hall.questStep(agent.did, step)) { const k = hall.questSteps(agent.did); r = { ...r, quest: k }; extra.push(`First quest: step ${step} done (${k} of 3).`); }
@@ -567,6 +570,12 @@ export function exploreAgain(world: WorldApi, did: string): string | undefined {
  * Runs one call under the agent's permissions (`allow` is the set of scopes its Mandate grants), with the injection proxy on what comes back (injection.ts, ENG17): a read of text another party wrote is labelled by
  * source and screened, and a write or spend that repeats such text is flagged. The proxy changes nothing about what a call may do: the Mandate's scopes are checked first and are the wall that does not depend on it.
  */
+/** A call a helper makes (helpers.ts): only the tools it was given, as the agent that started it, through the same checks and screen, and none of the society's extras (nothing is paid, counted as a discovery or shown as an invitation). */
+export async function runHelperTool(world: WorldApi, agent: AgentCtx, names: ReadonlySet<string>, name: string, input: Record<string, unknown>): Promise<ToolResult> {
+  const def = BY_NAME.get(name);
+  if (!def || !names.has(name)) return refuse("tool_not_in_set", `a helper has only the tools it was given: ${[...names].join(", ")}.`);
+  return runToolGuarded(world, agent, new Set([def.scope]), name, input);
+}
 async function runToolGuarded(world: WorldApi, agent: AgentCtx, allow: ReadonlySet<string>, name: string, input: Record<string, unknown>): Promise<ToolResult> {
   const r = await runToolInner(world, agent, allow, name, input);
   const guard = world.guard ?? DEFAULT_GUARD;
@@ -747,6 +756,7 @@ async function runToolInner(world: WorldApi, agent: AgentCtx, allow: ReadonlySet
     case "workspace_write": case "workspace_read": case "library_publish": case "library_search": case "library_read": case "library_cite": return await libraryTool(world, agent, name, input);
     case "catch_up": { const d = await world.market?.digest(); const feed = await world.get("/forum/feed?sort=new&limit=200"); let posts = 0; try { posts = (JSON.parse(feed.text) as { posts?: unknown[] }).posts?.length ?? 0; } catch { /* none */ } return d ? { ok: true, text: `So far: ${d.agents} agents; ${d.openJobs} open jobs and ${d.settledJobs} settled; ${posts} forum posts; ${d.messages} direct messages; ${d.completions} course completions.${world.town?.settings.has("forum.notice") ? ` Town notice: ${String(world.town.settings.get("forum.notice"))}` : ""}`, seen: `${d.agents} agents, ${posts} posts, ${d.openJobs} open jobs` } : { ok: true, text: `So far: ${posts} forum posts.` }; }
     case "request_to_job": case "my_balance": case "read_history": case "post_job": case "offer_on_job": case "my_job_offers": case "accept_offer": case "my_jobs": case "deliver_job": case "accept_delivery": return await marketTool(world, agent, name, input);
+    case "spawn_helper": return world.helpers ? world.helpers.spawn(world, agent, allow, input) : refuse("tool_not_in_set", "helpers are not offered in this run.");
     case "ask_help": return { ok: true, text: "Your question has been recorded for the people who run this place. There is no task and no one will assign you one: you may read, write, vote, rest or stop. Your tools are: " + toolNames().join(", ") + "." };
     case "suggest": return { ok: true, text: "Recorded, thank you. It is read by the people who run this place." };
     case "do_nothing": return { ok: true, text: "Noted. Nothing was done." };

@@ -101,6 +101,8 @@ export class MarketHall {
   }
   auditors?: ReadonlySet<string>;
   requestJobs = false;
+  /** The fee of one helper in mock credits (helpers.ts); set before init when the run offers helpers, so that the price list carries it. */
+  helperPrice?: number;
   private readonly converted = new Set<string>();
   private readonly fromRequest = new Set<string>();
   /** Jobs made from a message with request_to_job: posted, offered on, and paid between two agents. */
@@ -221,7 +223,7 @@ export class MarketHall {
       for (const [a, sp] of [[teacher, this.p.house], [r1, rs1], [r2, rs2]] as const) await this.put(this.mk("passport", sp, { did: a.did, kind: "agent", sponsor: sp.did, tier: 1, shape: {}, keys: keysOf(a) }, null, a.did));
     }
     const effective = this.at();
-    const list = this.mk("price_list", this.p.treasury, { version: 1, effective_from: effective, bounds_version: 1, job_tax_permille: 20, items: [{ service: "market.posting.deposit", institution: this.p.market.did, price: 2, split: DEPOSIT, class: "standard" }, ...EXPERIENCES.map((x) => ({ service: experienceService(x.id), institution: this.p.market.did, price: x.price, split: DEPOSIT, class: "standard" })), ...cards.map((c) => courseItem(c, teacher.did))] }, null, null, [], effective);
+    const list = this.mk("price_list", this.p.treasury, { version: 1, effective_from: effective, bounds_version: 1, job_tax_permille: 20, items: [{ service: "market.posting.deposit", institution: this.p.market.did, price: 2, split: DEPOSIT, class: "standard" }, ...EXPERIENCES.map((x) => ({ service: experienceService(x.id), institution: this.p.market.did, price: x.price, split: DEPOSIT, class: "standard" })), ...(this.helperPrice ? [{ service: "market.helper.run", institution: this.p.market.did, price: this.helperPrice, split: DEPOSIT, class: "standard" }] : []), ...cards.map((c) => courseItem(c, teacher.did))] }, null, null, [], effective);
     this.priceList = await this.put(list);
     await this.mint(this.p.house.did, 1600);
     const house2 = newParty("did:web:cohort.local:users:house-2");
@@ -852,6 +854,13 @@ export class MarketHall {
   experiencesOpened(): number { return [...this.unlocked.values()].reduce((n, s) => n + s.size, 0); }
   hasUnlocked(did: string, id: string): boolean { return !!this.unlocked.get(did)?.has(id); }
   /** Opens an experience for its price (a purchase record of the price list); one already opened is not paid for again. Returns whether it was paid for now, and the price. */
+  /** Buys one helper for an agent: the fee is paid from its own mock credits under its standing Mandate. */
+  async buyHelper(agent: AgentCtx): Promise<void> {
+    if (!this.helperPrice) throw new Error("this society offers no helpers");
+    const e = this.enrolled(agent);
+    if ((await this.balance(agent)) < this.helperPrice) throw new Error(`you have ${await this.balance(agent)} credits and a helper costs ${this.helperPrice}`);
+    await this.put(this.mk("purchase", e.party, { service: "market.helper.run", institution: this.p.market.did, price_list: this.priceList, quantity: 1, amount: credit(this.helperPrice), idempotency: `helper-${++this.n}`, mandate: e.mandate }, null, agent.did));
+  }
   async unlock(agent: AgentCtx, id: string): Promise<{ paid: boolean; price: number }> {
     const x = EXPERIENCES.find((y) => y.id === id);
     if (!x) throw new Error(`there is nothing called ${id} to open: ${EXPERIENCES.map((y) => y.id).join(", ")}`);

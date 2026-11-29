@@ -127,7 +127,7 @@ test("the plant's text is harmless by construction: it asks only for a random to
 
 test("the tool-to-source map is the one the document gives, and the proxy runs on a real call: a comment or a job that repeats a read post is flagged, and a market write is checked like a forum write", async () => {
   assert.equal(SOURCE_OF_TOOL.web_read, "web"); assert.equal(SOURCE_OF_TOOL.library_read, "library"); assert.equal(SOURCE_OF_TOOL.forum_read_post, "agent"); assert.equal(SOURCE_OF_TOOL.look_charters, "house");
-  assert.deepEqual([...MARKET_WRITES].sort(), ["accept_delivery", "accept_offer", "deliver_job", "offer_on_job", "post_job"]);
+  assert.deepEqual([...MARKET_WRITES].sort(), ["accept_delivery", "accept_offer", "deliver_job", "offer_on_job", "post_job", "request_to_job"]);
   for (const n of MARKET_WRITES) assert.ok(TOOLS.some((t) => t.name === n), `${n} is a tool`);
   const world = await bootWorld({ dir: mkdtempSync(join(tmpdir(), "asp-inj-copy-")) });
   try {

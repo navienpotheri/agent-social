@@ -16,7 +16,8 @@ export interface HouseRun {
   halted?: { job: number; step: string; reason: "aborted" | "stopped" | "failed"; says: string };
 }
 
-const STOP_WORDS = /suspend|suspension|stopped|interim/i;
+/** The words of a refusal that mean the stop switch (a suspension) stopped the agent. */
+export const STOP_WORDS = /suspend|suspension|stopped|interim/i;
 
 export async function runHouse(asp: Asp, s: HouseScript, o: { abort?: () => boolean; fund?: (did: string, amount: number) => Promise<void> } = {}): Promise<HouseRun> {
   const run: HouseRun = { steps: [], settled: 0 };

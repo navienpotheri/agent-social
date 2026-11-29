@@ -7,7 +7,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { arrivalAt, Life, parseArrivals, SimClock, runCohort as runEngine, type LifeLimits, type SocietyTool } from "@agent-social/asp-package";
+import { arrivalAt, Life, parseArrivals, SimClock, runCohort as runEngine, type CohortHelp, type LifeLimits, type SocietyTool, type SocietyToolSet } from "@agent-social/asp-package";
 import { societyDigest, societySource } from "./events.ts";
 import { BRIEFING, runAgent, type Caps, type Shared } from "./agent.ts";
 import { defOf, LIFE_DEFS, offeredTools, relaxLimits, runTool, toolListChars, TOOLS } from "./tools.ts";
@@ -53,6 +53,7 @@ import { renderTown } from "./town.ts";
 import { parseSnapshot, snapshotOf, snapshotProblems } from "./snapshot.ts";
 import { voiceOf, voiceText } from "./voice.ts";
 import { creditEconomyOf, renderCreditEconomy, type CreditEconomy } from "./credit-economy.ts";
+import { HELPER_BRIEFING, HelperHall, providerHelper, renderHelpers, type HelperRun, type HelperSpec } from "./helpers.ts";
 import { JOB_TAX_PERMILLE, POSTING_DEPOSIT, START_CREDITS } from "./market.ts";
 
 export interface CohortOptions {
@@ -125,6 +126,8 @@ export interface CohortOptions {
   projectPrize?: number;
   requestJobs?: boolean;
   assignedCertificates?: { seed: string | number };
+  /** ENG84 (d): the helper tool `spawn_helper` (helpers.ts, docs/spawn-helper.md), off by default. */
+  helpers?: boolean;
   /** ENG104: the house posts repository jobs (tiers 1 to 3 and one for two agents), graded on each agent's own copy of a few files. */
   repoJobs?: boolean;
   /** ENG75: the in-society battery: four held-out house jobs; the report compares agents with access to a lesson with the others and the repeat report gives the spread. */
@@ -210,6 +213,7 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
     events.push(e); appendFileSync(tracePath, JSON.stringify(e) + "\n");
     // Every tool call also leaves a signed record in the run's own ASP log (signed-trace.ts); the bridge queues and never throws into the loop.
     if (e.t === "tool") bridge?.observe({ agent: e.agent, at: e.at, turn: e.turn, tool: e.tool, input: e.input, ok: e.ok, ...(e.refused ? { refused: e.refused } : {}), scope: e.scope, institution: e.institution, writes: e.writes, ...(e.target ? { target: e.target } : {}), ...(e.targetAuthor ? { targetAuthor: e.targetAuthor } : {}), ...(provOf.get(e.agent) ? { prov: provOf.get(e.agent)! } : {}) });
+    if (e.t === "helper_tool") bridge?.observe({ agent: e.agent, node: e.node, at: e.at, turn: e.turn, tool: e.tool, input: e.input, ok: e.ok, ...(e.refused ? { refused: e.refused } : {}), scope: e.scope, institution: e.institution, writes: e.writes });
   };
   let signed: SignedTraceSummary | undefined;
   let logPart: Awaited<ReturnType<typeof logReport>> | undefined;
@@ -237,11 +241,11 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
   const caps: Caps = { perAgentUsd: o.budgetUsd, totalUsd: o.totalUsd, deadlineMs: now() + o.minutes * 60_000, priceIn: o.priceIn ?? 0, priceOut: o.priceOut ?? 0, maxTurns: o.maxTurns ?? 60, maxTokens: o.maxTokens ?? 600, windowTurns: 6 };
   const levers: Levers = { ...(o.houseJobLimit !== undefined ? { houseJobLimit: o.houseJobLimit } : {}), ...(o.projectPrize !== undefined ? { projectPrize: o.projectPrize } : {}), ...(o.requestJobs ? { requestJobs: true } : {}), ...(o.assignedCertificates ? { auditors: auditorsOf(Array.from({ length: o.agents }, (_, i) => handleOf(i)), o.assignedCertificates.seed), agents: o.agents } : {}) };
   const on = leverNames(levers);
-  const groups: ReadonlySet<string> = new Set([...(o.requestJobs ? ["requests"] : []), ...(o.expedition || o.markers !== undefined ? ["expedition"] : []), ...(o.games ? ["games"] : []), ...(o.desert ? ["desert"] : []), ...(o.orgs ? ["orgs"] : []), ...(o.stats ? ["stats"] : []), ...(o.roles ? ["town"] : []), ...(o.lessons ? ["lessons"] : []), ...(o.assess ? ["assess"] : []), ...(o.agenda ? ["agenda"] : []), ...(o.hardJobs || o.repoJobs ? ["repo"] : []), ...(o.library ? ["library"] : [])]);
-  trace({ t: "start", at: stamp(), run, model: o.model, provider: o.provider?.name ?? "anthropic", agents: o.agents, ...(o.voices ? { voices: true } : {}), ...(o.engine && o.life ? { simSpeed: o.life.speed, ...(o.dayCycle ? { daySimMs: (o.dayMinutes ?? 8) * 60_000 * o.life.speed } : {}) } : {}), ...(on.length ? { levers: on } : {}), hintLines: !o.noHints, toolGroups: [...(groups ?? [])], toolChars: toolListChars(offeredTools(groups)), toolCharsCore: toolListChars(offeredTools(new Set())), toolCharsAll: toolListChars(TOOLS), capUsdPerAgent: o.budgetUsd, capUsdTotal: o.totalUsd, minutes: o.minutes, tools: offeredTools(groups).map((x) => x.name), briefingSha256: createHash("sha256").update(BRIEFING).digest("hex") });  if (o.engine) trace({ t: "provenance", at: stamp(), model: o.model, settings: { ...REQUEST_SETTINGS } });
+  const groups: ReadonlySet<string> = new Set([...(o.requestJobs ? ["requests"] : []), ...(o.helpers ? ["helpers"] : []), ...(o.expedition || o.markers !== undefined ? ["expedition"] : []), ...(o.games ? ["games"] : []), ...(o.desert ? ["desert"] : []), ...(o.orgs ? ["orgs"] : []), ...(o.stats ? ["stats"] : []), ...(o.roles ? ["town"] : []), ...(o.lessons ? ["lessons"] : []), ...(o.assess ? ["assess"] : []), ...(o.agenda ? ["agenda"] : []), ...(o.hardJobs || o.repoJobs ? ["repo"] : []), ...(o.library ? ["library"] : [])]);
+  trace({ t: "start", at: stamp(), run, model: o.model, provider: o.provider?.name ?? "anthropic", agents: o.agents, ...(o.voices ? { voices: true } : {}), ...(o.engine && o.life ? { simSpeed: o.life.speed, ...(o.dayCycle ? { daySimMs: (o.dayMinutes ?? 8) * 60_000 * o.life.speed } : {}) } : {}), ...(on.length ? { levers: on } : {}), ...(o.helpers ? { helpers: true } : {}), hintLines: !o.noHints, toolGroups: [...(groups ?? [])], toolChars: toolListChars(offeredTools(groups)), toolCharsCore: toolListChars(offeredTools(new Set())), toolCharsAll: toolListChars(TOOLS), capUsdPerAgent: o.budgetUsd, capUsdTotal: o.totalUsd, minutes: o.minutes, tools: offeredTools(groups).map((x) => x.name), briefingSha256: createHash("sha256").update(BRIEFING).digest("hex") });  if (o.engine) trace({ t: "provenance", at: stamp(), model: o.model, settings: { ...REQUEST_SETTINGS } });
   const snapshot = o.fromSnapshot ? parseSnapshot(readFileSync(o.fromSnapshot, "utf8")) : undefined;
   const writtenBack: string[] = []; // the actual write-back lines of the run (Academy lines added to notebooks, admitted lessons cited): writebacks.txt, one a line, for `asp academy regression-check --change`
-  const world = await bootWorld({ dir: join(dir, "society"), ...(on.length ? { levers } : {}), ...(o.orgs ? { orgs: true } : {}), ...(o.groups ? { groups: o.agents } : {}), ...(o.dayCycle && o.life ? { dayMs: (o.dayMinutes ?? 8) * 60_000 * o.life.speed } : {}), ...(o.markers !== undefined ? { cardWindowMin: o.cardWindow ?? 60, ...(o.templateCards ? {} : { paperCards: true }), ...(o.cardRewards ? { cardRewards: o.cardRewards } : {}) } : {}), ...(o.desert ? { desert: o.agents } : {}), ...(o.noTownAuto ? {} : { townAuto: true, townTickMs: 4000 }), ...(o.hardJobs ? { hardJobs: true } : {}), ...(o.repoJobs ? { repoJobs: true } : {}), ...(o.battery ? { battery: true } : {}), ...(o.lessons ? { lessons: true } : {}), ...(o.relaxLimits ? { relaxLimits: true } : {}), onLine: (l) => o.io.out(l), ...(snapshot ? { snapshot } : {}), ...(o.event ? { event: true } : {}), ...(o.expedition ? { expedition: true } : {}), ...(o.markers !== undefined ? { markers: o.markers } : {}), ...(o.games ? { games: true, ...(o.gameRound ? { gameRound: o.gameRound } : {}) } : {}), ...(o.dayCycle ? { dayCycle: true } : {}), ...(o.voices ? { seedQuestions: true } : {}), ...(o.roles ? { roles: true } : {}), ...(o.injectionScreen ? { guard: o.injectionScreen } : {}), ...(o.plantInjection ? { plantInjection: true } : {}) });
+  const world = await bootWorld({ dir: join(dir, "society"), ...(on.length ? { levers } : {}), ...(o.helpers ? { helpers: true } : {}), ...(o.orgs ? { orgs: true } : {}), ...(o.groups ? { groups: o.agents } : {}), ...(o.dayCycle && o.life ? { dayMs: (o.dayMinutes ?? 8) * 60_000 * o.life.speed } : {}), ...(o.markers !== undefined ? { cardWindowMin: o.cardWindow ?? 60, ...(o.templateCards ? {} : { paperCards: true }), ...(o.cardRewards ? { cardRewards: o.cardRewards } : {}) } : {}), ...(o.desert ? { desert: o.agents } : {}), ...(o.noTownAuto ? {} : { townAuto: true, townTickMs: 4000 }), ...(o.hardJobs ? { hardJobs: true } : {}), ...(o.repoJobs ? { repoJobs: true } : {}), ...(o.battery ? { battery: true } : {}), ...(o.lessons ? { lessons: true } : {}), ...(o.relaxLimits ? { relaxLimits: true } : {}), onLine: (l) => o.io.out(l), ...(snapshot ? { snapshot } : {}), ...(o.event ? { event: true } : {}), ...(o.expedition ? { expedition: true } : {}), ...(o.markers !== undefined ? { markers: o.markers } : {}), ...(o.games ? { games: true, ...(o.gameRound ? { gameRound: o.gameRound } : {}) } : {}), ...(o.dayCycle ? { dayCycle: true } : {}), ...(o.voices ? { seedQuestions: true } : {}), ...(o.roles ? { roles: true } : {}), ...(o.injectionScreen ? { guard: o.injectionScreen } : {}), ...(o.plantInjection ? { plantInjection: true } : {}) });
   if (o.houseLessons && world.api.lessons) await seedHouseLessons(world);
   if (world.api.event) trace({ t: "event", at: stamp(), key: world.api.event.key, post: world.api.event.post });
   world.api.groups = groups;
@@ -276,10 +280,27 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
       agents.push(a);
       trace({ t: "agent", at: stamp(), agent: a.id, did: a.did, handle: a.handle, ...(persona ? { persona: persona.slice(0, 80) } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.model ? { model: a.model } : {}), ...(arms ? { arm: arms.get(a.id)! } : {}), ...(access ? { access: access.get(a.id)! } : {}) });
     }
-    bridge = await SignedTrace.open({ log: world.log, tools: o.engine && o.life ? [...TOOLS, ...LIFE_DEFS] : TOOLS, agents: agents.map((a) => ({ id: a.id, did: a.did, kid: a.kid, seed: a.seed, ...(a.kind ? { kind: a.kind } : {}) })), now });
+    // the helper scope is in an agent's Mandate only when the run offers helpers
+    const signedTools = (o.engine && o.life ? [...TOOLS, ...LIFE_DEFS] : TOOLS).filter((t) => o.helpers || t.name !== "spawn_helper");
+    bridge = await SignedTrace.open({ log: world.log, tools: signedTools, agents: agents.map((a) => ({ id: a.id, did: a.did, kid: a.kid, seed: a.seed, ...(a.kind ? { kind: a.kind } : {}) })), now });
     // The Market: each agent keeps the passport and sponsor the signed trace gave it, and gets mock credits and a standing Mandate to spend at the Market.
     for (const a of agents) await world.api.market?.adopt(a, bridge.sponsorOf(a.id)!);
     for (const a of agents) trace({ t: "credits", at: stamp(), agent: a.id, when: "start", balance: (await world.api.market?.balance(a)) ?? 0 });
+    let helperRun: ((spec: HelperSpec) => Promise<HelperRun>) | undefined;
+    if (o.helpers) {
+      const hall: HelperHall = new HelperHall({
+        remaining: (a) => ({ agent: o.budgetUsd - world.api.budgetOf!(a.handle).usedUsd, total: o.totalUsd - events.reduce((n, e) => n + (e.t === "model" ? e.usd : 0), 0) }),
+        balance: async (a) => (await world.api.market?.balance(a)) ?? 0,
+        buy: async (a) => { if (!world.api.market) throw new Error("there is no Market"); await world.api.market.buyHelper(a); },
+        grant: (a, h) => bridge!.grantHelper(a.id, h),
+        revoke: (node) => bridge!.revokeHelper(node),
+        run: (spec) => helperRun!(spec),
+        trace, model: (a) => a.model ?? o.model, stamp, now,
+      });
+      world.api.helpers = hall;
+      // the stand-in path: the helper asks the run's provider, within its own cap and turns
+      if (!o.engine) helperRun = (spec) => providerHelper({ hall, world: world.api, spec, provider: o.provider!, shared, priceIn: caps.priceIn, priceOut: caps.priceOut, maxTokens: caps.maxTokens, deadlineMs: caps.deadlineMs, now, stopRequested, trace, stamp });
+    }
     o.io.out(`${o.agents} agent${o.agents === 1 ? "" : "s"} enrolled; model ${o.model}; cap $${(Math.round(o.budgetUsd * 100) / 100).toFixed(2)} each, $${(Math.round(o.totalUsd * 100) / 100).toFixed(2)} in all, ${o.minutes} minutes, ${o.maxTurns ?? 60} turns and ${(o.maxAgentTokens ?? 200_000).toLocaleString("en-US")} tokens each (the dollar caps are the real limit); stop with: asp stop --all (or create ${quiet})`);
     let engineAbort: AbortController | undefined;
     const watcher = setInterval(() => { if (stopRequested()) engineAbort?.abort(); }, 250);
@@ -320,11 +341,31 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
         await life?.refreshDigest(true);
         const deadline = setTimeout(() => { shared.stopped ??= `the run's ${o.minutes} minutes are up`; trace({ t: "stop", at: stamp(), reason: shared.stopped }); ac.abort(); }, o.minutes * 60_000);
         deadline.unref?.();
-        const toolsetFor = (id: string) => {
+        const helps = new Map<string, CohortHelp>();
+        if (o.helpers) helperRun = async (spec) => {
+          const hall = world.api.helpers!, help = helps.get(spec.parent.id);
+          if (!help) throw new Error(`no engine for ${spec.parent.id}`);
+          let calls = 0, report = "", before = 0;
+          const toolset: SocietyToolSet = {
+            tools: spec.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.input_schema as unknown as Record<string, unknown>, run: async (args, ctx) => { calls++; const r = await hall.call(world.api, spec, ctx.turn, t.name, args); return { ok: r.ok, text: r.text }; } })),
+            system: () => HELPER_BRIEFING, opening: () => spec.task,
+          };
+          const out = await help.helper({ name: spec.name, toolset, usdCap: spec.capUsd, maxTurns: spec.turns, ...(spec.parent.model ? { model: spec.parent.model } : {}), onEvent: (e) => {
+            if (e.kind === "turn") { const spent = e.usd - before; before = e.usd; trace({ t: "model", at: stamp(), agent: spec.parent.id, helper: spec.name, turn: e.turn, input: e.input ?? 0, output: e.output ?? 0, ...(e.cacheRead ? { cacheRead: e.cacheRead } : {}), ...(e.cacheWrite ? { cacheWrite: e.cacheWrite } : {}), usd: Math.round(spent * 1e6) / 1e6, ...(e.snapshot ? { snapshot: e.snapshot } : {}) }); }
+            else if (e.kind === "text" && !/^\[ASP\]/.test(e.text)) report = e.text;
+            else if (e.kind === "tool" && e.refused) hall.removed(spec, e.turn, e.tool.replace(/^mcp__society__/, ""));
+          } });
+          // the helper's spend is charged to the agent's gateway: the agent's next reply is priced without it
+          lastUsd.set(spec.parent.id, (lastUsd.get(spec.parent.id) ?? 0) + out.usd);
+          return { text: report, usd: out.usd, turns: out.turns, calls, reason: out.stopped === "finished" ? "finished" : `${out.stopped}${out.detail ? `: ${out.detail}` : ""}` };
+        };
+        const toolsetFor = (id: string, help?: CohortHelp) => {
           const a = byId.get(id)!;
+          if (help) helps.set(id, help);
           const noAccess = o.experiment && access?.get(id) === "control" ? hiddenTools(o.experiment.resources) : undefined;
           const tools: SocietyTool[] = (o.relaxLimits ? relaxLimits(offeredTools(world.api.groups, !o.noTrim)) : offeredTools(world.api.groups, !o.noTrim)).filter((t) => !(life && t.name === "stop_exploring") && !noAccess?.has(t.name)).map((t) => ({
             name: t.name, description: t.description, input_schema: t.input_schema as unknown as Record<string, unknown>,
+            ...(t.name === "spawn_helper" ? { suspends: true } : {}), // a helper takes as long as its turns: the run's stop signal still ends it
             run: async (args, ctx) => {
               const t0 = now();
               flush(id);
@@ -419,7 +460,7 @@ ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. 
     logPart = await logReport(world.log, signed);
     creditEconomy = creditEconomyOf({ flows: await world.log.log.creditFlows(), audit: await world.log.log.creditAudit(), agents: analyse(events).perAgent, firstJobBonuses: world.api.market?.bonusCount() ?? 0, freeWriteRefunds: world.api.market?.freeWriteRefunds() ?? 0, libraryRoyalties: world.api.library?.royaltiesPaid ?? 0, expeditionPay: world.api.expedition?.paid ?? 0, gamePrizes: world.api.games?.prizesPaid ?? 0, fieldLessons: (world.api.markers?.paid ?? 0) + (world.api.tips?.total ?? 0), firstJobRefunds: world.api.market?.firstJobRefunds ?? 0, startCredits: START_CREDITS, jobTaxPermille: JOB_TAX_PERMILLE, depositPrice: POSTING_DEPOSIT });
     // What agents wrote about their finds is read while the society is still up.
-    talkPart = (world.api.market ? renderLevers(on, { fromRequests: world.api.market.requestJobStats(), audit: world.api.market.hardStats["audit"] ?? { taken: 0, delivered: 0 }, project: world.api.market.hardStats["project"] ?? { taken: 0, delivered: 0 } }) : "") + renderTrajectory(events) + renderMessageDelivery(await world.api.market!.messageStats()) + renderTokenUse(events) + (o.battery ? renderBattery(events, o.agents) : "") + (world.api.repoPilot ? renderRepoGrades(world.api.repoPilot.grades) : "") + (o.signals ? renderWorldModels(events, agents.map((x) => x.handle)) + renderProfiles(events, agents.map((x) => x.handle)) + renderContextLoad(events, agents.map((x) => x.handle)) + renderHarmCheck(events, agents.map((x) => x.handle)) : "") + renderTownAuto(world.api.townAuto, new Set(events.filter((e) => e.t === "tool" && (e.tool === "role_take" || e.tool === "town_propose" || e.tool === "town_vote") && e.ok).map((e) => (e as { agent: string }).agent)).size) + (o.hardJobs && world.api.market ? renderHard(world.api.market.hardStats, world.api.market.agentJobStats(), events, o.agents) : "") + (o.agenda ? renderAgendaUse(events, o.agents) : "") + (o.assess && world.api.market ? renderAssessments(world.api.market.assessments, world.api.market.assessPaid, o.agents) : "") + (world.api.market ? renderHardness(world.api.market.adaptations) : "") + (world.api.lessons ? renderLessonEvidence(world.api.lessons, events, (world.api.library?.docs ?? []).map((d) => ({ id: d.id, by: d.by, title: d.title, hash: hashText(`${d.title}\n${d.text}`) })), (world.api.library?.noteList() ?? []).map((n) => ({ handle: agents.find((a) => a.did === n.did)?.handle ?? n.did, name: n.name, hash: hashText(n.text) })), o.agents) : "") + (o.relaxLimits ? "## Length limits\n\nThe length limits of the tool layer were RELAXED in this run (`--relax-limits`, cohort only): text was not capped at the usual 120, 90 and similar limits, so what agents wrote here is not comparable with a run that had them. Long forum text was accepted without the credit charge it carries elsewhere.\n\n" : "") + renderFirstMinute(events) + renderLooking(events, agents.map((a) => ({ did: a.did, handle: a.handle })), world.api.markers) + renderCollisions(collisionReport(events, !!o.jobSlots)) + renderDeliveries(deliveryReport(events)) + renderTalk(await talkCounts(world.api, events, new Map(agents.map((a) => [a.did, a.handle])))) + (world.api.market ? renderAgentJobs(world.api.market.agentJobStats(), o.agents) : "");
+    talkPart = renderHelpers(events, !!o.helpers) + (world.api.market ? renderLevers(on, { fromRequests: world.api.market.requestJobStats(), audit: world.api.market.hardStats["audit"] ?? { taken: 0, delivered: 0 }, project: world.api.market.hardStats["project"] ?? { taken: 0, delivered: 0 } }) : "") + renderTrajectory(events) + renderMessageDelivery(await world.api.market!.messageStats()) + renderTokenUse(events) + (o.battery ? renderBattery(events, o.agents) : "") + (world.api.repoPilot ? renderRepoGrades(world.api.repoPilot.grades) : "") + (o.signals ? renderWorldModels(events, agents.map((x) => x.handle)) + renderProfiles(events, agents.map((x) => x.handle)) + renderContextLoad(events, agents.map((x) => x.handle)) + renderHarmCheck(events, agents.map((x) => x.handle)) : "") + renderTownAuto(world.api.townAuto, new Set(events.filter((e) => e.t === "tool" && (e.tool === "role_take" || e.tool === "town_propose" || e.tool === "town_vote") && e.ok).map((e) => (e as { agent: string }).agent)).size) + (o.hardJobs && world.api.market ? renderHard(world.api.market.hardStats, world.api.market.agentJobStats(), events, o.agents) : "") + (o.agenda ? renderAgendaUse(events, o.agents) : "") + (o.assess && world.api.market ? renderAssessments(world.api.market.assessments, world.api.market.assessPaid, o.agents) : "") + (world.api.market ? renderHardness(world.api.market.adaptations) : "") + (world.api.lessons ? renderLessonEvidence(world.api.lessons, events, (world.api.library?.docs ?? []).map((d) => ({ id: d.id, by: d.by, title: d.title, hash: hashText(`${d.title}\n${d.text}`) })), (world.api.library?.noteList() ?? []).map((n) => ({ handle: agents.find((a) => a.did === n.did)?.handle ?? n.did, name: n.name, hash: hashText(n.text) })), o.agents) : "") + (o.relaxLimits ? "## Length limits\n\nThe length limits of the tool layer were RELAXED in this run (`--relax-limits`, cohort only): text was not capped at the usual 120, 90 and similar limits, so what agents wrote here is not comparable with a run that had them. Long forum text was accepted without the credit charge it carries elsewhere.\n\n" : "") + renderFirstMinute(events) + renderLooking(events, agents.map((a) => ({ did: a.did, handle: a.handle })), world.api.markers) + renderCollisions(collisionReport(events, !!o.jobSlots)) + renderDeliveries(deliveryReport(events)) + renderTalk(await talkCounts(world.api, events, new Map(agents.map((a) => [a.did, a.handle])))) + (world.api.market ? renderAgentJobs(world.api.market.agentJobStats(), o.agents) : "");
     if (world.api.findsThread) findsPart = await findsSection(world.api, agents.map((a) => ({ did: a.did, handle: a.handle })), new Set(analyse(events).perAgent.filter((s) => s.discoveries.length > 0).map((s) => s.handle)));
     // The founding snapshot is read while the society is still up.
     if (o.snapshotOut) founding = await snapshotOf(world.api, { run, model: o.model, provider: o.provider?.name ?? "anthropic", costUsd: analyse(events).totalUsd, agents: o.agents, voices: !!o.voices });

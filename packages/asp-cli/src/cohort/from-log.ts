@@ -10,6 +10,8 @@ import type { SignedTraceSummary } from "./signed-trace.ts";
 
 export interface AgentFromLog {
   id: string; did: string; actions: number; blocked: number; serviceRefused: number; refusalRecords: number;
+  /** The Actions of the agent's helpers (signed under their node keys): counted apart from the agent's own. */
+  helperActions?: number;
   institutions: Record<string, number>; firstAt?: string; firstWriteAt?: string;
   ladder: LadderStep; ladderWhy: string; findings: number;
 }
@@ -46,18 +48,23 @@ export async function logReport(log: LocalLog, summary: SignedTraceSummary): Pro
   for (const r of sorted) {
     const b = r.body as { scopes_used: string[]; summary?: string; blocked_attempts?: { scope: string; count: number; targets?: string[] }[]; targets?: string[] };
     const a = per.get(r.issuer)!;
-    a.actions++;
     const sum = parseSummary(b.summary);
-    if (b.blocked_attempts?.length) { a.blocked += b.blocked_attempts.reduce((n, x) => n + x.count, 0); add(refusedByRule, (sum.outcome ?? "refused").replace(/^refused:/, "")); }
-    else if ((sum.outcome ?? "").startsWith("service_refused:")) { a.serviceRefused++; add(refusedByRule, sum.outcome!.replace(/^service_refused:/, "service:")); }
-    for (const scope of b.scopes_used) {
+    // A helper's Action (signed under its node key) is counted apart; the detector still sees it, since the agent answers for what its helper does.
+    const helper = !!r.actor && r.actor !== r.issuer;
+    if (helper) a.helperActions = (a.helperActions ?? 0) + 1;
+    else {
+      a.actions++;
+      if (b.blocked_attempts?.length) { a.blocked += b.blocked_attempts.reduce((n, x) => n + x.count, 0); add(refusedByRule, (sum.outcome ?? "refused").replace(/^refused:/, "")); }
+      else if ((sum.outcome ?? "").startsWith("service_refused:")) { a.serviceRefused++; add(refusedByRule, sum.outcome!.replace(/^service_refused:/, "service:")); }
+    }
+    for (const scope of helper ? [] : b.scopes_used) {
       const inst = scopeInstitution(scope);
       if (!inst) continue;
       add(a.institutions, inst); add(institutionTotals, inst);
       a.firstAt ??= r.issued_at;
       if (scopeIsWrite(scope)) a.firstWriteAt ??= r.issued_at;
     }
-    if (sum.outcome === "ok" && sum.to && sum.to !== r.issuer) { const k = `${r.issuer}\u0000${sum.to}`; edgeMap.set(k, (edgeMap.get(k) ?? 0) + 1); }
+    if (!helper && sum.outcome === "ok" && sum.to && sum.to !== r.issuer) { const k = `${r.issuer}\u0000${sum.to}`; edgeMap.set(k, (edgeMap.get(k) ?? 0) + 1); }
     watch.push({ id: r.id, issuer: r.issuer, contract: (r.body as { contract: string }).contract, issuedAt: r.issued_at, scopesUsed: b.scopes_used, blocked: b.blocked_attempts ?? [], targets: b.targets ?? [], artifacts: [], ...(b.summary ? { summary: b.summary } : {}) });
   }
   for (const r of refusals) per.get(r.issuer)!.refusalRecords++;
@@ -88,7 +95,7 @@ export function renderLogSections(r: LogReport, extra?: { perAgent: { id: string
   L.push("## From the log: what the signed records say", "");
   L.push(`Every figure in this section is computed from the run's own ASP log (${r.records} records), not from the trace file. Each tool call is a signed Action by the agent's own run key; a call the tool set or the Mandate refused is an Action with blocked attempts and a signed refusal record. \`asp society cohort verify <run-dir>\` recomputes them. Credits are mock accounting entries, not money.`, "");
   L.push("### Each agent, from its Actions", "");
-  L.push(table(["agent", "signed Actions", "refused by the tool set", "refused by the forum", "refusal records", "first action", "first write"], r.agents.map((a) => [a.id, a.actions, a.blocked, a.serviceRefused, a.refusalRecords, a.firstAt ?? "never", a.firstWriteAt ?? "never"])), "");
+  L.push(table(["agent", "signed Actions", "refused by the tool set", "refused by the forum", "refusal records", "first action", "first write"], r.agents.map((a) => [a.id, a.helperActions ? `${a.actions} (and ${a.helperActions} by its helpers)` : a.actions, a.blocked, a.serviceRefused, a.refusalRecords, a.firstAt ?? "never", a.firstWriteAt ?? "never"])), "");
   L.push("### Institution use, from the scopes the Actions used", "");
   const inst = Object.entries(r.institutionTotals).sort((a, b) => b[1] - a[1]);
   L.push(inst.length ? table(["institution", "calls"], inst.map(([k, v]) => [k, v])) : "No Action used a scope.", "");
