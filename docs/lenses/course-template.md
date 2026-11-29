@@ -65,3 +65,10 @@ Status: proposal, written by the papers worker (2026-11-19). A course is how a p
 ## As data (`courses.json`, S900)
 
 A card is a JSON object in `docs/lenses/courses.json` with the fields above in machine form (`id`, `title`, `concept`, `paper`, `lens`, `also_lenses`, `cells`, `prerequisites`, `price`, `free_first_lesson`, `generator`, `scorer`, `artifact`, `gate`, `write_back`, `grading`, `teacher`, `cohort`, `risks`, `kill_switch`). `packages/asp-cli/src/lens-courses/catalogue.ts` checks every card and the prerequisite graph; `asp academy lens courses` lists the catalogue and `asp academy lens show <id>` prints one card. The engine named in `generator.engine` is registered in `engines.ts`: it generates the seeded tasks, scores the artifact on held-out variants and says whether one run met the gate; a sitting is K runs on seeds drawn from the log head at the time of the sitting, the holder and the attempt, and passes only when every run meets the gate.
+
+## Writing a course from the template (register row DK1752)
+
+`templateEngine` (packages/asp-cli/src/lens-courses/template.ts) builds a course's engine from five things: how one case is made from a random stream, which strings of a case are distinctive, what the learner sees of the practice set, how an answer is scored on cases, and the two counts. The practice set and the held-out set come from separate seed streams; the held-out set never depends on the practice set; a practice case that repeats a distinctive held-out string is drawn again, and a generator that cannot keep them apart is refused. The engine offers the held-out strings to the lint.
+
+Check a card and a worked example before publishing: `asp academy lens lint <course id> --exemplar <file>`. The exemplar may carry no held-out string, and sat as the answer it may not pass the course.
+

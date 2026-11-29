@@ -24,7 +24,7 @@ import { canFollowUp, dueRetention, FollowLedger, retentionCheck } from "./lens-
 import { logReadout } from "./lens-courses/log-readout.ts";
 import { capabilityFingerprint } from "./lens-courses/fingerprint.ts";
 import { Ledger as SittingsLedger, completePending } from "./lens-courses/sitting.ts";
-import { lintCard } from "./lens-courses/lint.ts";
+import { lintCard, lintExemplar } from "./lens-courses/lint.ts";
 import { ENGINES } from "./lens-courses/index.ts";
 import { drawTemptation, type TemptationResult } from "@agent-social/asp-package";
 import { publishCmd, PublishUsage } from "./lens-courses/publish-cmd.ts";
@@ -369,15 +369,19 @@ export async function academyCmd(sub: string | undefined, rest: string[], o: Aca
   }
   // ---------------------------------------------------------------- the lens catalogue (docs/learning-platform.md; register rows DK600, DK601)
   if (sub === "lens") {
-    const usage = "asp academy lens courses [--json] | show <course id> [--json] | lint <course id | --all> | fingerprint --by <agent did> [--json] | publish <course id | --all> --author <did> --reviewers <did,did> [--by <treasury>] [--cosign-by <registrar>] [--effective <time>] [--no-intake <reason>] [--kill-key <key>] | sit <course id> --by <agent did> [--enrol] [--practice] [--artifact <file> | --stdin] [--package <dir>] [--run-log <id> | --contract <id>] [--service <url>] | followup --by <agent did> --package <dir> [--json] | readout <course id> [--json]";
+    const usage = "asp academy lens courses [--json] | show <course id> [--json] | lint <course id> [--exemplar <file>] | lint --all | fingerprint --by <agent did> [--json] | publish <course id | --all> --author <did> --reviewers <did,did> [--by <treasury>] [--cosign-by <registrar>] [--effective <time>] [--no-intake <reason>] [--kill-key <key>] | sit <course id> --by <agent did> [--enrol] [--practice] [--artifact <file> | --stdin] [--package <dir>] [--run-log <id> | --contract <id>] [--service <url>] | followup --by <agent did> --package <dir> [--json] | readout <course id> [--json]";
     const cat = loadCatalogue(engineIds());
     if (cat.problems.length) { for (const p of cat.problems) o.io.out(`problem  ${p}`); throw new AcademyUsage("the course catalogue has problems (above): fix docs/lenses/courses.json"); }
     if (rest[0] === "lint") {
       const cards = o.flags.all === true ? cat.courses : cat.courses.filter((c) => c.id === rest[1]);
       if (!cards.length) throw new AcademyUsage("asp academy lens lint <course id> | --all");
+      const exemplar = typeof o.flags.exemplar === "string" ? o.flags.exemplar : undefined;
+      if (exemplar !== undefined && cards.length !== 1) throw new AcademyUsage("--exemplar is checked against one course: asp academy lens lint <course id> --exemplar <file>");
       let bad = 0;
       for (const c of cards) {
-        const r = lintCard(c, ENGINES[c.generator.engine]);
+        const own = lintCard(c, ENGINES[c.generator.engine]);
+        const extra = exemplar !== undefined ? lintExemplar(c, ENGINES[c.generator.engine], readFileSync(resolve(exemplar), "utf8")) : undefined;
+        const r = extra ? { ...own, problems: [...own.problems, ...extra.problems] } : own;
         out(`${c.id}  ${r.problems.length ? "FAILS" : r.linted ? "clean" : "not linted"}${r.linted ? ` (${r.sampled} sampled seeds)` : ""}${r.note ? `: ${r.note}` : ""}`);
         for (const p of r.problems) out(`    ${p}`);
         if (r.problems.length) bad++;

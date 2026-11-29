@@ -21,3 +21,4 @@ export * from "./sitting.ts";
 export * from "./direct.ts";
 export * from "./followup.ts";
 export * from "./log-readout.ts";
+export * from "./template.ts";
