@@ -1,3 +1,4 @@
+import { MARKER_PLACES } from "./markers.ts";
 import { showCard } from "./lessons.ts";
 import { renderInbox } from "./inbox.ts";
 import { allowanceLine } from "./token-use.ts";
@@ -612,6 +613,17 @@ async function jobHints(world: WorldApi, hall: NonNullable<WorldApi["market"]>, 
  * The agenda aid (ENG92): a compact list of what is open for an agent now, one line for each of a job, a course, a place to look at, a thread, a message from a peer, each with what it pays and how much effort it takes, the
  * ones close to the agent's own interests first. It is an aid and says so: nothing in it is an order, a goal or a promise beyond the plain figures, and an agent may use none of it.
  */
+/** The one line of --agenda-cards: the first place, from this agent's own, whose card now is one it has not taken. */
+export function openCardLine(markers: NonNullable<WorldApi["markers"]>, agent: AgentCtx): string | undefined {
+  const taken = new Set(markers.takenBy(agent.did));
+  for (let k = 0; k < MARKER_PLACES.length; k++) {
+    const place = MARKER_PLACES[(agent.n + k) % MARKER_PLACES.length]!, card = markers.now(place);
+    if (!card || taken.has(card.id)) continue;
+    const pays = markers.rewards.read > 0 ? `a right answer pays ${markers.rewards.read} mock credit${markers.rewards.read === 1 ? "" : "s"}` : "a right answer counts toward the paper's set";
+    return `an open card: "${card.title.slice(0, 60)}" is pinned at the ${TOUR_PLACES[place]!.name} now (inspect ${place}, then field_answer); ${pays}; it changes in about ${markers.minutesLeft()} simulated minutes`;
+  }
+  return undefined;
+}
 export async function agendaFor(world: WorldApi, agent: AgentCtx): Promise<string> {
   type Item = { text: string; near: boolean };
   const items: Item[] = [];
@@ -647,6 +659,8 @@ export async function agendaFor(world: WorldApi, agent: AgentCtx): Promise<strin
   { const f = fogLine(world, agent.did); if (f) ranked.push({ near: false, text: f }); }
   { const gl = groupLine(world, agent); if (gl) ranked.push({ near: false, text: gl }); }
   if (left.length) ranked.push({ near: false, text: `something you have not tried: ${left[nth % left.length]!.text}` });
+  // the card-visibility arm (--agenda-cards): one open card, one this agent has not taken, said with where, what it pays and when it changes
+  if (world.agendaCards && world.markers) { const line = openCardLine(world.markers, agent); if (line) ranked.splice(ranked.filter((i) => i.near).length, 0, { near: false, text: line }); }
   const intro = nth === 0 ? introFor(world, agent.n) : "";
   if (!ranked.length) return `${intro ? `${intro}
 ` : ""}Nothing is open for you that the house can list now. This is an aid, not an order.`;

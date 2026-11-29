@@ -75,6 +75,8 @@ What this does not say: that cards never help. It is one model, one prompt form 
 
 **2026-11-29, before any further run.** (1) The household probe's output cap is 12,000 tokens (it was 4,000): in S1, 20 of 120 answers under long preambles were cut at the cap and scored zero; each sample now records a cut. The S1 numbers stand as measured. (2) `--digest-arm` adds a digest-only arm (the first sentence of each of the four card parts, no titles) and unrelated text of its length (S5, cards against the digest only); the digest counts as helping under the same two tiers, read against control and against its own placebo.
 
+**2026-11-29, card visibility in the society (before any run with it).** Two arms against the same seed and the same society without them, both off by default: `--agenda-cards` (my_agenda names one open card the agent has not taken, where, what a right answer pays and when it changes) and a much longer card window (`--card-window 1440`, a card a simulated day, against the default 60). Measured: the share of agents that find, answer and complete cards and sit the course; the rule for any claim is S2's, five repeats at least, intervals reported, nothing claimed from one run.
+
 ## The ladder of studies (cheap first)
 
 | Step | What | Cost | What it tells us |
