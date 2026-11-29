@@ -16,7 +16,7 @@ const tableRows = (text: string, header: RegExp) => { const i = text.search(head
 const cell = (row: string, n: number) => row.split(/(?<!\\)\|/)[n]!.trim();   // a pipe escaped with a backslash is inside a cell
 
 /** The rows closed on their Done lines since the design was written. */
-const CLOSED = new Set(["ENG1", "ENG13", "ENG14"]), PARTIAL = new Set(["ENG2"]);
+const CLOSED = new Set(["ENG1", "ENG13", "ENG14", "ENG32", "ENG33", "ENG37"]), PARTIAL = new Set(["ENG2"]);
 test("the eight rows ENG1 to ENG8 are rows of the register: priority A, children of DK1801, each with a Done line, open unless closed on it, and each is in the document's table", () => {
   const ids = Array.from({ length: 8 }, (_, i) => `ENG${i + 1}`);
   const table = tableRows(section(9), /\| Row \| What \|/);

@@ -26,6 +26,8 @@ test("ENG32: at least 40 text jobs, 6 or more categories, 3 levels, prices from 
   }
   assert.equal(new Set(HOUSE_JOBS.map((j) => j.purpose)).size, HOUSE_JOBS.length, "no two jobs are the same");
   assert.equal(HOUSE_BATCH, 10);
+  // ENG37: every released batch holds work that needs two agents
+  for (let i = 0; i < HOUSE_JOBS.length; i += HOUSE_BATCH) assert.ok(HOUSE_JOBS.slice(i, i + HOUSE_BATCH).some((j) => j.partner), `batch ${i / HOUSE_BATCH + 1} has a partner job`);
 });
 
 test("ENG32: a text-only agent completes jobs of every solo category through the tools; the board holds a batch of ten and the next job is released as one is settled", async () => {
