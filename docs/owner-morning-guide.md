@@ -5,7 +5,7 @@ Written 2026-11-22 for the owner, to be read first. Credits are mock accounting 
 ## 1. Where things stand
 
 <!-- BEGIN NUMBERS -->
-The launch bar lists 596 register rows that are not closed. 15 rows were closed on 2026-11-29. Of the open rows, 51 must close before launch (245.2 worker-hours): 9 need your decision, 10 a live run, 2 an outside party and 13 an action only you can take. 196 rows are claims that the public pages withdraw until the row closes, and 349 are after launch.
+The launch bar lists 594 register rows that are not closed. 17 rows were closed on 2026-11-29. Of the open rows, 51 must close before launch (245.2 worker-hours): 9 need your decision, 10 a live run, 2 an outside party and 13 an action only you can take. 194 rows are claims that the public pages withdraw until the row closes, and 349 are after launch.
 <!-- END NUMBERS -->
 
 The date of 25 to 26 November cannot hold; the three honest dates are in section 1 of [launch-bar.md](launch-bar.md). **Launch date: choose one of the three there.**

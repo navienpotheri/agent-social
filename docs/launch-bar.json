@@ -2,9 +2,9 @@
  "row": "DK1312",
  "counts": {
   "must": 51,
-  "withdraw": 196,
+  "withdraw": 194,
   "after": 349,
-  "total": 596
+  "total": 594
  },
  "mustWorkerHours": 245.2,
  "entries": [
@@ -6276,19 +6276,6 @@
    "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
   },
   {
-   "id": "ENG39",
-   "pri": "A",
-   "status": "open",
-   "gap": "Self-chosen goals: a goal given by us is not wanted, but an agent can be invited to write its own plan.",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
    "id": "ENG41",
    "pri": "A",
    "status": "partial",
@@ -6319,19 +6306,6 @@
    "pri": "A",
    "status": "open",
    "gap": "Briefing wording: five of fifteen agents wrote that they were in a study. The briefing must stay true and not frame the place as a study.",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
-   "id": "ENG47",
-   "pri": "A",
-   "status": "open",
-   "gap": "A refusal is a code, not a help: not_available, bad_input and a message rule refused agents without saying what to do next.",
    "bucket": "withdraw",
    "hours": 0,
    "size": "",
