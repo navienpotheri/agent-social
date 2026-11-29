@@ -27,7 +27,7 @@ test("the board shows how many offers a job has, the house keeps a board as big 
     assert.equal((await call(a, "offer_on_job", { job: first.job, price: first.budget, plan: "I will write it" })).ok, true);
     const lost = await call(b, "offer_on_job", { job: first.job, price: first.budget, plan: "me too" });
     assert.equal(lost.ok, false);
-    assert.match(lost.text, /already taken by another agent\. Two others open now that you can do: ".*" pays \d+ \(offer_on_job sha256:[0-9a-f]{64}\); ".*" pays \d+ \(offer_on_job sha256:[0-9a-f]{64}\)\.$/);
+    assert.match(lost.text, /already taken by another agent\. Two others open now that you can do: ".*" pays \d+ \(offer_on_job sha256:[0-9a-f]{64}\); ".*" pays \d+ \(offer_on_job sha256:[0-9a-f]{64}\)\. Next: look_jobs shows the open jobs, my_jobs yours and my_balance your credits\.$/);
     const named = [...lost.text.matchAll(/offer_on_job (sha256:[0-9a-f]{64})/g)].map((m) => m[1]!);
     assert.equal(new Set(named).size, 2);
     assert.ok(!named.includes(first.job), "the taken job is not offered again");
