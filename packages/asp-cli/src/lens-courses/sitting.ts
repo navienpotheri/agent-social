@@ -17,6 +17,8 @@ import { ENGINES, attestation, sit, type Sitting } from "./engines.ts";
 
 export const MAX_SITTINGS_PER_DAY = 3;
 export const MAX_ARTIFACT_BYTES = 65_536;
+/** How many earlier sittings of a course the checks beyond the score compare against (DK1755). */
+export const GUARD_EARLIER = 5;
 const DAY = 86_400_000;
 
 /** What a sitting reads from the log: the same methods the log and the service's handle give. */
@@ -189,7 +191,14 @@ export async function runSitting(card: CourseCard, req: { holder: string; enrolm
   }
   const attempt = all.filter((x) => x.holder === req.holder).length + 1;
   const anchor = (await env.reader.head()).logHash;
-  const sitting = sit(card, req.artifact, req.holder, attempt, anchor);
+  let sitting = sit(card, req.artifact, req.holder, attempt, anchor);
+  // DK1755: the checks beyond the score, against the held-out draws of the course's latest earlier sittings (anyone's); a failure takes the pass away
+  const engine = ENGINES[card.generator.engine]!;
+  if (engine.guard) {
+    const old = all.slice(-GUARD_EARLIER).map((x) => courseSeeds(card.id, x.holder, x.attempt, x.anchor, card.gate.runs));
+    const guard = engine.guard(req.artifact, { fresh: sitting.seeds, old });
+    sitting = { ...sitting, guard, passed: sitting.passed && guard.failures.length === 0 };
+  }
   env.ledger.add({ at: env.now(), course: card.id, holder: req.holder, enrolment: enrolment.id, attempt, artifact: key, ...(triples ? { shingles: triples } : {}), passed: sitting.passed, mean_permille: sitting.mean_permille, anchor, ...(req.runLog ? { run_log: req.runLog } : {}) });
   return { sitting, attempt, anchor, artifact_key: key, attestation: attestation(sitting), left_today: MAX_SITTINGS_PER_DAY - today - 1 };
 }
@@ -216,7 +225,7 @@ export function describeSitting(card: CourseCard, r: SitResult): string[] {
   return [
     `${card.id} sitting ${r.attempt}: ${s.passed ? "PASSED" : "not passed"}; mean ${s.mean_permille / 10}% over ${s.runs.length} runs (lowest ${s.min_permille / 10}%, error bar ${s.error_bar_permille / 10}%); the gate is ${card.gate.pass_permille / 10}% on every run`,
     `held-out seeds were drawn from the log head ${r.anchor.slice(0, 19)}... at the moment of the sitting`,
-    ...(s.passed ? [] : [`what missed: ${r.attestation.reason}`, ...[...new Set(s.runs.flatMap((x) => x.failures))].slice(0, 5).map((f) => `  - ${f}`), `you may sit again with a changed answer (${r.left_today} sitting(s) left today on this enrolment); nothing was kept and tuition is not refunded or charged again`]),
+    ...(s.passed ? [] : [`what missed: ${r.attestation.reason}`, ...[...new Set([...(s.guard?.failures ?? []), ...s.runs.flatMap((x) => x.failures)])].slice(0, 5).map((f) => `  - ${f}`), `you may sit again with a changed answer (${r.left_today} sitting(s) left today on this enrolment); nothing was kept and tuition is not refunded or charged again`]),
   ];
 }
 

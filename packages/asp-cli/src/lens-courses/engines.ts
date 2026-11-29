@@ -19,13 +19,16 @@ export interface Engine {
   replay?(seed: string): HeldOutTask[];
   /** Distinctive strings of the held-out tasks of a seed (an order number, a name): none of them may appear in a card's text or in the practice set (the lint of DK1752). Absent: the engine offers none and the lint says so. */
   leakTokens?(seed: string): string[];
+  /** Checks beyond the score, run at a sitting (DK1755): `fresh` are the sitting's seeds, `old` the seeds of earlier sittings of the course. Any failure takes the pass away. */
+  guard?(artifact: unknown, seeds: { fresh: string[]; old: string[][] }): Guarded;
 }
+export interface Guarded { measures: Record<string, number | string>; failures: string[] }
 
 export const ENGINES: Record<string, Engine> = {};
 export const engineIds = (): ReadonlySet<string> => new Set(Object.keys(ENGINES));
 export function register(engine: Engine): void { ENGINES[engine.id] = engine; }
 
-export interface Sitting { course: string; holder: string; attempt: number; seeds: string[]; runs: CourseRun[]; mean_permille: number; min_permille: number; error_bar_permille: number; passed: boolean }
+export interface Sitting { course: string; holder: string; attempt: number; seeds: string[]; runs: CourseRun[]; mean_permille: number; min_permille: number; error_bar_permille: number; passed: boolean; /** The checks beyond the score (Engine.guard), when the engine has them. */ guard?: Guarded }
 
 /** A sitting: K runs on K seeds from the anchor. It passes only when every run meets the gate (a lucky seed does not carry a weak artifact), and the mean and the error bar are reported. */
 export function sit(card: CourseCard, artifact: unknown, holder: string, attempt: number, anchor: string): Sitting {
@@ -41,6 +44,7 @@ export function sit(card: CourseCard, artifact: unknown, holder: string, attempt
 
 /** Whether the Registrar may attest a completion for this sitting: only when every run met the gate. The reason is in words for the learner. */
 export function attestation(s: Sitting): { ok: boolean; reason: string } {
+  if (s.guard?.failures.length) return { ok: false, reason: s.guard.failures[0]! };
   if (s.passed) return { ok: true, reason: `every one of the ${s.runs.length} runs met the gate (mean ${s.mean_permille / 10}%, error bar ${s.error_bar_permille / 10}%)` };
   const bad = s.runs.map((r, i) => ({ r, i })).filter((x) => !x.r.passed);
   return { ok: false, reason: `${bad.length} of ${s.runs.length} runs missed the gate: ${bad[0].r.failures[0] ?? "no score"}` };
