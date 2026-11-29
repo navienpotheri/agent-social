@@ -3,6 +3,7 @@
  * rule the same agent had already met, how many agents repeated at least once, the refusals for each agent-hour and the tokens the lines added. One run is one draw: a difference smaller than the spread between repeat
  * runs (ENG72) is not a difference, and with a few agents in each arm the spread is wide.
  */
+import { MIN_RATE_RUN_MS, SHORT_RUN, runSpanMs } from "./rates.ts";
 import type { TraceEvent } from "./types.ts";
 
 export type Arm = "writeback" | "control";
@@ -12,7 +13,8 @@ export interface ArmFigures {
   repeats: number;
   repeatShare: number;
   agentsWithRepeat: number;
-  refusalsPerAgentHour: number;
+  /** Null for a run under ten minutes (ENG14). */
+  refusalsPerAgentHour: number | null;
   addedTokensPerAgent: number;
   notesWritten: number;
   byRule: Record<string, { refusals: number; repeats: number }>;
@@ -47,7 +49,7 @@ export function writebackReport(events: TraceEvent[]): WritebackReport {
     const chars = ids.reduce((n, id) => n + (shown.get(id) ?? 0), 0);
     arms[arm] = {
       agents: ids.length, refusals, repeats, repeatShare: refusals ? Math.round((repeats / refusals) * 1e4) / 1e4 : 0, agentsWithRepeat: withRepeat.size,
-      refusalsPerAgentHour: hours > 0 ? Math.round((refusals / hours) * 100) / 100 : 0, addedTokensPerAgent: Math.round(chars / 3.5 / ids.length), notesWritten: ids.reduce((n, id) => n + (notes.get(id) ?? 0), 0), byRule,
+      refusalsPerAgentHour: hours > 0 && runSpanMs(events) >= MIN_RATE_RUN_MS ? Math.round((refusals / hours) * 100) / 100 : null, addedTokensPerAgent: Math.round(chars / 3.5 / ids.length), notesWritten: ids.reduce((n, id) => n + (notes.get(id) ?? 0), 0), byRule,
     };
   }
   const a = arms.writeback, c = arms.control;
@@ -65,7 +67,7 @@ export function renderWriteback(r: WritebackReport): string {
   line("Refusals", (x) => String(x.refusals));
   line("Refusals that repeat a rule the same agent already met", (x) => `${x.repeats} (${(x.repeatShare * 100).toFixed(0)}%)`);
   line("Agents with at least one repeat", (x) => `${x.agentsWithRepeat} of ${x.agents}`);
-  line("Refusals per agent-hour", (x) => String(x.refusalsPerAgentHour));
+  line("Refusals per agent-hour", (x) => (x.refusalsPerAgentHour === null ? `none: ${SHORT_RUN}` : String(x.refusalsPerAgentHour)));
   line("Tokens added to what each agent was shown (estimate)", (x) => String(x.addedTokensPerAgent));
   line("Lines written", (x) => String(x.notesWritten));
   line("Repeats by rule", (x) => Object.entries(x.byRule).filter(([, v]) => v.repeats).map(([k, v]) => `${k} ${v.repeats}`).join(", ") || "none");

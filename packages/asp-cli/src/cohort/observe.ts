@@ -4,6 +4,7 @@
  * "how to read this" that says what the run is (exploratory, small, one model) and is not (a measurement, a claim). It reads only the trace; it adds nothing to it. Dollar figures are estimates. Credits are accounting
  * entries, not money.
  */
+import { MIN_RATE_RUN_MS, SHORT_RUN } from "./rates.ts";
 import { diversityOf, voiceLine, voiceOf } from "./voice.ts";
 import type { TraceEvent } from "./types.ts";
 
@@ -147,8 +148,8 @@ export function analyse(events: TraceEvent[]): Report {
   }
   const totalUsd = perAgent.reduce((n, s) => n + s.usd, 0), totalInput = perAgent.reduce((n, s) => n + s.inputTokens, 0), totalOutput = perAgent.reduce((n, s) => n + s.outputTokens, 0);
   const agentMs = perAgent.reduce((n, s) => n + s.durationMs, 0);
-  // A rate per hour is only worked out for a run that lasted at least a minute; a run of seconds cannot be extrapolated to an hour.
-  const rateOk = agentMs >= 60_000;
+  // A rate per hour is only worked out for a run that lasted at least ten minutes (ENG14); a run of seconds cannot be extrapolated to an hour.
+  const rateOk = ms(start.at, last) >= MIN_RATE_RUN_MS;
   const hours = Math.max(1e-9, agentMs / 3_600_000);
   return {
     run: start.run, model: start.model, provider: start.provider, startedAt: start.at, endedAt: last, agents: start.agents, capUsdPerAgent: start.capUsdPerAgent, capUsdTotal: start.capUsdTotal, minutes: start.minutes,
@@ -206,7 +207,7 @@ export function renderReport(r: Report): { markdown: string; json: string } {
   L.push("");
   L.push(`| Agents | Wall clock | Estimated spend | Tokens in / out | Tokens per agent-hour | Estimated USD per agent-hour |`);
   L.push("|---|---|---|---|---|---|");
-  L.push(`| ${r.agents} | ${sec(r.wallMs)} | ${usd(r.totalUsd)} of ${usd(r.capUsdTotal)} | ${r.totalInput} / ${r.totalOutput} | ${r.tokensPerAgentHour === null ? "run too short for a rate" : r.tokensPerAgentHour} | ${r.usdPerAgentHour === null ? "run too short for a rate" : usd(r.usdPerAgentHour)} |`);
+  L.push(`| ${r.agents} | ${sec(r.wallMs)} | ${usd(r.totalUsd)} of ${usd(r.capUsdTotal)} | ${r.totalInput} / ${r.totalOutput} | ${r.tokensPerAgentHour === null ? `no rate: ${SHORT_RUN}` : r.tokensPerAgentHour} | ${r.usdPerAgentHour === null ? `no rate: ${SHORT_RUN}` : usd(r.usdPerAgentHour)} |`);
   L.push("");
   L.push(`- Why the agents stopped: ${list(r.endReasons)}${r.stop ? `; a stop was requested (${r.stop})` : ""}.`);
   L.push(`- What they touched (calls by tool): ${list(r.toolTotals)}.`);

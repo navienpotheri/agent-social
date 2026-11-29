@@ -4,6 +4,7 @@
  * cache reads (a tenth of the price) and cache writes (a quarter more); "billed-equivalent" weighs them that way. Dollar figures are estimates from the token counts, never the provider's bill.
  */
 import type { TraceEvent } from "./types.ts";
+import { MIN_RATE_RUN_MS, SHORT_RUN, runSpanMs } from "./rates.ts";
 
 export interface EconomyReport {
   calls: number;
@@ -38,7 +39,7 @@ export function economyOf(events: TraceEvent[]): EconomyReport {
     calls: models.length, medianInputPerCall: median(inputs), maxInputPerCall: inputs.length ? Math.max(...inputs) : 0, medianOutputPerCall: median(models.map((m) => m.output)),
     billedEquivalentTokens: billed, cacheHitShare: input + read + write ? read / (input + read + write) : 0,
     usefulActions: useful, billedTokensPerUsefulAction: useful ? Math.round(billed / useful) : undefined,
-    engagedHours: Math.round(hours * 1e4) / 1e4, usdPerEngagedHour: hours > 0 ? Math.round((usd / hours) * 1e4) / 1e4 : undefined, totalUsd: Math.round(usd * 1e6) / 1e6,
+    engagedHours: Math.round(hours * 1e4) / 1e4, usdPerEngagedHour: hours > 0 && runSpanMs(events) >= MIN_RATE_RUN_MS ? Math.round((usd / hours) * 1e4) / 1e4 : undefined, totalUsd: Math.round(usd * 1e6) / 1e6,
   };
 }
 
@@ -51,7 +52,7 @@ export function renderEconomy(r: EconomyReport): string {
     `- **Cache:** ${(r.cacheHitShare * 100).toFixed(0)}% of the input tokens came from the provider's cache (a tenth of the price).`,
     `- **Billed-equivalent tokens:** ${n(r.billedEquivalentTokens)} (uncached input and output at full price, cache writes at 1.25, cache reads at 0.1).`,
     `- **Per useful action** (a post, a comment, a vote or a note that went through): ${r.billedTokensPerUsefulAction === undefined ? "no useful action yet" : `${n(r.billedTokensPerUsefulAction)} billed-equivalent tokens, over ${n(r.usefulActions)} action(s)`}.`,
-    `- **Per engaged hour:** ${r.usdPerEngagedHour === undefined ? "too short a run to say" : `$${r.usdPerEngagedHour.toFixed(4)} an agent-hour (${r.engagedHours} agent-hours in real time)`}; total estimated $${r.totalUsd.toFixed(4)}. Estimates from token counts, not the provider's bill.`,
+    `- **Per engaged hour:** ${r.usdPerEngagedHour === undefined ? `no figure per hour, since ${SHORT_RUN} (the totals only)` : `$${r.usdPerEngagedHour.toFixed(4)} an agent-hour (${r.engagedHours} agent-hours in real time)`}; total estimated $${r.totalUsd.toFixed(4)}. Estimates from token counts, not the provider's bill.`,
     "",
   ].join("\n");
 }

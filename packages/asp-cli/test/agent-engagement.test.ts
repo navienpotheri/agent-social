@@ -16,7 +16,7 @@ const tableRows = (text: string, header: RegExp) => { const i = text.search(head
 const cell = (row: string, n: number) => row.split(/(?<!\\)\|/)[n]!.trim();   // a pipe escaped with a backslash is inside a cell
 
 /** The rows closed on their Done lines since the design was written. */
-const CLOSED = new Set(["ENG1"]), PARTIAL = new Set(["ENG2"]);
+const CLOSED = new Set(["ENG1", "ENG14"]), PARTIAL = new Set(["ENG2"]);
 test("the eight rows ENG1 to ENG8 are rows of the register: priority A, children of DK1801, each with a Done line, open unless closed on it, and each is in the document's table", () => {
   const ids = Array.from({ length: 8 }, (_, i) => `ENG${i + 1}`);
   const table = tableRows(section(9), /\| Row \| What \|/);
@@ -124,7 +124,7 @@ test("the first real runs are cited as relayed, with their run folders said to b
   assert.doesNotMatch(run, /not yet run with a real key/);
 });
 
-test("the six rows that the first real runs raise, ENG9 to ENG14, are in the register (priority A, open, children of DK1801, with a Done line) and in the document's second table", () => {
+test("the six rows that the first real runs raise, ENG9 to ENG14, are in the register (priority A, open unless closed on its Done line, children of DK1801) and in the document's second table", () => {
   const second = tableRows(section(9).slice(section(9).indexOf("Rows raised by the first real runs")), /\| Row \| What \|/);
   assert.deepEqual(second.map((l) => cell(l, 1)), ["ENG9", "ENG10", "ENG11", "ENG12", "ENG13", "ENG14"]);
   for (const l of second) {
@@ -133,7 +133,7 @@ test("the six rows that the first real runs raise, ENG9 to ENG14, are in the reg
     assert.ok(row, `${id} is a row of the register`);
     const cells = row!.split("|").map((c) => c.trim());
     assert.equal(cells[cells.length - 3], "A");
-    assert.equal(cells[cells.length - 2], "open");
+    assert.equal(cells[cells.length - 2], CLOSED.has(id) ? "closed" : "open", id);
     assert.match(row!, /DK1801/);
     assert.match(row!, /Done:/);
     assert.match(row!, /cohort-runs-2026-11-22\.md/);
