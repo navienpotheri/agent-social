@@ -86,6 +86,8 @@ export interface LifeLimits {
   idleMaxWaitSimMs: number;
   maxIdles: number;
 }
+/** ENG39: the one line of the plan invitation. */
+export const PLAN_INVITE = "If you like, write your own plan in your notebook (notebook_write; one line each, starting plan:) and what you learned since the last one. Nothing is asked of you.";
 export const DEFAULT_LIFE_LIMITS: LifeLimits = { agentWakesPerSimHour: 8, runWakesPerSimMinute: 30, minWaitSimMs: 5 * 60_000, maxWaitSimMs: 7 * 86_400_000, notebookChars: 4000, pollRealMs: 500, observationEvents: 12, observationChars: 3000, eventChars: 160, summaryChars: 700, digestEveryWakes: 5, digestChars: 700, idleMaxWaitSimMs: 86_400_000, maxIdles: 50 };
 
 /** Counts wakes and says how long the next one must be delayed. */
@@ -130,6 +132,8 @@ export interface LifeOptions {
   onNote?: (n: LifeNote) => void;
   /** A short "state of the society" made by the house (not by the agents), asked for at the start and again every `digestEveryWakes` wakes of the run, instead of an agent listing everything itself. */
   digest?: () => Promise<string | undefined>;
+  /** ENG39: on an agent's first look and every this many looks after, one neutral line invites it to write its own plan. Off when not set. */
+  planEveryLooks?: number;
 }
 
 const defaultSleep = (ms: number, signal: AbortSignal) => new Promise<void>((resolve) => {
@@ -148,6 +152,7 @@ export class AgentLife {
   private actions: string[] = [];
   private lastTickAt = 0;
   private wakes = 0;
+  private looks = 0;
   private idles = 0;
   private arrivedAt: number | undefined;
   private pendingLeave: string | undefined;
@@ -186,10 +191,12 @@ export class AgentLife {
     const evs = this.buffer;
     const summary = this.summaryText();
     const digest = this.life.digestText?.slice(0, L.digestChars);
+    const every = this.life.opts.planEveryLooks, invite = !!every && this.looks++ % every === 0;
     const evLine = (e: LifeEvent) => `  - ${fmtSim(e.at)} ${e.kind}: ${e.text}`.slice(0, L.eventChars);
     const section = (k: number): string[] => [
       head,
       `Simulated time now: ${fmtSim(now)} since the run began.`,
+      ...(invite ? [PLAN_INVITE] : []),
       evs.length ? `Since your last tick (${fmtSim(now - this.lastTickAt)} ago), ${evs.length} thing${evs.length === 1 ? "" : "s"} happened:\n${evs.slice(0, k).map(evLine).join("\n")}${evs.length > k ? `\n  - and ${evs.length - k} more (coalesced)` : ""}` : "Since your last tick nothing that concerns you happened.",
       ...(digest ? [`The state of the society (made by the house, refreshed now and then):\n${digest}`] : []),
       summary ? `Your recent actions (kept for you by the engine):\n${summary}` : "You have not acted yet.",

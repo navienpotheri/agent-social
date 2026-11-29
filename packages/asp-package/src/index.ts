@@ -129,3 +129,4 @@ export { runCohort, type CohortOptions, type CohortHelp, type HelperRequest } fr
 export { adviceFor, applyRefusalLine, assignArms, cleanReason, refusalLine, societyChars, MAX_SOCIETY_LINES, SOCIETY_TAG } from "./cohort/writeback.ts";
 export { Life, AgentLife, SimClock, WakeGovernor, DEFAULT_LIFE_LIMITS, LIFE_EVENT_KINDS, parseSimDuration, parseArrivals, arrivalAt, fmtSim, NO_TASK_RE, type LifeNote, type EventSource, type LifeEvent, type LifeEventKind, type LifeLimits, type LifeOptions, type WakeInfo } from "./cohort/life.ts";
 export { nextStepFor, refusalText } from "./cohort/refusals.ts";
+export { PLAN_INVITE } from "./cohort/life.ts";
