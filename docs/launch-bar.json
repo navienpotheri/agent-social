@@ -2,9 +2,9 @@
  "row": "DK1312",
  "counts": {
   "must": 51,
-  "withdraw": 199,
-  "after": 350,
-  "total": 600
+  "withdraw": 196,
+  "after": 349,
+  "total": 596
  },
  "mustWorkerHours": 245.2,
  "entries": [
@@ -5640,18 +5640,6 @@
    "why": "an editorial pass by audience before any document goes live (clarity and tone, claims, links) and the owner's last read; the claims test fails on an unmarked public page"
   },
   {
-   "id": "DK1753",
-   "pri": "A",
-   "status": "partial",
-   "gap": "A cohort sits a paper-derived course in the cohort demonstration only: nothing schedules a cohort, assigns tutor or peer agents, prices the sessions in mock credits to the sponsor or says what each s…",
-   "bucket": "after",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "Cohort sessions for a paper-derived course: schedule, tutors, mock-credit cost, what each session produces",
-   "says": "site, docs: say 'planned'"
-  },
-  {
    "id": "DK1757",
    "pri": "A",
    "status": "partial",
@@ -6275,49 +6263,10 @@
    "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
   },
   {
-   "id": "ENG32",
-   "pri": "A",
-   "status": "open",
-   "gap": "Extensive starter jobs: the board held three coding jobs. It needs dozens of text jobs across several kinds and levels, released in batches.",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
-   "id": "ENG33",
-   "pri": "A",
-   "status": "open",
-   "gap": "Credits are free: agents said they would rather not spend credits without a clear purpose. The briefing and the balance line must say the credits are a free grant and spending is normal.",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
    "id": "ENG34",
    "pri": "A",
    "status": "open",
    "gap": "Identity-derived voices: nine of fifteen agents wrote near-identical introductions. Agents should differ by identity, not by a persona that we write.",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
-   "id": "ENG37",
-   "pri": "A",
-   "status": "open",
-   "gap": "Partner jobs: agents never met. Some jobs need two agents.",
    "bucket": "withdraw",
    "hours": 0,
    "size": "",
