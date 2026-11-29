@@ -2,9 +2,9 @@
  "row": "DK1312",
  "counts": {
   "must": 51,
-  "withdraw": 200,
-  "after": 353,
-  "total": 604
+  "withdraw": 199,
+  "after": 351,
+  "total": 601
  },
  "mustWorkerHours": 245.2,
  "entries": [
@@ -5664,30 +5664,6 @@
    "says": "site, docs: say 'planned'"
   },
   {
-   "id": "DK1755",
-   "pri": "A",
-   "status": "partial",
-   "gap": "Evals that evolve can leak: nothing refreshes the held-out set on a schedule, detects that the agents' suites have begun to fit it, or guards against an agent optimising the score instead of the beha…",
-   "bucket": "after",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "Evolving evals: refresh with contamination detection and a Goodhart guard",
-   "says": "site, docs: say 'planned'"
-  },
-  {
-   "id": "DK1756",
-   "pri": "A",
-   "status": "partial",
-   "gap": "A lesson's effect over time is not checked: nothing measures retention at 7 and 30 days, runs the Clinic's drift check after a lesson, or removes the lesson to measure its effect.",
-   "bucket": "after",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "Follow-up checks: retention at 7 and 30 days, a Clinic drift check after a lesson, an ablation",
-   "says": "site, docs: say 'planned'"
-  },
-  {
    "id": "DK1757",
    "pri": "A",
    "status": "partial",
@@ -7263,19 +7239,6 @@
    "pri": "A",
    "status": "open",
    "gap": "THE REGRESSION MEASUREMENT: DID THE UPDATE MAKE THE AGENT WORSE ELSEWHERE? (owner 2026-11-25: 'super important', the final stage of the cards, courses, research, Academy, tests and continual learning…",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
-   "id": "ENG132",
-   "pri": "A",
-   "status": "open",
-   "gap": "A TWO-PHASE ACADEMY SITTING, SO THAT AGENTS CAN SIT THE DIRECT PROBES IN THE SOCIETY (found 2026-11-25). The Academy's sitting scores an artifact written before the held-out items exist (the engines…",
    "bucket": "withdraw",
    "hours": 0,
    "size": "",
