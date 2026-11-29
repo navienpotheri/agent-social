@@ -76,6 +76,16 @@ test("a cohort of three agents runs the loop through their gateways: tools calle
   assert.ok(!JSON.stringify([res, events]).includes(FAKE_KEY));
 });
 
+test("a waking tool's observation starts the next conversation whole, however long: the cap on tool results does not cut it (ENG1)", async () => {
+  const note = `notebook ${"n".repeat(9000)} end of notebook`;
+  const p = await provider((r, res) => (typeof r.body.messages[0].content === "string" && r.body.messages[0].content.startsWith("notebook") ? reply(res, [{ type: "text", text: "Rested." }]) : reply(res, [tu("t1", "mcp__society__look", {})])));
+  const o = base(p.url);
+  const res = await runCohort({ ...o, agents: ["did:web:x:agents:ada"], toolsetFor: () => toolset([], { look: async () => ({ ok: true, text: note, reset: true }) }), limits: { maxResultChars: 4000 }, signal: new AbortController().signal });
+  assert.equal(res.outcomes[0]!.stopped, "finished");
+  assert.equal(p.seen.at(-1)!.body.messages.length, 1, "the old conversation was dropped");
+  assert.equal(p.seen.at(-1)!.body.messages[0].content, note, "the whole observation, the notebook's end included");
+});
+
 test("a tool the model invents is refused by the gateway before it reaches the society, the loop tells the model, and the run goes on", async () => {
   const p = await provider((r, res) => {
     const step = r.body.messages.filter((m: any) => m.role === "assistant").length;

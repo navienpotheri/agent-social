@@ -47,6 +47,50 @@ test("the wake governor delays a wake over the agent's hourly limit and over the
   assert.ok(g2.delayFor("f") > 0 && g2.delayFor("f") <= 60_000, "the fifth wake of the minute is held to the next minute");
 });
 
+test("ENG1: the delta observation holds exactly the events since the last tick: those that came while the agent was awake or asleep, each once, none from before", async () => {
+  const f = fake();
+  const raised: LifeEvent[] = [];
+  const source: EventSource = { kinds: ["reply"], async poll(_a, cursor) { const from = Number(cursor ?? 0); return { events: raised.slice(from), cursor: raised.length }; } };
+  const life = new Life({ clock: f.clock, source, notebookDir: mkdtempSync(join(tmpdir(), "asp-life-")), sleep: f.sleep, limits: { pollRealMs: 10 } });
+  const a = life.agent("a"), rest = a.tools().find((t) => t.name === "rest")!;
+  const told = (text: string) => raised.map((e) => e.text).filter((t) => text.includes(t));
+  raised.push({ kind: "reply", at: 1, text: "event-one" }, { kind: "reply", at: 2, text: "event-two" });
+  const first = (await rest.run({ until: "10m" }, ctx())).text;
+  assert.deepEqual(told(first), ["event-one", "event-two"]);
+  assert.match(first, /2 things happened/);
+  raised.push({ kind: "reply", at: 3, text: "event-three" }); // it comes while the agent is awake
+  const second = (await rest.run({ until: "10m" }, ctx())).text;
+  assert.deepEqual(told(second), ["event-three"], "only what came since the last tick");
+  assert.match(second, /1 thing happened/);
+  const third = (await rest.run({ until: "10m" }, ctx())).text;
+  assert.deepEqual(told(third), []);
+  assert.match(third, /Since your last tick nothing that concerns you happened\./);
+  for (let i = 0; i < 20; i++) raised.push({ kind: "reply", at: 10 + i, text: `batch-${String(i).padStart(2, "0")}` });
+  const many = (await rest.run({ until: "10m" }, ctx())).text;
+  assert.match(many, /20 things happened/);
+  assert.equal(told(many).length + Number(/and (\d+) more \(coalesced\)/.exec(many)![1]), 20, "each of them told or counted, once");
+  assert.deepEqual(told((await rest.run({ until: "10m" }, ctx())).text), [], "and not told again");
+});
+
+test("ENG1: after 50 ticks with the most the engine keeps (a full notebook, a long digest, many actions and events) every opening message stays under 2,500 tokens and holds the whole notebook", async () => {
+  const f = fake();
+  let k = 0;
+  const source: EventSource = { kinds: ["reply"], async poll(_a, cursor) { const evs = Array.from({ length: 20 }, () => ({ kind: "reply" as const, at: f.clock.now(), text: `someone-${k++} answered you: ${"w".repeat(300)}` })); return { events: evs, cursor }; } };
+  const life = new Life({ clock: f.clock, source, notebookDir: mkdtempSync(join(tmpdir(), "asp-life-")), sleep: f.sleep, digest: async () => "d".repeat(5000), limits: { pollRealMs: 10 } });
+  const a = life.agent("a"), tools = a.tools(), rest = tools.find((t) => t.name === "rest")!;
+  const note = `${"n".repeat(DEFAULT_LIFE_LIMITS.notebookChars - 13)} the-last-word`.slice(-DEFAULT_LIFE_LIMITS.notebookChars);
+  assert.equal((await tools.find((t) => t.name === "notebook_write")!.run({ text: note }, ctx())).ok, true);
+  let longest = 0;
+  for (let tick = 1; tick <= 50; tick++) {
+    for (let i = 0; i < 15; i++) a.noteAction("forum_comment", true, "x".repeat(200));
+    const text = (await rest.run({ until: "5m" }, ctx())).text;
+    longest = Math.max(longest, text.length);
+    assert.ok(text.includes("the-last-word"), `tick ${tick}: the notebook is whole`);
+  }
+  // at three characters a token, a cautious count for English text, 2,500 tokens are 7,500 characters
+  assert.ok(longest <= 7500, `the longest opening message of 50 ticks is ${longest} characters`);
+});
+
 test("rest and wait_for suspend with no work in between: a wait ends at the event or at the longest wait, and the observation says what happened since, coalesced", async () => {
   const f = fake();
   const raised: LifeEvent[] = [];

@@ -94,6 +94,31 @@ test("a waiting agent is woken by a reply with no model call while it waited, ke
   for (const f of [...filesUnder(out), ...filesUnder(r.home)]) assert.ok(!readFileSync(f).includes(SECRET), `${f} holds the key`);
 });
 
+test("ENG1: two agents see each other's replies in their wake observations", { timeout: 180_000 }, async () => {
+  const plain = (s: string) => s.replace(/\\"/g, '"');
+  const state: Record<string, string> = {};
+  const p = await provider((r) => {
+    const w = r.system.includes("PERSON-A") ? "A" : "B", last = plain(r.last);
+    if (w === "A") {
+      if (/You are here now/.test(last)) return use("forum_post", { title: "A question from A", text: "Who is here? Answer me." });
+      if (/Your post is in the forum/.test(last)) { state.post = /sha256:[0-9a-f]{64}/.exec(last)?.[0] ?? ""; return use("wait_for", { events: ["reply"], max_wait: "12h" }); }
+      if (/You waited/.test(last) && /answered you: B is here/.test(last)) { state.aSaw = "yes"; return use("forum_read_post", { post: state.post }); }
+      if (/tool_result/.test(r.last) && /B is here/.test(last) && !state.aAnswered) { state.aAnswered = "yes"; const comment = /"id":"(sha256:[0-9a-f]{64})"[^{}]*"text":"B is here/.exec(last)?.[1] ?? /"text":"B is here[^{}]*?"id":"(sha256:[0-9a-f]{64})"/.exec(last)?.[1]; state.comment = comment ?? ""; return use("forum_comment", { post: state.post, parent: comment ?? "missing", text: "A thanks you, B." }); }
+      return use("leave", { reason: "answered" });
+    }
+    if (/You are here now/.test(last)) return use("rest", { until: "30m" });
+    if (/You waited/.test(last) && !state.bPosted) return use("forum_read", { sort: "new" });
+    if (/tool_result/.test(r.last) && /A question from A/.test(last) && !state.bPosted) { state.bPosted = "yes"; const id = /"id":"([^"]+)"[^{}]*?"title":"A question from A"|"title":"A question from A"[^{}]*?"id":"([^"]+)"/.exec(last); return use("forum_comment", { post: id?.[1] ?? id?.[2] ?? "missing", text: "B is here, and listening." }); }
+    if (/Your comment is in the forum/.test(last) && !state.bWaits) { state.bWaits = "yes"; return use("wait_for", { events: ["reply"], max_wait: "1d" }); }
+    if (/You waited/.test(last) && /answered you: A thanks you, B/.test(last)) { state.bSaw = "yes"; return use("leave", { reason: "A answered" }); }
+    return use("leave", { reason: "done" });
+  });
+  const out = mkdtempSync(join(tmpdir(), "asp-life-pair-"));
+  const r = await asp(base(p.url, out, 2, ["--persona-file", personas()]));
+  assert.equal(r.code, 0, r.err + r.out);
+  assert.deepEqual([state.aSaw, state.bSaw], ["yes", "yes"], `each saw the other's reply: ${JSON.stringify(state)}\n${traceOf(out).events.filter((e) => e.t === "tool").map((e) => `${e.agent} ${e.tool} ${e.ok} ${e.refused ?? ""}`).join("\n")}`);
+});
+
 test("a wake storm (a wait shorter than the minimum) and a wait for an event this world cannot raise are refused, the agent is told why and is not woken or charged for it", { timeout: 120_000 }, async () => {
   const p = await provider((r) => {
     if (/You are here now/.test(r.last)) return use("rest", { until: "20s" });

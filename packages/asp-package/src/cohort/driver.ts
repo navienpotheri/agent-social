@@ -308,7 +308,8 @@ export async function runAgent(o: RunAgentOptions): Promise<AgentOutcome> {
         results.push({ type: "tool_result", tool_use_id: b.id, content: cut, ...(r.ok ? {} : { is_error: true }) });
         if (r.end) endedByAgent = true;
         if (r.leave !== undefined) leftFor = r.leave;
-        if (r.reset) resetText = cut;
+        // a wake observation starts the next conversation whole: the engine bounds it itself (its own budget and the notebook's cap), so the cap on tool results does not cut it
+        if (r.reset) resetText = text;
         if (o.signal.aborted) break;
       }
       // The gateway removed every call of the turn: the model is told so and may go on (the gateway's strikes and the loop breaker stop one that keeps trying).
