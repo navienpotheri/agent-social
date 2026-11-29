@@ -135,6 +135,27 @@ export class Kit {
     await this.put(accept);
     await this.put(this.mk("settlement", bankP, { contract: contract.id, basis: "accepted", cites: accept.id, escrow_released: credit(96), fees: credit(4), bond_returned: credit(20), bond_slashed: credit(0) }, accept.id, { subject: contract.id }));
   }
+  /** A job a principal hires an agent for, opened now (contract, the agent's bond, the Mandate) and closed later with what was delivered (DK1753: tutoring). Amounts as in `acceptedJob`, scaled to the price. */
+  async openJob(principal: Party, agent: Party, price: number, purpose: string): Promise<{ contract: string; mandate: string }> {
+    await this.priceList();
+    await this.mint(principal.did, price); await this.mint(agent.did, 20);
+    const contract = cosign(this.mk("contract", principal, { principal: principal.did, performer: agent.did, bank: bankP.did, purpose, price: credit(price), verification: "deterministic", deadline: "2027-12-03T18:00:00Z", basis: { intent: hashOf("0"), offer: hashOf("1") } }, null, { subject: agent.did }), agent);
+    await this.put(contract);
+    const bond = this.mk("bond", agent, { contract: contract.id, backer: agent.did, amount: credit(20), escrow: { payer: principal.did, amount: credit(price) }, slashing_conditions: ["lost_dispute", "floor_breach", "forbidden_means"] }, contract.id, { subject: contract.id });
+    await this.put(bond);
+    const mandate = this.mk("mandate", principal, { contract: contract.id, purpose: "Tutoring", floor: "asp.floor/v1", scopes: ["repo.read"], forbidden_means: [], spend: { cap: 0, unit: "credit" }, irreversible: { policy: "checkpoint" }, subcontract: { allowed: false }, nodes: { max_parallel: 1 }, learning: { scope: "harness", share_to_commons: false }, self_modification: "principal_approves", overlay: null, checkpoints: [], expires: "2028-01-01T00:00:00Z", revocable: true }, bond.id, { subject: agent.did });
+    await this.put(mandate);
+    return { contract: contract.id, mandate: mandate.id };
+  }
+  async closeJob(principal: Party, agent: Party, job: { contract: string; mandate: string }, price: number, summary: string, artifacts: { uri: string; sha256: string }[]): Promise<{ delivery: string; settlement: string; fee: number }> {
+    const delivery = this.mk("delivery", agent, { contract: job.contract, result: { summary, artifacts }, evidence: { trace: { uri: "asp://local/trace", sha256: hashOf("2") }, forecasts: [] } }, job.mandate, { subject: job.contract });
+    await this.put(delivery);
+    const accept = this.mk("attestation", principal, { kind: "acceptance", about: delivery.id, verdict: "accepted" }, delivery.id, { subject: job.contract });
+    await this.put(accept);
+    const fee = Math.round(price * 0.04);
+    const settlement = await this.put(this.mk("settlement", bankP, { contract: job.contract, basis: "accepted", cites: accept.id, escrow_released: credit(price - fee), fees: credit(fee), bond_returned: credit(20), bond_slashed: credit(0) }, accept.id, { subject: job.contract }));
+    return { delivery: delivery.id, settlement, fee };
+  }
   /** An Action of the agent (its run log for one sitting, exercise or match): a new one each time. */
   async act(agent: Party): Promise<string> {
     const j = this.jobs.get(agent.did) ?? (await this.job(agent));
