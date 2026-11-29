@@ -76,11 +76,22 @@ A regression detector that was never tested may be blind. Three tests before it 
 | R1 (built) | `card-effect --interference` at n = 40: each course's artifact as memory for the other courses | tens of dollars |
 | R2 | Level 1 sweep inside the cohort, sealed canaries per course | build |
 | R3 | Level 2 battery v1: parts A, B, C, D from existing machinery (`--battery`, the trace, the calibration probe, the lesson store) | build |
-| R4 | The A/B fork runner and the signed `regression_check` record; `--regression-gate` | build |
+| R4 | The A/B fork runner and the signed `regression_check` record; `--regression-gate` (in the run too since 2026-11-29: `--regression-measure`) | build |
 | R5 | Level 3 watch metrics in the report with the control half | build |
 | R6 | The validity tests (planted harmful lesson, neutral lesson, resolution table) | small |
 | R7 | Containment (E) and drift (F) parts, once the L22 courses and anchors exist | later |
 | R8 | A retention study over hours; a second model | small |
+
+### In the run (`--regression-measure`, built 2026-11-29, row ENG133; scripted model only)
+
+`asp society cohort ... --regression-measure` runs the measured check inside the run, before each write-back is written. It is off by default and needs a real-model run with ticks (write-backs are lines in an agent's notebook).
+
+- **When.** A passed course sitting (the once-per-course line) and an admitted lesson the agent cites: the same two write-backs the static screen sees. The refusal note of `--writeback` (a fixed line the house writes about a rule, row ENG78) is outside both. A line that would be skipped (already there, or no room) is not measured.
+- **What sits.** The agent's notebook (baseline), the notebook with the new line (changed) and the notebook with `--regression-placebos` placebo lines of the same length (default 2): each sits the sealed canary items (`--regression-n`, default 1) of the course written back and one other course the agent has passed (C-L2-1 when it has none; `--regression-courses` fixes the list for everyone), scored by each course's own sitting, and the calibration probe. Parts A, B and D of the level-2 battery are not in it.
+- **Gate.** `block` holds the write-back when any part drops beyond the battery's noise (a flag or a regression), when the static screen calls it a regression, or when it could not be measured; `warn` applies it and says what was found; `off` measures and records only. A held line is simply not written; nothing the agent has is removed.
+- **Cost.** The checks run one at a time and have their own cap (`--regression-usd`, default 2), on top of the agents' caps; the cost line is printed before the first model call. A check starts only when its estimate fits what is left, a call whose worst case could pass the cap is not made, and a check that does not finish has no verdict (it is never scored as zeros). The calls go to the run's model with the run's key.
+- **Record.** For each write-back the trace has the static screen's record and the measured one (`method ab_fork_battery`: the full record, signed with the run's key, the public key beside it, the cost, the courses sat). The report's section lists every write-back, its outcome and every measured drop with the minimum detectable drop; `asp society cohort verify` checks the signatures and the cap.
+- **Limits.** At these small defaults the noise estimate rests on a few answers: a real run should raise `--regression-n` and the placebos, and the false-alarm and miss rates at any size are not yet measured on a real model. It was checked only with a scripted model (a planted harmful write-back that the static screen does not catch is held; a neutral one is applied: `packages/asp-cli/test/cohort-regression-live.test.ts`).
 
 ## 7. What it adds to the other documents
 

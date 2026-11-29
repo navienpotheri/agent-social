@@ -13,6 +13,7 @@
  *      tools it was given, and no agent had more than the most allowed.
  * The dollar figures are estimates from the token counts the provider reported and the prices the owner gave; this checks them against the caps, not against a bill. Credits are mock accounting entries.
  */
+import { verifyTraceRecord } from "./regression-live.ts";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { AspRecord } from "@agent-social/asp-core";
@@ -62,6 +63,17 @@ export async function verifyCohortRun(dir: string, o: { env?: NodeJS.ProcessEnv;
   check("each agent within its cap", over.length === 0, over.length ? `over ${start!.capUsdPerAgent}: ${over.map(([a, u]) => `${a} $${u.toFixed(4)}`).join(", ")}` : `${perAgent.size} agent(s), the most $${Math.max(0, ...perAgent.values()).toFixed(4)} of $${start!.capUsdPerAgent} (estimated)`);
   check("the whole run within its cap", total <= start!.capUsdTotal + EPS, `$${total.toFixed(4)} of $${start!.capUsdTotal} (estimated)`);
   check("the report says what the trace says", Math.abs(report.totalUsd - total) < 1e-4, `report $${report.totalUsd.toFixed(4)}, trace $${total.toFixed(4)}`);
+
+  // 3b. a measured run (--regression-measure): every record verifies with the run's one key and says what its event says, and the checks stayed within their cap (ENG133)
+  const measured = events.filter((e): e is Extract<TraceEvent, { t: "regression_check" }> => e.t === "regression_check" && e.method === "ab_fork_battery");
+  if (measured.length || start!.regressionMeasure) {
+    const records = measured.filter((e) => e.record), bad = records.filter((e) => !verifyTraceRecord(e)).map((e) => `${e.agent}: a record does not verify or differs from its event`);
+    const keys = new Set(records.map((e) => e.pub)), spent = measured.reduce((n, e) => n + (e.usd ?? 0), 0), cap = start!.regressionMeasure?.capUsd ?? 0;
+    if (keys.size > 1) bad.push(`${keys.size} different keys signed the records`);
+    if (measured.some((e) => !e.record && e.gate === "block" && e.applied)) bad.push("a write-back that could not be measured was applied under block");
+    if (spent > cap + EPS) bad.push(`$${spent.toFixed(4)} spent over the checks' cap of $${cap}`);
+    check("measured regression checks", bad.length === 0, bad.length ? bad.slice(0, 5).join("; ") : `${records.length} signed record(s) verify, ${measured.length - records.length} not measured, $${spent.toFixed(4)} of $${cap} (estimated)`);
+  }
 
   // 4. no key in any file
   const found: string[] = [];

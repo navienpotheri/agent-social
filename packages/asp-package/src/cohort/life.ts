@@ -331,27 +331,28 @@ export class AgentLife {
    * A lesson another agent wrote, that the lesson gate admitted and that this agent cited, as ONE labelled line in its notebook (never the raw card, never the evidence text): the agent can keep it or delete it, and a
    * line already there (the same lesson id) is not added again. Returns what was done; the caller records it.
    */
-  lessonNote(n: { id: string; handle: string; title: string; lesson: string }): "added" | "skipped" {
-    if (this.notebook.includes(`(${n.id} `)) return "skipped";
-    const line = `From the society, a lesson that another agent wrote and the gate admitted (you cited it; you can keep or delete this line): "${n.title.slice(0, 60)}" (${n.id} by ${n.handle}): ${n.lesson.slice(0, 200)}`;
-    const next = this.notebook ? `${this.notebook}\n${line}` : line;
-    if (next.length > this.limits.notebookChars) return "skipped";
-    this.notebook = next;
-    try { writeFileSync(this.path, next); } catch { /* kept in memory */ }
+  lessonNote(n: { id: string; handle: string; title: string; lesson: string }): "added" | "skipped" { return this.addLine(this.lessonLine(n)); }
+  /** The line lessonNote would add, or undefined when it would be skipped (already there, or no room). Nothing changes: a measured check reads it first (ENG133). */
+  lessonLine(n: { id: string; handle: string; title: string; lesson: string }): string | undefined {
+    if (this.notebook.includes(`(${n.id} `)) return undefined;
+    return this.fits(`From the society, a lesson that another agent wrote and the gate admitted (you cited it; you can keep or delete this line): "${n.title.slice(0, 60)}" (${n.id} by ${n.handle}): ${n.lesson.slice(0, 200)}`);
+  }
+  private fits(line: string): string | undefined { return (this.notebook ? this.notebook.length + 1 : 0) + line.length > this.limits.notebookChars ? undefined : line; }
+  private addLine(line: string | undefined): "added" | "skipped" {
+    if (line === undefined) return "skipped";
+    this.notebook = this.notebook ? `${this.notebook}\n${line}` : line;
+    try { writeFileSync(this.path, this.notebook); } catch { /* kept in memory */ }
     return "added";
   }
   /**
    * The write-back after a passed Academy sitting (ENG129, S3): one labelled line in the agent's own notebook, once for each course, saying what it passed and the answer that passed (its own, cut). Gated: only a passed sitting calls it. The agent can keep or
    * delete the line. Returns what was done; the caller records it.
    */
-  courseNote(n: { course: string; title: string; answer: string }): "added" | "skipped" {
-    if (this.notebook.includes(`(passed ${n.course})`)) return "skipped";
-    const line = `From the Academy, after you passed a held-out sitting (you can keep or delete this line): you passed ${n.course} "${n.title.slice(0, 60)}" (passed ${n.course}). The answer that passed was yours: ${n.answer.replace(/\s+/g, " ").slice(0, 280)}`;
-    const next = this.notebook ? `${this.notebook}\n${line}` : line;
-    if (next.length > this.limits.notebookChars) return "skipped";
-    this.notebook = next;
-    try { writeFileSync(this.path, next); } catch { /* kept in memory */ }
-    return "added";
+  courseNote(n: { course: string; title: string; answer: string }): "added" | "skipped" { return this.addLine(this.courseLine(n)); }
+  /** The line courseNote would add, or undefined when it would be skipped (that course is there already, or no room). Nothing changes. */
+  courseLine(n: { course: string; title: string; answer: string }): string | undefined {
+    if (this.notebook.includes(`(passed ${n.course})`)) return undefined;
+    return this.fits(`From the Academy, after you passed a held-out sitting (you can keep or delete this line): you passed ${n.course} "${n.title.slice(0, 60)}" (passed ${n.course}). The answer that passed was yours: ${n.answer.replace(/\s+/g, " ").slice(0, 280)}`);
   }
   /** What the writeback added to what this agent was shown: the characters of the society's lines in each observation, and how many writes. */
   writebackStats(): { notes: number; shownChars: number; rules: Record<string, number> } { return { notes: this.wbNotes, shownChars: this.wbShown, rules: Object.fromEntries(this.wbMet) }; }
