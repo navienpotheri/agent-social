@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { arrivalAt, fmtSim, Life, parseArrivals, parseSimDuration, SimClock, WakeGovernor, DEFAULT_LIFE_LIMITS, type EventSource, type LifeEvent } from "../src/index.ts";
+import { arrivalAt, fmtSim, Life, parseArrivals, parseSimDuration, SimClock, WakeGovernor, DEFAULT_LIFE_LIMITS, LIFE_EVENT_KINDS, type EventSource, type LifeEvent } from "../src/index.ts";
 
 /** A clock the test moves: 1 real ms is 1 simulated ms (speed 1000 simulated seconds per real second = 1000 ms per ms). */
 function fake() {
@@ -149,6 +149,46 @@ test("a wake over the limit is held and the events that arrive meanwhile join it
   assert.match(r.text, /held .* to keep the society's wake rate down/);
   assert.match(r.text, /second reply/); assert.match(r.text, /late reply/);
   assert.equal(woken[1]!.events, 2, "the two replies came as one wake");
+});
+
+test("ENG2: a waiting agent is woken by each kind of event it names, and by the time", async () => {
+  for (const kind of LIFE_EVENT_KINDS) {
+    const f = fake();
+    let due = false;
+    const source: EventSource = { kinds: LIFE_EVENT_KINDS.filter((k) => k !== "time"), async poll(_a, c) { if (!due || c || kind === "time") return { events: [], cursor: c }; return { events: [{ kind, at: f.clock.now(), text: `a ${kind}` }], cursor: 1 }; } };
+    const life = new Life({ clock: f.clock, source, notebookDir: mkdtempSync(join(tmpdir(), "asp-life-")), limits: { pollRealMs: 5 }, sleep: async (ms) => { await f.sleep(ms); if (f.clock.now() > 20 * 60_000) due = true; } });
+    const r = await life.agent("a").tools().find((t) => t.name === "wait_for")!.run({ events: [kind], max_wait: "2h" }, ctx()) as { ok: boolean; text: string };
+    assert.equal(r.ok, true, `${kind}: ${r.text}`);
+    if (kind === "time") { assert.match(r.text, /woke because the time you gave ran out/); assert.ok(f.clock.now() >= 2 * 3_600_000 - 1000); }
+    else { assert.match(r.text, new RegExp(`woke because something you were waiting for happened \\(${kind}\\)`), kind); assert.ok(f.clock.now() < 3_600_000, `${kind} woke at the event`); }
+  }
+});
+
+test("ENG2: a wake storm stays under the run's wake cap: a hundred agents falling due at once wake in groups the cap allows, each told its events once", async () => {
+  let real = 0;
+  const timers: { at: number; resolve: () => void }[] = [];
+  const clock = new SimClock({ speed: 1000, now: () => real });
+  const woken: number[] = [];
+  const source: EventSource = { kinds: ["new_job"], async poll(_a, cursor) { return { events: cursor ? [] : [{ kind: "new_job", at: 0, text: "a new job" }], cursor: 1 }; } };
+  const life = new Life({ clock, source, notebookDir: mkdtempSync(join(tmpdir(), "asp-life-")), limits: { runWakesPerSimMinute: 10, pollRealMs: 5 }, onWake: (w) => woken.push(w.simAt),
+    sleep: (ms) => new Promise<void>((resolve) => { timers.push({ at: real + ms, resolve }); }) });
+  const all = Promise.all(Array.from({ length: 100 }, (_, i) => life.agent(`a${i}`).suspend(new Set(["new_job"]), 3_600_000, new AbortController().signal)));
+  let finished = false;
+  void all.then(() => { finished = true; });
+  // a virtual scheduler: once nothing more can run, the clock moves to the next timer
+  while (!finished) {
+    for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+    if (finished) break;
+    assert.ok(timers.length, "someone is waiting");
+    real = Math.max(real, Math.min(...timers.map((t) => t.at)));
+    for (let i = timers.length - 1; i >= 0; i--) if (timers[i]!.at <= real) timers.splice(i, 1)[0]!.resolve();
+  }
+  const texts = await all;
+  assert.equal(woken.length, 100);
+  woken.sort((a, b) => a - b);
+  const most = Math.max(...woken.map((t) => woken.filter((u) => u >= t && u < t + 60_000).length));
+  assert.ok(most <= 10, `${most} wakes inside one simulated minute, the cap is 10`);
+  assert.ok(texts.every((t) => /1 thing happened/.test(t) && t.split("a new job").length === 2), "each told its event once");
 });
 
 test("the notebook is capped, persisted in the run folder, and kept across wakes; leave is voluntary, ends the loop and is recorded with its reason", async () => {

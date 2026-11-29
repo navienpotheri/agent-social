@@ -1,5 +1,5 @@
 // docs/agent-engagement.md is the design for keeping agents engaged without a goal (rows ENG1 to ENG8). Parts of it are built since; the test holds it to what can be checked: every row id
-// of the document is a row of the register (priority A, a child of DK1801, with a Done line; open, or closed on its Done line), every tool it names is one of the tools that exist or is listed as planned (and the planned ones are not
+// of the document is a row of the register (priority A, a child of DK1801, with a Done line; open, partial, or closed on its Done line), every tool it names is one of the tools that exist or is listed as planned (and the planned ones are not
 // already built under another name), the fifteen metric ids are unique and match the report's names once the report has them, the briefing it proposes contains no goal and no persona, the ladder has seven rungs that
 // each change one thing, the owner's questions are in the owner's list with defaults, and the standing statements and the refusal to claim are kept.
 import { test } from "node:test";
@@ -16,7 +16,7 @@ const tableRows = (text: string, header: RegExp) => { const i = text.search(head
 const cell = (row: string, n: number) => row.split(/(?<!\\)\|/)[n]!.trim();   // a pipe escaped with a backslash is inside a cell
 
 /** The rows closed on their Done lines since the design was written. */
-const CLOSED = new Set(["ENG1"]);
+const CLOSED = new Set(["ENG1"]), PARTIAL = new Set(["ENG2"]);
 test("the eight rows ENG1 to ENG8 are rows of the register: priority A, children of DK1801, each with a Done line, open unless closed on it, and each is in the document's table", () => {
   const ids = Array.from({ length: 8 }, (_, i) => `ENG${i + 1}`);
   const table = tableRows(section(9), /\| Row \| What \|/);
@@ -26,7 +26,8 @@ test("the eight rows ENG1 to ENG8 are rows of the register: priority A, children
     assert.ok(row, `${id} is a row of the register`);
     const cells = row!.split("|").map((c) => c.trim());
     assert.equal(cells[cells.length - 3], "A", `${id} is priority A`);
-    assert.equal(cells[cells.length - 2], CLOSED.has(id) ? "closed" : "open", `${id} is ${CLOSED.has(id) ? "closed" : "open"}`);
+    const state = CLOSED.has(id) ? "closed" : PARTIAL.has(id) ? "partial" : "open";
+    assert.equal(cells[cells.length - 2], state, `${id} is ${state}`);
     assert.match(row!, /DK1801/);
     assert.match(row!, /Done:/);
     assert.match(row!, /docs\/agent-engagement\.md/);

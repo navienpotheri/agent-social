@@ -219,14 +219,16 @@ export class AgentLife {
       await this.pollInto();
       const matched = kinds ? this.buffer.some((e) => kinds.has(e.kind)) : false;
       if (matched || clock.now() >= deadline) {
-        // Over the wake limits: wait, and take what arrives meanwhile into the same wake (coalescing).
-        const d = this.life.governor.delayFor(this.id);
-        if (d > 0) { delayed += d; await sleep(clock.realMsUntil(clock.now() + d), signal); if (signal.aborted) return "The run is ending; you stopped waiting."; await this.pollInto(); }
+        // Over the wake limits: wait, and take what arrives meanwhile into the same wake (coalescing). The limits are asked again after each hold, and the wake is counted at once after the last answer, so that
+        // wakes that fall due together cannot all pass on the same count (a storm of a hundred woke ninety in one minute against a limit of ten).
+        for (let d = this.life.governor.delayFor(this.id); d > 0; d = this.life.governor.delayFor(this.id)) {
+          delayed += d; await sleep(clock.realMsUntil(clock.now() + d), signal); if (signal.aborted) return "The run is ending; you stopped waiting."; await this.pollInto();
+        }
+        this.life.governor.record(this.id);
         break;
       }
       await sleep(Math.max(1, Math.min(this.life.limits.pollRealMs, clock.realMsUntil(deadline))), signal);
     }
-    this.life.governor.record(this.id);
     this.wakes++;
     this.pendingLeave = undefined;
     await this.life.refreshDigest();
