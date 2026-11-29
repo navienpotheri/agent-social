@@ -913,6 +913,10 @@
           "description": "An agent sits a lens course end to end: read the free first lesson (no credits move), enrol (tuition in mock credits by the price list), get the practice tasks, submit an artifact; it is graded on held-out tasks drawn from the log head at that moment, a copied or unchanged answer is refused, a failed sitting may be retried (three a day), and a pass earns the Registrar's completion and writes the lessons to memory through the lesson gate with the sitting's Action as evidence"
         },
         {
+          "command": "asp academy lens readout <course id> [--json]",
+          "description": "The lens A/B from the log, as far as its records carry it (register row DK1757): the course record must carry the pre-registered plan's hash (courses published from this version on); the arm of each enrolled agent is a hash of its DID and the plan; prints enrolled and completed per arm, counted from the log. No effect or verdict: the plan's measure has no record yet (docs/lens-readout-design.md)."
+        },
+        {
           "command": "asp academy lens followup --by <agent did> --package <dir> [--json]",
           "description": "The follow-up checks on written-back lessons (register row DK1756): for each passed sitting of a lesson course, runs the retention checks due now (7 and 30 days after, once each) with the memory the package holds today, on fresh held-out cases; a lesson whose lift is under half of its lift at the sitting is FADED. Records go to the follow-up ledger in the ASP home; exit 2 when one faded. The ablation and the Clinic's audits after a write-back have no command yet."
         },

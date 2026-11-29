@@ -6,6 +6,7 @@ import { TREASURY_DID, REGISTRAR_DID } from "@agent-social/asp-log";
 import { academyCmd } from "../src/academy.ts";
 import { loadCatalogue } from "../src/lens-courses/catalogue.ts";
 import { engineIds } from "../src/lens-courses/index.ts";
+import { planExercises } from "../src/lens-courses/log-readout.ts";
 import { credit, jump, kit, nowIso, registrar, treasury } from "../../asp-log/test/society-kit.ts";
 
 const HOUR = 3_600_000;
@@ -48,6 +49,7 @@ test("DK1400: a card is published on a fresh log in two runs of one command, and
   assert.equal(courses.length, 1);
   assert.deepEqual([courses[0]!.issuer, courses[0]!.body.course, courses[0]!.body.reviewers.length, courses[0]!.cosigs?.length], [w.author.did, card.id, 2, 1]);
   assert.equal(courses[0]!.body.author_share_permille, card.teacher.share_permille);
+  assert.equal((courses[0]!.body as { exercises?: string }).exercises, planExercises(card), "the course record commits to the generator and the plan (DK1757)");
   // a third run does nothing twice
   assert.match((await w.run(["publish", card.id], flags)).text, /already published/);
   assert.equal(((await w.k.log.academyRecords(["course"])) as unknown[]).length, 1);

@@ -17,6 +17,7 @@ import { courseItem, courseService, loadCatalogue, type CourseCard } from "./cat
 import { ENGINES, engineIds } from "./index.ts";
 import { lintCard } from "./lint.ts";
 import { b64urlDecode } from "@agent-social/asp-core";
+import { planExercises } from "./log-readout.ts";
 import { cardIntakeProblems, lensIsLive, loadIntakes, loadKills, intakeHash, type KillRecord } from "../lens-loop.ts";
 import { courseRecordFor } from "./sitting.ts";
 
@@ -102,7 +103,7 @@ export async function publishCmd(target: string | undefined, o: PublishIo): Prom
     if (!known(inForce, courseService(c))) { if (!missing.includes(c)) o.out(`${c.id}: the price list item is announced but not yet in force; run this command again after it takes effect`); continue; }
     let rec = createRecord({
       type: "course" as never, issuer: author, subject: null, prev: null, issued_at: o.now(),
-      body: { course: c.id, title: c.title, skill: c.generator.engine, level: 1, lessons: [sha(`${c.id}|${c.free_first_lesson}`)], exercises: sha(`${c.id}|${JSON.stringify(c.generator)}`), exercise_count: c.generator.practice + c.generator.heldout, price_service: courseService(c), author_share_permille: c.teacher.share_permille, reviews: reviewers.map((r) => sha(`review|${c.id}|${r}`)), reviewers } as never,
+      body: { course: c.id, title: c.title, skill: c.generator.engine, level: 1, lessons: [sha(`${c.id}|${c.free_first_lesson}`)], exercises: planExercises(c), exercise_count: c.generator.practice + c.generator.heldout, price_service: courseService(c), author_share_permille: c.teacher.share_permille, reviews: reviewers.map((r) => sha(`review|${c.id}|${r}`)), reviewers } as never,
     }, o.signerFor(author));
     rec = cosign(rec, o.signerFor(registrar));
     try {
