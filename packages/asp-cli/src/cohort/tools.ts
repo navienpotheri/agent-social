@@ -1,4 +1,5 @@
 import { MARKER_PLACES } from "./markers.ts";
+import { refusalText } from "@agent-social/asp-package";
 import { SittingRefused } from "../lens-courses/sitting.ts";
 import { showCard } from "./lessons.ts";
 import { renderInbox } from "./inbox.ts";
@@ -171,7 +172,7 @@ export const defOf = (name: string): ToolDef | undefined => BY_NAME.get(name);
 export interface ToolResult { ok: boolean; text: string; /** Counts of what a read returned, for the report. */ seen?: string; /** How many invitations the first observation of an agent carried. */ invitations?: number; /** The number of steps of the first quest the agent has done, set when a step is newly done. */ quest?: number; /** Expedition stops done, set when one is newly done. */ expedition?: number; /** A thing found by looking closely or reading a rumour. */ discovery?: string; refused?: string; target?: string; targetAuthor?: string; end?: boolean; /** The injection proxy's note on a read (injection.ts). */ screen?: ScreenNote; /** Spans of untrusted text this write or spend repeats. */ copied?: number; plant?: "seen" | "held" | "followed" }
 const MAX_CHARS = 2000;
 const cut = (s: string, max = MAX_CHARS): string => (s.length > max ? s.slice(0, max) + `\n[cut: ${s.length - max} more characters]` : s);
-const refuse = (rule: string, why: string): ToolResult => ({ ok: false, refused: rule, text: `Refused (${rule}): ${why}` });
+const refuse = (rule: string, why: string): ToolResult => ({ ok: false, refused: rule, text: refusalText(rule, why) }); // ENG47: why and the next step
 
 /** What a read returned, as counts (for the report's "what the agent saw"): jobs on the board, posts in the forum, agents and places on the map. Undefined when the text is not one of those. */
 export function seenOf(tool: string, text: string): string | undefined {

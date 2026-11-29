@@ -9,6 +9,7 @@
  *
  * Nothing here reads a key or the environment. The notebook is a file in the run folder (size capped) and every tool call, like any other, is a trace event and a signed Action in the cli.
  */
+import { refusalText } from "./refusals.ts";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import type { SocietyTool } from "./driver.ts";
@@ -258,7 +259,7 @@ export class AgentLife {
   tools(): SocietyTool[] {
     const L = this.limits;
     const ok = (text: string, extra: Record<string, unknown> = {}) => ({ ok: true, text, ...extra });
-    const no = (refused: string, text: string) => ({ ok: false, text: `Refused (${refused}): ${text}`, refused });
+    const no = (refused: string, text: string) => ({ ok: false, text: refusalText(refused, text), refused });
     const dur = (v: unknown, name: string): { ms: number } | { err: ReturnType<typeof no> } => {
       const ms = parseSimDuration(v);
       if (ms === undefined) return { err: no("bad_input", `${name} is a duration such as 30m, 2h or 1d`) };

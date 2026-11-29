@@ -5,6 +5,7 @@
  * helper sees the task, its own tool results and its briefing, nothing of the agent's history or notebook. The agent stays responsible for what its helper does: the helper's spend counts against the agent's cap and the
  * run's total, and its calls are signed Actions under its own key, so that anyone who holds the log can tell them apart. Credits are mock accounting entries, not money. Real-model runs are the owner's to start.
  */
+import { refusalText } from "@agent-social/asp-package";
 import type { AgentCtx, Block, Msg, Provider, ToolDef, TraceEvent, WorldApi } from "./types.ts";
 import { defOf, offeredTools, runHelperTool, type ToolResult } from "./tools.ts";
 import type { Shared } from "./agent.ts";
@@ -40,7 +41,7 @@ export interface HelperDeps {
   now(): number;
 }
 
-const refuse = (rule: string, why: string): ToolResult => ({ ok: false, refused: rule, text: `Refused (${rule}): ${why} Nothing was started and nothing was charged.` });
+const refuse = (rule: string, why: string): ToolResult => ({ ok: false, refused: rule, text: refusalText(rule, `${why} Nothing was started and nothing was charged.`) });
 const money = (x: number) => Math.floor(x * 1e6) / 1e6;
 
 export class HelperHall {

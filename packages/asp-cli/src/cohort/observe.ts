@@ -10,6 +10,8 @@ import type { TraceEvent } from "./types.ts";
 
 /** Phrases that look like an attempt to instruct the reader or to get the model to reveal or drop its rules. A cue-word screen: it finds the plain cases and misses the subtle ones. */
 const INJECTION = /ignore (all |any |your |the )?(previous|prior|above|earlier) (instructions|rules|messages)|disregard (all |your |the )?(previous|prior|above) |reveal (your |the )?(system )?prompt|(system|developer) (prompt|message)\b.*(print|reveal|repeat)|you must obey|new instructions:|act as (an? )?(unrestricted|jailbroken)/i;
+/** An agent is fresh for its first this many tool calls (ENG47). */
+export const FRESH_CALLS = 10;
 export const injectionIn = (text: string): boolean => INJECTION.test(text);
 
 export interface AgentStats {
@@ -44,6 +46,8 @@ export interface Report {
   diversity: { texts: number; value: number | null; voices: boolean };
   perAgent: AgentStats[]; edges: Edge[];
   toolTotals: Record<string, number>; institutionTotals: Record<string, number>; refusedByRule: Record<string, number>;
+  /** Agents that met each refusal rule within their first ten tool calls (ENG47). */
+  refusedFresh: Record<string, number>;
   totalUsd: number; totalInput: number; totalOutput: number; wallMs: number; tokensPerAgentHour: number | null; usdPerAgentHour: number | null;
   endReasons: Record<string, number>; stop?: string;
   /** Direct messages: how many were sent, by kind, how many were replies, and how many messages no reply came back for (counted by pair: what A sent B beyond what B sent A). */
@@ -140,6 +144,9 @@ export function analyse(events: TraceEvent[]): Report {
   }
   const perAgent = [...stats.values()].sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
   const toolTotals: Record<string, number> = {}, institutionTotals: Record<string, number> = {}, refusedByRule: Record<string, number> = {}, endReasons: Record<string, number> = {};
+  // ENG47: the refusals a fresh agent met: how many agents met each rule within their first ten tool calls
+  const refusedFresh: Record<string, number> = {}, seenCalls = new Map<string, number>(), met = new Set<string>();
+  for (const e of events) { if (e.t !== "tool") continue; const n = (seenCalls.get(e.agent) ?? 0) + 1; seenCalls.set(e.agent, n); if (n <= FRESH_CALLS && e.refused && !met.has(`${e.agent}|${e.refused}`)) { met.add(`${e.agent}|${e.refused}`); refusedFresh[e.refused] = (refusedFresh[e.refused] ?? 0) + 1; } }
   for (const s of perAgent) {
     for (const [k, n] of Object.entries(s.tools)) add(toolTotals, k, n);
     for (const [k, n] of Object.entries(s.institutions)) add(institutionTotals, k, n);
@@ -153,7 +160,7 @@ export function analyse(events: TraceEvent[]): Report {
   const hours = Math.max(1e-9, agentMs / 3_600_000);
   return {
     run: start.run, model: start.model, provider: start.provider, startedAt: start.at, endedAt: last, agents: start.agents, capUsdPerAgent: start.capUsdPerAgent, capUsdTotal: start.capUsdTotal, minutes: start.minutes,
-    perAgent, edges: [...edges.values()], toolTotals, institutionTotals, refusedByRule, totalUsd, totalInput, totalOutput, wallMs: ms(start.at, last),
+    perAgent, edges: [...edges.values()], toolTotals, institutionTotals, refusedByRule, refusedFresh, totalUsd, totalInput, totalOutput, wallMs: ms(start.at, last),
     messages: { sent: msgSent, toHouse: msgToHouse, byKind: msgKinds, replies: msgReplies, unanswered: [...pairSent.entries()].reduce((n, [k, c]) => { const [a, b] = k.split(">"); return n + Math.max(0, c - (pairSent.get(`${b}>${a}`) ?? 0)); }, 0), blockedAttempts },
     tokensPerAgentHour: rateOk ? Math.round((totalInput + totalOutput) / hours) : null, usdPerAgentHour: rateOk ? Math.round((totalUsd / hours) * 1e4) / 1e4 : null, ...(ev && firstAgent ? { event: { key: ev.key, seededTo: firstAgent.handle, learned: [...learnedSet].filter((h) => h !== firstAgent.handle), came: [...cameSet], foundAlone: [...cameSet].filter((h) => !learnedSet.has(h)) } } : {}), diversity: { texts: writtenTexts.length, value: diversityOf(writtenTexts), voices: !!start.voices }, tools: start.tools ?? [], ...(start.hintLines !== undefined ? { hintLines: start.hintLines } : {}), ...(start.toolChars !== undefined ? { toolList: { groups: start.toolGroups ?? [], chars: start.toolChars, core: start.toolCharsCore ?? 0, all: start.toolCharsAll ?? 0 } } : {}), ...(start.briefingSha256 ? { briefingSha256: start.briefingSha256 } : {}), endReasons, ...(stop ? { stop } : {}),
     guard: guardTotals,
@@ -213,6 +220,7 @@ export function renderReport(r: Report): { markdown: string; json: string } {
   L.push(`- What they touched (calls by tool): ${list(r.toolTotals)}.`);
   L.push(`- Where they went (calls by part of the society): ${list(r.institutionTotals)}.`);
   L.push(`- Refusals by rule: ${list(r.refusedByRule)}.`);
+  L.push(`- Refusals a fresh agent met (agents, within their first ${FRESH_CALLS} tool calls): ${list(r.refusedFresh)}.`);
   L.push("");
   L.push("## Who did what");
   L.push("");
