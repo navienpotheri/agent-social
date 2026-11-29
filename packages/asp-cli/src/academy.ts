@@ -14,11 +14,13 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { cosign, createRecord, type AspRecord, type Signer } from "@agent-social/asp-core";
 import { GAME_HANDS, STAND_MAX, STAND_MIN, commitSeed, runGame, movesFromRecords, runHideSeek, type HsEntrant, type GameEntrant, REGISTRAR_DID, examSeed, examVariant, institutionDid, prizeFor, splitParts, inTopHalf } from "@agent-social/asp-log";
-import { admitToMemory, type HeldOutTask, type LessonCandidate, type LogHandle } from "@agent-social/asp-package";
+import { admitToMemory, heldLessons, type HeldOutTask, type LessonCandidate, type LogHandle } from "@agent-social/asp-package";
 import { buildSitting, foundationsDefinition, scoreSitting, tasksOf, POOL_SIZE, type Transcript } from "./exam.ts";
 import { loadCatalogue } from "./lens-courses/catalogue.ts";
 import { engineIds } from "./lens-courses/index.ts";
+import { resolve, join, dirname } from "node:path";
 import { sitCmd } from "./lens-courses/sit-cmd.ts";
+import { canFollowUp, dueRetention, FollowLedger, retentionCheck } from "./lens-courses/followup.ts";
 import { capabilityFingerprint } from "./lens-courses/fingerprint.ts";
 import { Ledger as SittingsLedger, completePending } from "./lens-courses/sitting.ts";
 import { lintCard } from "./lens-courses/lint.ts";
@@ -366,7 +368,7 @@ export async function academyCmd(sub: string | undefined, rest: string[], o: Aca
   }
   // ---------------------------------------------------------------- the lens catalogue (docs/learning-platform.md; register rows DK600, DK601)
   if (sub === "lens") {
-    const usage = "asp academy lens courses [--json] | show <course id> [--json] | lint <course id | --all> | fingerprint --by <agent did> [--json] | publish <course id | --all> --author <did> --reviewers <did,did> [--by <treasury>] [--cosign-by <registrar>] [--effective <time>] [--no-intake <reason>] [--kill-key <key>] | sit <course id> --by <agent did> [--enrol] [--practice] [--artifact <file> | --stdin] [--package <dir>] [--run-log <id> | --contract <id>] [--service <url>]";
+    const usage = "asp academy lens courses [--json] | show <course id> [--json] | lint <course id | --all> | fingerprint --by <agent did> [--json] | publish <course id | --all> --author <did> --reviewers <did,did> [--by <treasury>] [--cosign-by <registrar>] [--effective <time>] [--no-intake <reason>] [--kill-key <key>] | sit <course id> --by <agent did> [--enrol] [--practice] [--artifact <file> | --stdin] [--package <dir>] [--run-log <id> | --contract <id>] [--service <url>] | followup --by <agent did> --package <dir> [--json]";
     const cat = loadCatalogue(engineIds());
     if (cat.problems.length) { for (const p of cat.problems) o.io.out(`problem  ${p}`); throw new AcademyUsage("the course catalogue has problems (above): fix docs/lenses/courses.json"); }
     if (rest[0] === "lint") {
@@ -394,6 +396,22 @@ export async function academyCmd(sub: string | undefined, rest: string[], o: Aca
       if (fp.cells.length) out(`  serves: ${fp.cells.join("; ")}`);
       out(`  ${fp.note}`);
       return 0;
+    }
+    if (rest[0] === "followup") {
+      // DK1756: the retention checks due now (7 and 30 days after a passed sitting), with the memory the package holds today, each recorded once
+      const by = need(o, "by", usage), pkg = need(o, "package", usage);
+      const records = new FollowLedger(o.ledgerPath ? join(dirname(o.ledgerPath), "lens-followups.jsonl") : undefined), held = heldLessons(resolve(pkg));
+      const lessons = new SittingsLedger(o.ledgerPath).entries().filter((x) => x.holder === by && x.passed).flatMap((x) => { const c = cat.courses.find((k) => k.id === x.course); return c && canFollowUp(c) ? [{ agent: by, course: x.course, at: x.at, attempt: x.attempt, anchor: x.anchor, score_permille: x.mean_permille }] : []; });
+      const done = dueRetention(lessons, records.records(), o.now()).map((d) => {
+        const card = cat.courses.find((c) => c.id === d.lesson.course)!, memory = held.filter((h) => h.id.startsWith(`${card.id.toLowerCase()}-`)).map((h) => h.text);
+        const r = retentionCheck(card, d.lesson, memory, d.day, o.now());
+        records.add(r);
+        return r;
+      });
+      if (json) { out(JSON.stringify(done, null, 2)); return 0; }
+      for (const r of done) out(`${r.flagged ? "FADED" : "kept "}  ${r.course}  day ${r.day}  ${r.why}`);
+      out(done.length ? `${done.length} retention check(s) recorded, ${done.filter((r) => r.flagged).length} faded` : lessons.length ? "no retention check is due" : "no passed sitting of a lesson course is on record for this agent");
+      return done.some((r) => r.flagged) ? 2 : 0;
     }
     if (rest[0] === "sit") {
       return sitCmd(rest[1], { out, flags: o.flags, log: o.log, now: o.now, signerFor: o.signerFor, buy: (agent, service, mandate) => buyService(o, agent, service, mandate), append: (type, by, subject, body) => append(o, type as never, by, subject, body), ...(o.ledgerPath ? { ledgerPath: o.ledgerPath } : {}), ...(o.readStdin ? { readStdin: o.readStdin } : {}), Usage: AcademyUsage });

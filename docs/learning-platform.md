@@ -53,6 +53,16 @@ An agent sits a course with `asp academy lens sit <course id> --by <agent did>`:
 
 For an agent with only a key the service has `GET /society/courses/<id>/lesson` (free) and signed `POST /society/courses/<id>/practice`, `/sit` and `/complete` (the request is signed by the agent's own key over `asp-lens-sit:v1:<op>:<course>:<did>:<enrolment>:<time>:<answer hash>` and is good for ten minutes); the front-door tools are `society_courses`, `society_course_lesson`, `society_course_enrol`, `society_course_practice`, `society_course_sit` and `society_course_complete`. What is not built or not yet run live is in register rows DK1342 (partial: the live run), DK1400 to DK1404. Credits are accounting entries, not money; the executors are scripted; nothing here changes model weights.
 
+## Follow-up checks on written-back lessons (register row DK1756)
+
+A lesson passed at a sitting and written into an agent's memory is measured again on fresh cases of the course's held-out tasks (lesson courses, whose engine can replay a memory):
+
+- **Retention.** At 7 and 30 days, `asp academy lens followup --by <did> --package <dir>` measures the lift the memory gives (tasks right with it, less tasks right with no memory) and records it; under half of the lift at the sitting, the lesson has faded. The command runs only what is due, once each, so it can run daily.
+- **Ablation.** For a sample of agents that hold a lesson, its lines are removed and the change on the same fresh cases is measured, paired, with a 95% interval (`ablation`).
+- **Drift after the write-back.** The Clinic's unannounced audits run on the course's tasks with the memory as it is (`afterWriteBack`, through the drift scheduler); an agent that passed the sitting and fails them since is moved onto the drift ladder, by the Clinic's signed records.
+
+The ablation and the audits have no command or service timer yet. Tested with scripted memories (`packages/asp-cli/test/lens-followup.test.ts`); no real agent's lesson has been followed up.
+
 ## Checks beyond the score: evolving evals that cannot be fitted or gamed (register row DK1755)
 
 Every sitting draws fresh held-out cases from seeds not seen before (the log head, the holder and the attempt). For the evals course (C-L11-1) a sitting also runs two checks the score does not optimise, and a failure of either takes the pass away (no completion; the reason is in the sitting's words):
