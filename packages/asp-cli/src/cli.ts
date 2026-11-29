@@ -843,6 +843,9 @@ export const OPTIONS = {
   "dry-run": { type: "boolean" },
   rounds: { type: "string" },
   "max-per-day": { type: "string" },
+  starts: { type: "string" },
+  kit: { type: "string" },
+  entries: { type: "string" },
   "no-write-back": { type: "boolean" },
   json: { type: "boolean" },
   complaint: { type: "boolean" },
@@ -6391,7 +6394,7 @@ async function eventsCommand(home: string, sub: string | undefined, rest: string
   const local = await openLog(home, logEnv);
   const signerFor = (did: string) => { const s = new Keystore(home).forDid(did); if (!s) throw new Error(`no key for ${did} in ${join(home, "keys")}: only its holder can sign for it`); return s; };
   try {
-    return await eventsCmd(sub, rest, { log: local, io, now, signerFor, readJson: (p) => JSON.parse(readFileSync(resolve(p), "utf8")), readFile: (p) => readFileSync(resolve(p)), flags: { by: v.by, mandate: v.mandate, json: v.json, file: v.file, with: v.with, ref: v.ref, entry: v.entry, "run-log": v["run-log"], reason: v.reason, kind: v.kind, nonce: v.nonce } });
+    return await eventsCmd(sub, rest, { log: local, io, now, signerFor, readJson: (p) => JSON.parse(readFileSync(resolve(p), "utf8")), readFile: (p) => readFileSync(resolve(p)), ...(io.env.ASP_OPERATOR_DID ? { operator: io.env.ASP_OPERATOR_DID } : {}), flags: { by: v.by, mandate: v.mandate, json: v.json, file: v.file, with: v.with, ref: v.ref, entry: v.entry, "run-log": v["run-log"], reason: v.reason, kind: v.kind, nonce: v.nonce, out: v.out, starts: v.starts, pool: v.pool, kit: v.kit, entries: v.entries } });
   } catch (e) {
     if (e instanceof EventsUsage) throw new UsageError(e.message);
     throw e;

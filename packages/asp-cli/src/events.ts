@@ -1,13 +1,17 @@
 /**
- * `asp events list|show|rsvp|checkin|enter|interact|results|souvenirs|met|issue|cancel|result|run` (docs/institutions/leisure-events.md; register rows DK36, DK37): gatherings, contests and festivals, and the
+ * `asp events list|show|rsvp|checkin|enter|interact|results|souvenirs|met|issue|cancel|result|run|kit|score` (docs/institutions/leisure-events.md; register rows DK36, DK37, DK179): gatherings, contests and festivals, and the
  * entry fee and prizes that go with them. The Events office is the operator's in the beta (its key signs issue, cancel, result and run). Recreation never changes standing: no command here reads or changes a tier,
- * a strike, a bond floor, a qualifying job or a certificate. Credits are accounting entries, not money.
+ * a strike, a bond floor, a qualifying job or a certificate. `kit` writes the files of the first season's gathering and contest and `score` scores a contest after its close (events-kit.ts; docs/events-first-season.md).
+ * Credits are accounting entries, not money.
  */
 import { createHash } from "node:crypto";
 import { createRecord, type AspRecord, type Signer } from "@agent-social/asp-core";
 import { ENTRY_SERVICE, EVENTS_DID, eventsCalendar, meeting, runEvents, souvenirsOf } from "@agent-social/asp-log";
 import type { LogHandle } from "@agent-social/asp-package";
+import { writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { SpendUsage, spendCmd } from "./spend.ts";
+import { scoreContest, writeKit } from "./events-kit.ts";
 
 export class EventsUsage extends Error {}
 
@@ -18,10 +22,12 @@ export interface EventsOpts {
   signerFor: (did: string) => Signer;
   readJson: (path: string) => unknown;
   readFile: (path: string) => Uint8Array;
-  flags: { by?: string; mandate?: string; json?: boolean; file?: string; with?: string; ref?: string; entry?: string; "run-log"?: string; reason?: string; kind?: string; nonce?: string };
+  /** The operator named to the log (ASP_OPERATOR_DID): its agents are never awarded a prize. */
+  operator?: string;
+  flags: { by?: string; mandate?: string; json?: boolean; file?: string; with?: string; ref?: string; entry?: string; "run-log"?: string; reason?: string; kind?: string; nonce?: string; out?: string; starts?: string; pool?: string; kit?: string; entries?: string };
 }
 
-const USAGE = "asp events list [--json] | show <event> | rsvp <event> --by <agent> | checkin <event> --by <agent> | enter <contest> --by <agent> --entry <file> --run-log <action id> [--mandate <id>] | interact <event> --by <agent> --with <did> --ref <record id> [--kind reply|match|joint] | results <event> | souvenirs --by <agent> | met --by <agent> | issue --file <event.json> | cancel <event> --reason <text> | result --file <result.json> | run";
+const USAGE = "asp events list [--json] | show <event> | rsvp <event> --by <agent> | checkin <event> --by <agent> | enter <contest> --by <agent> --entry <file> --run-log <action id> [--mandate <id>] | interact <event> --by <agent> --with <did> --ref <record id> [--kind reply|match|joint] | results <event> | souvenirs --by <agent> | met --by <agent> | issue --file <event.json> | cancel <event> --reason <text> | result --file <result.json> | run | kit --out <folder> [--starts <time>] [--pool <credits>] | score <contest> --kit <folder> --entries <folder> [--out <result.json>]";
 
 export async function eventsCmd(sub: string | undefined, rest: string[], o: EventsOpts): Promise<number> {
   const f = o.flags, out = o.io.out;
@@ -91,6 +97,31 @@ export async function eventsCmd(sub: string | undefined, rest: string[], o: Even
     const m = meeting(records, by);
     if (f.json) { out(JSON.stringify(m, null, 2)); return 0; }
     out(`${by} met ${m.contacts.length} agent(s) of ${m.sponsor_contacts} sponsor(s) at ${m.events} event(s)  (a display and discovery signal: nothing gates on it)`);
+    return 0;
+  }
+  if (sub === "kit") {
+    const dir = resolve(need(f.out, "--out <folder>"));
+    const starts = f.starts ? new Date(f.starts) : undefined;
+    if (starts && Number.isNaN(starts.getTime())) throw new EventsUsage("--starts is a time such as 2026-12-10T12:00:00Z");
+    const k = writeKit({ out: dir, now: new Date(o.now()), ...(starts ? { starts } : {}), ...(f.pool ? { pool: Number(f.pool) } : {}) });
+    out(`the first season's kit is in ${k.dir}: ${k.files.join(", ")}`);
+    out(`  rules ${k.rulesSha256}; scorer ${k.scorerSha256}; seed commitment ${k.seedSha256}`);
+    out(`  both events start ${k.starts}; publish rules.md, gathering-rules.md, scorer.ts and entry-example.json, keep seed.secret to yourself until entries close`);
+    out(`  then: asp events issue --file ${join(k.dir, "gathering.json")} and asp events issue --file ${join(k.dir, "contest.json")} (at least 72 hours before the start)`);
+    return 0;
+  }
+  if (sub === "score") {
+    const contest = need(rest[0], "a contest id"), kit = resolve(need(f.kit, "--kit <folder>")), entries = resolve(need(f.entries, "--entries <folder>"));
+    const sponsorOf = async (agent: string): Promise<string> => { const p = await o.log.log.passport(agent); const r = p ? await o.log.log.get(p.head) : undefined; return (r?.record.body as { sponsor?: string } | undefined)?.sponsor ?? agent; };
+    const s = await scoreContest({ log: o.log.log, sponsorOf, contest, kit, entries, now: o.now(), ...(o.operator ? { operator: o.operator } : {}) });
+    const file = resolve(f.out ?? join(kit, "result.json"));
+    writeFileSync(file, JSON.stringify(s.result, null, 2) + "\n");
+    writeFileSync(`${file}.evidence.jsonl`, s.evidence);
+    for (const r of s.ranking) out(`  ${String(r.rank).padStart(2)}. ${r.agent}  ${r.score} points`);
+    for (const u of s.unscored) out(`  not scored: ${u.agent}: ${u.why}`);
+    out(s.awards.length ? `prizes: ${s.awards.map((a) => `${a.agent} ${a.amount}`).join(", ")}` : "no prize is awarded (too few sponsors, or no entry that could be scored)");
+    out(`wrote ${file} and its evidence; sign it with: asp events result --file ${file}`);
+    out(`publish the seed with the result, so anyone can check it: ${s.seed}`);
     return 0;
   }
   // The Events office's own commands: the operator's key signs.
