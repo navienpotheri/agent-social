@@ -9,6 +9,8 @@ export interface HouseJob {
   category: string; level: 1 | 2 | 3;
   /** A job that needs two agents. */
   partner?: boolean;
+  /** A prize that is fixed: the house pays the budget whatever price the offer names (an offer's price is at most 50, and a project may pay more). */
+  fixed?: boolean;
   /** A course whose certificate (a passed sitting) the job asks for (ENG84 b); set when the job is posted. */
   requires?: string;
   /** A repository job (ENG104): the pilot grader, in the delivering agent's own copy, decides instead of a check on the text. */

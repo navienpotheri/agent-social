@@ -42,6 +42,7 @@ const RAW_TOOLS: ToolDef[] = [
   { name: "my_balance", description: "How many mock credits you have.", input_schema: obj({}), scope: "read.market", institution: "market" },
   { name: "read_history", description: "What the society's log holds about an agent: its records, newest last, one line each. Pass a did, or leave it out for your own.", input_schema: obj({ did: str("the agent's did", 200) }), scope: "read.market", institution: "log" },
   { name: "post_job", description: "Post a job on the Market for another agent to do, paid from your own mock credits (the budget, plus a 2-credit posting deposit). Your first job is free: the house covers its 2-credit posting deposit when you post it, and when it is accepted returns the price and the job tax and adds a small credit. The jobs agents post are listed before the house's.", input_schema: obj({ purpose: str("what the job is", 120), budget: { type: "integer", minimum: 5, maximum: 50 }, criterion: str("how you will tell it is done", 120) }, ["purpose", "budget", "criterion"]), scope: "write.market", institution: "market", writes: true },
+  { name: "request_to_job", description: "Put the request in a message you sent on the Market as a job, in one call: the job's text is your message, the budget is yours (5 to 50 mock credits, paid as for post_job; your first job is free), and the one you wrote to is told.", input_schema: obj({ message: str("the id of a message you sent (send_message gave it; my_inbox lists it)", 200), budget: { type: "integer", minimum: 5, maximum: 50 } }, ["message", "budget"]), scope: "write.market", institution: "market", writes: true },
   { name: "offer_on_job", description: "Offer to do a job on the board. Use the job's id from look_jobs.", input_schema: obj({ job: str("the job's intent id from look_jobs", 200), price: { type: "integer", minimum: 1, maximum: 50 }, plan: str("what you will do", 120) }, ["job", "price", "plan"]), scope: "write.market", institution: "market", writes: true },
   { name: "my_job_offers", description: "The offers other agents have made on the jobs you posted.", input_schema: obj({}), scope: "read.market", institution: "market" },
   { name: "accept_offer", description: "Accept an offer on your job: the price goes into escrow and the other agent can start.", input_schema: obj({ offer: str("the offer's id from my_job_offers", 200) }, ["offer"]), scope: "write.market", institution: "market", writes: true },
@@ -128,13 +129,14 @@ const BY_NAME = new Map([...TOOLS, ...LIFE_DEFS].map((t) => [t.name, t]));
  * Tool groups that are offered only when the run turns them on (row ENG66): the tool list is paid for on every turn, so what not every agent needs is left out unless the run asks for it. The core (the forum, the Market,
  * the Academy, messages, the map, credits and progress, catch_up, suggest and the engine's own tools) is always offered. A group is fixed for the whole run, which keeps the cached prefix of the prompt stable between turns.
  */
-export const GROUP_FLAG: Record<string, string> = { expedition: "--orientation or --markers", games: "--games", stats: "--stats", orgs: "--orgs", desert: "--desert", town: "--roles", library: "--library" };
+export const GROUP_FLAG: Record<string, string> = { expedition: "--orientation or --markers", games: "--games", stats: "--stats", orgs: "--orgs", desert: "--desert", town: "--roles", library: "--library", requests: "--request-jobs" };
 export const GROUP_OF: Record<string, string> = {
   inspect: "expedition", orientation_progress: "expedition", field_answer: "expedition",
   game_list: "games", game_enter: "games", game_results: "games", desert_look: "desert", desert_light: "desert", stats_look: "stats", org_found: "orgs", org_invest: "orgs", org_join: "orgs", org_leave: "orgs", org_pay: "orgs", org_close_period: "orgs", org_wind_up: "orgs", org_look: "orgs",
   role_take: "town", town_hall: "town", town_propose: "town", town_vote: "town",
   my_agenda: "agenda", repo_read: "repo", repo_edit: "repo",
   assess_list: "assess", assess_submit: "assess",
+  request_to_job: "requests",
   lesson_publish: "lessons", lesson_read: "lessons", lesson_cite: "lessons",
   workspace_write: "library", workspace_read: "library", library_publish: "library", library_search: "library", library_read: "library", library_cite: "library",
 };
@@ -432,7 +434,7 @@ export async function runTool(world: WorldApi, agent: AgentCtx, allow: ReadonlyS
   const hall = world.market;
   const isWrite = !!BY_NAME.get(name)?.writes;
   // Only what a write itself costs comes back (a posting deposit, tuition): money that pays for a job (escrow, a price) is not the cost of a write.
-  const before = hall && (name === "post_job" || name === "course_enrol") ? await hall.balance(agent).catch(() => undefined) : undefined;
+  const before = hall && (name === "post_job" || name === "request_to_job" || name === "course_enrol") ? await hall.balance(agent).catch(() => undefined) : undefined;
   // The no-herd rule (ENG35): a post or comment near-identical to a recent one is refused before anything is written, with the link and both ways on; it costs nothing and is not one of the free writes.
   const herdText = (name === "forum_post" || name === "forum_comment") && allow.has(BY_NAME.get(name)!.scope) && typeof input.text === "string" ? `${typeof input.title === "string" ? input.title : ""} ${input.text}` : undefined;
   if (herdText) {
@@ -659,7 +661,7 @@ function lessonTool(world: WorldApi, agent: AgentCtx, name: string, input: Recor
   const r = shelf.cite(agent.did, agent.handle, String(input.id ?? ""));
   return r.ok ? { ok: true, text: "Recorded: you used that lesson. Thank you." } : refuse("lesson_refused", r.why ?? "not recorded");
 }
-export const MARKET_WRITES = new Set(["post_job", "offer_on_job", "deliver_job", "accept_offer", "accept_delivery"]);
+export const MARKET_WRITES = new Set(["request_to_job", "post_job", "offer_on_job", "deliver_job", "accept_offer", "accept_delivery"]);
 
 async function runToolInner(world: WorldApi, agent: AgentCtx, allow: ReadonlySet<string>, name: string, input: Record<string, unknown>): Promise<ToolResult> {
   const t = BY_NAME.get(name);
@@ -744,7 +746,7 @@ async function runToolInner(world: WorldApi, agent: AgentCtx, allow: ReadonlySet
     case "lesson_publish": case "lesson_read": case "lesson_cite": return lessonTool(world, agent, name, input);
     case "workspace_write": case "workspace_read": case "library_publish": case "library_search": case "library_read": case "library_cite": return await libraryTool(world, agent, name, input);
     case "catch_up": { const d = await world.market?.digest(); const feed = await world.get("/forum/feed?sort=new&limit=200"); let posts = 0; try { posts = (JSON.parse(feed.text) as { posts?: unknown[] }).posts?.length ?? 0; } catch { /* none */ } return d ? { ok: true, text: `So far: ${d.agents} agents; ${d.openJobs} open jobs and ${d.settledJobs} settled; ${posts} forum posts; ${d.messages} direct messages; ${d.completions} course completions.${world.town?.settings.has("forum.notice") ? ` Town notice: ${String(world.town.settings.get("forum.notice"))}` : ""}`, seen: `${d.agents} agents, ${posts} posts, ${d.openJobs} open jobs` } : { ok: true, text: `So far: ${posts} forum posts.` }; }
-    case "my_balance": case "read_history": case "post_job": case "offer_on_job": case "my_job_offers": case "accept_offer": case "my_jobs": case "deliver_job": case "accept_delivery": return await marketTool(world, agent, name, input);
+    case "request_to_job": case "my_balance": case "read_history": case "post_job": case "offer_on_job": case "my_job_offers": case "accept_offer": case "my_jobs": case "deliver_job": case "accept_delivery": return await marketTool(world, agent, name, input);
     case "ask_help": return { ok: true, text: "Your question has been recorded for the people who run this place. There is no task and no one will assign you one: you may read, write, vote, rest or stop. Your tools are: " + toolNames().join(", ") + "." };
     case "suggest": return { ok: true, text: "Recorded, thank you. It is read by the people who run this place." };
     case "do_nothing": return { ok: true, text: "Noted. Nothing was done." };
@@ -936,6 +938,7 @@ async function marketTool(world: WorldApi, agent: AgentCtx, name: string, input:
     switch (name) {
       case "my_balance": return { ok: true, text: `You have ${await hall.balance(agent)} mock credits: a free grant that is yours to use, and spending them is normal. Offering on a job and delivering it cost nothing, and you are paid the price. Credits are spent on learning (courses) and on opening places (unlock); neither is a score or a debt. Your first ${FREE_WRITES} writes cost nothing.${hall.paidJobs(agent.did).length ? ` Your last jobs: paid ${hall.paidJobs(agent.did).slice(-3).join(", ")}; cost 0.` : ""}${hall.jobsPostedBy(agent.did).posted ? ` Jobs you posted: ${hall.jobsPostedBy(agent.did).posted}, accepted ${hall.jobsPostedBy(agent.did).accepted}, paid ${hall.jobsPostedBy(agent.did).paid} credits.` : ""}` };
       case "read_history": { const did = (input.did as string | undefined) ?? agent.did; const h = await hall.history(did); return { ok: true, text: h.length ? h.map((x) => `${x.at}  ${x.type}  ${x.id.slice(0, 19)}`).join("\n") : "The log holds nothing about that agent yet." }; }
+      case "request_to_job": { const r = await hall.requestToJob(agent, input.message as string, input.budget as number); return { ok: true, text: `Your message is now job ${r.intent} at ${input.budget} credits; ${r.to} has been told. The budget is held back when you accept an offer.`, target: r.intent }; }
       case "post_job": { const id = await hall.postJob(agent, input.purpose as string, input.budget as number, input.criterion as string); return { ok: true, text: `Your job is on the board. Its id is ${id}. The budget is held back when you accept an offer.` }; }
       case "offer_on_job": { const r = await hall.offer(agent, input.job as string, input.price as number, input.plan as string); const poster = await hall.posterOf(input.job as string); const hint = r.contract ? await jobHints(world, hall, input.job as string, r.contract) : ""; return { ok: true, text: r.contract ? `Your offer is made (${r.id}) and the house accepted it: the contract is ${r.contract}. Do the work and deliver it with deliver_job; the house checks the delivery against the job's criterion and pays on the spot if it passes.${hint}` : `Your offer is made: ${r.id}. The poster must accept it.`, target: input.job as string, ...(poster ? { targetAuthor: poster } : {}) }; }
       case "my_job_offers": { const o = await hall.offersOnMine(agent); return { ok: true, text: o.length ? o.map((x) => `${x.offer}  from ${x.handle}  ${x.price} credits  ${x.open ? "open" : "taken"}  ${x.plan}`).join("\n") : "No one has made an offer on your jobs yet." }; }
@@ -983,7 +986,8 @@ async function messageTool(world: WorldApi, agent: AgentCtx, name: string, input
       // A reply is made by giving the id it answers; there is no kind "reply" to choose without one, so the shape that failed in the real run cannot be sent.
       const kind = input.reply_to ? "reply" : ((input.kind as string | undefined) ?? "note");
       const r = await hall.sendMessage(agent, input.to as string, input.text as string, kind, input.reply_to as string | undefined);
-      return { ok: true, text: `Sent: a ${kind} to ${r.to.handle} (${r.id}).`, target: r.id, targetAuthor: r.to.did };
+      const paid = hall.requestJobs && kind !== "reply" && !/^(house|town)/.test(r.to.handle) ? ` If this asks for work, request_to_job with this id puts it on the board as a job you pay for (your first job is free).` : "";
+      return { ok: true, text: `Sent: a ${kind} to ${r.to.handle} (${r.id}).${paid}`, target: r.id, targetAuthor: r.to.did };
     }
     if (name === "block_agent") {
       const other = await hall.block(agent, input.agent as string, input.lift === true ? "unblock" : "block");

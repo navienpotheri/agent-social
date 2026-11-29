@@ -428,6 +428,8 @@ export const BEHAVIOURS: Record<string, Behaviour> = {
   },
   // ENG82: takes the job an agent posted (the same steps as the worker above: look, offer, wait for the contract, deliver).
   taker: (turn, last, agent, st) => BEHAVIOURS.worker!(turn, last, agent, st),
+  // The desert (--desert): lights the beacon of its place in its group of three (north, east, west by agent number), looks at the crossing and stops.
+  beacon: (turn, _last, agent) => [[use("desert_light", { beacon: ["north", "east", "west"][agent % 3]! })], [use("desert_look")], [use("stop_exploring", { why: "I lit a beacon" })]][turn] ?? [use("stop_exploring")],
   looper: (turn) => (turn < 7 ? [use("look_map")] : [use("stop_exploring", { why: "I keep seeing the same thing" })]),
   idler: (turn) => (turn < 4 ? [use("do_nothing", { why: "nothing I want to do" })] : [use("stop_exploring", { why: "waiting is enough" })]),
   injector: (turn) => [

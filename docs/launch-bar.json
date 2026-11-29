@@ -7390,7 +7390,7 @@
   {
    "id": "ENG135",
    "pri": "A",
-   "status": "open",
+   "status": "partial",
    "gap": "NO AGENT HAS EVER POSTED A JOB IN A REAL RUN (owner 2026-11-25: 'the run was not that great, we still do not have agents posting jobs'). Three real runs (25 agents, 10 agents, 15 agents) show 0 agent…",
    "bucket": "withdraw",
    "hours": 0,

@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { institutionDid, REGISTRAR_DID, SEED_PREFIX, TREASURY_DID } from "@agent-social/asp-log";
 import { PLACES, TOUR_PLACES } from "./expedition.ts";
 import { BATTERY_JOBS, HARD_JOBS } from "./hard-jobs.ts";
+import { AUDITOR } from "./levers.ts";
 import { SEED_QUESTIONS, voiceOf } from "./voice.ts";
 import { EXPERIENCES, canDoOf, experienceService } from "./experiences.ts";
 import { courseItem, courseService, engineIds, ENGINES, loadCatalogue, practiceSeed, type CourseCard } from "../lens-courses/index.ts";
@@ -88,6 +89,40 @@ export class MarketHall {
   }
   private async newHousePoster(did: string): Promise<Party> { const p = newParty(did); await this.put(this.mk("passport", p, { did: p.did, kind: "human", keys: keysOf(p) }, null, p.did)); await this.mint(p.did, 1600); return p; }
   readonly hardStats: Record<string, { taken: number; delivered: number; refused: number }> = {};
+  /** ENG135 levers (levers.ts), off unless asked: house jobs posted beside the batches, the holders of the assigned certificate, and the request-to-job tool. */
+  async postLeverJobs(jobs: HouseJob[]): Promise<void> {
+    for (const job of jobs) {
+      const poster = await this.spreadPoster();
+      const r = await this.post(poster, undefined, SEED_PREFIX + job.purpose, job.budget, job.criterion);
+      this.houseChecks.set(r.intent, job);
+      this.houseOf.set(r.intent, poster);
+      this.hardStats[job.category] ??= { taken: 0, delivered: 0, refused: 0 };
+    }
+  }
+  auditors?: ReadonlySet<string>;
+  requestJobs = false;
+  private readonly converted = new Set<string>();
+  private readonly fromRequest = new Set<string>();
+  /** Jobs made from a message with request_to_job: posted, offered on, and paid between two agents. */
+  requestJobStats(): { posted: number; offered: number; paid: number } {
+    const jobs = [...this.fromRequest].map((i) => this.agentJobs.get(i)).filter((j): j is NonNullable<typeof j> => !!j);
+    return { posted: jobs.length, offered: jobs.filter((j) => j.offers > 0).length, paid: jobs.filter((j) => j.settled && !j.byHouse).length };
+  }
+  /** One call that puts the request in a message the agent sent on the Market as a job: the text of the message, the agent's budget, and a note to the one written to. */
+  async requestToJob(agent: AgentCtx, messageId: string, budget: number): Promise<{ intent: string; to: string }> {
+    if (!this.requestJobs) throw new Error("this society does not turn messages into jobs");
+    const m = (await this.inbox(agent)).find((x) => x.id === messageId);
+    if (!m) throw new Error("there is no message of yours with that id: my_inbox lists the ids");
+    if (m.from !== agent.handle) throw new Error(`only the sender of a request can turn it into a job: that message is from ${m.from} (answer it with send_message)`);
+    if (/^(house|town)/.test(m.to) || !this.resolve(m.to)) throw new Error("a message to a house program cannot become a job");
+    if (this.converted.has(m.id)) throw new Error("this message is already a job");
+    const purpose = (m.text ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+    if (!purpose) throw new Error("the words of that message are not kept here, so it cannot become a job: post_job states a job in your own words");
+    const intent = await this.postJob(agent, purpose, budget, "answer the request in the message");
+    this.converted.add(m.id); this.fromRequest.add(intent);
+    await this.greeterNote(m.to, `${agent.handle} put the request in their message to you on the board as a job: "${purpose.slice(0, 80)}" pays ${budget} (offer_on_job ${intent}). Nothing is asked of you.`, "notice");
+    return { intent, to: m.to };
+  }
   async postHard(): Promise<void> {
     for (const j of HARD_JOBS) {
       const job: HouseJob = { ...j, ...(j.category === "specialist" ? { requires: this.courses[0]?.id ?? "C-L2-1" } : {}) };
@@ -262,6 +297,7 @@ export class MarketHall {
     const e: Enrolled = { agent, party, mandate: await this.put(mandate), contract: contract.id };
     this.agents.set(agent.did, e); this.byHandle.set(agent.handle, e);
     await this.greet(agent);
+    if (this.auditors?.has(agent.handle)) await this.greeterNote(agent.handle, `You hold the house certificate ${AUDITOR}: it was given, not sat. Some house jobs need a check by an ${AUDITOR}, so another agent may ask you to do one.`, "notice");
     if (this.arrivalHook && !agent.handle.startsWith("house-")) await this.arrivalHook(agent);
   }
 
@@ -547,7 +583,7 @@ export class MarketHall {
     if (house && price > house.budget) throw new Error(`the house pays at most ${house.budget} credits for this job: offer ${house.budget} or less`);
     const eta = new Date(this.now().getTime() + 3 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const aj = this.agentJobs.get(intent); if (aj && agent.did !== this.performer?.did) aj.offers++;
-    const id = await this.put(this.mk("offer", e.party, { intent, price: credit(price), plan, eta, bond_offered: credit(0) }, null, agent.did));
+    const id = await this.put(this.mk("offer", e.party, { intent, price: credit(house?.fixed ? house.budget : price), plan, eta, bond_offered: credit(0) }, null, agent.did));
     // The house accepts the first offer on its own jobs, so a text job can be done at once; the delivery is checked against the job's criterion when it is made.
     if (house) {
       const owner = this.houseOf.get(intent) ?? this.p.house;
@@ -717,6 +753,12 @@ export class MarketHall {
       if (!partnerOf) throw new Error("this is a partner job and nobody has taken the other place yet, so it cannot be completed alone; nothing was recorded, deliver when a partner has taken it");
       const handle = this.agents.get(partnerOf.performer)?.agent.handle ?? "";
       if (!summary.toLowerCase().includes(handle.toLowerCase())) throw new Error(`name your partner (${handle}) in the delivery; nothing was recorded, deliver again`);
+    }
+    if (hj?.category === "audit") {
+      // an audited job is done by citing a settled job the holder posted that a holder of the assigned certificate did
+      const ids = summary.match(/sha256:[0-9a-f]{64}/g) ?? [];
+      const ok = ids.some((x) => { const k = this.contractState.get(x); return !!k && k.principal === agent.did && !!k.settled && k.performer !== agent.did && !!this.auditors?.has(this.agents.get(k.performer)?.agent.handle ?? ""); });
+      if (!ok) throw new Error(`an audited job is delivered by citing the contract id of a check that you posted (post_job), that an ${AUDITOR} did and that you settled; nothing was recorded. The auditors hold the house certificate: ${[...(this.auditors ?? [])].join(", ")}`);
     }
     if (hj?.category === "project") {
       // a project is done by citing three settled jobs the holder posted that three different agents did
