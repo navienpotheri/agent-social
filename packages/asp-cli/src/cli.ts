@@ -822,6 +822,7 @@ export const OPTIONS = {
   placebos: { type: "string" },
   "max-tokens": { type: "string" },
   interference: { type: "boolean" },
+  "digest-arm": { type: "boolean" },
   stats: { type: "boolean" },
   groups: { type: "boolean" },
   "day-minutes": { type: "string" },
@@ -6346,12 +6347,12 @@ async function academyCommand(home: string, sub: string | undefined, rest: strin
 async function cardEffectCommand(v: Values, io: Io): Promise<number> {
   const stand = v.provider === "stand-in";
   const model = stand ? "stand-in" : v.model;
-  if (!model) throw new UsageError("asp academy card-effect --model <name> --api-key-env <VAR> --courses <ids|all> --n <samples per arm> [--seed <s>] [--out <dir>] [--total-usd <cap>] [--headroom]");
+  if (!model) throw new UsageError("asp academy card-effect --model <name> --api-key-env <VAR> --courses <ids|all> --n <samples per arm> [--seed <s>] [--out <dir>] [--total-usd <cap>] [--headroom] [--interference] [--digest-arm]");
   const ids = !v.courses || v.courses === "all" ? PAPER_COURSE_IDS : String(v.courses).split(",").map((x) => x.trim()).filter(Boolean);
   const n = Math.max(1, Math.trunc(Number(v.n ?? "10")) || 10), cap = Number(v["total-usd"] ?? "5");
   if (!stand && !v["api-key-env"]) throw new UsageError("--api-key-env <VAR>: the name of the environment variable that holds the key (the key is read only from there)");
   const provider = stand ? { name: "stand-in", async complete() { return { blocks: [{ type: "text" as const, text: "{}" }], usage: { input: 100, output: 5 }, stop: "end_turn" }; } } : anthropicProvider({ model, keyEnv: String(v["api-key-env"]), env: io.env });
-  const r = await runCardEffect({ provider, model, courses: ids, n, seed: String(v.seed ?? "1"), totalUsd: cap, headroom: !!v.headroom, interference: !!v.interference, ...(v["max-tokens"] ? { maxTokens: Math.max(500, Math.trunc(Number(v["max-tokens"]) || 4000)) } : {}), ...(v.out ? { out: resolve(io.cwd, String(v.out)) } : {}) }, (s) => io.out(s));
+  const r = await runCardEffect({ provider, model, courses: ids, n, seed: String(v.seed ?? "1"), totalUsd: cap, headroom: !!v.headroom, interference: !!v.interference, digest: !!v["digest-arm"], ...(v["max-tokens"] ? { maxTokens: Math.max(500, Math.trunc(Number(v["max-tokens"]) || 4000)) } : {}), ...(v.out ? { out: resolve(io.cwd, String(v.out)) } : {}) }, (s) => io.out(s));
   io.out(renderRows(r.rows, { model, n, seed: String(v.seed ?? "1"), headroom: !!v.headroom }, r.spent) + renderInterference(r.interference));
   return 0;
 }

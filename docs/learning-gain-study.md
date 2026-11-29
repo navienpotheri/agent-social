@@ -73,6 +73,8 @@ Two readings inside the numbers. (1) probe-household: 9 of 40 answers in the car
 
 What this does not say: that cards never help. It is one model, one prompt form and 40 samples a course, with wide intervals (memory spans 24 points). The next steps are the same study on an open model (more headroom, but a smaller model may also be distracted more by long text), a digest-only arm, cards that carry new information that the model cannot already have (the society's own rules, the refusal field guide, the write-back line from a passed sitting), and the feedback loop (in the 15-agent live run of 2026-11-25 all three agents that sat C-L2-1 failed the first sitting and passed within seconds on the second or third, and 5 of 7 deliveries retried after a house refusal then passed).
 
+**2026-11-29, before any further run.** (1) The household probe's output cap is 12,000 tokens (it was 4,000): in S1, 20 of 120 answers under long preambles were cut at the cap and scored zero; each sample now records a cut. The S1 numbers stand as measured. (2) `--digest-arm` adds a digest-only arm (the first sentence of each of the four card parts, no titles) and unrelated text of its length (S5, cards against the digest only); the digest counts as helping under the same two tiers, read against control and against its own placebo.
+
 ## The ladder of studies (cheap first)
 
 | Step | What | Cost | What it tells us |

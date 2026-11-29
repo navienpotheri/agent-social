@@ -5,7 +5,9 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main, type Io } from "../src/cli.ts";
-import { bootstrapDiff, estimate, placeboText, treatmentText } from "../src/cohort/card-effect.ts";
+import { bootstrapDiff, digestText, estimate, placeboText, preambleOf, treatmentText } from "../src/cohort/card-effect.ts";
+import type { Provider } from "../src/cohort/types.ts";
+import { PAPER_COURSES } from "../src/cohort/paper-cards.ts";
 
 const run = async (args: string[]): Promise<{ code: number; out: string }> => {
   const home = mkdtempSync(join(tmpdir(), "asp-ce-home-")), lines: string[] = [];
@@ -66,4 +68,31 @@ test("the answer's JSON is read from fences and from prose with braces; the form
   assert.ok(s.some((x) => !x.unparsable && x.score === 0 && /rule lines/.test(x.reason ?? "")), "a parsable zero carries the engine's reason");
   assert.match(renderDiagnostics(s, ["C-L19-1"]), /\| C-L19-1 \| control \| 2 \| 1 \| 1 \| 1 \| /);
   assert.ok(ENGINES["rule-triage"]);
+});
+
+test("--digest-arm adds the first sentence of each card part and unrelated text of its length, five arms in all, with their own table", async () => {
+  const short = digestText("C-L2-1"), long = treatmentText("C-L2-1");
+  assert.ok(short.length > 0 && short.length < long.length / 2, `${short.length} against ${long.length}`);
+  const course = PAPER_COURSES.find((x) => x.course === "C-L2-1")!;
+  for (const part of course.parts) assert.ok(short.includes(part.digest.split(". ")[0]!), `part ${part.n}: its first sentence`);
+  assert.ok(course.parts.every((part) => !short.includes(part.digest)), "never a whole part");
+  assert.ok(!short.includes("Part 1 of"));
+  assert.equal(preambleOf("placebo-short", "C-L2-1").length, preambleOf("digest", "C-L2-1").length);
+  const dir = mkdtempSync(join(tmpdir(), "asp-ce-digest-"));
+  const r = await run(["--courses", "C-L2-1,probe-household", "--n", "2", "--seed", "7", "--digest-arm", "--out", dir]);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /2 courses x 2 samples x 5 arms = 20 model calls/);
+  assert.match(r.out, /## The digest-only arm[\s\S]*\| C-L2-1 \| 2 \| [\d.]+ \| [\d.]+ \| [\d.]+ \| [+-]?[\d.]+ \(-?[\d.]+ to -?[\d.]+\) \|/);
+  const raw = JSON.parse(readFileSync(join(dir, "card-effect-samples.json"), "utf8")) as { samples: { arm: string }[] };
+  assert.deepEqual([...new Set(raw.samples.map((x) => x.arm))].sort(), ["control", "digest", "placebo", "placebo-short", "treatment"]);
+  assert.doesNotMatch((await run(["--courses", "C-L2-1", "--n", "1"])).out, /digest-only arm/);
+});
+
+test("the household probe is given 12,000 output tokens, so that a long answer under a long preamble is not cut at 4,000; a cut answer is recorded as one", async () => {
+  const caps: number[] = [];
+  const provider: Provider = { name: "stand-in", async complete(req) { caps.push(req.maxTokens); return { blocks: [{ type: "text", text: "[{\"month\": 1" }], usage: { input: 100, output: req.maxTokens }, stop: "max_tokens" }; } };
+  const r = await runCardEffect({ provider, model: "stand-in", courses: ["probe-household", "probe-memory"], n: 1, seed: "1", totalUsd: 5, headroom: true, price: { inPerM: 1, outPerM: 5 } }, () => undefined);
+  assert.deepEqual(caps, [12_000, 4000]);
+  assert.deepEqual(r.samples.map((s) => [s.course, s.score, s.truncated, s.reason]), [["probe-household", 0, true, "the answer was cut at the output-token cap"], ["probe-memory", 0, true, "the answer was cut at the output-token cap"]]);
+  assert.match(estimate({ courses: ["probe-household"], n: 1, headroom: true, model: "x", price: { inPerM: 1, outPerM: 5 } }).line, /12000 out per call/);
 });

@@ -5,7 +5,7 @@
  * and P2's two-step protocol (the engine answering the agent's verification questions from the gazetteer): P2 uses the specification's fallback, the gazetteer in the prompt and a long draft with errors.
  */
 export interface ProbeResult { score: number; guard: string | null; measures: Record<string, number | string>; construct: string }
-export interface Probe { id: string; course: string; title: string; construct: string; make(seed: string): { prompt: string; truth: unknown }; score(answer: unknown, truth: unknown): ProbeResult }
+export interface Probe { id: string; course: string; title: string; construct: string; /** The output-token cap this probe needs, when its answer is long (card-effect uses the larger of this and its own). */ maxTokens?: number; make(seed: string): { prompt: string; truth: unknown }; score(answer: unknown, truth: unknown): ProbeResult }
 
 const rng = (seed: string): (() => number) => { let a = [...seed].reduce((h, c) => (Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0), 2166136261); return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const SYL = ["ba", "ko", "ra", "mu", "ti", "sen", "dor", "val", "nu", "pe", "gri", "lo", "an", "fe", "kar", "zi"];
@@ -116,6 +116,8 @@ export const negotiationProbe: Probe = {
 // ---- P5 household decisions (the individual-level check; the paper's claim is population-level) ----------------------------------------------------------------------------------
 interface HhTruth { price: number[]; wage: number[]; offer: boolean[]; tax: number; needs: number }
 export const householdProbe: Probe = {
+  // a month-by-month answer after the model's own thinking: under long prompts 20 of 120 answers of the 2026-11-25 run were cut at 4,000 output tokens and scored zero
+  maxTokens: 12_000,
   id: "probe-household", course: "C-L18-1", title: "A household's decisions under prices and wages (individual check)", construct: "an individual-level check by rule (budget feasibility, a savings buffer when unemployed, the sign of the response to a price rise); EconAgent's claim is about macro patterns across 100 agents (Phillips and Okun correlations, inflation and unemployment ranges), which one agent's answer cannot show: measure that at the population level in a cohort",
   make(seed) {
     const r = rng(`${seed}|P5`); let price = 10; const prices: number[] = [], wages: number[] = [], offers: boolean[] = [];
