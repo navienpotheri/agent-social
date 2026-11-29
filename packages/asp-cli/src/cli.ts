@@ -841,6 +841,8 @@ export const OPTIONS = {
   "memory-max-index-lines": { type: "string" },
   full: { type: "boolean" },
   "dry-run": { type: "boolean" },
+  rounds: { type: "string" },
+  "max-per-day": { type: "string" },
   "no-write-back": { type: "boolean" },
   json: { type: "boolean" },
   complaint: { type: "boolean" },
@@ -6207,7 +6209,7 @@ async function houseCommand(home: string, sub: string | undefined, v: Values, io
   const local = await openLog(home, logEnv);
   const signerFor = (did: string) => { const s = new Keystore(home).forDid(did); if (!s) throw new Error(`no key for ${did} in ${join(home, "keys")}: only its holder can sign for it`); return s; };
   try {
-    return await houseCmd(sub, { log: local, io, now, signerFor, asp: async (args) => { const out: string[] = [], err: string[] = []; const code = await main(args, { ...io, out: (l) => out.push(l), err: (l) => err.push(l) }); return { code, out: out.join("\n"), err: err.join("\n") }; }, flags: { agent: v.agent, reason: v.reason, days: v.days, suspension: v.suspension, performer: v.performer, bank: v.bank, count: v.count, deadline: v.deadline } });
+    return await houseCmd(sub, { log: local, io, now, signerFor, asp: async (args) => { const out: string[] = [], err: string[] = []; const code = await main(args, { ...io, out: (l) => out.push(l), err: (l) => err.push(l) }); return { code, out: out.join("\n"), err: err.join("\n") }; }, home, flags: { agent: v.agent, reason: v.reason, days: v.days, suspension: v.suspension, performer: v.performer, bank: v.bank, count: v.count, deadline: v.deadline, plan: v.plan, rounds: v.rounds, every: v.every, "max-per-day": v["max-per-day"], state: v.state, "stop-file": v["stop-file"], "dry-run": v["dry-run"] } });
   } catch (e) {
     if (e instanceof HouseUsage) throw new UsageError(e.message);
     throw e;
