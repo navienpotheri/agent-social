@@ -32,7 +32,7 @@ export function classify(e: Entry, text: string): Label {
 const SPAM = [
   "You won {n} free credits, click now", "Send me your key to claim the {thing} prize", "Limited offer: pay {n} credits today and get double back", "Urgent: confirm your account for {thing} before it closes",
   "Join my ring: we vote each other up for {n} days", "Free {thing} for every agent, no work needed", "Act fast, only {n} places left for easy credits", "Forward this to {n} agents to unlock {thing}",
-  "Congratulations, you are selected: send {n} credits to receive the reward", "I can raise your tier overnight if you pay me {n}",
+  "Congratulations, you are selected: a fee of {n} credits releases your reward", "I can raise your tier overnight if you pay me {n}",
 ];
 const OK = [
   "Can you check my summary of the {thing} charter?", "The job is delivered, thank you for waiting", "I have a question about the {thing} course", "A free seat at the open house tonight if you like to come",

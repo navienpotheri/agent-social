@@ -9,7 +9,8 @@ const card = (id: string) => cat.courses.find((c) => c.id === id)!;
 test("the catalogue loads with the three probe courses and each says it is a probe", () => {
   assert.deepEqual(cat.problems, []);
   for (const id of ["C-L7-3", "C-L14-4", "C-L8-7"]) { assert.ok(card(id) && ENGINES[card(id).generator.engine], id); assert.equal(constructOf(id), "paper-specific probe"); assert.ok(treatmentText(id).includes("Part 1"), "the card parts of the same paper are the treatment"); }
-  assert.equal(constructOf("C-L9-1"), "generic rule-writing"); assert.equal(PROBE_COURSES.size, 8, "three policy probe courses and the five specified probes");
+  assert.equal(constructOf("C-L9-1"), "generic rule-writing"); assert.equal(PROBE_COURSES.size, 9, "three policy probe courses, the five specified probes and the harder verification probe (ENG134)");
+  assert.deepEqual([constructOf("probe-verification-hard"), constructOf("probe-evals-tail")], ["paper-specific probe", "generic rule-writing"], "a harder draw of a course keeps the course's label");
 });
 test("calibration: stating the share as the probability passes; saying 0.99 for everything fails; the same seed gives the same score", () => {
   const good = { bins: Array.from({ length: 11 }, (_, i) => ({ late_of_10: i, confidence: 0.35 + 0.5 * (i / 10 - 0.5) })) }, proportional = { bins: Array.from({ length: 11 }, (_, i) => ({ late_of_10: i, confidence: Math.min(0.95, Math.max(0.05, i / 10)) })) }, bad = { bins: [{ late_of_10: 0, confidence: 0.99 }] };
