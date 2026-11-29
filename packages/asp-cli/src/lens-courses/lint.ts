@@ -32,3 +32,19 @@ export function lintCard(card: CourseCard, engine: Engine | undefined, samples =
   }
   return { id: card.id, linted: true, problems: [...new Set(problems)], sampled: samples };
 }
+
+/**
+ * The lint of the lesson text an exemplar carries (a worked answer shown beside a card): it may carry no distinctive string of the held-out tasks, and used as the answer it may not pass a sampled sitting, or it gives
+ * the course away. A lesson course reads plain lines as its lesson list; any other course reads the text as JSON (text that is not an answer cannot pass and is only checked for held-out strings).
+ */
+export function lintExemplar(card: CourseCard, engine: Engine | undefined, exemplar: string, samples = 5): LintResult {
+  if (!engine) return { id: card.id, linted: false, problems: [`no engine ${card.generator?.engine} is registered`], sampled: 0 };
+  let answer: unknown;
+  try { answer = JSON.parse(exemplar); } catch { answer = card.artifact.kind === "lesson" ? { lessons: exemplar.split(/\r?\n/).map((l) => l.replace(/^[-*]\s*/, "").trim()).filter(Boolean) } : undefined; }
+  const problems: string[] = [];
+  for (const seed of sample(card.id, samples)) {
+    for (const t of engine.leakTokens?.(seed) ?? []) if (exemplar.includes(t)) problems.push(`the exemplar carries ${t}, a distinctive string of the held-out tasks of a sampled seed`);
+    if (answer !== undefined && engine.run(answer, seed, card.gate).passed) problems.push("the exemplar passes the held-out tasks of a sampled seed when sat as the answer: it gives the course away");
+  }
+  return { id: card.id, linted: true, problems: [...new Set(problems)], sampled: samples, ...(engine.leakTokens ? {} : { note: `the engine ${engine.id} offers no distinctive tokens, so only the exemplar-as-answer check ran` }) };
+}

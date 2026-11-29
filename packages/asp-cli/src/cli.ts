@@ -802,6 +802,7 @@ export const OPTIONS = {
   agenda: { type: "boolean" },
   "agenda-cards": { type: "boolean" },
   "direct-checks": { type: "boolean" },
+  exemplar: { type: "string" },
   "regression-measure": { type: "boolean" },
   "regression-usd": { type: "string" },
   "regression-n": { type: "string" },
