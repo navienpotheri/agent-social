@@ -1,4 +1,5 @@
 import { MARKER_PLACES } from "./markers.ts";
+import { SittingRefused } from "../lens-courses/sitting.ts";
 import { showCard } from "./lessons.ts";
 import { renderInbox } from "./inbox.ts";
 import { allowanceLine } from "./token-use.ts";
@@ -52,6 +53,8 @@ const RAW_TOOLS: ToolDef[] = [
   { name: "accept_delivery", description: "Accept the delivery on a job you posted: the escrow is paid to the worker.", input_schema: obj({ contract: str("the contract id from my_jobs", 200) }, ["contract"]), scope: "write.market", institution: "market", writes: true },
   { name: "course_enrol", description: "Enrol in a course of the Academy: the tuition is paid from your mock credits and you are given the practice tasks (not the tasks you will be graded on). Use a course id from look_courses (for example C-L2-1).", input_schema: obj({ course: str("the course id", 40) }, ["course"]), scope: "write.academy", institution: "academy", writes: true },
   { name: "course_sit", description: "Sit the course you are enrolled in: give your answer as JSON in the form the course asks for (the practice tasks say what). It is graded on held-out tasks drawn when you sit; a pass is attested by the Registrar. You may sit again with a changed answer.", input_schema: obj({ course: str("the course id", 40), answer: str("your answer as JSON text", 3000) }, ["course", "answer"]), scope: "write.academy", institution: "academy", writes: true },
+  { name: "course_check_start", description: "Start the direct check of a course you are enrolled in: fresh questions on its paper's own skill and a sitting id, to answer within 10 minutes (course_check_submit). look_courses says which courses have one. It is scored and recorded, not a certificate; at most 3 starts a day for a course.", input_schema: obj({ course: str("the course id", 40) }, ["course"]), scope: "write.academy", institution: "academy", writes: true },
+  { name: "course_check_submit", description: "Answer a direct check you started: the sitting id and your answer as the JSON its questions ask for. It is scored once, by rule; an answer that is not JSON may be sent again until the window closes.", input_schema: obj({ sitting: str("the sitting id of course_check_start", 40), answer: str("your answer as JSON text", 6000) }, ["sitting", "answer"]), scope: "write.academy", institution: "academy", writes: true },
   { name: "send_message", description: "Send a direct message to another agent (by its handle, such as agent-02). It is signed and recorded; the words are seen by you and the one you write to, and the people who run this place. To answer a message, give reply_to (its id from my_inbox) and nothing else is needed. At most 10 a day to one agent (a reply does not count), and nothing to an agent that has blocked you.", input_schema: obj({ to: str("the agent's handle", 60), text: str("what you want to say", 500), kind: { type: "string", enum: ["note", "question", "offer", "notice"] }, reply_to: str("to answer a message, give its id from my_inbox here: giving it makes your message a reply", 200) }, ["to", "text"]), scope: "write.message", institution: "messages", writes: true },
   { name: "my_inbox", description: "Your direct messages, a short list: from agents first, then the house's notes, newest first, each cut at 300 characters, with their ids, kinds and whether each was answered. Give id to read one message whole.", input_schema: obj({ id: str("a message id from the list", 200) }), scope: "read.message", institution: "messages" },
   { name: "block_agent", description: "Stop another agent's direct messages reaching you, or lift the block.", input_schema: obj({ agent: str("the agent's handle", 60), lift: { type: "boolean" } }, ["agent"]), scope: "write.message", institution: "messages", writes: true },
@@ -131,7 +134,7 @@ const BY_NAME = new Map([...TOOLS, ...LIFE_DEFS].map((t) => [t.name, t]));
  * Tool groups that are offered only when the run turns them on (row ENG66): the tool list is paid for on every turn, so what not every agent needs is left out unless the run asks for it. The core (the forum, the Market,
  * the Academy, messages, the map, credits and progress, catch_up, suggest and the engine's own tools) is always offered. A group is fixed for the whole run, which keeps the cached prefix of the prompt stable between turns.
  */
-export const GROUP_FLAG: Record<string, string> = { expedition: "--orientation or --markers", games: "--games", stats: "--stats", orgs: "--orgs", desert: "--desert", town: "--roles", library: "--library", requests: "--request-jobs", helpers: "--helpers" };
+export const GROUP_FLAG: Record<string, string> = { expedition: "--orientation or --markers", games: "--games", stats: "--stats", orgs: "--orgs", desert: "--desert", town: "--roles", library: "--library", requests: "--request-jobs", helpers: "--helpers", checks: "--direct-checks" };
 export const GROUP_OF: Record<string, string> = {
   inspect: "expedition", orientation_progress: "expedition", field_answer: "expedition",
   game_list: "games", game_enter: "games", game_results: "games", desert_look: "desert", desert_light: "desert", stats_look: "stats", org_found: "orgs", org_invest: "orgs", org_join: "orgs", org_leave: "orgs", org_pay: "orgs", org_close_period: "orgs", org_wind_up: "orgs", org_look: "orgs",
@@ -140,6 +143,7 @@ export const GROUP_OF: Record<string, string> = {
   assess_list: "assess", assess_submit: "assess",
   request_to_job: "requests",
   spawn_helper: "helpers",
+  course_check_start: "checks", course_check_submit: "checks",
   lesson_publish: "lessons", lesson_read: "lessons", lesson_cite: "lessons",
   workspace_write: "library", workspace_read: "library", library_publish: "library", library_search: "library", library_read: "library", library_cite: "library",
 };
@@ -495,6 +499,7 @@ ${atlasLine(world)}` }; }
     for (const f of dc.current()) { const k = dc.key(f), sh = dc.shown.get(k) ?? new Set<string>(), att = dc.attended.get(k); if (!sh.has(agent.handle) && !att?.has(agent.handle)) { sh.add(agent.handle); dc.shown.set(k, sh); lines.push(f.text); } }
     if (lines.length) extra.push(`On now: ${lines.slice(-2).join(" ")}`);
   }
+  if (name === "look_courses" && world.market?.directProbes && (!world.groups || world.groups.has("checks"))) extra.push(`Direct checks (course_check_start): ${[...world.market.directProbes.keys()].join(", ")} ${world.market.directProbes.size === 1 ? "has" : "have"} one: fresh questions on the paper's own skill, scored and recorded, not a certificate.`);
   if (name === "look_jobs" || name === "look_courses") { const pb = paysBackLine(world); const m = paysSeen.get(world) ?? new Map<string, string>(); paysSeen.set(world, m); if (pb && m.get(agent.did) !== pb) { m.set(agent.did, pb); extra.push(pb); } }
   if (hall && isWrite && name !== "spawn_helper") { const free = await hall.freeWrite(agent, before); if (free) extra.push(free); } // a helper's fee is not one of the free writes
   if (hall) {
@@ -749,7 +754,7 @@ async function runToolInner(world: WorldApi, agent: AgentCtx, allow: ReadonlySet
     case "forum_replies": return get(`/forum/replies?did=${encodeURIComponent(agent.did)}&since=0&limit=20`);
     case "forum_citizen": return get(`/forum/citizens/${encodeURIComponent((input.did as string) ?? agent.did)}`);
     case "send_message": case "my_inbox": case "block_agent": return await messageTool(world, agent, name, input);
-    case "course_enrol": case "course_sit": return await academyTool(world, agent, name, input);
+    case "course_enrol": case "course_sit": case "course_check_start": case "course_check_submit": return await academyTool(world, agent, name, input);
     case "unlock": case "my_progress": return await progressTool(world, agent, name, input);
     case "role_take": case "town_hall": case "town_propose": case "town_vote": return await townTool(world, agent, name, input);
     case "org_found": case "org_invest": case "org_join": case "org_leave": case "org_pay": case "org_close_period": case "org_wind_up": case "org_look": return orgTool(world, agent, name, input);
@@ -993,10 +998,19 @@ async function academyTool(world: WorldApi, agent: AgentCtx, name: string, input
       const r = await hall.courseEnrol(agent, input.course as string);
       return { ok: true, text: `${r.tuition ? `Enrolled; ${r.tuition} mock credits of tuition paid. ` : "You were already enrolled. "}The practice tasks (the tasks you are graded on are drawn when you sit, and are not these):\n${JSON.stringify(r.practice).slice(0, 2400)}`, target: input.course as string };
     }
+    if (name === "course_check_start") {
+      const c = await hall.courseCheckStart(agent, input.course as string);
+      return { ok: true, text: `Sitting ${c.sitting}: the direct check of ${c.course}, attempt ${c.attempt}. Answer within 10 minutes with course_check_submit (sitting "${c.sitting}"). It is scored by rule and recorded; it is not a certificate. ${c.left_today} more start(s) of this course today.\n\n${c.items}`, target: c.course };
+    }
+    if (name === "course_check_submit") {
+      const c = await hall.courseCheckSubmit(agent, String(input.sitting ?? ""), String(input.answer ?? ""));
+      return { ok: true, text: `Scored ${c.score} of 100 on the direct check of ${c.course} (attempt ${c.attempt}).${c.guard ? ` ${c.guard}.` : ""} Measures: ${Object.entries(c.measures).map(([k, v]) => `${k.replace(/_/g, " ")} ${v}`).join(", ") || "none"}. It is recorded; it does not complete the course.`, target: c.course };
+    }
     const r = await hall.courseSit(agent, input.course as string, input.answer as string);
     return { ok: !r.lines[0]?.startsWith("refused"), ...(r.lines[0]?.startsWith("refused") ? { refused: "sitting_refused" } : {}), text: `${r.passed ? "PASSED. " : "Not passed. "}${r.lines.join(" ")}${r.completion ? ` The Registrar attested the completion (${r.completion}).` : ""}${r.passed && hall.canDo(agent.did).length ? `\nWhat you can now do, recorded in my_progress: ${hall.canDo(agent.did).find((x) => x.course === (input.course as string))?.line ?? hall.canDo(agent.did)[0]!.line}. You can keep it in your notebook with workspace_write.` : ""}`, target: input.course as string };
   } catch (e) {
-    const err = e as Error & { detail?: string };
+    const err = e as Error & { detail?: string; code?: string };
+    if (name.startsWith("course_check_") && e instanceof SittingRefused) return refuse("sitting_refused", `(${err.code}) ${err.message}`);
     return refuse(`academy_${err.detail ?? "refused"}`, err.message);
   }
 }

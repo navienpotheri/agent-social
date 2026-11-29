@@ -27,7 +27,7 @@ export interface Reader {
 }
 
 /** One line of the ledger of sittings (never the artifact itself, only its hash). */
-export interface LedgerEntry { /** Hashes of the word triples of a lesson list (DK1402): what a near copy is measured against; never the words. */ shingles?: string[]; at: string; course: string; holder: string; enrolment: string; attempt: number; artifact: string; passed: boolean; mean_permille: number; anchor: string; run_log?: string }
+export interface LedgerEntry { /** Hashes of the word triples of a lesson list (DK1402): what a near copy is measured against; never the words. */ shingles?: string[]; at: string; course: string; holder: string; enrolment: string; attempt: number; artifact: string; passed: boolean; mean_permille: number; anchor: string; run_log?: string; /** A two-phase check (direct.ts): its id, probe, phase and when it closes. */ direct?: { sitting: string; probe: string; phase: "start" | "submit"; closes_at: string } }
 
 /** The ledger of sittings: a JSONL file (or memory when there is no path). It is what limits repeats and catches a copied answer; it holds hashes and scores only. */
 export class Ledger {
@@ -90,7 +90,8 @@ export const isNearCopy = (a: string[], b: string[]): boolean => overlapPermille
 
 export type Refusal =
   | "unknown_course" | "not_enrolled" | "tuition_not_paid" | "already_completed" | "too_many_today"
-  | "artifact_unchanged" | "artifact_copied" | "artifact_too_big" | "artifact_missing" | "prerequisite_missing";
+  | "artifact_unchanged" | "artifact_copied" | "artifact_too_big" | "artifact_missing" | "prerequisite_missing"
+  /* the two-phase check (direct.ts) */ | "sitting_open" | "unknown_sitting" | "sitting_closed" | "sitting_expired" | "answer_form";
 export class SittingRefused extends Error { readonly code: Refusal; constructor(code: Refusal, message: string) { super(message); this.code = code; } }
 
 const bodyOf = <T>(r: { body?: unknown }) => r.body as unknown as T;

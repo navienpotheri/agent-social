@@ -209,3 +209,5 @@ export const evalsTailProbe: Probe = {
 };
 
 export const PROBES: Probe[] = [calibrationProbe, verificationProbe, memoryProbe, negotiationProbe, householdProbe, verificationHardProbe, evalsTailProbe];
+/** The courses with a two-phase direct check in the society (row ENG132): the five specified probes, by the paper course each measures. */
+export const DIRECT_CHECKS: ReadonlyMap<string, Probe> = new Map([calibrationProbe, verificationProbe, memoryProbe, negotiationProbe, householdProbe].map((p) => [p.course, p]));

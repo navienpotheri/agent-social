@@ -15,6 +15,8 @@ import { SEED_QUESTIONS, voiceOf } from "./voice.ts";
 import { EXPERIENCES, canDoOf, experienceService } from "./experiences.ts";
 import { courseItem, courseService, engineIds, ENGINES, loadCatalogue, practiceSeed, type CourseCard } from "../lens-courses/index.ts";
 import { Ledger, SittingRefused, completeSitting, describeSitting, openEnrolment, courseRecordFor, runSitting } from "../lens-courses/sitting.ts";
+import { startDirect, submitDirect, type DirectProbe, type DirectScored, type DirectStarted } from "../lens-courses/direct.ts";
+import type { DirectRow } from "./paper-report.ts";
 import type { LocalLog } from "@agent-social/asp-package";
 import type { AgentCtx } from "./types.ts";
 
@@ -193,6 +195,33 @@ export class MarketHall {
   readonly sittingLog: Array<{ handle: string; course: string; attempt: number; mean: number; passed: boolean; parts: number; set: boolean; arm?: string; at: string }> = [];
   cardState?: (did: string, course: string) => { parts: number; set: boolean };
   armOf?: (handle: string) => string | undefined;
+  /** The two-phase checks (ENG132): the courses that have a direct probe, set when the run offers them (--direct-checks). */
+  directProbes?: ReadonlyMap<string, DirectProbe>;
+  /** How long a check stays open; the default is the Academy's (ten minutes). */
+  directWindowMs?: number;
+  private readonly directLedger = new Ledger();
+  /** Every check started, and every one scored with what the agent had of the paper's cards when it answered (as for the sittings). */
+  readonly directStarts: Array<{ handle: string; course: string; sitting: string; at: string }> = [];
+  readonly directLog: DirectRow[] = [];
+  async courseCheckStart(agent: AgentCtx, courseId: string): Promise<DirectStarted> {
+    this.enrolled(agent);
+    const card = this.courses.find((c) => c.id === courseId), probe = this.directProbes?.get(courseId);
+    if (!card) throw new Error(`there is no course ${courseId} here: ${this.courses.map((c) => c.id).join(", ") || "none"}`);
+    if (!probe) throw new Error(`${courseId} has no direct check: ${[...(this.directProbes?.keys() ?? [])].join(", ") || "no course has one here"} ${this.directProbes?.size === 1 ? "has" : "have"} one`);
+    const reader = this.log.log as never, open = await openEnrolment(reader, card, agent.did);
+    if (!open) throw new Error(`you are not enrolled in ${courseId}: use course_enrol first`);
+    const started = await startDirect(card, probe, { holder: agent.did, enrolment: open.id }, { reader, ledger: this.directLedger, now: () => this.now().toISOString(), ...(this.directWindowMs ? { windowMs: this.directWindowMs } : {}) });
+    this.directStarts.push({ handle: agent.handle, course: courseId, sitting: started.sitting, at: this.now().toISOString() });
+    return started;
+  }
+  async courseCheckSubmit(agent: AgentCtx, sitting: string, answer: string): Promise<DirectScored> {
+    const e = this.enrolled(agent);
+    const r = submitDirect((id) => [...(this.directProbes?.values() ?? [])].find((p) => p.id === id), { holder: agent.did, sitting, answer }, { ledger: this.directLedger, now: () => this.now().toISOString() });
+    await this.put(this.mk("action", e.party, { contract: e.contract, scopes_used: [], summary: `took the direct check of ${r.course} attempt ${r.attempt}: scored ${r.score} of 100` }, null, e.contract));
+    const cs = this.cardState?.(agent.did, r.course) ?? { parts: 0, set: false }, arm = this.armOf?.(agent.handle);
+    this.directLog.push({ handle: agent.handle, course: r.course, probe: r.probe, attempt: r.attempt, mean: r.score, parts: cs.parts, set: cs.set, ...(arm ? { arm } : {}), ...(r.guard ? { guard: r.guard } : {}), at: this.now().toISOString() });
+    return r;
+  }
   /** For the paper report: how many agents sat a course, how many sittings, and how many agents hold its certificate. */
   sittingStats(course: string): { sat: number; attempts: number; passed: number } {
     let sat = 0, attempts = 0, passed = 0;

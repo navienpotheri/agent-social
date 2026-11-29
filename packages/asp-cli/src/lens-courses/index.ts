@@ -18,3 +18,4 @@ export { coursesRoutes, catalogueEntries } from "./pages.ts";
 export { cohortRoutes, dashboardView } from "./cohort-pages.ts";
 export { sitRoutes } from "./sit-routes.ts";
 export * from "./sitting.ts";
+export * from "./direct.ts";

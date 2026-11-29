@@ -2,6 +2,8 @@
 
 Status: **specification.** The Academy sittings of five tranche-1 courses test rule induction, not the paper's own skill. A probe is a small deterministic task generator with fresh held-out seeds and a **rule-based scorer** (never a model judge) that measures the skill the paper teaches. Each probe is registered on the Academy like the existing engines, linted for held-out leakage, and labelled **paper-specific probe** in every card-effect row. Build order: calibration, verification, memory (cheapest and most convincing), then the negotiation probe; the household course is a special case (below).
 
+**In the society (row ENG132, 2026-11-29).** The five probes can be sat directly with `--direct-checks`: the two-phase check of docs/learning-platform.md shows the items and scores the answers.
+
 **Common format.** The agent's answer to `course_sit` is JSON. A sitting draws a fresh seed from the log head (as the other engines do); the practice tasks use five sampled seeds; a copied or unchanged answer is refused; three sittings a day. Items are generated from templates over **invented entities**, so the model's prior knowledge cannot answer them. Every probe reports: the paper-specific score, a **guard** that stops a degenerate answer from scoring well, and a **construct note** (what the probe does and does not measure). The pass mark is fixed before any sitting, with an error bar, and recorded on the course card. All probes are one-shot (one JSON per sitting) unless stated.
 
 ## P1. Calibration (C-L7-1, Tian et al., EMNLP 2023): stating how sure you are
