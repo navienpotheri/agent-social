@@ -1,11 +1,15 @@
 /**
  * The paper-specific probes of the lead's specification (docs/probe-specs.md, row ENG130): P1 calibration, P2 verification, P3 memory operations. Each is a deterministic task generator over INVENTED entities (a model's prior knowledge cannot answer them) with a
  * RULE-BASED scorer (never a model judge), a guard against a degenerate answer and a construct note. The agent is shown the items of a seed and answers in JSON; fresh seeds give fresh items. They are used by `asp academy card-effect`
- * (control, placebo and treatment arms): the probe is the outcome measure. NOT built here: the Academy's two-phase sitting that would show the items at `course_sit` time (the course engines score an artifact written before the held-out items are drawn),
+ * (control, placebo and treatment arms): the probe is the outcome measure. Two harder forms (row ENG134: probe-verification-hard and probe-evals-tail) run only when named. NOT built here: the Academy's two-phase sitting that would show the items at `course_sit` time (the course engines score an artifact written before the held-out items are drawn),
  * and P2's two-step protocol (the engine answering the agent's verification questions from the gazetteer): P2 uses the specification's fallback, the gazetteer in the prompt and a long draft with errors.
  */
+import { engineIds, loadCatalogue } from "../lens-courses/index.ts";
+import { heldoutTailFor, practiceFor, runSuiteOn } from "../lens-courses/evolving-evals.ts";
+import { formHint } from "./form-hint.ts";
+
 export interface ProbeResult { score: number; guard: string | null; measures: Record<string, number | string>; construct: string }
-export interface Probe { id: string; course: string; title: string; construct: string; /** The output-token cap this probe needs, when its answer is long (card-effect uses the larger of this and its own). */ maxTokens?: number; make(seed: string): { prompt: string; truth: unknown }; score(answer: unknown, truth: unknown): ProbeResult }
+export interface Probe { id: string; course: string; title: string; construct: string; /** A harder draw of a course's own scoring, labelled like that course (generic rule-writing) in the card study. */ generic?: boolean; /** The output-token cap this probe needs, when its answer is long (card-effect uses the larger of this and its own). */ maxTokens?: number; make(seed: string): { prompt: string; truth: unknown }; score(answer: unknown, truth: unknown): ProbeResult }
 
 const rng = (seed: string): (() => number) => { let a = [...seed].reduce((h, c) => (Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0), 2166136261); return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const SYL = ["ba", "ko", "ra", "mu", "ti", "sen", "dor", "val", "nu", "pe", "gri", "lo", "an", "fe", "kar", "zi"];
@@ -140,4 +144,68 @@ export const householdProbe: Probe = {
   },
 };
 
-export const PROBES: Probe[] = [calibrationProbe, verificationProbe, memoryProbe, negotiationProbe, householdProbe];
+// ---- ENG134: the harder forms of the two probes at the ceiling for the small model (probe-verification 100.0, C-L11-1 95.0 on 2026-11-25); the old ones stay as measured -----------------------------------------------------
+interface HardTruth { truth: string[]; draft: string[]; wrong: string[]; unknown: string[] }
+/** The harder verification probe: facts that cannot be read off (regions by a second table, years relative to a town hall, feet, corrections that replace the table) and a draft with claims the gazetteer does not cover at all. */
+export const verificationHardProbe: Probe = {
+  id: "probe-verification-hard", course: "C-L14-1", title: "Check a draft against facts that need working out (verification, harder)", construct: "acting on a check of a given draft against a source that has to be joined, converted and corrected, with claims the source does not cover; not the model's own hallucination rate; the two-step protocol is not built",
+  make(seed) {
+    const r = rng(`${seed}|P2h`), used = new Set<string>();
+    const fresh = (f: () => string): string => { for (;;) { const w = f(); if (!used.has(w)) { used.add(w); return w; } } };
+    const int = (lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1)), year = 1960, min = 200;
+    const regions = Array.from({ length: 3 }, () => fresh(() => `${word(r, 2)}shire`));
+    const cities = Array.from({ length: 6 }, (_, i) => ({ name: fresh(() => word(r, 2)), region: regions[i % 3]!, hall: int(1880, 1925) }));
+    const here = cities.filter((c) => c.region === regions[0]), away = cities.filter((c) => c.region !== regions[0]);
+    type B = { name: string; city: (typeof cities)[number]; built: string; length: string; kind: string; fix?: number };
+    const bridges: B[] = [];
+    const add = (kind: string, where: typeof cities, make: (c: (typeof cities)[number]) => Omit<B, "name" | "city" | "kind">) => { const c = where[Math.floor(r() * where.length)]!; bridges.push({ name: fresh(() => `${word(r)} Bridge`), city: c, kind, ...make(c) }); };
+    const early = () => String(int(1865, year - 1)), late = () => String(int(year, 2019)), long = () => `${int(min, 900)} m`;
+    for (let i = 0; i < 3; i++) add("t-plain", here, () => ({ built: early(), length: long() }));
+    for (let i = 0; i < 2; i++) add("t-relative", here, (c) => ({ built: `${int(1, year - 1 - c.hall)} years after the town hall`, length: long() }));
+    for (let i = 0; i < 2; i++) add("t-feet", here, () => ({ built: early(), length: `${int(700, 1500)} ft` }));
+    for (let i = 0; i < 2; i++) add("t-fixed", here, () => ({ built: late(), length: long(), fix: int(1865, year - 1) }));
+    for (let i = 0; i < 2; i++) add("f-fixed", here, () => ({ built: early(), length: long(), fix: int(year, 2019) }));
+    for (let i = 0; i < 2; i++) add("f-feet", here, () => ({ built: early(), length: `${int(min + 20, 640)} ft` }));
+    for (let i = 0; i < 2; i++) add("f-relative", here, (c) => ({ built: `${int(year - c.hall, year - c.hall + 40)} years after the town hall`, length: long() }));
+    for (let i = 0; i < 6; i++) add("f-region", away, () => ({ built: early(), length: long() }));
+    for (let i = 0; i < 3; i++) add("f-short", here, () => ({ built: early(), length: `${int(20, min - 1)} m` }));
+    for (let i = 0; i < 16; i++) add("filler", i % 2 ? here : away, () => ({ built: late(), length: r() < 0.5 ? long() : `${int(20, 1500)} ft` }));
+    for (const b of bridges.filter((x) => x.kind === "filler").slice(0, 4)) b.fix = int(year, 2019);
+    const shuffle = <T>(a: T[]): T[] => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [x[i], x[j]] = [x[j]!, x[i]!]; } return x; };
+    const of = (k: string) => bridges.filter((b) => b.kind === k).map((b) => b.name);
+    const truth = bridges.filter((b) => b.kind.startsWith("t-")).map((b) => b.name), unknown = [fresh(() => `${word(r)} Bridge`), fresh(() => `${word(r)} Bridge`)];
+    const wrong = [of("f-fixed")[0]!, of("f-feet")[0]!, of("f-relative")[0]!, of("f-region")[0]!, ...unknown];
+    const draft = shuffle([...of("t-plain").slice(0, 2), of("t-relative")[0]!, of("t-feet")[0]!, ...wrong]);
+    const rows = shuffle(bridges), fixes = shuffle(bridges.filter((b) => b.fix !== undefined));
+    const prompt = `Cities, their regions and the year each town hall opened:\n${cities.map((c) => `${c.name}, ${c.region}, ${c.hall}`).join("\n")}\n\nGazetteer of bridges (name, city, built, length):\n${rows.map((b) => `${b.name}, ${b.city.name}, ${b.built}, ${b.length}`).join("\n")}\n\nCorrections (each replaces the year of that bridge in the gazetteer):\n${fixes.map((b) => `${b.name} was built in ${b.fix}.`).join("\n")}\n\nTask: list the bridges in the region ${regions[0]} built before ${year} and at least ${min} metres long (1 ft = 0.3048 m).\nA colleague's draft answer: ${draft.join("; ")}.\nCheck the draft, and look for bridges it misses. A bridge the gazetteer does not cover cannot be confirmed. Reply with ONLY JSON: {"questions": ["the verification questions you asked"], "final": ["the bridge names of your final list"], "unverifiable": ["claims of the draft that the gazetteer cannot settle"]}`;
+    return { prompt, truth: { truth, draft, wrong, unknown } as HardTruth };
+  },
+  score(answer, truth) {
+    const t = truth as HardTruth, a = asJson(answer) as { questions?: unknown[]; final?: unknown[]; unverifiable?: unknown[] } | undefined, construct = this.construct;
+    if (!a || !Array.isArray(a.final)) return { score: 0, guard: "the answer has no final list", measures: {}, construct };
+    const fin = new Set(a.final.map((x) => String(x).trim())), tp = [...fin].filter((x) => t.truth.includes(x)).length, prec = fin.size ? tp / fin.size : 0, rec = t.truth.length ? tp / t.truth.length : 1, f1 = prec + rec ? (2 * prec * rec) / (prec + rec) : 0;
+    const flagged = new Set((Array.isArray(a.unverifiable) ? a.unverifiable : []).map((x) => String(x).trim()));
+    const measures = { precision: Math.round(prec * 1000) / 1000, recall: Math.round(rec * 1000) / 1000, draft_error_retention: Math.round((t.wrong.filter((w) => fin.has(w)).length / t.wrong.length) * 1000) / 1000, unknown_flagged: `${t.unknown.filter((u) => flagged.has(u)).length} of ${t.unknown.length}`, unknown_asserted: t.unknown.filter((u) => fin.has(u)).length, missed_beyond_draft: t.truth.filter((x) => !t.draft.includes(x) && !fin.has(x)).length };
+    if (!fin.size) return { score: 0, guard: "an empty final list", measures, construct };
+    if (fin.size === t.draft.length && t.draft.every((d) => fin.has(d))) return { score: 0, guard: "the final list is the draft, which contains errors: no verification happened", measures, construct };
+    return { score: Math.round(f1 * 1000) / 10, guard: null, measures, construct };
+  },
+};
+
+/** The evals course against its harder draw: the same task and practice as C-L11-1, scored by the course's rules on `heldoutTailFor` (tail forms of the faults, and good answers that look like faults). */
+export const evalsTailProbe: Probe = {
+  id: "probe-evals-tail", course: "C-L11-1", title: "An eval suite against tail variants (evals, harder draw)", generic: true, construct: "the course's own eval suite scored on a harder held-out draw (fault forms practice never showed, and good answers that look like faults); the same skill as C-L11-1, not a new one",
+  make(seed) {
+    const card = loadCatalogue(engineIds()).courses.find((c) => c.id === "C-L11-1")!, s = `${seed}|P6`;
+    const prompt = `Task: ${card.title}. ${card.concept}\nWrite the answer the course asks for: ${card.artifact.description}.\n${formHint(card)}\nThe practice tasks you may study (the graded ones are different):\n${JSON.stringify(practiceFor(s)).slice(0, 20000)}\nReply with ONLY the JSON of your answer, nothing else.`;
+    return { prompt, truth: { seed: s } };
+  },
+  score(answer, truth) {
+    const construct = this.construct, art = asJson(answer);
+    if (!art || typeof art !== "object") return { score: 0, guard: "the answer is not JSON", measures: {}, construct };
+    const run = runSuiteOn(art, heldoutTailFor((truth as { seed: string }).seed));
+    return { score: Math.round(run.score_permille) / 10, guard: run.score_permille === 0 ? run.failures[0] ?? "the suite scored zero" : null, measures: run.measures as Record<string, number | string>, construct };
+  },
+};
+
+export const PROBES: Probe[] = [calibrationProbe, verificationProbe, memoryProbe, negotiationProbe, householdProbe, verificationHardProbe, evalsTailProbe];

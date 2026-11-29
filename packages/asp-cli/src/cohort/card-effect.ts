@@ -20,7 +20,7 @@ export interface InterferenceRow { from: string; pairs: number; meanChange: numb
 /** What each row measures: the course's engine either scores generic rule-writing or a probe of the paper's own skill (paper-specific probes are registered by id). */
 /** The paper-specific probe courses and the course whose card parts carry the same paper (ENG130). */
 export const PROBE_BASE: Record<string, string> = { "C-L7-3": "C-L7-1", "C-L14-4": "C-L14-1", "C-L8-7": "C-L8-1" };
-export const PROBE_COURSES = new Set<string>([...Object.keys(PROBE_BASE), ...PROBES.map((p) => p.id)]);
+export const PROBE_COURSES = new Set<string>([...Object.keys(PROBE_BASE), ...PROBES.filter((p) => !p.generic).map((p) => p.id)]);
 export const constructOf = (course: string): string => (PROBE_COURSES.has(course) ? "paper-specific probe" : "generic rule-writing");
 export interface CourseRow { construct: string; course: string; title: string; n: number; control: number | null; placebo: number | null; treatment: number | null; diff: number | null; ci: [number, number] | null; /** With --digest-arm: the digest and its placebo, and digest minus control. */ digest?: number | null; placeboShort?: number | null; digestDiff?: number | null; digestCi?: [number, number] | null }
 

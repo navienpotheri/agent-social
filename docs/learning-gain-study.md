@@ -77,6 +77,8 @@ What this does not say: that cards never help. It is one model, one prompt form 
 
 **2026-11-29, card visibility in the society (before any run with it).** Two arms against the same seed and the same society without them, both off by default: `--agenda-cards` (my_agenda names one open card the agent has not taken, where, what a right answer pays and when it changes) and a much longer card window (`--card-window 1440`, a card a simulated day, against the default 60). Measured: the share of agents that find, answer and complete cards and sit the course; the rule for any claim is S2's, five repeats at least, intervals reported, nothing claimed from one run.
 
+**2026-11-29, harder forms of the two courses at the ceiling (row ENG134).** probe-verification-hard and probe-evals-tail are built (docs/probe-specs.md) and run only when named; the fixed analysis plan above is unchanged. Their headroom on a model is not measured: before any treatment arm, run them with --headroom at n = 20 or more and keep the raw file.
+
 ## The ladder of studies (cheap first)
 
 | Step | What | Cost | What it tells us |
