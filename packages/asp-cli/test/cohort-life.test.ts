@@ -119,6 +119,25 @@ test("ENG1: two agents see each other's replies in their wake observations", { t
   assert.deepEqual([state.aSaw, state.bSaw], ["yes", "yes"], `each saw the other's reply: ${JSON.stringify(state)}\n${traceOf(out).events.filter((e) => e.t === "tool").map((e) => `${e.agent} ${e.tool} ${e.ok} ${e.refused ?? ""}`).join("\n")}`);
 });
 
+test("ENG13: staggered arrivals spread the first actions by their offsets, and a late agent's first read includes what an earlier agent wrote", { timeout: 120_000 }, async () => {
+  const seenByB: string[] = [];
+  const p = await provider((r) => {
+    const w = r.system.includes("PERSON-A") ? "A" : "B";
+    if (w === "B" && /tool_result/.test(r.last)) seenByB.push(r.last);
+    if (/You are here now/.test(r.last)) return w === "A" ? use("forum_post", { title: "Early words", text: "A wrote this before B arrived." }) : use("forum_read", { sort: "new" });
+    return use("leave", { reason: "done" });
+  });
+  const out = mkdtempSync(join(tmpdir(), "asp-life-late-"));
+  const r = await asp(base(p.url, out, 2, ["--persona-file", personas(), "--arrivals", "staggered:1@60"]));
+  assert.equal(r.code, 0, r.err + r.out);
+  const { events } = traceOf(out);
+  const arrived = (id: string) => events.find((e) => e.t === "arrival" && e.agent === id).simMs as number;
+  const first = (id: string) => events.findIndex((e) => e.t === "tool" && e.agent === id);
+  assert.ok(arrived("agent-02") >= 60 * 60_000 && arrived("agent-01") < 60 * 60_000, `arrivals at ${arrived("agent-01")} and ${arrived("agent-02")}`);
+  assert.ok(first("agent-01") < events.findIndex((e) => e.t === "arrival" && e.agent === "agent-02") && first("agent-02") > events.findIndex((e) => e.t === "arrival" && e.agent === "agent-02"), "the first actions follow the arrivals: A acted before B arrived");
+  assert.ok(seenByB.some((x) => x.includes("Early words")), "B's first read shows what A wrote");
+});
+
 test("a wake storm (a wait shorter than the minimum) and a wait for an event this world cannot raise are refused, the agent is told why and is not woken or charged for it", { timeout: 120_000 }, async () => {
   const p = await provider((r) => {
     if (/You are here now/.test(r.last)) return use("rest", { until: "20s" });

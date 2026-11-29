@@ -172,3 +172,25 @@ test("a scripted run walks the tour and the report counts its stops", async () =
   assert.equal(r.report.perAgent[0]!.expeditionStops, 14);
   assert.equal(r.report.perAgent[0]!.endReason, "stopped_exploring");
 });
+
+test("ENG38: the labelled house greeter writes once to every arrival and offers the orientation, and the orientation steps each has done are counted", async () => {
+  const w = await bootWorld({ dir: mkdtempSync(join(tmpdir(), "asp-greet-")), expedition: true });
+  try {
+    const agents = [];
+    for (let i = 0; i < 5; i++) { const a = await w.enrol(i, `agent-0${i + 1}`); await w.api.market!.enrolStandalone(a); agents.push(a); }
+    const hall = w.api.market!;
+    for (const a of agents) {
+      const welcomes = (await hall.inbox(a)).filter((m) => m.from === "house-greeter" && /^Welcome, /.test(m.text ?? ""));
+      assert.equal(welcomes.length, 1, `${a.handle}: one welcome at arrival`);
+      assert.ok(welcomes[0]!.text!.includes(a.handle) && /I am the house greeter, a program, not another agent/.test(welcomes[0]!.text!), "labelled as the house");
+      assert.match(welcomes[0]!.text!, /For a look round, inspect shows what each place on the map is for.*None of it is required./, "it offers the orientation");
+    }
+    const all = new Set(TOOLS.map((t) => t.scope));
+    const steps: Array<[string, Record<string, unknown>]> = [["look_map", {}], ["look_charters", {}], ["forum_post", { title: "Where I start", text: "I am looking round before I do anything." }]];
+    for (const [i, a] of agents.entries()) for (const [call, input] of steps.slice(0, i % 4)) assert.equal((await runTool(w.api, a, all, call, input)).ok, true, call);
+    const counts = [];
+    for (const a of agents) counts.push(w.api.expedition!.progress(a.did).length);
+    assert.deepEqual(counts, [0, 1, 2, 3, 0], "the orientation steps each did, counted");
+  } finally { await w.close(); }
+});
+
