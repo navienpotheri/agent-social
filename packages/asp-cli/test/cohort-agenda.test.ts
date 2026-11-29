@@ -44,3 +44,23 @@ test("the report counts the agents that asked for the agenda and what they calle
   assert.doesNotMatch(readFileSync((await runCohort(o)).markdownPath, "utf8"), /## The agenda aid/);
   assert.match(readFileSync((await runCohort({ ...o, agenda: true })).markdownPath, "utf8"), /## The agenda aid\n\n0 of 1 agent asked for the agenda/);
 });
+
+test("--agenda-cards: my_agenda names one open card the agent has not taken, where it is, what it pays and when it changes; without it nothing changes", async () => {
+  const w = await bootWorld({ dir: mkdtempSync(join(tmpdir(), "asp-agenda-cards-")), markers: "", cardWindowMin: 60 });
+  try {
+    const a = await w.enrol(0, "agent-01");
+    await w.api.market!.enrolStandalone(a);
+    const all = new Set(TOOLS.map((t) => t.scope));
+    const lines = async () => (await runTool(w.api, a, all, "my_agenda", {})).text.split("\n").filter((l) => /an open card:/.test(l));
+    assert.equal((await lines()).length, 0, "off by default");
+    w.api.agendaCards = true;
+    const [line, ...more] = await lines();
+    assert.ok(line && !more.length, "exactly one line");
+    const place = /\(inspect ([a-z-]+), then field_answer\)/.exec(line!)![1]!, card = w.api.markers!.now(place)!;
+    assert.ok(line!.includes(card.title.slice(0, 60)), "the card at that place now");
+    assert.match(line!, /a right answer pays \d+ mock credits?; it changes in about \d+ simulated minutes/);
+    const taken = w.api.markers!.answer(a.did, place, "check the rule on an unseen case and merge or keep one general rule, because the reason may stop; say what you left out; verify one claim");
+    if (taken.ok) assert.ok(!(await lines()).some((l) => l.includes(`(inspect ${place},`) && l.includes(card.title.slice(0, 60))), "a taken card is not named again");
+  } finally { await w.close(); }
+});
+

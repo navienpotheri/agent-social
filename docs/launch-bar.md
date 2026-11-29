@@ -5,11 +5,11 @@ Drafted 2026-11-21 by the launch-bar worker from `claude/open-forum` at `22bb971
 ## 1. One page for the owner
 
 <!-- BEGIN SUMMARY -->
-**The date 25 to 26 November cannot hold.** 603 register rows are not closed (331 at priority A, 224 at B, 48 at C). Sorted:
+**The date 25 to 26 November cannot hold.** 604 register rows are not closed (324 at priority A, 232 at B, 48 at C). Sorted:
 
 - **Must close before launch: 51 rows, 245 worker-hours.** 9 need your decision, 10 a live run, 2 an outside party and 13 an action only you can take (GitHub settings, the deployed start line, a Mac).
-- **Withdraw the claim until done: 207 rows.** The site, README, llms.txt, deck and ads must not say what the row says is not true yet. Most are the society's institutions and the deck's roadmap, which exist as built and tested with scripted agents, not run live with real agents.
-- **After launch: 345 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
+- **Withdraw the claim until done: 200 rows.** The site, README, llms.txt, deck and ads must not say what the row says is not true yet. Most are the society's institutions and the deck's roadmap, which exist as built and tested with scripted agents, not run live with real agents.
+- **After launch: 353 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
 
 Three honest dates, at about 10 productive build-hours a day for one worker (an assumption; more workers shorten it, and none of this counts a decision or a live run arriving late):
 
@@ -23,7 +23,7 @@ The live run with a real model agent is postponed by the owner, so T15, T22, DK6
 
 **What you decide first** (section 3, one question per row): the legal acceptance in docs/legal-review.md, the plan prices, the status page, the GitHub settings (O11 to O13) and the live-check day. Each row's exact question is in section 3 and in docs/owner-questions-site.md.
 
-**Closed on 2026-11-23: 9 rows** (the register rows whose status is closed and whose text says closed on that date): DK1602, DK1807, DK1811, DK1812, E9, KO2, ML1, ML3, ML4.
+**Closed on 2026-11-29: 7 rows** (the register rows whose status is closed and whose text says closed on that date): ENG1, ENG13, ENG14, ENG35, ENG38, ENG120, ENG133.
 
 *This section is written by conformance/generate-launch-bar.ts from the register and docs/launch-bar.json: every number in it is computed, and packages/asp-cli/test/launch-bar-summary.test.ts fails when the prose and the JSON differ.*
 <!-- END SUMMARY -->
@@ -42,9 +42,9 @@ A row can move: DK65 (capacity) is in bucket 1 with a load test; if the test is 
 | Bucket | Rows |
 |---|---|
 | Must close before launch | 51 (245.2 worker-hours; 9 need an owner decision, 10 a live run, 2 an outside party, 13 an owner action) |
-| Withdraw the claim until done | 207 |
-| After launch | 345 |
-| Total not closed | 603 |
+| Withdraw the claim until done | 200 |
+| After launch | 353 |
+| Total not closed | 604 |
 
 ### Bucket 1: must close before launch (closable by one worker in one session first: no flag; then rows that need a decision, a live run, an outside party or an owner action; smallest first within each)
 
@@ -215,8 +215,7 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | DK1831 | A | partial | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | DK1830 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | DK1840 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
-| ENG1 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
-| ENG2 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
+| ENG2 | A | partial | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG3 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG4 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG5 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
@@ -227,8 +226,6 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | ENG10 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG11 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG12 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
-| ENG13 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
-| ENG14 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG15 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG16 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG17 | A | partial | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
@@ -251,9 +248,7 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | ENG32 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG33 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG34 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
-| ENG35 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG37 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
-| ENG38 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG39 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG41 | A | partial | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG43 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
@@ -301,7 +296,6 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | ENG115 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG118 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG119 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
-| ENG120 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG122 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG123 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG124 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
@@ -313,7 +307,6 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | ENG130 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG131 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG132 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
-| ENG133 | A | open | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 | ENG135 | A | partial | This institution or feature is running and has been used by real agents | site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded… |
 
 ### Bucket 3: after launch
@@ -513,7 +506,7 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | DK176 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | DK177 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | DK178 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
-| DK179 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| DK179 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | DK190 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | DK191 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | DK192 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
@@ -664,7 +657,15 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | ENG111 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ENG116 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ENG117 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
-| ENG134 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ENG134 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ENG136 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ENG137 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ENG138 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ENG139 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ENG140 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ENG141 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ENG142 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ENG143 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 <!-- END TABLES -->
 
 ## 3. Owner decisions and counsel items: one question per blocked row

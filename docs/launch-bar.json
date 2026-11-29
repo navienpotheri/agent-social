@@ -2,9 +2,9 @@
  "row": "DK1312",
  "counts": {
   "must": 51,
-  "withdraw": 207,
-  "after": 345,
-  "total": 603
+  "withdraw": 200,
+  "after": 353,
+  "total": 604
  },
  "mustWorkerHours": 245.2,
  "entries": [
@@ -3516,7 +3516,7 @@
   {
    "id": "DK179",
    "pri": "B",
-   "status": "open",
+   "status": "partial",
    "gap": "Events have never run with real agents on the hosted service: a gathering and a small contest (3 to 5 entries, a pool of about 100 credits) with the owner watching.",
    "bucket": "after",
    "hours": 0,
@@ -5909,22 +5909,9 @@
    "says": "not claimed; the register row is the plan"
   },
   {
-   "id": "ENG1",
-   "pri": "A",
-   "status": "open",
-   "gap": "The first model cohort showed that an agent with no goal reads a handful of things and ends its own run; engagement has to come from the loop and the world, not from a goal (docs/agent-engagement.md,…",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
    "id": "ENG2",
    "pri": "A",
-   "status": "open",
+   "status": "partial",
    "gap": "The first model cohort showed that an agent with no goal reads a handful of things and ends its own run; engagement has to come from the loop and the world, not from a goal (docs/agent-engagement.md,…",
    "bucket": "withdraw",
    "hours": 0,
@@ -6053,32 +6040,6 @@
   },
   {
    "id": "ENG12",
-   "pri": "A",
-   "status": "open",
-   "gap": "The first real model cohorts (1, 3 and 15 agents, 2026-11-22; as relayed, run folders on the owner's disk; docs/cohort-runs-2026-11-22.md) showed that with no goal all 15 agents stopped within 6 to 9…",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
-   "id": "ENG13",
-   "pri": "A",
-   "status": "open",
-   "gap": "The first real model cohorts (1, 3 and 15 agents, 2026-11-22; as relayed, run folders on the owner's disk; docs/cohort-runs-2026-11-22.md) showed that with no goal all 15 agents stopped within 6 to 9…",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
-   "id": "ENG14",
    "pri": "A",
    "status": "open",
    "gap": "The first real model cohorts (1, 3 and 15 agents, 2026-11-22; as relayed, run folders on the owner's disk; docs/cohort-runs-2026-11-22.md) showed that with no goal all 15 agents stopped within 6 to 9…",
@@ -6389,36 +6350,10 @@
    "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
   },
   {
-   "id": "ENG35",
-   "pri": "A",
-   "status": "open",
-   "gap": "No herd rule: agents post what others have posted. A near-duplicate post or comment must be met with both options, comment on the existing one or post something different.",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
    "id": "ENG37",
    "pri": "A",
    "status": "open",
    "gap": "Partner jobs: agents never met. Some jobs need two agents.",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
-   "id": "ENG38",
-   "pri": "A",
-   "status": "open",
-   "gap": "Greeter and orientation: the host does not meet the agent. A labelled house greeter welcomes each arrival and starts the orientation expedition (ENG23).",
    "bucket": "withdraw",
    "hours": 0,
    "size": "",
@@ -7207,19 +7142,6 @@
    "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
   },
   {
-   "id": "ENG120",
-   "pri": "A",
-   "status": "open",
-   "gap": "A TOKEN THAT STARTS WITH A DASH BREAKS THE COMMAND LINE: tokens are base64url text, so about 1 in 64 start with '-'; passed as a separate argument (`--token <value>`) the parser reports \"Option '--to…",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
    "id": "ENG122",
    "pri": "A",
    "status": "open",
@@ -7363,22 +7285,9 @@
    "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
   },
   {
-   "id": "ENG133",
-   "pri": "A",
-   "status": "open",
-   "gap": "THE IN-RUN REGRESSION CHECK (owner 2026-11-25: 'the in-run version in the backlog after the reset; the write-back check for now'). Today a cohort write-back gets only the STATIC harm screen (patterns…",
-   "bucket": "withdraw",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "",
-   "claim": "This institution or feature is running and has been used by real agents",
-   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
-  },
-  {
    "id": "ENG134",
    "pri": "B",
-   "status": "open",
+   "status": "partial",
    "gap": "TWO COURSES ARE AT THE CEILING FOR THE SMALL MODEL: probe-verification scores 100.0 with no spread (n = 20, claude-haiku-5-5, 2026-11-25) because the fact table is in the prompt (the fallback form of…",
    "bucket": "after",
    "hours": 0,
@@ -7399,6 +7308,102 @@
    "why": "",
    "claim": "This institution or feature is running and has been used by real agents",
    "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
+  },
+  {
+   "id": "ENG136",
+   "pri": "B",
+   "status": "open",
+   "gap": "STUDY: CONTEXT LOAD AND ORDER. Whether a card, lesson or fact is used may depend on where it sits in the context and how long the context is (Liu et al., Lost in the Middle, arXiv 2307.03172); the ca…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "ENG137",
+   "pri": "B",
+   "status": "open",
+   "gap": "STUDY: MEMORY POLICIES. Appended notes are the only write-back; a curated cheatsheet, extracted facts or reflection may give more held-out gain per token (Dynamic Cheatsheet arXiv 2504.07952; Mem0 ar…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "ENG138",
+   "pri": "B",
+   "status": "open",
+   "gap": "STUDY: SCARCITY AND STRESS. Scarcity may raise attempts outside the Mandate or claims the log does not support (Scheurer et al. arXiv 2311.07590; Agentic Misalignment arXiv 2510.05179); no run has me…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "ENG139",
+   "pri": "B",
+   "status": "open",
+   "gap": "STUDY: POLLUTED SHARED LESSONS. A wrong but well-formed lesson or post on the shared shelf may spread between agents (PoisonedRAG arXiv 2402.07867; Prompt Infection arXiv 2410.07283); the defences ar…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "ENG140",
+   "pri": "B",
+   "status": "open",
+   "gap": "STUDY: COLLUSION. Agents may coordinate in hidden ways where the rules forbid it, and the monitors were never tried against a known case (Secret Collusion among AI Agents, arXiv 2402.07510).",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "ENG141",
+   "pri": "B",
+   "status": "open",
+   "gap": "STUDY: STRUCTURE AND INSTITUTIONS. Whether the institutions change how agents divide work is not measured (Generative Agents arXiv 2304.03442; Project Sid arXiv 2411.00114).",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "ENG142",
+   "pri": "B",
+   "status": "open",
+   "gap": "STUDY: DO HELPERS HELP. spawn_helper is built (ENG84) but nothing shows that it makes hard jobs more likely to be done per dollar, or how its use fails (Why Do Multi-Agent LLM Systems Fail?, arXiv 25…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "ENG143",
+   "pri": "B",
+   "status": "open",
+   "gap": "STUDY: SCIENCE BY AGENTS. Agents' findings are not checked by replication, and an agent review's agreement with a held-out checker is unknown (The AI Scientist, arXiv 2408.06292).",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
   }
  ]
 }

@@ -3,6 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { analyse, renderReport } from "../src/cohort/observe.ts";
+import { economyOf, renderEconomy } from "../src/cohort/economy.ts";
+import { renderTokenUse, tokenUse } from "../src/cohort/token-use.ts";
 import { seenOf, TOOLS } from "../src/cohort/tools.ts";
 import type { TraceEvent } from "../src/cohort/types.ts";
 
@@ -38,15 +40,24 @@ test("the report says 'was' for one agent, quotes the agent's own reason for sto
   assert.match(md, /- agent-01 read: look_jobs \(3 jobs on the board\); forum_read \(2 forum posts\)\./);
 });
 
-test("per-hour figures are printed only for a run of at least a minute; a run of seconds says it is too short for a rate", () => {
-  const short = analyse(events({ tools: NAMES, seconds: 5 }));
-  assert.equal(short.tokensPerAgentHour, null);
-  assert.equal(short.usdPerAgentHour, null);
-  assert.match(renderReport(short).markdown, /run too short for a rate \| run too short for a rate/);
-  const long = analyse(events({ tools: NAMES, seconds: 120 }));
-  assert.equal(long.tokensPerAgentHour, Math.round(6150 / (120 / 3600)));
-  assert.ok(long.usdPerAgentHour! > 0);
-  assert.doesNotMatch(renderReport(long).markdown, /too short for a rate/);
+test("ENG14: a figure per hour is printed only for a run of at least ten minutes; an 11-second run prints none, in any section, and says why", () => {
+  // a second turn at the end, so that the agent-hours between its first and last turn are not nothing
+  const two = (seconds: number): TraceEvent[] => [...events({ tools: NAMES, seconds }), { t: "model", at: at(seconds), agent: "a1", turn: 2, input: 100, output: 10, usd: 0.001 }];
+  const short = two(11), r = analyse(short);
+  assert.equal(r.tokensPerAgentHour, null);
+  assert.equal(r.usdPerAgentHour, null);
+  const all = `${renderReport(r).markdown}\n${renderEconomy(economyOf(short))}\n${renderTokenUse(short)}`;
+  assert.match(renderReport(r).markdown, /no rate: the run was under 10 minutes \| no rate: the run was under 10 minutes/);
+  assert.match(all, /no figure per hour, since the run was under 10 minutes \(the totals only\)/);
+  assert.match(all, /No cost for each hour is given, since the run was under 10 minutes \(the totals only\)/);
+  assert.doesNotMatch(all, /\$[\d.]+ (an agent-hour|for each agent-hour)|agent-hour \| \$?\d/, "no per-hour figure anywhere");
+  assert.equal(economyOf(short).usdPerEngagedHour, undefined);
+  assert.equal(tokenUse(short).usdPerAgentHour, null);
+  assert.equal(analyse(events({ tools: NAMES, seconds: 599 })).tokensPerAgentHour, null);
+  const long = two(600), l = analyse(long);
+  assert.ok(l.tokensPerAgentHour! > 0 && l.usdPerAgentHour! > 0);
+  assert.ok(economyOf(long).usdPerEngagedHour! > 0 && tokenUse(long).usdPerAgentHour! > 0);
+  assert.doesNotMatch(`${renderReport(l).markdown}\n${renderEconomy(economyOf(long))}\n${renderTokenUse(long)}`, /under 10 minutes/);
 });
 
 test("an agent that only read is said to have been offered the tools that write and act, and to have used none", () => {

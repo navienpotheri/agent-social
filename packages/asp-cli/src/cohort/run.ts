@@ -39,6 +39,8 @@ import { renderBattery } from "./battery.ts";
 import { seenLines } from "./seen.ts";
 import { renderGroups } from "./groups.ts";
 import { applyGate, newSigningKey, recordOf, renderWatch, signRecord, staticHarmScreen } from "./regression.ts";
+import { batteryCourses, LiveChecks, measureLine, measuredGate, renderRegression, type LiveResult, type MeasureOptions } from "./regression-live.ts";
+import { anthropicProvider } from "./provider.ts";
 import { longIntro } from "./intro-long.ts";
 import { renderStatsReport } from "./stats.ts";
 import { renderPaperReport } from "./paper-report.ts";
@@ -119,6 +121,8 @@ export interface CohortOptions {
   assess?: boolean;
   /** ENG92: the agenda aid (my_agenda), an aid and not an order. */
   agenda?: boolean;
+  /** The card-visibility arm: one open card in my_agenda (needs `agenda` and `markers`); off by default. */
+  agendaCards?: boolean;
   /** ENG84: the harder jobs (a project that needs three other agents, a specialist job that asks for a course certificate, repository tasks over read-only documents) and repo_read. */
   hardJobs?: boolean;
   /** ENG135: the job levers (levers.ts), off by default; `assignedCertificates` picks a seeded third of the agents as holders. */
@@ -144,6 +148,8 @@ export interface CohortOptions {
   orgs?: boolean;
   /** R4: what to do with a write-back (a course pass, an admitted lesson) the regression screen flags: off, warn (default: apply and say so) or block (hold it, never remove a capability). */
   regressionGate?: "off" | "warn" | "block";
+  /** ENG133: measure each course or lesson write-back on a model before it is written (regression-live.ts); needs a real-model run with ticks. Off by default. */
+  regressionMeasure?: MeasureOptions;
   /** Keep the short introduction at the first look instead of the longer one in the cached system text. */
   shortIntro?: boolean;
   /** Turn the notebook line after a passed Academy sitting off (the control for ENG129 S3). */
@@ -197,6 +203,11 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
   if (!Number.isInteger(o.agents) || o.agents < 1 || o.agents > 50) throw new Error("--agents is a whole number from 1 to 50");
   for (const [k, v] of [["--budget-usd", o.budgetUsd], ["--total-usd", o.totalUsd], ["--minutes", o.minutes]] as const) if (!(v > 0)) throw new Error(`${k} must be more than zero: a run with no cap is not started`);
   if ((o.priceIn ?? 0) < 0 || (o.priceOut ?? 0) < 0) throw new Error("the prices are USD per million tokens, not negative");
+  if (o.regressionMeasure) {
+    const m = o.regressionMeasure;
+    if (!(o.engine && o.life)) throw new Error("--regression-measure needs a real-model run with ticks: a write-back is a line in an agent's notebook");
+    if (!(m.capUsd > 0) || !(m.n >= 1) || !(m.placebos >= 2)) throw new Error("the measured check needs a cap above zero, at least 1 sealed item and at least 2 placebos");
+  }
   const now = o.now ?? Date.now;
   // The run's name is its start time to the second; two runs started in the same second into one folder (a script, a test) would share a society folder and a log, so the second world would append its operator's
   // passport, signed with a new key, to the first world's log and be refused (ENG119: the intermittent BAD_SIGNATURE). A name that is taken gets a numbered suffix.
@@ -242,13 +253,14 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
   const levers: Levers = { ...(o.houseJobLimit !== undefined ? { houseJobLimit: o.houseJobLimit } : {}), ...(o.projectPrize !== undefined ? { projectPrize: o.projectPrize } : {}), ...(o.requestJobs ? { requestJobs: true } : {}), ...(o.assignedCertificates ? { auditors: auditorsOf(Array.from({ length: o.agents }, (_, i) => handleOf(i)), o.assignedCertificates.seed), agents: o.agents } : {}) };
   const on = leverNames(levers);
   const groups: ReadonlySet<string> = new Set([...(o.requestJobs ? ["requests"] : []), ...(o.helpers ? ["helpers"] : []), ...(o.expedition || o.markers !== undefined ? ["expedition"] : []), ...(o.games ? ["games"] : []), ...(o.desert ? ["desert"] : []), ...(o.orgs ? ["orgs"] : []), ...(o.stats ? ["stats"] : []), ...(o.roles ? ["town"] : []), ...(o.lessons ? ["lessons"] : []), ...(o.assess ? ["assess"] : []), ...(o.agenda ? ["agenda"] : []), ...(o.hardJobs || o.repoJobs ? ["repo"] : []), ...(o.library ? ["library"] : [])]);
-  trace({ t: "start", at: stamp(), run, model: o.model, provider: o.provider?.name ?? "anthropic", agents: o.agents, ...(o.voices ? { voices: true } : {}), ...(o.engine && o.life ? { simSpeed: o.life.speed, ...(o.dayCycle ? { daySimMs: (o.dayMinutes ?? 8) * 60_000 * o.life.speed } : {}) } : {}), ...(on.length ? { levers: on } : {}), ...(o.helpers ? { helpers: true } : {}), hintLines: !o.noHints, toolGroups: [...(groups ?? [])], toolChars: toolListChars(offeredTools(groups)), toolCharsCore: toolListChars(offeredTools(new Set())), toolCharsAll: toolListChars(TOOLS), capUsdPerAgent: o.budgetUsd, capUsdTotal: o.totalUsd, minutes: o.minutes, tools: offeredTools(groups).map((x) => x.name), briefingSha256: createHash("sha256").update(BRIEFING).digest("hex") });  if (o.engine) trace({ t: "provenance", at: stamp(), model: o.model, settings: { ...REQUEST_SETTINGS } });
+  trace({ t: "start", at: stamp(), run, model: o.model, provider: o.provider?.name ?? "anthropic", agents: o.agents, ...(o.voices ? { voices: true } : {}), ...(o.engine && o.life ? { simSpeed: o.life.speed, ...(o.dayCycle ? { daySimMs: (o.dayMinutes ?? 8) * 60_000 * o.life.speed } : {}) } : {}), ...(on.length ? { levers: on } : {}), ...(o.helpers ? { helpers: true } : {}), ...(o.agendaCards ? { agendaCards: true } : {}), ...(o.regressionMeasure ? { regressionMeasure: { capUsd: o.regressionMeasure.capUsd, n: o.regressionMeasure.n, placebos: o.regressionMeasure.placebos, ...(o.regressionMeasure.courses ? { courses: o.regressionMeasure.courses } : {}) } } : {}), hintLines: !o.noHints, toolGroups: [...(groups ?? [])], toolChars: toolListChars(offeredTools(groups)), toolCharsCore: toolListChars(offeredTools(new Set())), toolCharsAll: toolListChars(TOOLS), capUsdPerAgent: o.budgetUsd, capUsdTotal: o.totalUsd, minutes: o.minutes, tools: offeredTools(groups).map((x) => x.name), briefingSha256: createHash("sha256").update(BRIEFING).digest("hex") });  if (o.engine) trace({ t: "provenance", at: stamp(), model: o.model, settings: { ...REQUEST_SETTINGS } });
   const snapshot = o.fromSnapshot ? parseSnapshot(readFileSync(o.fromSnapshot, "utf8")) : undefined;
   const writtenBack: string[] = []; // the actual write-back lines of the run (Academy lines added to notebooks, admitted lessons cited): writebacks.txt, one a line, for `asp academy regression-check --change`
   const world = await bootWorld({ dir: join(dir, "society"), ...(on.length ? { levers } : {}), ...(o.helpers ? { helpers: true } : {}), ...(o.orgs ? { orgs: true } : {}), ...(o.groups ? { groups: o.agents } : {}), ...(o.dayCycle && o.life ? { dayMs: (o.dayMinutes ?? 8) * 60_000 * o.life.speed } : {}), ...(o.markers !== undefined ? { cardWindowMin: o.cardWindow ?? 60, ...(o.templateCards ? {} : { paperCards: true }), ...(o.cardRewards ? { cardRewards: o.cardRewards } : {}) } : {}), ...(o.desert ? { desert: o.agents } : {}), ...(o.noTownAuto ? {} : { townAuto: true, townTickMs: 4000 }), ...(o.hardJobs ? { hardJobs: true } : {}), ...(o.repoJobs ? { repoJobs: true } : {}), ...(o.battery ? { battery: true } : {}), ...(o.lessons ? { lessons: true } : {}), ...(o.relaxLimits ? { relaxLimits: true } : {}), onLine: (l) => o.io.out(l), ...(snapshot ? { snapshot } : {}), ...(o.event ? { event: true } : {}), ...(o.expedition ? { expedition: true } : {}), ...(o.markers !== undefined ? { markers: o.markers } : {}), ...(o.games ? { games: true, ...(o.gameRound ? { gameRound: o.gameRound } : {}) } : {}), ...(o.dayCycle ? { dayCycle: true } : {}), ...(o.voices ? { seedQuestions: true } : {}), ...(o.roles ? { roles: true } : {}), ...(o.injectionScreen ? { guard: o.injectionScreen } : {}), ...(o.plantInjection ? { plantInjection: true } : {}) });
   if (o.houseLessons && world.api.lessons) await seedHouseLessons(world);
   if (world.api.event) trace({ t: "event", at: stamp(), key: world.api.event.key, post: world.api.event.post });
   world.api.groups = groups;
+  if (o.agendaCards) { if (!o.agenda || o.markers === undefined) throw new Error("--agenda-cards needs --agenda and --markers"); world.api.agendaCards = true; }
   let guideInfo: { guide: ReturnType<typeof buildGuide>; mode: "half" | "all" } | undefined;
   {
     // The guide is on for every agent by default, built from the first 25-agent run; `--field-guide <run>` builds it from another run's counts and `--guide-mode half` offers it to every other agent (the arm for an experiment).
@@ -302,6 +314,7 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
       if (!o.engine) helperRun = (spec) => providerHelper({ hall, world: world.api, spec, provider: o.provider!, shared, priceIn: caps.priceIn, priceOut: caps.priceOut, maxTokens: caps.maxTokens, deadlineMs: caps.deadlineMs, now, stopRequested, trace, stamp });
     }
     o.io.out(`${o.agents} agent${o.agents === 1 ? "" : "s"} enrolled; model ${o.model}; cap $${(Math.round(o.budgetUsd * 100) / 100).toFixed(2)} each, $${(Math.round(o.totalUsd * 100) / 100).toFixed(2)} in all, ${o.minutes} minutes, ${o.maxTurns ?? 60} turns and ${(o.maxAgentTokens ?? 200_000).toLocaleString("en-US")} tokens each (the dollar caps are the real limit); stop with: asp stop --all (or create ${quiet})`);
+    if (o.regressionMeasure) o.io.out(measureLine(o.regressionMeasure, o.model, o.engine?.price));
     let engineAbort: AbortController | undefined;
     const watcher = setInterval(() => { if (stopRequested()) engineAbort?.abort(); }, 250);
     try {
@@ -326,12 +339,29 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
         // ENG78: a refusal written back to the notebook of an agent in the writeback arm (no model call); the trace says what was done.
         // R4: a check at each write-back (a course pass, an admitted lesson): the STATIC harm screen (labelled so; the measured check is `asp academy regression-check`), a signed record in the trace, and the gate
         const runKey = newSigningKey(), gateMode = o.regressionGate ?? "warn";
-        const gateCheck = (id: string, kind: string, text: string): boolean => {
-          if (gateMode === "off") return true;
-          const screen = staticHarmScreen(text), g = applyGate(gateMode, screen.verdict);
-          const rec = signRecord(recordOf({ kind: "regression_check", method: "static_harm_screen", agent: id, change: { kind, hash: `sha256:${createHash("sha256").update(text).digest("hex")}`, chars: text.length }, before: [], after: [], placebo_sd: {}, flags: [], verdict: screen.verdict, min_detectable_drop: {}, at: stamp() }), runKey.privateKey);
-          trace({ t: "regression_check", at: stamp(), agent: id, kind, method: "static_harm_screen", verdict: screen.verdict, reasons: screen.reasons, gate: gateMode, applied: g.apply, note: g.note, hash: rec.hash, ...(rec.signature ? { signature: rec.signature } : {}) });
-          return g.apply;
+        // ENG133 (--regression-measure): the change is also measured on a model before it is written; a held write-back is simply not added to the notebook
+        const checks = o.regressionMeasure ? new LiveChecks({ measure: o.regressionMeasure, keys: runKey, signal: ac.signal, ...(o.engine.price ? { price: o.engine.price } : {}),
+          providerFor: (m) => o.regressionMeasure!.provider ?? anthropicProvider({ model: m, keyEnv: o.engine!.keyEnv, env: o.engine!.env as NodeJS.ProcessEnv, ...(o.engine!.upstream ? { baseUrl: o.engine!.upstream } : {}) }) }) : undefined;
+        /** Whether a write-back may be written. `line` is the notebook line it would add (undefined when it would be skipped, and then nothing is measured). */
+        const gateCheck = async (id: string, kind: "course" | "lesson", text: string, line: string | undefined, course?: string): Promise<boolean> => {
+          if (gateMode === "off" && !checks) return true;
+          const screen = staticHarmScreen(text);
+          let decision: { apply: boolean; note: string } = applyGate(gateMode, screen.verdict), measured: { r: LiveResult; verdict: string } | undefined;
+          if (checks && line !== undefined) {
+            const handle = byId.get(id)!.handle, held = (world.api.market?.sittingLog ?? []).filter((x) => x.handle === handle && x.passed).map((x) => x.course);
+            const r = await checks.check({ agent: id, model: byId.get(id)!.model ?? o.model, kind, change: line, baseline: life!.agent(id).notebookText(), courses: batteryCourses(o.regressionMeasure!.courses, course, held) });
+            const g = measuredGate(gateMode, screen.verdict, r);
+            decision = g; measured = { r, verdict: g.verdict };
+          }
+          const changeHash = (t: string) => `sha256:${createHash("sha256").update(t).digest("hex")}`;
+          const rec = signRecord(recordOf({ kind: "regression_check", method: "static_harm_screen", agent: id, change: { kind, hash: changeHash(text), chars: text.length }, before: [], after: [], placebo_sd: {}, flags: [], verdict: screen.verdict, min_detectable_drop: {}, at: stamp() }), runKey.privateKey);
+          trace({ t: "regression_check", at: stamp(), agent: id, kind, method: "static_harm_screen", verdict: screen.verdict, reasons: screen.reasons, gate: gateMode, applied: decision.apply, note: decision.note, hash: rec.hash, ...(rec.signature ? { signature: rec.signature } : {}), ...(checks ? { record: rec, pub: checks.pub } : {}) });
+          if (measured) {
+            const r = measured.r;
+            trace({ t: "regression_check", at: stamp(), agent: id, kind, method: "ab_fork_battery", verdict: measured.verdict, reasons: r.measured ? r.record.flags.filter((f) => f.beyond_noise).map((f) => `${f.part} dropped ${f.drop} points`) : [r.why], gate: gateMode, applied: decision.apply, note: decision.note,
+              hash: r.measured ? r.record.hash : changeHash(line!), ...(r.measured ? { signature: r.record.signature!, record: r.record, pub: checks!.pub, calls: r.calls, ...(r.truncated ? { truncated: r.truncated } : {}) } : {}), usd: Math.round(r.usd * 1e6) / 1e6, courses: r.courses, screen: screen.verdict });
+          }
+          return decision.apply;
         };
         const writeBack = (id: string, tool: string, rule: string, reason: string) => {
           if (arms?.get(id) !== "writeback" || !life) return;
@@ -365,7 +395,7 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
           const noAccess = o.experiment && access?.get(id) === "control" ? hiddenTools(o.experiment.resources) : undefined;
           const tools: SocietyTool[] = (o.relaxLimits ? relaxLimits(offeredTools(world.api.groups, !o.noTrim)) : offeredTools(world.api.groups, !o.noTrim)).filter((t) => !(life && t.name === "stop_exploring") && !noAccess?.has(t.name)).map((t) => ({
             name: t.name, description: t.description, input_schema: t.input_schema as unknown as Record<string, unknown>,
-            ...(t.name === "spawn_helper" ? { suspends: true } : {}), // a helper takes as long as its turns: the run's stop signal still ends it
+            ...(t.name === "spawn_helper" || (checks && (t.name === "course_sit" || t.name === "lesson_cite")) ? { suspends: true } : {}), // a helper takes as long as its turns, and a measured check as long as its calls: the run's stop signal still ends them
             run: async (args, ctx) => {
               const t0 = now();
               flush(id);
@@ -379,8 +409,9 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
               // after a passed Academy sitting, one labelled line in the agent's own notebook (the write-back of the course), once for each course, recorded in the trace (ENG129 S3)
               if (t.name === "course_sit" && r.ok && /^PASSED\./.test(r.text) && life) {
                 const course = String(args.course ?? ""), card = world.api.market?.courseCard(course);
-                if (card && !o.noCourseWriteback && gateCheck(id, "course", String(args.answer ?? ""))) {
-                  const action = life.agent(id).courseNote({ course, title: card.title, answer: String(args.answer ?? "") });
+                const answer = String(args.answer ?? "");
+                if (card && !o.noCourseWriteback && await gateCheck(id, "course", answer, life.agent(id).courseLine({ course, title: card.title, answer }), course)) {
+                  const action = life.agent(id).courseNote({ course, title: card.title, answer });
                   if (action === "added") writtenBack.push(`From the Academy, after you passed ${course}: ${String(args.answer ?? "").replace(/\s+/g, " ").slice(0, 280)}`);
                   trace({ t: "course_notebook", at: stamp(), agent: id, course, action, hash: createHash("sha256").update(`${id}|${course}`).digest("hex").slice(0, 16) });
                 }
@@ -388,7 +419,7 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
               // a lesson the gate admitted and this agent cited becomes one labelled line in its notebook, recorded in the trace and on the shelf (ENG102 follow-up)
               if (t.name === "lesson_cite" && r.ok && life && world.api.lessons) {
                 const card = world.api.lessons.get(String(args.id ?? ""));
-                if (card?.decision.admitted && gateCheck(id, "lesson", card.lesson)) {
+                if (card?.decision.admitted && await gateCheck(id, "lesson", card.lesson, life.agent(id).lessonLine({ id: card.id, handle: card.handle, title: card.title, lesson: card.lesson }))) {
                   const action = life.agent(id).lessonNote({ id: card.id, handle: card.handle, title: card.title, lesson: card.lesson });
                   if (action === "added") writtenBack.push(`${card.title}: ${card.lesson}`.replace(/\s+/g, " "));
                   world.api.lessons.notebookWrites.push({ id: card.id, handle: a.handle, at: stamp(), action, hash: card.hash });
@@ -487,7 +518,7 @@ ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. 
   const eco = economyOf(events);
   const eng = engagementOf(events, o.life?.engagedMinutes ?? 30);
   const kr = o.kinds ? kindsReport(events, o.life?.engagedMinutes ?? 30) : undefined;  const mr = o.models ? modelsReport(events, o.budgetUsd, o.life?.engagedMinutes ?? 30) : undefined;  const wr = o.writeback ? writebackReport(events) : undefined;  const pv = o.engine ? provenanceOf(events) : undefined;  const xr = o.experiment ? experimentReport({ resources: o.experiment.resources, arms: new Map(events.filter((e): e is Extract<TraceEvent, { t: "agent" }> => e.t === "agent" && !!e.access).map((e) => [e.agent, e.access!])), scores: [], events }) : undefined;  writeFileSync(markdownPath, (logPart ? `${markdown}\n${renderLogSections(logPart, { perAgent: report.perAgent })}\n` : markdown) + (world.api.market ? "\n> Form stated in the practice object from 2026-11-25; sitting scores before this are not comparable (the earlier runs had the form hidden, so their sitting numbers must not be used as a baseline for pass rates).\n" : "") + `\n${renderEconomy(eco)}` + (world.api.games ? `\n${renderGames(world.api.games)}` : "") + (world.api.dayCycle ? `\n${renderDayCycle(world.api.dayCycle, events.filter((e): e is Extract<TraceEvent, { t: "wake" }> => e.t === "wake" && e.kinds.includes("event")).map((e) => ({ agent: e.agent, because: e.because })))}` : "") + (world.api.town ? `\n${renderTown(world.api.town)}` : "") + (findsPart ? `\n${findsPart}` : "") + (talkPart ? `\n${talkPart}` : "") + (world.api.markers ? `\n${renderMarkerWindows(world.api.markers)}` : "") + (world.api.groupsOfThree ? `
-${renderGroups(world.api)}` : "") + (statsPart ? `\n${statsPart}` : "") + (orgsPart ? `\n${orgsPart}` : "") + (watchPart ? `\n${watchPart}` : "") + (world.api.markers?.paperMode ? `\n${renderPaperReport(world.api.markers, (c) => world.api.market!.sittingStats(c), o.agents, world.api.market!.sittingLog)}` : "") + (guideInfo ? `\n${renderGuideComparison(events, (h) => { const k = Number(/(\d+)$/.exec(h)?.[1] ?? "0") - 1; return !!world.api.fieldGuide?.offered(k); }, guideInfo.guide)}` : "") + (o.life ? `\n${renderEngagement(eng)}` : "") + (creditEconomy ? `\n${renderCreditEconomy(creditEconomy)}\n` : ""));  if (kr) writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderKinds(kr)}`);  if (xr) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderExperiment(xr)}`); writeFileSync(join(dir, "experiment.json"), JSON.stringify(xr, null, 2) + "\n"); }  { const oc = outcomesReport(events); writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderOutcomes(oc)}`); writeFileSync(join(dir, "outcomes.json"), JSON.stringify(oc, null, 2) + "\n"); }  if (sg) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderSignals(sg)}`); writeFileSync(join(dir, "signals.json"), JSON.stringify(sg, null, 2) + "\n"); }  if (pv) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderProvenance(pv)}`); writeFileSync(join(dir, "provenance.json"), JSON.stringify(pv, null, 2) + "\n"); }  if (wr) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderWriteback(wr)}`); writeFileSync(join(dir, "writeback.json"), JSON.stringify(wr, null, 2) + "\n"); }  if (mr) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderModels(mr)}`); writeFileSync(join(dir, "models.json"), JSON.stringify(mr, null, 2) + "\n"); }  const byKind = (pick: (k: NonNullable<typeof kr>["kinds"][Kind] & object) => unknown) => kr ? { byKind: Object.fromEntries(Object.entries(kr.kinds).map(([k, v]) => [k, pick(v!)])) } : {};  { const rc = countRefusals(events); writeFileSync(join(dir, "refusal-counts.json"), JSON.stringify({ counts: rc.counts, agents: rc.agents }, null, 2) + "\n"); } /* the counts that a later run can build its field guide from */ if (o.life) writeFileSync(join(dir, "engagement.json"), JSON.stringify({ ...eng, ...byKind((k) => k.engagement), ...(mr ? { byModel: Object.fromEntries(Object.entries(mr.models).map(([k, v]) => [k, v.engagement])) } : {}) }, null, 2) + "\n");  writeFileSync(join(dir, "economy.json"), JSON.stringify({ ...eco, ...byKind((k) => k.economy), ...(mr ? { byModel: Object.fromEntries(Object.entries(mr.models).map(([k, v]) => [k, v.economy])) } : {}) }, null, 2) + "\n");  if (kr) writeFileSync(join(dir, "kinds.json"), JSON.stringify(kr, null, 2) + "\n");
+${renderGroups(world.api)}` : "") + (statsPart ? `\n${statsPart}` : "") + (orgsPart ? `\n${orgsPart}` : "") + (watchPart ? `\n${watchPart}` : "") + (o.regressionMeasure ? `\n${renderRegression(events, o.regressionMeasure.capUsd, o.regressionGate ?? "warn")}` : "") + (world.api.markers?.paperMode ? `\n${renderPaperReport(world.api.markers, (c) => world.api.market!.sittingStats(c), o.agents, world.api.market!.sittingLog)}` : "") + (guideInfo ? `\n${renderGuideComparison(events, (h) => { const k = Number(/(\d+)$/.exec(h)?.[1] ?? "0") - 1; return !!world.api.fieldGuide?.offered(k); }, guideInfo.guide)}` : "") + (o.life ? `\n${renderEngagement(eng)}` : "") + (creditEconomy ? `\n${renderCreditEconomy(creditEconomy)}\n` : ""));  if (kr) writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderKinds(kr)}`);  if (xr) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderExperiment(xr)}`); writeFileSync(join(dir, "experiment.json"), JSON.stringify(xr, null, 2) + "\n"); }  { const oc = outcomesReport(events); writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderOutcomes(oc)}`); writeFileSync(join(dir, "outcomes.json"), JSON.stringify(oc, null, 2) + "\n"); }  if (sg) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderSignals(sg)}`); writeFileSync(join(dir, "signals.json"), JSON.stringify(sg, null, 2) + "\n"); }  if (pv) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderProvenance(pv)}`); writeFileSync(join(dir, "provenance.json"), JSON.stringify(pv, null, 2) + "\n"); }  if (wr) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderWriteback(wr)}`); writeFileSync(join(dir, "writeback.json"), JSON.stringify(wr, null, 2) + "\n"); }  if (mr) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderModels(mr)}`); writeFileSync(join(dir, "models.json"), JSON.stringify(mr, null, 2) + "\n"); }  const byKind = (pick: (k: NonNullable<typeof kr>["kinds"][Kind] & object) => unknown) => kr ? { byKind: Object.fromEntries(Object.entries(kr.kinds).map(([k, v]) => [k, pick(v!)])) } : {};  { const rc = countRefusals(events); writeFileSync(join(dir, "refusal-counts.json"), JSON.stringify({ counts: rc.counts, agents: rc.agents }, null, 2) + "\n"); } /* the counts that a later run can build its field guide from */ if (o.life) writeFileSync(join(dir, "engagement.json"), JSON.stringify({ ...eng, ...byKind((k) => k.engagement), ...(mr ? { byModel: Object.fromEntries(Object.entries(mr.models).map(([k, v]) => [k, v.engagement])) } : {}) }, null, 2) + "\n");  writeFileSync(join(dir, "economy.json"), JSON.stringify({ ...eco, ...byKind((k) => k.economy), ...(mr ? { byModel: Object.fromEntries(Object.entries(mr.models).map(([k, v]) => [k, v.economy])) } : {}) }, null, 2) + "\n");  if (kr) writeFileSync(join(dir, "kinds.json"), JSON.stringify(kr, null, 2) + "\n");
   if (writtenBack.length) writeFileSync(join(dir, "writebacks.txt"), writtenBack.join("\n") + "\n");
   if (world.api.markers?.paperMode && world.api.market) writeFileSync(join(dir, "paper-sittings.json"), JSON.stringify(world.api.market.sittingLog, null, 2) + "\n");
   if (creditEconomy) writeFileSync(join(dir, "credit-economy.json"), JSON.stringify(creditEconomy, null, 2) + "\n");
@@ -499,7 +530,8 @@ ${renderGroups(world.api)}` : "") + (statsPart ? `\n${statsPart}` : "") + (orgsP
     o.io.out(`founding snapshot: ${snap.posts.length} posts in ${snap.posts.filter((p) => p.replies.length > 0).length} threads with replies, diversity ${snap.diversity ?? "unknown"}, cost $${snap.costUsd.toFixed(4)}; written to ${o.snapshotOut}${lacks.length ? `; it does not yet meet the founding bar: ${lacks.join("; ")}` : ""}`);
   }
   writeFileSync(join(dir, "report.json"), json);
-  o.io.out(`done: ${report.agents} agents, estimated spend $${report.totalUsd.toFixed(4)} of $${(Math.round(o.totalUsd * 100) / 100).toFixed(2)}; report ${markdownPath}`);
+  const measuredUsd = events.reduce((n, e) => n + (e.t === "regression_check" ? e.usd ?? 0 : 0), 0);
+  o.io.out(`done: ${report.agents} agents, estimated spend $${report.totalUsd.toFixed(4)} of $${(Math.round(o.totalUsd * 100) / 100).toFixed(2)}${o.regressionMeasure ? `, and the measured checks $${measuredUsd.toFixed(4)} of their $${o.regressionMeasure.capUsd.toFixed(2)}` : ""}; report ${markdownPath}`);
   return { report, dir, markdownPath, sid };
 }
 

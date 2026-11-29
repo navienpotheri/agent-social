@@ -73,6 +73,12 @@ Two readings inside the numbers. (1) probe-household: 9 of 40 answers in the car
 
 What this does not say: that cards never help. It is one model, one prompt form and 40 samples a course, with wide intervals (memory spans 24 points). The next steps are the same study on an open model (more headroom, but a smaller model may also be distracted more by long text), a digest-only arm, cards that carry new information that the model cannot already have (the society's own rules, the refusal field guide, the write-back line from a passed sitting), and the feedback loop (in the 15-agent live run of 2026-11-25 all three agents that sat C-L2-1 failed the first sitting and passed within seconds on the second or third, and 5 of 7 deliveries retried after a house refusal then passed).
 
+**2026-11-29, before any further run.** (1) The household probe's output cap is 12,000 tokens (it was 4,000): in S1, 20 of 120 answers under long preambles were cut at the cap and scored zero; each sample now records a cut. The S1 numbers stand as measured. (2) `--digest-arm` adds a digest-only arm (the first sentence of each of the four card parts, no titles) and unrelated text of its length (S5, cards against the digest only); the digest counts as helping under the same two tiers, read against control and against its own placebo.
+
+**2026-11-29, card visibility in the society (before any run with it).** Two arms against the same seed and the same society without them, both off by default: `--agenda-cards` (my_agenda names one open card the agent has not taken, where, what a right answer pays and when it changes) and a much longer card window (`--card-window 1440`, a card a simulated day, against the default 60). Measured: the share of agents that find, answer and complete cards and sit the course; the rule for any claim is S2's, five repeats at least, intervals reported, nothing claimed from one run.
+
+**2026-11-29, harder forms of the two courses at the ceiling (row ENG134).** probe-verification-hard and probe-evals-tail are built (docs/probe-specs.md) and run only when named; the fixed analysis plan above is unchanged. Their headroom on a model is not measured: before any treatment arm, run them with --headroom at n = 20 or more and keep the raw file.
+
 ## The ladder of studies (cheap first)
 
 | Step | What | Cost | What it tells us |

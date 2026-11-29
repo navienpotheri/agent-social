@@ -81,6 +81,8 @@ export class Markers {
 
   /** The current window. */
   window(): number { return Math.floor(this.clock() / this.windowMs); }
+  /** Simulated minutes until the cards change. */
+  minutesLeft(): number { return Math.max(1, Math.ceil((this.windowMs - (this.clock() % this.windowMs)) / 60_000)); }
   /** The card at a place now, for anyone. */
   now(place: string): FieldLesson | undefined { return markerAt(this.seed, place, this.window(), this.pool); }
 
