@@ -103,7 +103,8 @@ async function main() {
   const anthropic = /(^|\.)anthropic\.com$/.test(new URL(v["provider-url"]).hostname);
   const moments = loadMoments(v.captures);
   const rng = mulberry32(Number(v.seed));
-  const plain = (x) => (anthropic ? x : JSON.parse(JSON.stringify(x, (k, val) => (k === "cache_control" ? undefined : val))));
+  // A server that is not Anthropic's gets plain JSON: no cache marks, and the system text as one string.
+  const plain = (x) => { if (anthropic) return x; const y = JSON.parse(JSON.stringify(x, (k, val) => (k === "cache_control" ? undefined : val))); if (Array.isArray(y.system)) y.system = y.system.map((b) => b.text).join("\n"); return y; };
   const jobs = [];
   for (const name of names) {
     const arm = ARMS[name], set = moments[arm.set];

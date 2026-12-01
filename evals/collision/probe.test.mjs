@@ -2,8 +2,9 @@
 // The probe's changes to a captured moment do exactly what their names say, and its arithmetic is right. The replay test runs the recorded run's command again (about a minute, no key, no network).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,7 +60,39 @@ test("the arithmetic: everyone on one job refuses all but one; a wide spread ref
   assert.ok(lo < 0.5 && hi > 0.5 && lo > 0.2 && hi < 0.8);
 });
 
-test("the replay gives the recorded outcomes: the same 16 offers and the same suggestions in all 10 refusals", { timeout: 300_000 }, () => {
+test("against a server that speaks the messages API but is not Anthropic's (as a model on a rented machine is): plain requests, the key only in the header, the answers read, the key written nowhere", { timeout: 120_000 }, async () => {
+  const SECRET = "mock-secret-for-the-test-123", seen = [];
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (d) => (raw += d));
+    req.on("end", () => {
+      const body = JSON.parse(raw);
+      seen.push({ url: req.url, key: req.headers["x-api-key"], system: typeof body.system, cache: raw.includes("cache_control"), tools: body.tools.length, max: body.max_tokens });
+      const ids = jobsIn({ messages: body.messages });
+      const pick = [...ids].find(([, p]) => p.startsWith(FOCAL)) ?? [...ids][0];
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ id: "msg_mock", type: "message", role: "assistant", model: "mock", stop_reason: "tool_use", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 5 },
+        content: [{ type: "tool_use", id: "toolu_mock", name: "mcp__society__offer_on_job", input: { job: pick[0], price: 8, plan: "a mock plan" } }] }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const out = mkdtempSync(join(tmpdir(), "asp-probe-mock-"));
+  const args = [join(here, "probe.mjs"), "--provider-url", `http://127.0.0.1:${server.address().port}`, "--model", "qwen3:8b", "--api-key-env", "MOCK_PROBE_KEY", "--price-in", "0", "--price-out", "0", "--samples", "4", "--arms", "as-seen,whole-board,retry-as-seen", "--parallel", "1", "--out", out];
+  let stdout = "";
+  const code = await new Promise((resolve) => { const c = spawn(process.execPath, args, { env: { ...process.env, MOCK_PROBE_KEY: SECRET } }); c.stdout.on("data", (d) => (stdout += d)); c.stderr.on("data", (d) => (stdout += d)); c.on("close", resolve); });
+  server.close();
+  assert.equal(code, 0, stdout);
+  assert.equal(seen.length, 12);
+  assert.ok(seen.every((s) => s.url === "/v1/messages" && s.key === SECRET && s.system === "string" && !s.cache && s.tools === 57 && s.max === 1024), JSON.stringify(seen[0]));
+  const files = readdirSync(out);
+  assert.deepEqual(files.sort(), ["run.json", "samples.jsonl", "summary.md"]);
+  for (const f of files) assert.ok(!readFileSync(join(out, f), "utf8").includes(SECRET), `${f} must not hold the key`);
+  assert.ok(!stdout.includes(SECRET));
+  assert.equal(readFileSync(join(out, "samples.jsonl"), "utf8").trim().split("\n").length, 12);
+  assert.match(readFileSync(join(out, "summary.md"), "utf8"), /\| as-seen \|.*\| 100% \|/);
+});
+
+test("the replay gives the recorded outcomes:the same 16 offers and the same suggestions in all 10 refusals", { timeout: 300_000 }, () => {
   const out = join(mkdtempSync(join(tmpdir(), "asp-collision-test-")), "captures.json");
   const said = execFileSync(process.execPath, [join(here, "replay.mjs"), "--captures", out], { encoding: "utf8" });
   assert.match(said, /offers with the same job and outcome: 16 of 16; refusals with the same suggestions: 10 of 10/);
