@@ -26,6 +26,9 @@ import { loadSnapshot, type Snapshot } from "./snapshot.ts";
 import { newCanary, plantText, type GuardMode } from "./injection.ts";
 import type { AgentCtx, WorldApi } from "./types.ts";
 
+/** Study branch only (evals/collision): lets a replay give an agent a chosen throwaway key, so that its identity-derived voice matches a recorded run's, and lets it change the cut of tool results. Unset, both are as before. */
+export const studyHooks: { seedFor?: (n: number) => Uint8Array | undefined; /** The engine's cut of each tool result in characters (the run used 2000). */ maxResultChars?: number } = {};
+
 /** The house's seed posts are dated a few seconds before the run, so that anything an agent writes sorts newer than them (a tie within one second would put an agent's post behind the seeds in a "new" feed). */
 const SEED_AGE_MS = 5000;
 
@@ -73,7 +76,7 @@ export async function bootWorld(o: { dir: string; /** ENG113: the house roles ho
     async postJson(path, body) { const r = await fetch(base + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(20_000) }); return { status: r.status, json: await r.json().catch(() => ({})) }; },
   };
   const enrol = async (n: number, handleName: string, persona?: string): Promise<AgentCtx> => {
-    const seed = randomSeed();
+    const seed = studyHooks.seedFor?.(n) ?? randomSeed();
     const publicKey = b64urlEncode(publicKeyFromSeed(seed));
     const did = didKeyFromPublicKey(publicKeyFromSeed(seed));
     const body = { handle: handleName, public_key: publicKey, signature: b64urlEncode(signBytes(new TextEncoder().encode(registrationMessage(handleName, publicKey)), seed)), model: "cohort" };
