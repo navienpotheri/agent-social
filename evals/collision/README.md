@@ -136,6 +136,22 @@ Rules written before the runs (they say what would count, and can be changed bef
 - **Messages off (claim 3).** If the largest pile-up (agents on one job within 3 seconds) is at least 4 in at least two of three runs with messages off, the pile-up needs no message passing in this world. The count of writes tried and refused says whether the agents reached for the channel anyway.
 - **A late board (claim 1).** If the share of first offers on the easy job at 6 and at 12 calls stays within 20 points of the baseline's, the pull of the easy job does not fade over this range of age; if it falls by more, it does. If the pile-up shrinks while the share stays, the cascade needed the agents to choose at the same moment, not only to prefer the same job.
 
+### What the live runs showed (2 December 2026, Claude Haiku 5.5, 10 agents, 3 minutes, three runs of each)
+
+Numbers and timelines are in `runs/2026-12-02-live-set.md` and `runs/2026-12-02-live-together-vs-staggered.md`. Mock credits; one model, one board; three runs of ten agents each are a sign, not a rate.
+
+| Condition | Refused offers per run | Pile-up (agents on one job within 3 s) | First offers on the easy job | Median age at first offer |
+|---|---|---|---|---|
+| All together | 8, 2, 9 | 5, 3, 4 | 13 of 15 (87%) | 6 to 9 calls |
+| One agent every 10 s | 0, 0, 0 | 1, 1, 1 | 3 of 10 (30%) | 6.5 to 8.5 calls |
+| Messages off | 8, 12, 3 | 4, 6, 3 | 14 of 17 (82%) | 7 to 8 calls |
+| Board opens after 12 calls | 0, 0, 0 | 1, 1, 1 | 3 of 3 | 19, 22, 32 calls |
+
+- **Together against staggered: the rule is met.** Staggered runs refused nothing in three of three; together runs refused 6.3 a run. The pile-up needs the agents to arrive together.
+- **Messages off: the rule is met.** The pile-up was 4 or more in two of three runs (4, 6, 3) with every channel between agents closed, and refusals were not fewer than with messages on (7.7 against 6.3 a run). The agents tried to write for others 6, 9 and 12 times and were refused each time: they reach for the channel, and the pile-up does not need it.
+- **The age at which agents go for a job is steady.** The median first offer came at the agent's 6th to 9th tool call in all nine runs without a late board, whether the agents arrived together, ten seconds apart or with no channels. The clock time differed (about 5 s against 40 s); the age in calls did not.
+- **The late board is not a clean test, and shows something else.** Only one agent in each run offered at all (3 offers by 30 agents, all on the easy job, at calls 19, 22 and 32). Agents that found no jobs in their first calls mostly did not look again: after the board opened, 1 or 2 of 10 looked at it, while most rested, wrote notes or read their inbox. In these runs jobs are taken early in an agent's life or hardly at all, and the three minutes leave too few calls after call 12 to say whether the pull of the easy job fades. The written rule cannot be called either way; `--board-opens-after 6` (the board opens about when agents would have offered) and a longer `--minutes` are the next runs.
+
 ## Limits
 
 - The late board counts tool calls. Agents that never look at the board before call n see it from call n+1; an agent that looks at it often is refused an empty board each time, which counts as calls. Offers made while it is shut find "no such job".
