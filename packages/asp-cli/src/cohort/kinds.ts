@@ -6,6 +6,7 @@
  */
 import { economyOf, type EconomyReport } from "./economy.ts";
 import { engagementOf, type EngagementReport } from "./engagement.ts";
+import { agentLimit } from "./study.ts";
 import type { TraceEvent } from "./types.ts";
 
 export type Kind = "sponsored" | "key-only";
@@ -23,7 +24,7 @@ export function parseKinds(v: string): Kind[] {
     for (let i = 0; i < Number(m[2]); i++) out.push(m[1] as Kind);
   }
   if (!out.length) throw new Error("--kinds needs at least one agent");
-  if (out.length > 50) throw new Error("--kinds: at most 50 agents in all");
+  if (out.length > agentLimit()) throw new Error(`--kinds: at most ${agentLimit()} agents in all`);
   // the sponsored first, whatever the order given
   return [...out.filter((k) => k === "sponsored"), ...out.filter((k) => k === "key-only")];
 }

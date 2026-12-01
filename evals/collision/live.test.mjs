@@ -120,3 +120,66 @@ test("a run without switches is labelled too, with none on", { timeout: 120_000 
   const dir = /raw trace: (.+)[\\/]trace\.jsonl/.exec(lines.join("\n"))[1];
   assert.deepEqual(JSON.parse(readFileSync(join(dir, "study.json"), "utf8")).switches, {});
 });
+
+test("the new switches are read from the command line: a raised cap, random names and the draw's seed", () => {
+  const { hooks, rest } = parseStudyArgs(["--local", "--max-agents", "100", "--random-names", "--study-seed", "7", "--agents", "100"]);
+  assert.deepEqual(hooks, { maxAgents: 100, randomNames: true, studySeed: 7 });
+  assert.deepEqual(rest, ["--local", "--agents", "100"]);
+  for (const bad of [["--max-agents", "0"], ["--max-agents", "x"], ["--study-seed", "-1"], ["--max-agents"]]) assert.throws(() => parseStudyArgs(bad), /whole number from 1 to 1000/, bad.join(" "));
+  assert.match(describeSwitches(hooks), /random.*seed 7.*up to 100 agents/);
+});
+
+test("the cap on the number of agents is 50 until a script raises it, in the three places that check it", async () => {
+  const { parseKinds } = await import("../../packages/asp-cli/src/cohort/kinds.ts");
+  const { planCmd } = await import("../../packages/asp-cli/src/cohort/plan.ts");
+  reset(); delete studyHooks.maxAgents;
+  assert.throws(() => parseKinds("sponsored:60,key-only:40"), /at most 50 agents/);
+  assert.throws(() => planCmd({ model: "claude-haiku-5-5", agents: "100", "budget-usd": "0.4" }, { out: () => undefined }), /from 1 to 50/);
+  studyHooks.maxAgents = 100;
+  try {
+    assert.equal(parseKinds("sponsored:60,key-only:40").length, 100);
+    const lines = []; assert.equal(planCmd({ model: "claude-haiku-5-5", agents: "100", "budget-usd": "0.4", "total-usd": "30" }, { out: (l) => lines.push(l) }), 0);
+    assert.match(lines.join("\n"), /100 agents: expected about \$/);
+    assert.throws(() => parseKinds("sponsored:100,key-only:1"), /at most 100 agents/);
+  } finally { delete studyHooks.maxAgents; }
+});
+
+test("random names: each refused agent is told two jobs of its own, from the whole open board, in the same words; the baseline names the same two to everyone", async () => {
+  const { mulberry32 } = await import("./probe.mjs");
+  const w = await bootWorld({ dir: mkdtempSync(join(tmpdir(), "asp-names-")) });
+  try {
+    const agents = []; for (let i = 0; i < 6; i++) { const x = await w.enrol(i, `agent-0${i + 1}`); agents.push(x); await w.api.market.enrolStandalone(x); }
+    await w.api.market.scaleFor(25);
+    const hall = w.api.market, call = (who, name, input = {}) => runTool(w.api, who, all, name, input);
+    const open = (await hall.openJobList(agents[0], 1_000_000)).filter((j) => !j.partner);
+    assert.ok(open.length >= 20, "a board for 25 agents has many solo jobs");
+    const first = open.find((j) => /Name the three/.test(j.purpose));
+    assert.equal((await call(agents[0], "offer_on_job", { job: first.job, price: first.budget, plan: "p" })).ok, true);
+    const named = async () => {
+      const out = [];
+      for (const who of agents.slice(1)) { const r = await call(who, "offer_on_job", { job: first.job, price: first.budget, plan: "p" }); assert.equal(r.ok, false); const ids = [...r.text.matchAll(/offer_on_job (sha256:[0-9a-f]{64})/g)].map((m) => m[1]); assert.equal(ids.length, 2, r.text); assert.match(r.text, /Two others open now that you can do: ".*" pays \d+ \(offer_on_job sha256:[0-9a-f]{64}\); ".*" pays \d+ \(offer_on_job sha256:[0-9a-f]{64}\)\.$/); out.push(ids.join(",")); }
+      return out;
+    };
+    reset();
+    const base = await named();
+    assert.equal(new Set(base).size, 1, "the same two jobs for every refused agent");
+    studyHooks.randomNames = { rng: mulberry32(3) };
+    const rnd = await named();
+    assert.ok(new Set(rnd).size >= 4, `five refused agents got ${new Set(rnd).size} different pairs`);
+    const soloIds = new Set(open.map((j) => j.job));
+    for (const pair of rnd) for (const id of pair.split(",")) { assert.ok(soloIds.has(id), "an open solo job"); assert.notEqual(id, first.job, "never the job just refused"); }
+    assert.ok(rnd.some((p) => p.split(",").some((id) => !base[0].split(",").includes(id))), "and not only the first two of the board");
+  } finally { reset(); await w.close(); }
+});
+
+test("the launcher runs a plan for 100 agents when the cap is raised, and not otherwise", { timeout: 60_000 }, async () => {
+  reset(); delete studyHooks.maxAgents;
+  const home = mkdtempSync(join(tmpdir(), "asp-study-plan-")), lines = [], run = (args) => runLive(args, { out: (l) => lines.push(l), err: (l) => lines.push(l), env: { ASP_HOME: home }, cwd: home });
+  const plan = ["plan", "--model", "claude-haiku-5-5", "--agents", "100", "--budget-usd", "0.4", "--total-usd", "30"];
+  assert.notEqual(await run(plan), 0);
+  assert.match(lines.join("\n"), /from 1 to 50/);
+  lines.length = 0;
+  assert.equal(await run(["--max-agents", "100", ...plan]), 0, lines.join("\n"));
+  assert.match(lines.join("\n"), /100 agents: expected about \$/);
+  assert.equal(studyHooks.maxAgents, undefined, "put back");
+});

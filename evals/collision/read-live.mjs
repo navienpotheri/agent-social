@@ -62,6 +62,7 @@ function describe(s) {
   const on = [];
   if (s.noMessages) on.push("messages off");
   if (s.boardOpensAfterCalls) on.push(`board opens after ${s.boardOpensAfterCalls} calls`);
+  if (s.randomNames) on.push("refusals name random jobs");
   return on.length ? on.join(", ") : "no switch";
 }
 const f1 = (x) => (x === undefined ? "-" : (Math.round(x * 10) / 10).toString());

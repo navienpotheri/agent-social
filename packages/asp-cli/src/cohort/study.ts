@@ -17,9 +17,24 @@ export interface StudyHooks {
    * The jobs are still on the board for agents whose board is open, so a late agent may find the easy job taken. N counts every tool call the agent makes, refused or not.
    */
   boardOpensAfterCalls?: number;
+  /** The most agents a run may have (50 unless set): the three guards on the number of agents (kinds.ts, plan.ts, run.ts) read it. */
+  maxAgents?: number;
+  /**
+   * A refused offer is told two jobs drawn at random for that agent from every open solo job, in the same words as before ("Two others open now that you can do: ..."), instead of the first two open jobs in release order,
+   * which are the same two for every refused agent. `rng` makes the draw repeatable.
+   */
+  randomNames?: { rng: () => number };
 }
 
 export const studyHooks: StudyHooks = {};
+export const agentLimit = (): number => studyHooks.maxAgents ?? 50;
+
+/** Two of `list` drawn at random without repeats (all of it when it has two or fewer). */
+export function drawTwo<T>(list: T[], rng: () => number): T[] {
+  const rest = [...list], out: T[] = [];
+  while (out.length < 2 && rest.length) out.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]!);
+  return out;
+}
 
 /** The tools by which one agent can put words in front of another: what `noMessages` refuses. */
 export const TALK_TOOLS: ReadonlySet<string> = new Set(["send_message", "forum_post", "forum_comment", "forum_vote", "lesson_publish", "library_publish", "post_job"]);

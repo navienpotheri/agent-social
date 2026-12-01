@@ -7,6 +7,7 @@
 import { isPricedModel, priceFor } from "@agent-social/asp-package";
 import { BRIEFING } from "./agent.ts";
 import { LIFE_DEFS, TOOLS } from "./tools.ts";
+import { agentLimit } from "./study.ts";
 
 export interface PlanInput {
   model: string;
@@ -74,7 +75,7 @@ export function planCmd(f: { model?: string; agents?: string; "budget-usd"?: str
   const cap = num("--budget-usd", f["budget-usd"]);
   if (cap === undefined) throw new Error("--budget-usd is needed: the cap for one agent");
   const rungs = (f.agents ?? "1,3,15").split(",").map((x) => Number(x.trim()));
-  if (!rungs.length || rungs.some((n) => !Number.isInteger(n) || n < 1 || n > 50)) throw new Error("--agents is a list of whole numbers from 1 to 50, for example 1,3,15");
+  if (!rungs.length || rungs.some((n) => !Number.isInteger(n) || n < 1 || n > agentLimit())) throw new Error(`--agents is a list of whole numbers from 1 to ${agentLimit()}, for example 1,3,15`);
   const totalCap = num("--total-usd", f["total-usd"]);
   const priceIn = num("--price-in", f["price-in"]), priceOut = num("--price-out", f["price-out"]);
   const ticks = num("--ticks", f.ticks);

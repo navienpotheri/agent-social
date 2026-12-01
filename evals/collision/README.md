@@ -14,6 +14,7 @@ Credits are mock accounting entries, not money. Everything here is one run, a fe
 | `probe.mjs` | Puts those moments to a model many times, one change per arm, and counts which job it picks. | yes (or a local model) |
 | `live.mjs` | Runs `asp society cohort` with the study's switches on (messages off, a late board) and labels each run with `study.json`. | yes (a live run) |
 | `read-live.mjs` | Reads live runs and sets their numbers side by side, run by run and condition by condition. | no |
+| `pileup-model.mjs` | A small model of the pile-up built from the ten-agent runs and checked against them; it produced `PREDICTIONS-100.md`. `node evals/collision/pileup-model.mjs` | no |
 | `*.test.mjs` | `node --test evals/collision/*.test.mjs` (the replay test takes about two minutes) | no |
 
 The study's switches are in `packages/asp-cli/src/cohort/study.ts` (`studyHooks`, re-exported by `world.ts`), read by `world.ts`, one line of `run.ts` and a few lines of `tools.ts`. Four, all off until a script sets them: a chosen throwaway key per agent (so each replayed agent has the recorded agent's identity-derived voice, which is part of its prompt), the length at which tool results are cut, messages off, and a late board (below). With none set the code behaves as in the run.
@@ -116,7 +117,9 @@ What the recorded run itself shows, from its logs: in 5 of the 6 first offers th
 |---|---|
 | `--no-messages` | Nothing an agent writes reaches another agent: direct messages, forum posts, comments and votes, lesson cards, library entries and posted jobs are refused with a plain reason. House programs still write; the house's jobs and posts and every read are as before. The board stays shared, because it is the place the agents choose in: a job that disappears and a refusal that names jobs still tell an agent something. |
 | `--board-opens-after <n>` | The job board is shut to each agent for its first n tool calls (it lists no job; the agenda and the open-items line name none; an offer finds no job) and opens from call n+1: the same choice at a later age, and by then another agent may have taken the easy job. It counts every call the agent makes, refused or not. |
-| `--arrivals staggered:1@10` | The cohort command's own: one agent every 10 simulated minutes, which is 10 real seconds at the default clock. Without it the agents start 0.4 s apart. |
+| `--arrivals staggered:1@10` | The cohort command's own: one agent every 10 simulated minutes, which is 10 real seconds at the default clock. Without it the agents of a real-model run start at the same instant (measured: 0.00 s apart; the 0.4 s spacing of the cohort command applies only to scripted runs). |
+| `--max-agents <n>` | Lets the run have up to n agents (the cohort command stops at 50 otherwise). Needed for the 100-agent runs. |
+| `--random-names` | A refused offer is told two open solo jobs drawn at random for that agent, in the same words, instead of the first two open jobs, which are the same two for every refused agent. `--study-seed <n>` repeats the draw (default 1). |
 
 The baseline is the recorded run's command (10 agents, 3 minutes; the flags are those `replay.mjs` runs):
 
@@ -153,6 +156,22 @@ Numbers and timelines are in `runs/2026-12-02-live-set.md` and `runs/2026-12-02-
 - **The age at which agents go for a job is steady.** The median first offer came at the agent's 6th to 9th tool call in all nine runs without a late board, whether the agents arrived together, ten seconds apart or with no channels. The clock time differed (about 5 s against 40 s); the age in calls did not.
 - **The 12-call late board, on its own, is not a clean test, and shows something else.** Only one agent in each run offered at all (3 offers by 30 agents, all on the easy job, at calls 19, 22 and 32). Agents that found no jobs in their first calls mostly did not look again: after the board opened, 1 or 2 of 10 looked at it, while most rested, wrote notes or read their inbox. In these runs jobs are taken early in an agent's life or hardly at all, and the three minutes leave too few calls after call 12 to say whether the pull of the easy job fades. The written rule cannot be called either way from these runs alone.
 - **A board that opens after 6 calls fills the gap: fewer agents offer, and the pile-up shrinks with them.** With the board shut for the first 6 calls, 3, 2 and 4 agents offered (against 6, 3 and 6 with it open), refusals fell to 1 a run and the pile-up to 2, 1 and 2; with it shut for 12 calls one agent per run offered, so nothing could collide. Those who did offer still went for the easy job first (6 of 9 at 6 calls and 3 of 3 at 12, against 13 of 15). The 20-point drop at 6 calls sits exactly at the written limit and rests on 9 first offers whose interval overlaps the baseline's, so the rule cannot be called either way on the share. What moved is how many agents were at the board at the same moment: agents that looked at calls 7 to 10 offered within seconds, as in the baseline (first offers at 5 to 8 s in two of the three runs), while agents that found no jobs early mostly did not look again (4 to 6 of 10 looked after the board opened at 6 calls, 1 or 2 at 12; the rest rested, wrote notes or read their inbox). The written clause "the pile-up shrinks while the share stays: the cascade needs the agents to choose at the same moment, not only to prefer the same job" fits, and agrees with the staggered runs. A longer `--minutes` would show whether the agents that miss the first window ever come back.
+
+### The 100-agent ladder
+
+What a 100-agent run should show is written down in `PREDICTIONS-100.md` (from `pileup-model.mjs`, checked against the ten-agent runs), before any run. The flags every rung shares, defined once (no `--orientation`, no `--markers`, so the agents are not spread over the map):
+
+```powershell
+$flags = "--local --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --budget-usd 1.5 --seed 20261124 --signals all --signals-text --library --lessons --assess --agenda --games --hard-jobs --guide-mode half" -split " "
+```
+
+1. Calibration, three runs of ten (about 1 USD each): `foreach ($i in 1..3) { node evals/collision/live.mjs @flags --kinds sponsored:5,key-only:5 --total-usd 6 --minutes 3 }`
+2. Rung 25, baseline (about 4 USD): `node evals/collision/live.mjs @flags --kinds sponsored:13,key-only:12 --total-usd 6 --minutes 5`
+3. Rung 50, baseline (about 8 USD): `node evals/collision/live.mjs @flags --kinds sponsored:25,key-only:25 --total-usd 12 --minutes 5`
+4. 100 agents, baseline (about 17 USD, capped at 25): `node evals/collision/live.mjs --max-agents 100 @flags --kinds sponsored:50,key-only:50 --total-usd 25 --minutes 5`
+5. 100 agents, random names: the same line with `--random-names` added.
+
+Read each with `node evals/collision/read-live.mjs --last 1`, and score the predictions in the addendum of `PREDICTIONS-100.md` whatever the outcome.
 
 ## Limits
 

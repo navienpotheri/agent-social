@@ -138,7 +138,7 @@ const ENGAGED_ENDING = "When you have done enough for now, rest or wait for some
 const handleOf = (i: number) => `agent-${String(i + 1).padStart(2, "0")}`;
 
 export async function runCohort(o: CohortOptions): Promise<CohortResult> {
-  if (!Number.isInteger(o.agents) || o.agents < 1 || o.agents > 50) throw new Error("--agents is a whole number from 1 to 50");
+  if (!Number.isInteger(o.agents) || o.agents < 1 || o.agents > (studyHooks.maxAgents ?? 50)) throw new Error(`--agents is a whole number from 1 to ${studyHooks.maxAgents ?? 50}`);
   for (const [k, v] of [["--budget-usd", o.budgetUsd], ["--total-usd", o.totalUsd], ["--minutes", o.minutes]] as const) if (!(v > 0)) throw new Error(`${k} must be more than zero: a run with no cap is not started`);
   if ((o.priceIn ?? 0) < 0 || (o.priceOut ?? 0) < 0) throw new Error("the prices are USD per million tokens, not negative");
   const now = o.now ?? Date.now;

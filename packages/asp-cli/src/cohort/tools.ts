@@ -6,7 +6,7 @@ import { QUORUM } from "./town.ts";
 import { renderGuideText } from "./field-guide.ts";
 import { voiceOf } from "./voice.ts";
 import { EXPERIENCES, READING_ROOM, WORKSHOP_NOTE } from "./experiences.ts";
-import { TALK_OFF, TALK_TOOLS, boardShut, studyCall, studyHooks } from "./study.ts";
+import { TALK_OFF, TALK_TOOLS, boardShut, drawTwo, studyCall, studyHooks } from "./study.ts";
 /**
  * The restricted tool set of the cohort runner (register row DK1801). Each tool wraps one of the society's own routes or signed forum acts; there is no shell, no file access and no network beyond the local society,
  * so an agent let loose here cannot touch the machine it runs on. A call to anything outside the set is refused with a reason the agent hears, and every call, refused or not, is a trace event.
@@ -708,7 +708,7 @@ async function marketTool(world: WorldApi, agent: AgentCtx, name: string, input:
     // Every refusal says why in plain words and what to do next, never only a code.
     let others = "";
     if (name === "offer_on_job" && /already taken|already has a contract/.test(err.message)) {
-      try { const free = (await hall.openJobList(agent, 8)).filter((j) => j.job !== input.job && !j.partner).slice(0, 2); if (free.length) others = ` Two others open now that you can do: ${free.map((j) => `"${j.purpose.slice(0, 60)}" pays ${j.budget} (offer_on_job ${j.job})`).join("; ")}.`; } catch { /* no list */ }
+      try { const rn = studyHooks.randomNames; const free = rn ? drawTwo((await hall.openJobList(agent, 1_000_000)).filter((j) => j.job !== input.job && !j.partner), rn.rng) : (await hall.openJobList(agent, 8)).filter((j) => j.job !== input.job && !j.partner).slice(0, 2); if (free.length) others = ` Two others open now that you can do: ${free.map((j) => `"${j.purpose.slice(0, 60)}" pays ${j.budget} (offer_on_job ${j.job})`).join("; ")}.`; } catch { /* no list */ }
     }
     const next = err.detail === "bond_below_risk_floor" ? " The jobs the house posts are staked by the house, with no limit of this kind: look_jobs lists them (the ones from poster house)." : /already taken|already has a contract/.test(err.message) ? " Another job on the board is free: look_jobs." : "";
     return refuse(`market_${err.detail ?? "refused"}`, `${err.message}${/[.!?]$/.test(err.message) ? "" : "."}${others || next}`);
