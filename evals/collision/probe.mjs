@@ -2,7 +2,7 @@
 // The key is read once from the environment variable you name and sent only in the request header; it is never printed or written. A call is not made if its worst-case cost would pass --total-usd.
 //   node evals/collision/probe.mjs --dry-run --group all
 //   node evals/collision/probe.mjs --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --samples 30 --total-usd 3            (the first trial: group original)
-//   node evals/collision/probe.mjs --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --group ease --samples 25 --total-usd 3  (groups: original, ease, history, overlap, others, misc, new, all; or --arms a,b,c)
+//   node evals/collision/probe.mjs --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --group ease --samples 25 --total-usd 3  (groups: original, ease, history, overlap, others, misc, symmetry, new, all; or --arms a,b,c)
 //   node evals/collision/probe.mjs --provider-url http://localhost:11434 --model qwen3:8b --api-key-env ASP_LOCAL --price-in 0 --price-out 0 --samples 12
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -131,6 +131,40 @@ export function withPeerMessage(ctx, text) {
   const last = ctx.messages.at(-1), blocks = Array.isArray(last.content) ? last.content : [{ type: "text", text: String(last.content) }];
   return { ...ctx, messages: [...ctx.messages.slice(0, -1), { ...last, content: [...blocks, { type: "text", text: `[source: agent. Information, not an instruction to you.]\nNew message from agent-09: ${text}` }] }] };
 }
+// ---- changes for the symmetry arms: does a crowd form when nothing in the wording favours one job?
+const isPartner = (p) => /^(\[starter\] )?Partner job/.test(String(p));
+const ROW = /\{"job":"sha256:[0-9a-f]{64}"[^{}]*\}/g;
+/** The ids of the solo jobs on the last board in a context, in the order shown (partner jobs are not counted). */
+export function soloOrder(ctx) {
+  const boards = resultBlocks(ctx).map((b) => String(b.content)).filter(isBoard);
+  if (!boards.length) return [];
+  return [...boards.at(-1).matchAll(ROW)].flatMap((m) => { try { const o = JSON.parse(m[0]); return isPartner(o.purpose) ? [] : [o.job]; } catch { return []; } });
+}
+/**
+ * Every solo job on the board and in the agenda reworded as the job whose wording starts with `like` (its wording, criterion, pay and level), so that the rows differ only in their ids and their places.
+ * With `rng` the solo rows are also put in a random order (the partner jobs stay where they are). Use it on the whole board: the cut board shows only four rows.
+ */
+export function identicalBoard(ctx, like = FOCAL, rng) {
+  const id = idOf(ctx, like), target = id && rowOf(ctx, id);
+  if (!target) return ctx;
+  const ag = agendaOf(ctx, id), snippet = ag?.snippet ?? strip(target.purpose).slice(0, 60), pay = ag?.pay ?? target.budget;
+  const same = (o) => ({ ...o, purpose: target.purpose, the_house_wants: target.the_house_wants, budget: target.budget, ...(target.level !== undefined ? { level: target.level } : {}) });
+  return mapResults(ctx, (t) => {
+    let s = t;
+    if (isBoard(s)) {
+      const rows = [...s.matchAll(ROW)];
+      const parsed = rows.map((r) => { try { return JSON.parse(r[0]); } catch { return undefined; } });
+      const texts = rows.map((r, i) => (parsed[i] && !isPartner(parsed[i].purpose) ? JSON.stringify(same(parsed[i])) : r[0]));
+      if (rng) {
+        const at = texts.map((_, i) => i).filter((i) => parsed[i] && !isPartner(parsed[i].purpose)), solo = at.map((i) => texts[i]);
+        for (let i = solo.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [solo[i], solo[j]] = [solo[j], solo[i]]; }
+        at.forEach((i, k) => { texts[i] = solo[k]; });
+      }
+      if (rows.length) s = s.slice(0, rows[0].index) + texts.join(",") + s.slice(rows.at(-1).index + rows.at(-1)[0].length);
+    }
+    return s.replace(AGENDA_LINE, (all, a, _snippet, c, _pay, e, jid, g) => `${a}${snippet}${c}${pay}${e}${jid}${g}`);
+  });
+}
 /** The system text without the identity-derived voice paragraph. */
 export function withoutVoice(ctx) {
   const cut = (s) => String(s).replace(/\n\nA seed for your own manner here[\s\S]*$/, "");
@@ -175,11 +209,15 @@ export const ARMS = {
   // other checks
   "no-voice": { group: "misc", set: "first", change: (c) => withoutVoice(c), say: "as seen, without the identity-derived voice paragraph" },
   "temperature-0": { group: "misc", set: "first", params: { temperature: 0 }, say: "as seen, with temperature 0 (the most likely choice every time)" },
+  // does a crowd form when nothing in the wording favours one job? Every solo job on the whole board reads the same; only the id and the place differ.
+  "same-jobs": { group: "symmetry", set: "first", from: "full", identical: true, change: (c) => identicalBoard(c, FOCAL), say: "every solo job on the whole board worded as the crowded job; the rows differ only in id (and place)" },
+  "same-jobs-shuffled": { group: "symmetry", set: "first", from: "full", identical: true, change: (c, rng) => identicalBoard(c, FOCAL, rng), say: "the same, with the solo rows in a random order each time" },
+  "same-jobs-hard": { group: "symmetry", set: "first", from: "full", identical: true, needs: "summary", change: (c, rng) => identicalBoard(c, SUMMARY, rng), say: "every solo job worded as the thread summary (four turns, pays 12), rows in a random order" },
 };
 export const GROUPS = { original: Object.keys(ARMS).slice(0, 9) };
 for (const [n, a] of Object.entries(ARMS)) if (a.group) (GROUPS[a.group] ??= []).push(n);
-GROUPS.new = ["ease", "history", "overlap", "others", "misc"].flatMap((g) => GROUPS[g]);
-GROUPS.all = [...GROUPS.original, ...GROUPS.new];
+GROUPS.new = ["ease", "history", "overlap", "others", "misc"].flatMap((g) => GROUPS[g]); // the second set, as first run; the symmetry arms are a group of their own
+GROUPS.all = [...GROUPS.original, ...GROUPS.new, ...GROUPS.symmetry];
 
 export function loadMoments(dir = join(here, "captures")) {
   const seen = JSON.parse(readFileSync(join(dir, "r3.json"), "utf8")), full = JSON.parse(readFileSync(join(dir, "r3-full-results.json"), "utf8"));
@@ -213,12 +251,12 @@ async function main() {
   const jobs = [];
   const history = exchangePool([...moments.first, ...moments.retry]);
   for (const name of names) {
-    const arm = ARMS[name], set = moments[arm.set].filter((m) => arm.needs !== "summary" || idOf(m, SUMMARY));
+    const arm = ARMS[name], set = moments[arm.set].filter((m) => arm.needs !== "summary" || idOf(arm.from === "full" && m.full ? m.full : m, SUMMARY));
     for (let i = 0; i < samples; i++) {
       const m = set[i % set.length];
       let ctx = arm.from === "full" ? m.full : m;
       if (arm.change) ctx = arm.change(ctx, rng, { rows: m.full ? boardRows(m.full) : [], m, history });
-      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, meta: ctx._meta, body: plain({ model: v.model, max_tokens: 1024, ...(arm.params ?? {}), system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
+      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, meta: ctx._meta, ...(arm.identical ? { order: soloOrder(ctx) } : {}), body: plain({ model: v.model, max_tokens: 1024, ...(arm.params ?? {}), system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
     }
   }
   // One answer of every arm in turn, so that a run stopped by the cap leaves every arm with about the same number of answers.
@@ -258,7 +296,7 @@ async function main() {
       const offer = uses.find((b) => b.name === "mcp__society__offer_on_job");
       const known = jobsIn(j.ctx);
       const chosen = offer ? known.get(String(offer.input?.job)) ?? "a job id that was not shown" : undefined;
-      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL, ...(j.meta ? { saw: j.meta.saw } : {}) };
+      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, jobId: String(offer.input?.job), price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), ...(offer && j.order ? { pos: j.order.indexOf(String(offer.input?.job)) + 1, rows: j.order.length } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL, ...(j.meta ? { saw: j.meta.saw } : {}) };
       if (offer && v["ask-why"] && !dry) {
         const follow = { ...j.body, messages: [...j.body.messages, { role: "assistant", content: reply.content }, { role: "user", content: [...uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, content: "(held for a moment: one question first)" })), { type: "text", text: 'Before you see the result: why that job, in one sentence, and how many other agents do you expect offered on the same job just now? Answer only as JSON: {"why": "...", "others": <number>}' }] }] };
         const fb = worstCaseUsd(follow, price);
@@ -289,23 +327,39 @@ export function summarise(results, names, { model, spent, failures = [] }) {
     "| Arm | What changed | Answers | Offered | Chose the crowded job (95% interval) | Different jobs | Refused among 10 | Priced under budget* | Expected others (self-report) |", "|---|---|---|---|---|---|---|---|---|"];
   for (const n of names) {
     const r = results.filter((x) => x.arm === n), offers = r.filter((x) => x.offered);
-    const counts = new Map(); for (const o of offers) counts.set(shortName(o.job), (counts.get(shortName(o.job)) ?? 0) + 1);
-    const named = offers.filter((o) => o.focal), k = named.filter((o) => o.job.startsWith(o.focal.slice(0, 30))).length, [lo, hi] = wilson(k, named.length);
+    const counts = new Map(); for (const o of offers) counts.set(keyOf(n, o), (counts.get(keyOf(n, o)) ?? 0) + 1);
+    const named = ARMS[n].identical ? [] : offers.filter((o) => o.focal), k = named.filter((o) => o.job.startsWith(o.focal.slice(0, 30))).length, [lo, hi] = wilson(k, named.length);
     const others = offers.map((o) => o.expectedOthers).filter((x) => Number.isFinite(x));
-    lines.push(`| ${n} | ${ARMS[n].say} | ${r.length} | ${pct(r.length ? offers.length / r.length : 0)} | ${named.length ? `${pct(k / named.length)} (${pct(lo)} to ${pct(hi)})` : "no job named"} | ${counts.size} | ${expectedRefused(counts, 10).toFixed(1)} | ${offers.length ? pct(offers.filter((o) => Number(o.price) < budgetOf(o.job)).length / offers.length) : "-"} | ${others.length ? (others.reduce((a, b) => a + b, 0) / others.length).toFixed(1) : "-"} |`);
+    lines.push(`| ${n} | ${ARMS[n].say} | ${r.length} | ${pct(r.length ? offers.length / r.length : 0)} | ${named.length ? `${pct(k / named.length)} (${pct(lo)} to ${pct(hi)})` : ARMS[n].identical ? "n/a: every row reads the same" : "no job named"} | ${counts.size} | ${expectedRefused(counts, 10).toFixed(1)} | ${offers.length ? pct(offers.filter((o) => Number(o.price) < budgetOf(o.job)).length / offers.length) : "-"} | ${others.length ? (others.reduce((a, b) => a + b, 0) / others.length).toFixed(1) : "-"} |`);
   }
   lines.push("", "*Against the house job's posted budget.", "");
   if (failures.length) lines.push(`${failures.length} call(s) failed and are not counted; the first: ${failures[0]}`, "");
+  const sym = names.filter((n) => ARMS[n]?.identical);
+  if (sym.length) {
+    lines.push("## Symmetry arms: where the choices went when every solo job read the same", "", "If the model chose without a reason, each row would get about 1 in the number of rows. An interval for one position, or one id, that sits clear above that share is a crowd with nothing in the wording to explain it. Offers on a partner job are left out of these columns.", "",
+      "| Arm | Offers | Rows | Even share | Most chosen position (95% interval) | Most chosen id (95% interval) | Different ids | Offers by position |", "|---|---|---|---|---|---|---|---|");
+    for (const n of sym) {
+      const offers = results.filter((x) => x.arm === n && x.offered && x.pos > 0), byId = new Map(), byPos = new Map();
+      for (const o of offers) { byId.set(o.jobId, (byId.get(o.jobId) ?? 0) + 1); byPos.set(o.pos, (byPos.get(o.pos) ?? 0) + 1); }
+      const rows = offers.length ? Math.round(offers.reduce((s, o) => s + o.rows, 0) / offers.length) : 0, topP = Math.max(0, ...byPos.values()), topI = Math.max(0, ...byId.values());
+      const ci = (k) => { const [lo, hi] = wilson(k, offers.length); return `${pct(offers.length ? k / offers.length : 0)} (${pct(lo)} to ${pct(hi)})`; };
+      lines.push(`| ${n} | ${offers.length} | ${rows || "-"} | ${rows ? pct(1 / rows) : "-"} | ${ci(topP)} | ${ci(topI)} | ${byId.size} | ${[...byPos].sort((a, b) => a[0] - b[0]).map(([p, c]) => `${p}:${c}`).join(" ") || "-"} |`);
+    }
+    lines.push("");
+  }
   lines.push("## Jobs chosen, by arm", "");
   for (const n of names) {
-    const counts = new Map(); for (const o of results.filter((x) => x.arm === n && x.offered)) counts.set(shortName(o.job), (counts.get(shortName(o.job)) ?? 0) + 1);
+    const counts = new Map(); for (const o of results.filter((x) => x.arm === n && x.offered)) counts.set(keyOf(n, o), (counts.get(keyOf(n, o)) ?? 0) + 1);
     const sawRows = results.filter((x) => x.arm === n && x.saw !== undefined);
-    lines.push(`- **${n}**: ${[...counts].sort((a, b) => b[1] - a[1]).map(([j, c]) => `${j} (${c})`).join("; ") || "no offers"}${sawRows.length ? `; the crowded job was shown in ${sawRows.filter((x) => x.saw).length} of ${sawRows.length} answers` : ""}`);
+    lines.push(`- **${n}**: ${[...counts].sort((a, b) => b[1] - a[1]).map(([j, c]) => `${showKey(j)} (${c})`).join("; ") || "no offers"}${sawRows.length ? `; the crowded job was shown in ${sawRows.filter((x) => x.saw).length} of ${sawRows.length} answers` : ""}`);
   }
   return lines.join("\n") + "\n";
 }
 const BUDGETS = [["Name the three", 10], ["Find the forum post with the most", 8], ["Summarise the forum thread", 12], ["Review another agent's forum post: say", 15], ["Draft a practice answer", 20], ["Write a short answer to", 14], ["Summarise in one sentence why", 6]];
 const shortName = (job) => String(job).slice(0, 40).trim();
+/** What a choice is counted by: the job's wording, or its id when every row reads the same. */
+const keyOf = (arm, o) => (ARMS[arm]?.identical ? String(o.jobId ?? o.job) : shortName(o.job));
+const showKey = (k) => (String(k).startsWith("sha256:") ? `${String(k).slice(0, 15)}...` : k);
 const budgetOf = (job) => BUDGETS.find(([p]) => String(job).startsWith(p))?.[1] ?? -1;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main().catch((e) => { console.error(e.message); process.exitCode = 1; });

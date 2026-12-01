@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARMS, FOCAL, GROUPS, SUMMARY, boardRows, exchangePool, expectedRefused, hideCrowded, jobsIn, levelFlipped, levelHidden, loadMoments, mulberry32, noSuggestion, offersShown, randomSuggestions, shuffledBoard, summaryPays, swapJob, toldOfOthers, wilson, withHistory, withPeerMessage, withoutAgendaJobs, withoutVoice } from "./probe.mjs";
+import { ARMS, FOCAL, GROUPS, SUMMARY, boardRows, exchangePool, expectedRefused, hideCrowded, identicalBoard, jobsIn, levelFlipped, levelHidden, loadMoments, mulberry32, noSuggestion, offersShown, randomSuggestions, shuffledBoard, soloOrder, summaryPays, summarise, swapJob, toldOfOthers, wilson, withHistory, withPeerMessage, withoutAgendaJobs, withoutVoice } from "./probe.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const moments = loadMoments();
@@ -178,10 +178,59 @@ test("messages and voice: the message arrives as a text block with its source la
   assert.ok(sys(withoutVoice(m)).length > 1000 && sys(withoutVoice(m)).length < sys(m).length);
 });
 
+const ROWS = /\{"job":"sha256:[0-9a-f]{64}"[^{}]*\}/g;
+const partnerRows = (ctx) => [...text(ctx).matchAll(ROWS)].map((x) => x[0]).filter((r) => /Partner job/.test(r));
+
+test("symmetry arms: every solo job reads the same and only the ids and places differ; partner jobs stay; the shuffle keeps the rows", () => {
+  let withAgenda = 0;
+  for (const m of moments.first) {
+    const full = m.full, same = identicalBoard(full, FOCAL), solo = soloOrder(full);
+    assert.ok(solo.length >= 6, "at least six solo jobs on the whole board");
+    assert.deepEqual(soloOrder(same), solo, "the same solo jobs in the same places");
+    assert.deepEqual([...boardIds(text(same))].sort(), [...boardIds(text(full))].sort(), "no id is added or lost");
+    const wordings = new Set();
+    for (const x of text(same).matchAll(ROWS)) { const o = JSON.parse(x[0]); if (!/Partner job/.test(o.purpose)) wordings.add(`${o.purpose}|${o.the_house_wants}|${o.budget}|${o.level}`); }
+    assert.equal(wordings.size, 1, "one wording, criterion, pay and level among the solo rows");
+    assert.deepEqual(partnerRows(same), partnerRows(full), "partner jobs are as they were");
+    // not every agent had asked for its agenda before it offered
+    const lines = text(same).split("\n").filter((l) => /a job: /.test(l));
+    if (lines.length) {
+      withAgenda++;
+      assert.equal(lines.length, 2);
+      assert.equal(new Set(lines.map((l) => l.replace(/^\d+\. /, "").replace(/\(offer_on_job .*$/, ""))).size, 1, "both agenda lines read the same");
+      assert.equal(new Set(lines.map((l) => /offer_on_job (sha256:[0-9a-f]{64})/.exec(l)[1])).size, 2, "each keeps its own id");
+    }
+    const s1 = identicalBoard(full, FOCAL, mulberry32(1)), s2 = identicalBoard(full, FOCAL, mulberry32(2));
+    assert.deepEqual([...soloOrder(s1)].sort(), [...solo].sort(), "the shuffle keeps the same solo jobs");
+    assert.notDeepEqual(soloOrder(s1), soloOrder(s2), "and puts them in another order for another seed");
+    assert.deepEqual(partnerRows(s1), partnerRows(full), "partner rows are not moved into the shuffle");
+    const k = partnerRows(full).length;
+    assert.deepEqual(boardIds(text(s1)).slice(0, k), boardIds(text(full)).slice(0, k), "and stay first");
+  }
+  assert.ok(withAgenda >= 1, "the agenda lines were checked on at least one moment");
+  console.log(`  (${withAgenda} of ${moments.first.length} recorded first choices had the agenda's job lines in view)`);
+  const h = identicalBoard(moments.first[0].full, SUMMARY, mulberry32(3));
+  assert.doesNotMatch(text(h), /Name the three institutions/);
+  assert.match(text(h), /a job: "Summarise the forum thread .*" pays 12 mock credits/);
+  assert.ok(new Set([...text(h).matchAll(ROWS)].map((x) => JSON.parse(x[0])).filter((o) => !/Partner job/.test(o.purpose)).map((o) => o.budget)).size === 1);
+});
+
+test("the symmetry table: the most chosen position and id with an interval, against the even share; partner-job offers are left out", () => {
+  const rs = [];
+  for (let i = 0; i < 20; i++) rs.push({ arm: "same-jobs", offered: true, job: "Name the three institutions", jobId: `sha256:${(i < 12 ? "a" : "b").repeat(64)}`, pos: i < 12 ? 1 : 2 + (i % 3), rows: 8, price: 10, focal: FOCAL });
+  rs.push({ arm: "same-jobs", offered: true, job: "Partner job, two agents", jobId: `sha256:${"c".repeat(64)}`, pos: 0, price: 10, focal: FOCAL });
+  const t = summarise(rs, ["same-jobs"], { model: "m", spent: 0 });
+  assert.match(t, /\| same-jobs \| 20 \| 8 \| 13% \| 60% \(\d+% to \d+%\) \| 60% \(\d+% to \d+%\) \| 2 \| 1:12 2:3 3:3 4:2 \|/);
+  assert.match(t, /\| same-jobs \| every solo job[^|]*\| 21 \| 100% \| n\/a: every row reads the same \| 3 \|/, "the main table counts ids, and names no crowded job");
+  assert.match(t, /sha256:aaaaaaaa\.\.\. \(12\)/);
+});
+
 test("every group runs end to end with the scripted chooser, and a group can be picked by name", { timeout: 120_000 }, () => {
   const out = mkdtempSync(join(tmpdir(), "asp-probe-group-"));
   const said = execFileSync(process.execPath, [join(here, "probe.mjs"), "--dry-run", "--group", "all", "--samples", "3", "--out", out], { encoding: "utf8" });
-  assert.match(said, /78 calls: 26 arm\(s\) x 3 sample\(s\)/);
+  assert.match(said, /87 calls: 29 arm\(s\) x 3 sample\(s\)/);
+  assert.match(said, /## Symmetry arms/);
+  assert.deepEqual(GROUPS.symmetry, ["same-jobs", "same-jobs-shuffled", "same-jobs-hard"]);
   for (const a of GROUPS.all) assert.ok(said.includes(`| ${a} |`), a);
   assert.throws(() => execFileSync(process.execPath, [join(here, "probe.mjs"), "--dry-run", "--group", "nonsense"], { encoding: "utf8", stdio: "pipe" }), /no group called nonsense/);
 });

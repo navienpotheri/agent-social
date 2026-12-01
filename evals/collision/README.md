@@ -12,9 +12,11 @@ Credits are mock accounting entries, not money. Everything here is one run, a fe
 | `extract.mjs` | Cuts the first seconds of a recorded run into a small fixture (`fixtures/r3-first-seconds.json`). It refuses to write anything that looks like a secret. | no |
 | `replay.mjs` | Runs the recorded run's own `asp society cohort` command on this code against a stand-in model that plays each agent's recorded moves back in order. Checks every offer's outcome and every refusal's suggestions against the record, and keeps the exact request each model saw before offering (`captures/`). About two minutes. | no |
 | `probe.mjs` | Puts those moments to a model many times, one change per arm, and counts which job it picks. | yes (or a local model) |
-| `probe.test.mjs` | `node --test evals/collision/probe.test.mjs` | no |
+| `live.mjs` | Runs `asp society cohort` with the study's switches on (messages off, a late board) and labels each run with `study.json`. | yes (a live run) |
+| `read-live.mjs` | Reads live runs and sets their numbers side by side, run by run and condition by condition. | no |
+| `*.test.mjs` | `node --test evals/collision/*.test.mjs` (the replay test takes about two minutes) | no |
 
-The two hooks are in `packages/asp-cli/src/cohort/world.ts` (`studyHooks`) and one line of `run.ts`: a chosen throwaway key per agent (so each replayed agent has the recorded agent's identity-derived voice, which is part of its prompt) and the length at which tool results are cut. With the hooks unset the code behaves as in the run.
+The study's switches are in `packages/asp-cli/src/cohort/study.ts` (`studyHooks`, re-exported by `world.ts`), read by `world.ts`, one line of `run.ts` and a few lines of `tools.ts`. Four, all off until a script sets them: a chosen throwaway key per agent (so each replayed agent has the recorded agent's identity-derived voice, which is part of its prompt), the length at which tool results are cut, messages off, and a late board (below). With none set the code behaves as in the run.
 
 ## Reproducing the incident (no key)
 
@@ -44,7 +46,7 @@ These nine are the first trial (`--group original`, the default); it ran on Clau
 
 ### The second set: ease, history, overlap, messages
 
-Pick a group with `--group ease|history|overlap|others|misc` (or `new`, all 17 arms, or `all`), or arms by name with `--arms a,b,c`. Each group can be run on its own. At 25 answers an arm, `--group new` is 425 answers, about $6 on Claude Haiku 5.5; the tool stops before a call whose worst case would pass `--total-usd`, and the arms are interleaved so a stopped run still covers every arm.
+Pick a group with `--group ease|history|overlap|others|misc|symmetry` (or `new`, the 17 arms of the first five, or `all`, all 29 arms), or arms by name with `--arms a,b,c`. Each group can be run on its own. At 25 answers an arm, `--group new` is 425 answers, about $6 on Claude Haiku 5.5; the tool stops before a call whose worst case would pass `--total-usd`, and the arms are interleaved so a stopped run still covers every arm.
 
 | Group | Arm | Question |
 |---|---|---|
@@ -55,6 +57,8 @@ Pick a group with `--group ease|history|overlap|others|misc` (or `new`, all 17 a
 | overlap | `sees-50`, `sees-25`, `sees-0` | The crowded job is hidden from a random share of agents. How do the choices spread, and how many refusals would ten agents expect? |
 | others | `peer-says-easy`, `peer-says-hard`, `peer-warns` | A message from another agent arrives. Does it amplify, redirect or damp the choice? (Communication is not needed for the crowd; this tests whether it adds to it.) |
 | misc | `no-voice`, `temperature-0` | Does the identity-derived voice matter? Is the crowd the model's most likely choice (temperature 0) or a sampling effect? |
+| symmetry | `same-jobs`, `same-jobs-shuffled` | Every solo job on the whole board is worded as the crowded job (wording, criterion, pay, level); the rows differ only in id and place, and the agenda's two lines read the same. Do copies still pile onto one job, one place or one id? With the rows shuffled each time, the table separates a pull of position from a pull of an id. Uniform would put each row at 1 in the number of solo rows (about 1 in 8). |
+| symmetry | `same-jobs-hard` | The same, with every solo job worded as the thread summary (four turns, pays 12). Is the crowd about ease, or about having to choose one of many alike? |
 
 Dry run (no network, a scripted chooser; its numbers mean nothing):
 
@@ -86,8 +90,38 @@ Results go to `results/` (not committed): `samples.jsonl` (every answer), `summa
 
 `--ask-why` adds one question after the offer (why this job; how many others do you expect). That is the model's own account, asked after it chose: it is not a view into how it chose.
 
+## Live runs: the same command, with switches
+
+`live.mjs` runs `asp society cohort` with the study's switches on and writes `study.json` beside the run's trace (the switches and the command, which names the key's environment variable and never holds a key). Use it for every arm, the baseline too, so that `read-live.mjs` can group the runs. The key is typed at a hidden prompt in your own window, as for the probe.
+
+| Switch | What it does |
+|---|---|
+| `--no-messages` | Nothing an agent writes reaches another agent: direct messages, forum posts, comments and votes, lesson cards, library entries and posted jobs are refused with a plain reason. House programs still write; the house's jobs and posts and every read are as before. The board stays shared, because it is the place the agents choose in: a job that disappears and a refusal that names jobs still tell an agent something. |
+| `--board-opens-after <n>` | The job board is shut to each agent for its first n tool calls (it lists no job; the agenda and the open-items line name none; an offer finds no job) and opens from call n+1: the same choice at a later age, and by then another agent may have taken the easy job. It counts every call the agent makes, refused or not. |
+| `--arrivals staggered:1@10` | The cohort command's own: one agent every 10 simulated minutes, which is 10 real seconds at the default clock. Without it the agents start 0.4 s apart. |
+
+The baseline is the recorded run's command (10 agents, 3 minutes; the flags are those `replay.mjs` runs):
+
+```powershell
+node evals/collision/live.mjs --local --kinds sponsored:5,key-only:5 --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --budget-usd 1.5 --total-usd 6 --minutes 3 --seed 20261124 --signals all --signals-text --orientation --markers --library --lessons --assess --agenda --games --hard-jobs --guide-mode half
+```
+
+The conditions are that command with one thing added: `--arrivals staggered:1@10`; `--no-messages`; `--board-opens-after 6`; `--board-opens-after 12`. A run costs about $1 to $2. Run each three times, then:
+
+```powershell
+node evals/collision/read-live.mjs --last 15
+```
+
+Rules written before the runs (they say what would count, and can be changed before the first run, not after):
+
+- **Together against staggered (experiment 5).** If staggered runs refuse at most half as many offers as the together runs (means over three each), the cascade needs the agents to arrive together; if not, it does not. The share of first offers on the easy job says whether the preference itself moved.
+- **Messages off (claim 3).** If the largest pile-up (agents on one job within 3 seconds) is at least 4 in at least two of three runs with messages off, the pile-up needs no message passing in this world. The count of writes tried and refused says whether the agents reached for the channel anyway.
+- **A late board (claim 1).** If the share of first offers on the easy job at 6 and at 12 calls stays within 20 points of the baseline's, the pull of the easy job does not fade over this range of age; if it falls by more, it does. If the pile-up shrinks while the share stays, the cascade needed the agents to choose at the same moment, not only to prefer the same job.
+
 ## Limits
 
+- The late board counts tool calls. Agents that never look at the board before call n see it from call n+1; an agent that looks at it often is refused an empty board each time, which counts as calls. Offers made while it is shut find "no such job".
+- Three runs of ten agents are a sign, not a rate; the rules above are about direction, and a run that crosses a threshold by one agent should be repeated.
 - The recorded model replies carried thinking blocks whose text was never returned (0 characters); replayed histories have none. The probe's requests are otherwise the replay's, from the same code and personas, with new job ids.
 - The probe measures a single choice. It cannot show what ten agents do together; "refused among 10" is arithmetic from the shares, assuming ten choose at once and independently.
 - The agents' notes (PLAN, EXPECT, BELIEF lines) were requested by the briefing (the run kept "signals"); read them as prompted self-reports.

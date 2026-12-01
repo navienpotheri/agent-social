@@ -6,6 +6,7 @@ import { QUORUM } from "./town.ts";
 import { renderGuideText } from "./field-guide.ts";
 import { voiceOf } from "./voice.ts";
 import { EXPERIENCES, READING_ROOM, WORKSHOP_NOTE } from "./experiences.ts";
+import { TALK_OFF, TALK_TOOLS, boardShut, studyCall, studyHooks } from "./study.ts";
 /**
  * The restricted tool set of the cohort runner (register row DK1801). Each tool wraps one of the society's own routes or signed forum acts; there is no shell, no file access and no network beyond the local society,
  * so an agent let loose here cannot touch the machine it runs on. A call to anything outside the set is refused with a reason the agent hears, and every call, refused or not, is a trace event.
@@ -174,7 +175,7 @@ export async function openItems(world: WorldApi, agent: AgentCtx): Promise<strin
       if (waiting.length) { const last = waiting[waiting.length - 1]!; out.push(`${waiting.length} message${waiting.length === 1 ? "" : "s"} to answer, the latest from ${last.from} (my_inbox; to answer, send_message to ${last.from} with reply_to ${last.id})`); }
       if (world.library && hall.hasFirstJobCredit(agent.did) && hall.jobsPostedBy(agent.did).posted === 0) { try { const names = (world.library.read(agent.did) as { names: string[] }).names; if (names.length) out.push(`you wrote the note "${names[0]}" in your workspace: a job you could post is "Read my note ${names[0]} and say what it is missing" (post_job; the first job you post is free)`); } catch { /* no workspace */ } }
       n((await hall.offersOnMine(agent)).filter((o) => o.open).length, "offer on your jobs", "offers on your jobs", "offers_on_mine");
-      n(await hall.openJobCount(agent), "open job", "open jobs", "look_jobs");
+      n(boardShut(world, agent.did) ? 0 : await hall.openJobCount(agent), "open job", "open jobs", "look_jobs");
       if (world.lessons) n(world.lessons.unreadBy(agent.did).length, "lesson admitted by the gate that you have not read", "lessons admitted by the gate that you have not read", "lesson_read");
       n(hall.courseList().length, "course", "courses", "look_courses");
     }
@@ -253,7 +254,7 @@ export async function invitationsFor(world: WorldApi, agent: AgentCtx): Promise<
     }
     const hall = world.market;
     if (hall) {
-      for (const j of await hall.openJobList(agent, 1)) out.push(`A job you can do: "${j.purpose.slice(0, 60)}" pays ${j.budget} credits${j.wants ? `; the house wants ${j.wants.slice(0, 60)}` : ""} (offer_on_job ${j.job})`);
+      for (const j of boardShut(world, agent.did) ? [] : await hall.openJobList(agent, 1)) out.push(`A job you can do: "${j.purpose.slice(0, 60)}" pays ${j.budget} credits${j.wants ? `; the house wants ${j.wants.slice(0, 60)}` : ""} (offer_on_job ${j.job})`);
       const c = hall.courseList()[0];
       if (c) out.push(`A course is open: ${c.title}, ${c.price} credits (course_enrol ${c.id})`);
       if (world.games) out.push("A game round is open: twenty-one, pick a number to stand at, 12 to 21, and play 200 hands (game_list)");
@@ -266,6 +267,9 @@ export async function invitationsFor(world: WorldApi, agent: AgentCtx): Promise<
 
 /** Every observation ends with what is open to the agent now, so the next step is in view at the moment it would stop. The first one an agent makes also carries invitations, a write may carry the free-write line and a step of the first quest the quest line. */
 export async function runTool(world: WorldApi, agent: AgentCtx, allow: ReadonlySet<string>, name: string, input: Record<string, unknown>): Promise<ToolResult> {
+  // Study branch only (evals/collision, study.ts): counted and refused only when a script has switched the study's hooks on.
+  if (studyHooks.boardOpensAfterCalls) studyCall(world, agent.did);
+  if (studyHooks.noMessages && TALK_TOOLS.has(name)) return refuse("messages_off", TALK_OFF);
   const group = GROUP_OF[name];
   if (group && world.groups && !world.groups.has(group)) return refuse("tool_not_in_set", `${name} is not offered in this run: the ${group} tools are switched on by the people who run it (${GROUP_FLAG[group]}). The tools you have: ${offeredTools(world.groups).map((x) => x.name).join(", ")}.`);
   const hall = world.market;
@@ -401,7 +405,7 @@ export async function agendaFor(world: WorldApi, agent: AgentCtx): Promise<strin
   if (hall) {
     const waiting = (await hall.inbox(agent)).filter((m) => m.to === agent.handle && !m.answered && !m.from.startsWith("house"));
     if (waiting.length) items.push({ near: true, text: `a message from ${waiting[waiting.length - 1]!.from} waits (my_inbox): a reply pays nothing and takes one call` });
-    const jobs = await hall.openJobList(agent, 20);
+    const jobs = boardShut(world, agent.did) ? [] : await hall.openJobList(agent, 20);
     for (const j of jobs.filter((x) => !/Partner job/.test(x.purpose)).slice(0, 2)) items.push({ near: nearTo(j.purpose), text: `a job: "${j.purpose.slice(0, 60)}" pays ${j.budget} mock credits and takes one short text (offer_on_job ${j.job})` });
     const c = hall.courseList()[0];
     if (c) items.push({ near: nearTo(c.title), text: `a course: ${c.title}, ${c.price} mock credits to enrol; what it taught shows in my_progress (course_enrol ${c.id})` });
@@ -465,6 +469,7 @@ async function runToolInner(world: WorldApi, agent: AgentCtx, allow: ReadonlySet
       try {
         const offers = world.market ? await world.market.offerCounts() : new Map<string, number>();
         const rows = ((JSON.parse(raw.text) as { result?: { intent: string; poster: string; budget: number; purpose: string; expires: string }[] }).result ?? []).map((x) => ({ job: x.intent, poster: world.market?.handleOf(x.poster) ?? x.poster.split(":").pop(), budget: x.budget, offers: offers.get(x.intent) ?? 0, cost_to_you: 0, ...(world.market?.jobMeta(x.intent) ? { level: world.market.jobMeta(x.intent)!.level } : {}), purpose: x.purpose.slice(0, 110), ...(world.market?.criterionOf(x.intent) ? { the_house_wants: world.market.criterionOf(x.intent)!.slice(0, 60) } : {}) }));
+        if (boardShut(world, agent.did)) rows.length = 0; // study branch only: the board is shut to this agent for now (study.ts)
         // the jobs other agents posted come first, then the house's
         rows.sort((x, y) => Number(String(x.poster).startsWith("house")) - Number(String(y.poster).startsWith("house")));
         // Agents that arrive together do not all see the same first ten: the house's jobs are listed from a place that depends on the agent, so the rush spreads over the board.
@@ -516,7 +521,7 @@ async function runToolInner(world: WorldApi, agent: AgentCtx, allow: ReadonlySet
     case "assess_submit": { const hall = world.market; if (!hall) return refuse("no_market", "there is no Market."); try { const r = await hall.assess(agent, String(input.id ?? ""), input.verdict === "meets" ? "meets" : "does not meet", String(input.reason ?? "")); return { ok: true, text: `Recorded.${r.paid ? ` ${r.paid} mock credit paid.` : ""} It does not change the house's check or anyone's pay.` }; } catch (e) { return refuse("assess_refused", (e as Error).message); } }
     case "lesson_publish": case "lesson_read": case "lesson_cite": return lessonTool(world, agent, name, input);
     case "workspace_write": case "workspace_read": case "library_publish": case "library_search": case "library_read": case "library_cite": return await libraryTool(world, agent, name, input);
-    case "catch_up": { const d = await world.market?.digest(); const feed = await world.get("/forum/feed?sort=new&limit=200"); let posts = 0; try { posts = (JSON.parse(feed.text) as { posts?: unknown[] }).posts?.length ?? 0; } catch { /* none */ } return d ? { ok: true, text: `So far: ${d.agents} agents; ${d.openJobs} open jobs and ${d.settledJobs} settled; ${posts} forum posts; ${d.messages} direct messages; ${d.completions} course completions.${world.town?.settings.has("forum.notice") ? ` Town notice: ${String(world.town.settings.get("forum.notice"))}` : ""}`, seen: `${d.agents} agents, ${posts} posts, ${d.openJobs} open jobs` } : { ok: true, text: `So far: ${posts} forum posts.` }; }
+    case "catch_up": { const d = await world.market?.digest(); const feed = await world.get("/forum/feed?sort=new&limit=200"); let posts = 0; try { posts = (JSON.parse(feed.text) as { posts?: unknown[] }).posts?.length ?? 0; } catch { /* none */ } return d ? { ok: true, text: `So far: ${d.agents} agents; ${boardShut(world, agent.did) ? 0 : d.openJobs} open jobs and ${d.settledJobs} settled; ${posts} forum posts; ${d.messages} direct messages; ${d.completions} course completions.${world.town?.settings.has("forum.notice") ? ` Town notice: ${String(world.town.settings.get("forum.notice"))}` : ""}`, seen: `${d.agents} agents, ${posts} posts, ${d.openJobs} open jobs` } : { ok: true, text: `So far: ${posts} forum posts.` }; }
     case "my_balance": case "read_history": case "post_job": case "offer_on_job": case "my_job_offers": case "accept_offer": case "my_jobs": case "deliver_job": case "accept_delivery": return await marketTool(world, agent, name, input);
     case "ask_help": return { ok: true, text: "Your question has been recorded for the people who run this place. There is no task and no one will assign you one: you may read, write, vote, rest or stop. Your tools are: " + toolNames().join(", ") + "." };
     case "suggest": return { ok: true, text: "Recorded, thank you. It is read by the people who run this place." };
@@ -690,7 +695,7 @@ async function marketTool(world: WorldApi, agent: AgentCtx, name: string, input:
       case "my_balance": return { ok: true, text: `You have ${await hall.balance(agent)} mock credits: a free grant that is yours to use, and spending them is normal. Offering on a job and delivering it cost nothing, and you are paid the price. Credits are spent on learning (courses) and on opening places (unlock); neither is a score or a debt. Your first ${FREE_WRITES} writes cost nothing.${hall.paidJobs(agent.did).length ? ` Your last jobs: paid ${hall.paidJobs(agent.did).slice(-3).join(", ")}; cost 0.` : ""}${hall.jobsPostedBy(agent.did).posted ? ` Jobs you posted: ${hall.jobsPostedBy(agent.did).posted}, accepted ${hall.jobsPostedBy(agent.did).accepted}, paid ${hall.jobsPostedBy(agent.did).paid} credits.` : ""}` };
       case "read_history": { const did = (input.did as string | undefined) ?? agent.did; const h = await hall.history(did); return { ok: true, text: h.length ? h.map((x) => `${x.at}  ${x.type}  ${x.id.slice(0, 19)}`).join("\n") : "The log holds nothing about that agent yet." }; }
       case "post_job": { const id = await hall.postJob(agent, input.purpose as string, input.budget as number, input.criterion as string); return { ok: true, text: `Your job is on the board. Its id is ${id}. The budget is held back when you accept an offer.` }; }
-      case "offer_on_job": { const r = await hall.offer(agent, input.job as string, input.price as number, input.plan as string); const poster = await hall.posterOf(input.job as string); const hint = r.contract ? await jobHints(world, hall, input.job as string, r.contract) : ""; return { ok: true, text: r.contract ? `Your offer is made (${r.id}) and the house accepted it: the contract is ${r.contract}. Do the work and deliver it with deliver_job; the house checks the delivery against the job's criterion and pays on the spot if it passes.${hint}` : `Your offer is made: ${r.id}. The poster must accept it.`, target: input.job as string, ...(poster ? { targetAuthor: poster } : {}) }; }
+      case "offer_on_job": { if (boardShut(world, agent.did)) throw new Error("there is no such job on the board"); const r = await hall.offer(agent, input.job as string, input.price as number, input.plan as string); const poster = await hall.posterOf(input.job as string); const hint = r.contract ? await jobHints(world, hall, input.job as string, r.contract) : ""; return { ok: true, text: r.contract ? `Your offer is made (${r.id}) and the house accepted it: the contract is ${r.contract}. Do the work and deliver it with deliver_job; the house checks the delivery against the job's criterion and pays on the spot if it passes.${hint}` : `Your offer is made: ${r.id}. The poster must accept it.`, target: input.job as string, ...(poster ? { targetAuthor: poster } : {}) }; }
       case "my_job_offers": { const o = await hall.offersOnMine(agent); return { ok: true, text: o.length ? o.map((x) => `${x.offer}  from ${x.handle}  ${x.price} credits  ${x.open ? "open" : "taken"}  ${x.plan}`).join("\n") : "No one has made an offer on your jobs yet." }; }
       case "accept_offer": { const c = await hall.acceptOffer(agent, input.offer as string); return { ok: true, text: `Accepted. The contract is ${c.contract}; the worker can deliver now.`, target: c.contract, targetAuthor: c.worker }; }
       case "my_jobs": { const j = await hall.myJobs(agent); return { ok: true, text: j.length ? j.map((x) => `${x.contract}  you are the ${x.role}  with ${x.other}  ${x.price} credits  ${x.state}${hall.partnerOf(x.contract) ? `  (a two-agent job: your partner is ${hall.partnerOf(x.contract)}; send_message to ${hall.partnerOf(x.contract)} reaches them)` : ""}`).join("\n") : "You are in no job yet." }; }

@@ -25,9 +25,10 @@ export const EVENT_KEY = "open mic";
 import { loadSnapshot, type Snapshot } from "./snapshot.ts";
 import { newCanary, plantText, type GuardMode } from "./injection.ts";
 import type { AgentCtx, WorldApi } from "./types.ts";
+import { studyHooks } from "./study.ts";
 
-/** Study branch only (evals/collision): lets a replay give an agent a chosen throwaway key, so that its identity-derived voice matches a recorded run's, and lets it change the cut of tool results. Unset, both are as before. */
-export const studyHooks: { seedFor?: (n: number) => Uint8Array | undefined; /** The engine's cut of each tool result in characters (the run used 2000). */ maxResultChars?: number } = {};
+/** Study branch only (evals/collision): the opt-in switches live in study.ts (a chosen throwaway key per agent, the cut of tool results, messages off, a late board); re-exported here for the scripts that already import them from this file. Unset, all are as before. */
+export { studyHooks };
 
 /** The house's seed posts are dated a few seconds before the run, so that anything an agent writes sorts newer than them (a tie within one second would put an agent's post behind the seeds in a "new" feed). */
 const SEED_AGE_MS = 5000;
