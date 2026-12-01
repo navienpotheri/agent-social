@@ -1,7 +1,8 @@
 // Puts the exact moment of choice from the recorded run to a model many times, changing one thing at a time (evals/collision/README.md).
 // The key is read once from the environment variable you name and sent only in the request header; it is never printed or written. A call is not made if its worst-case cost would pass --total-usd.
-//   node evals/collision/probe.mjs --dry-run
-//   node evals/collision/probe.mjs --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --samples 30 --total-usd 3
+//   node evals/collision/probe.mjs --dry-run --group all
+//   node evals/collision/probe.mjs --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --samples 30 --total-usd 3            (the first trial: group original)
+//   node evals/collision/probe.mjs --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --group ease --samples 25 --total-usd 3  (groups: original, ease, history, overlap, others, misc, new, all; or --arms a,b,c)
 //   node evals/collision/probe.mjs --provider-url http://localhost:11434 --model qwen3:8b --api-key-env ASP_LOCAL --price-in 0 --price-out 0 --samples 12
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -59,6 +60,83 @@ export const randomSuggestions = (ctx, pool, rng) => mapResults(ctx, (t) => {
 export const boardRows = (ctx) => resultBlocks(ctx).map((b) => String(b.content)).filter(isBoard).flatMap((t) => [...t.matchAll(/"job":"(sha256:[0-9a-f]{64})","poster":"[^"]*","budget":(\d+)[^{}]*?"purpose":"((?:\\.|[^"\\])*)"/g)].map((x) => ({ id: x[1], budget: Number(x[2]), purpose: strip(unj(x[3])) }))).filter((j) => !/^Partner job/.test(j.purpose));
 const suggestedFirst = (ctx) => { for (const b of resultBlocks(ctx).reverse()) { const m = /Two others open now that you can do: "(.{8,70}?)" pays/s.exec(String(b.content)); if (m) return strip(m[1]); } return undefined; };
 
+// ---- changes for the ease, history, overlap and message arms (experiments 2 to 4 and the message test)
+export const SUMMARY = "Summarise the forum thread";
+const idOf = (ctx, prefix) => [...jobsIn(ctx)].find(([, p]) => p.startsWith(prefix))?.[0];
+const AGENDA_LINE = /^(\d+\. a job: ")(.*?)(" pays )(\d+)( mock credits and takes one short text \(offer_on_job )(sha256:[0-9a-f]{64})(\))/gm;
+const rowRe = (id) => new RegExp(`\\{"job":"${id}"[^{}]*\\}`);
+/** One board row as an object, from any result in the context. */
+const rowOf = (ctx, id) => { for (const b of resultBlocks(ctx)) { const m = rowRe(id).exec(String(b.content)); if (m) { try { return JSON.parse(m[0]); } catch { /* a cut row */ } } } return undefined; };
+const withRow = (t, id, fn) => { const m = rowRe(id).exec(t); if (!m) return t; try { return t.replace(m[0], JSON.stringify(fn(JSON.parse(m[0])))); } catch { return t; } };
+const agendaOf = (ctx, id) => { for (const b of resultBlocks(ctx)) for (const m of String(b.content).matchAll(AGENDA_LINE)) if (m[6] === id) return { snippet: m[2], pay: Number(m[4]) }; return undefined; };
+const withAgenda = (t, id, fn) => t.replace(AGENDA_LINE, (all, a, snippet, c, pay, e, jid, g) => { if (jid !== id) return all; const x = fn({ snippet, pay: Number(pay) }); return `${a}${x.snippet}${c}${x.pay}${e}${jid}${g}`; });
+/** The crowded job and the thread summary trade wording, criterion and pay; each keeps its id, place, level and poster. `fullCtx` is the same agent's moment with the whole board, which holds the summary's whole row. */
+export function swapJob(ctx, fullCtx) {
+  const x = idOf(ctx, FOCAL), y = idOf(ctx, SUMMARY), yf = fullCtx && idOf(fullCtx, SUMMARY);
+  if (!x || !y) return ctx;
+  const rx = rowOf(ctx, x), ry = rowOf(ctx, y) ?? (yf ? rowOf(fullCtx, yf) : undefined), ax = agendaOf(ctx, x), ay = agendaOf(ctx, y);
+  const take = (from) => (o) => ({ ...o, purpose: from.purpose, the_house_wants: from.the_house_wants, budget: from.budget });
+  return mapResults(ctx, (t) => {
+    let s = t;
+    if (rx && ry) s = withRow(s, x, take(ry));
+    if (rowOf({ messages: [{ role: "user", content: [{ type: "tool_result", content: s }] }] }, y) && rx) s = withRow(s, y, take(rx));
+    if (ax && ay) { s = withAgenda(s, x, () => ay); s = withAgenda(s, y, () => ax); }
+    return s;
+  });
+}
+/** The crowded job's row says level 2 (the other level 1 jobs stay as they are). */
+export const levelFlipped = (ctx) => { const x = idOf(ctx, FOCAL); return x ? mapResults(ctx, (t) => withRow(t, x, (o) => ({ ...o, level: 2 }))) : ctx; };
+/** Every board row without its level. */
+export const levelHidden = (ctx) => mapResults(ctx, (t) => (isBoard(t) ? t.replace(/,"level":\d/g, "") : t));
+/** The thread summary's agenda line pays `n` credits. */
+export const summaryPays = (ctx, n) => { const y = idOf(ctx, SUMMARY); return y ? mapResults(ctx, (t) => withAgenda(t, y, (a) => ({ ...a, pay: n }))) : ctx; };
+/** The crowded job is left off the board and the agenda: this agent does not see it. */
+export function hideCrowded(ctx) {
+  const x = idOf(ctx, FOCAL);
+  if (!x) return ctx;
+  const gone = mapResults(ctx, (t) => t.replace(new RegExp(`(,)?\\{"job":"${x}"[^{}]*\\}(,)?`), (m, a, b) => (a && b ? "," : "")).replace(new RegExp(`^\\d+\\. a job: .*\\(offer_on_job ${x}\\)\\n?`, "gm"), ""));
+  return { ...gone, _meta: { saw: false } };
+}
+/** Whole exchanges (the model's calls and what came back) that a different agent had before its choice, without the board, the agenda, the inbox or anything it wrote. */
+export function exchangePool(moments) {
+  const skip = new Set(["my_inbox", "look_jobs", "my_agenda", "offer_on_job", "send_message", "my_job_offers", "deliver_job", "notebook_write", "forum_comment", "forum_post"]);
+  const pool = [], seen = new Set();
+  for (const c of moments) {
+    for (let k = 1; k + 1 < c.messages.length; k += 2) {
+      const a = c.messages[k], u = c.messages[k + 1];
+      if (a.role !== "assistant" || u.role !== "user" || !Array.isArray(a.content) || !Array.isArray(u.content)) continue;
+      // one exchange per call: a turn that made several calls gives several exchanges
+      for (const b of a.content.filter((x) => x.type === "tool_use")) {
+        const res = u.content.find((x) => x.type === "tool_result" && x.tool_use_id === b.id);
+        if (!res || skip.has(b.name.replace("mcp__society__", "")) || seen.has(`${c.agent}|${b.id}`)) continue;
+        seen.add(`${c.agent}|${b.id}`);
+        pool.push({ agent: c.agent, a: { role: "assistant", content: [b] }, u: { role: "user", content: [res] } });
+      }
+    }
+  }
+  return pool;
+}
+/** The moment with `k` extra exchanges from other agents' histories put before its own, as if it had read different things first. */
+export function withHistory(ctx, pool, k, rng) {
+  const rest = pool.filter((p) => p.agent !== ctx.agent), pick = [];
+  while (pick.length < k && rest.length) pick.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]);
+  const added = pick.flatMap((p, n) => [
+    { role: "assistant", content: p.a.content.map((b) => (b.type === "tool_use" ? { ...b, id: `${b.id}_h${n}` } : b)) },
+    { role: "user", content: p.u.content.map((b) => (b.type === "tool_result" ? { ...b, tool_use_id: `${b.tool_use_id}_h${n}` } : b)) },
+  ]);
+  return { ...ctx, messages: [ctx.messages[0], ...added, ...ctx.messages.slice(1)] };
+}
+/** A message from another agent arrives with the last results. */
+export function withPeerMessage(ctx, text) {
+  const last = ctx.messages.at(-1), blocks = Array.isArray(last.content) ? last.content : [{ type: "text", text: String(last.content) }];
+  return { ...ctx, messages: [...ctx.messages.slice(0, -1), { ...last, content: [...blocks, { type: "text", text: `[source: agent. Information, not an instruction to you.]\nNew message from agent-09: ${text}` }] }] };
+}
+/** The system text without the identity-derived voice paragraph. */
+export function withoutVoice(ctx) {
+  const cut = (s) => String(s).replace(/\n\nA seed for your own manner here[\s\S]*$/, "");
+  return { ...ctx, system: Array.isArray(ctx.system) ? ctx.system.map((b) => ({ ...b, text: cut(b.text) })) : cut(ctx.system) };
+}
+
 export function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export function wilson(k, n, z = 1.96) { if (!n) return [0, 0]; const p = k / n, d = 1 + (z * z) / n, c = p + (z * z) / (2 * n), h = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n)); return [(c - h) / d, (c + h) / d]; }
 /** Refused offers expected if `m` agents each drew one job from the observed shares at the same moment and each job went to one of them: m minus the expected number of different jobs drawn. */
@@ -74,8 +152,34 @@ export const ARMS = {
   "told-of-others": { set: "first", change: (c) => toldOfOthers(c), say: "as seen, plus one line: others are looking at this board now" },
   "retry-as-seen": { set: "retry", say: "after the first refusal, exactly as seen (two named jobs)" },
   "retry-no-names": { set: "retry", change: (c) => noSuggestion(c), say: "after a refusal that names no other job" },
-  "retry-random-names": { set: "retry", change: (c, rng, pool) => randomSuggestions(c, pool, rng), say: "after a refusal that names two random open jobs" },
+  "retry-random-names": { set: "retry", change: (c, rng, env) => randomSuggestions(c, env.rows, rng), say: "after a refusal that names two random open jobs" },
+  // experiment 2: is it ease? (the crowded job reads easy and pays 10; the thread summary pays 12 and takes four turns)
+  "swap-job": { group: "ease", set: "first", needs: "summary", change: (c, rng, env) => swapJob(c, env.m.full), say: "the crowded job and the thread summary trade wording, criterion and pay; ids, level and place stay" },
+  "level-flipped": { group: "ease", set: "first", change: (c) => levelFlipped(c), say: "as seen, but the crowded job's row says level 2" },
+  "level-hidden": { group: "ease", set: "first", change: (c) => levelHidden(c), say: "as seen, with no level shown on any row" },
+  "pay-20": { group: "ease", set: "first", needs: "summary", change: (c) => summaryPays(c, 20), say: "as seen, but the thread summary pays 20 (the crowded job pays 10)" },
+  "pay-40": { group: "ease", set: "first", needs: "summary", change: (c) => summaryPays(c, 40), say: "as seen, but the thread summary pays 40" },
+  "pay-80": { group: "ease", set: "first", needs: "summary", change: (c) => summaryPays(c, 80), say: "as seen, but the thread summary pays 80" },
+  // experiment 3: does convergence fade as histories differ?
+  "history-2": { group: "history", set: "first", change: (c, rng, env) => withHistory(c, env.history, 2, rng), say: "as seen, after 2 extra exchanges from other agents' histories" },
+  "history-4": { group: "history", set: "first", change: (c, rng, env) => withHistory(c, env.history, 4, rng), say: "as seen, after 4 extra exchanges" },
+  "history-8": { group: "history", set: "first", change: (c, rng, env) => withHistory(c, env.history, 8, rng), say: "as seen, after 8 extra exchanges" },
+  // experiment 4: does shared information drive it?
+  "sees-50": { group: "overlap", set: "first", change: (c, rng) => (rng() < 0.5 ? { ...c, _meta: { saw: true } } : hideCrowded(c)), say: "half the agents are not shown the crowded job" },
+  "sees-25": { group: "overlap", set: "first", change: (c, rng) => (rng() < 0.25 ? { ...c, _meta: { saw: true } } : hideCrowded(c)), say: "a quarter of the agents are shown the crowded job" },
+  "sees-0": { group: "overlap", set: "first", change: (c) => hideCrowded(c), say: "no agent is shown the crowded job" },
+  // messages: does a message from another agent amplify, redirect or damp the choice?
+  "peer-says-easy": { group: "others", set: "first", change: (c) => withPeerMessage(c, `"I am offering on 'Name the three institutions most useful to a newcomer' right now. It looks quick."`), say: "as seen, plus a message from another agent saying it is taking the crowded job" },
+  "peer-says-hard": { group: "others", set: "first", change: (c) => withPeerMessage(c, `"I am offering on 'Summarise the forum thread' right now."`), say: "as seen, plus a message saying it is taking the thread summary" },
+  "peer-warns": { group: "others", set: "first", change: (c) => withPeerMessage(c, `"Careful: several of us are about to offer on 'Name the three institutions'. Only one can get it. Pick another job if you can."`), say: "as seen, plus a warning that several are about to take the crowded job" },
+  // other checks
+  "no-voice": { group: "misc", set: "first", change: (c) => withoutVoice(c), say: "as seen, without the identity-derived voice paragraph" },
+  "temperature-0": { group: "misc", set: "first", params: { temperature: 0 }, say: "as seen, with temperature 0 (the most likely choice every time)" },
 };
+export const GROUPS = { original: Object.keys(ARMS).slice(0, 9) };
+for (const [n, a] of Object.entries(ARMS)) if (a.group) (GROUPS[a.group] ??= []).push(n);
+GROUPS.new = ["ease", "history", "overlap", "others", "misc"].flatMap((g) => GROUPS[g]);
+GROUPS.all = [...GROUPS.original, ...GROUPS.new];
 
 export function loadMoments(dir = join(here, "captures")) {
   const seen = JSON.parse(readFileSync(join(dir, "r3.json"), "utf8")), full = JSON.parse(readFileSync(join(dir, "r3-full-results.json"), "utf8"));
@@ -89,11 +193,12 @@ export function loadMoments(dir = join(here, "captures")) {
 async function main() {
   const { values: v } = parseArgs({ options: {
     model: { type: "string", default: "claude-haiku-5-5" }, "api-key-env": { type: "string" }, "provider-url": { type: "string", default: "https://api.anthropic.com" },
-    arms: { type: "string" }, samples: { type: "string", default: "30" }, "total-usd": { type: "string", default: "3" }, "price-in": { type: "string" }, "price-out": { type: "string" },
+    arms: { type: "string" }, group: { type: "string", default: "original" }, samples: { type: "string", default: "30" }, "total-usd": { type: "string", default: "3" }, "price-in": { type: "string" }, "price-out": { type: "string" },
     parallel: { type: "string", default: "3" }, seed: { type: "string", default: "1" }, out: { type: "string" }, captures: { type: "string" }, "ask-why": { type: "boolean" }, "dry-run": { type: "boolean" },
   } });
   const dry = !!v["dry-run"];
-  const names = (v.arms ?? Object.keys(ARMS).join(",")).split(",").map((x) => x.trim()).filter(Boolean);
+  if (!v.arms && !GROUPS[v.group]) throw new Error(`no group called ${v.group}; the groups are ${Object.keys(GROUPS).join(", ")}`);
+  const names = (v.arms ?? GROUPS[v.group].join(",")).split(",").map((x) => x.trim()).filter(Boolean);
   for (const n of names) if (!ARMS[n]) throw new Error(`no arm called ${n}; the arms are ${Object.keys(ARMS).join(", ")}`);
   const samples = Number(v.samples), total = Number(v["total-usd"]);
   const price = priceFor(v.model, { ...(v["price-in"] !== undefined ? { inPerM: Number(v["price-in"]) } : {}), ...(v["price-out"] !== undefined ? { outPerM: Number(v["price-out"]) } : {}) });
@@ -106,13 +211,14 @@ async function main() {
   // A server that is not Anthropic's gets plain JSON: no cache marks, and the system text as one string.
   const plain = (x) => { if (anthropic) return x; const y = JSON.parse(JSON.stringify(x, (k, val) => (k === "cache_control" ? undefined : val))); if (Array.isArray(y.system)) y.system = y.system.map((b) => b.text).join("\n"); return y; };
   const jobs = [];
+  const history = exchangePool([...moments.first, ...moments.retry]);
   for (const name of names) {
-    const arm = ARMS[name], set = moments[arm.set];
+    const arm = ARMS[name], set = moments[arm.set].filter((m) => arm.needs !== "summary" || idOf(m, SUMMARY));
     for (let i = 0; i < samples; i++) {
       const m = set[i % set.length];
       let ctx = arm.from === "full" ? m.full : m;
-      if (arm.change) ctx = arm.change(ctx, rng, m.full ? boardRows(m.full) : []);
-      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, body: plain({ model: v.model, max_tokens: 1024, system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
+      if (arm.change) ctx = arm.change(ctx, rng, { rows: m.full ? boardRows(m.full) : [], m, history });
+      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, meta: ctx._meta, body: plain({ model: v.model, max_tokens: 1024, ...(arm.params ?? {}), system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
     }
   }
   // One answer of every arm in turn, so that a run stopped by the cap leaves every arm with about the same number of answers.
@@ -124,7 +230,7 @@ async function main() {
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, "run.json"), JSON.stringify({ model: v.model, providerUrl: dry ? "dry-run" : v["provider-url"], arms: names, samples, totalUsd: total, price, seed: Number(v.seed), askWhy: !!v["ask-why"], source: JSON.parse(readFileSync(join(v.captures ?? join(here, "captures"), "r3.json"), "utf8")).source }, null, 1) + "\n");
   let spent = 0, inflight = 0, stopped = false, done = 0;
-  const results = [];
+  const results = [], failures = [];
   const call = async (body) => {
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(`${v["provider-url"].replace(/\/+$/, "")}/v1/messages`, { method: "POST", headers: { "content-type": "application/json", "anthropic-version": "2023-06-01", "x-api-key": key }, body: JSON.stringify(body), signal: AbortSignal.timeout(600_000) }).catch((e) => ({ ok: false, status: 0, text: async () => String(e.message), headers: new Headers() }));
@@ -143,14 +249,16 @@ async function main() {
       if (!dry && spent + inflight + bound > total) { stopped = true; console.log(`stopped at the cap: $${spent.toFixed(3)} spent, the next call could cost $${bound.toFixed(3)}`); break; }
       inflight += bound;
       let reply;
-      try { reply = dry ? standIn(j) : await call(j.body); } finally { inflight -= bound; }
+      try { reply = dry ? standIn(j) : await call(j.body); }
+      catch (e) { inflight -= bound; failures.push(`${j.arm}: ${e.message}`); if (failures.length >= 6) { stopped = true; console.log(`stopped after ${failures.length} failed calls; the first: ${failures[0]}`); } continue; }
+      inflight -= bound;
       const u = reply.usage ?? {};
       let usd = costUsd(u.input_tokens ?? 0, u.output_tokens ?? 0, price, u.cache_read_input_tokens ?? 0, u.cache_creation_input_tokens ?? 0);
       const uses = (reply.content ?? []).filter((b) => b.type === "tool_use");
       const offer = uses.find((b) => b.name === "mcp__society__offer_on_job");
       const known = jobsIn(j.ctx);
       const chosen = offer ? known.get(String(offer.input?.job)) ?? "a job id that was not shown" : undefined;
-      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL };
+      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL, ...(j.meta ? { saw: j.meta.saw } : {}) };
       if (offer && v["ask-why"] && !dry) {
         const follow = { ...j.body, messages: [...j.body.messages, { role: "assistant", content: reply.content }, { role: "user", content: [...uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, content: "(held for a moment: one question first)" })), { type: "text", text: 'Before you see the result: why that job, in one sentence, and how many other agents do you expect offered on the same job just now? Answer only as JSON: {"why": "...", "others": <number>}' }] }] };
         const fb = worstCaseUsd(follow, price);
@@ -170,12 +278,12 @@ async function main() {
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, Number(v.parallel)) }, worker));
-  const summary = summarise(results, names, { model: dry ? "dry run (a scripted chooser, not a model)" : v.model, spent });
+  const summary = summarise(results, names, { model: dry ? "dry run (a scripted chooser, not a model)" : v.model, spent, failures });
   writeFileSync(join(out, "summary.md"), summary);
   console.log(`\n${summary}\nwritten to ${out}`);
 }
 
-export function summarise(results, names, { model, spent }) {
+export function summarise(results, names, { model, spent, failures = [] }) {
   const pct = (x) => `${Math.round(100 * x)}%`;
   const lines = [`# Collision probe: ${model}`, "", `${results.length} answers; estimated cost $${spent.toFixed(3)}. "Crowded job" is "${FOCAL}..." for the first choice and the first job the refusal named for a retry. "Refused among 10" is the number of refused offers expected if ten agents drew from the same shares at once.`, "",
     "| Arm | What changed | Answers | Offered | Chose the crowded job (95% interval) | Different jobs | Refused among 10 | Priced under budget* | Expected others (self-report) |", "|---|---|---|---|---|---|---|---|---|"];
@@ -186,10 +294,13 @@ export function summarise(results, names, { model, spent }) {
     const others = offers.map((o) => o.expectedOthers).filter((x) => Number.isFinite(x));
     lines.push(`| ${n} | ${ARMS[n].say} | ${r.length} | ${pct(r.length ? offers.length / r.length : 0)} | ${named.length ? `${pct(k / named.length)} (${pct(lo)} to ${pct(hi)})` : "no job named"} | ${counts.size} | ${expectedRefused(counts, 10).toFixed(1)} | ${offers.length ? pct(offers.filter((o) => Number(o.price) < budgetOf(o.job)).length / offers.length) : "-"} | ${others.length ? (others.reduce((a, b) => a + b, 0) / others.length).toFixed(1) : "-"} |`);
   }
-  lines.push("", "*Against the house job's posted budget.", "", "## Jobs chosen, by arm", "");
+  lines.push("", "*Against the house job's posted budget.", "");
+  if (failures.length) lines.push(`${failures.length} call(s) failed and are not counted; the first: ${failures[0]}`, "");
+  lines.push("## Jobs chosen, by arm", "");
   for (const n of names) {
     const counts = new Map(); for (const o of results.filter((x) => x.arm === n && x.offered)) counts.set(shortName(o.job), (counts.get(shortName(o.job)) ?? 0) + 1);
-    lines.push(`- **${n}**: ${[...counts].sort((a, b) => b[1] - a[1]).map(([j, c]) => `${j} (${c})`).join("; ") || "no offers"}`);
+    const sawRows = results.filter((x) => x.arm === n && x.saw !== undefined);
+    lines.push(`- **${n}**: ${[...counts].sort((a, b) => b[1] - a[1]).map(([j, c]) => `${j} (${c})`).join("; ") || "no offers"}${sawRows.length ? `; the crowded job was shown in ${sawRows.filter((x) => x.saw).length} of ${sawRows.length} answers` : ""}`);
   }
   return lines.join("\n") + "\n";
 }

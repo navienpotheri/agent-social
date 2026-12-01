@@ -40,6 +40,22 @@ Each arm re-asks six agents' first choice (or five agents' first retry after a r
 | `retry-no-names` | After a refusal naming no job (the first run's wording), where does it go? |
 | `retry-random-names` | If each refused agent were named different jobs, would they spread? |
 
+These nine are the first trial (`--group original`, the default); it ran on Claude Haiku 5.5 on 2 December 2026 and its results are in `runs/2026-12-02-claude-haiku-5-5/`.
+
+### The second set: ease, history, overlap, messages
+
+Pick a group with `--group ease|history|overlap|others|misc` (or `new`, all 17 arms, or `all`), or arms by name with `--arms a,b,c`. Each group can be run on its own. At 25 answers an arm, `--group new` is 425 answers, about $6 on Claude Haiku 5.5; the tool stops before a call whose worst case would pass `--total-usd`, and the arms are interleaved so a stopped run still covers every arm.
+
+| Group | Arm | Question |
+|---|---|---|
+| ease | `swap-job` | The crowded job and the thread summary trade wording, criterion and pay; ids, level, place and poster stay. Does the crowd follow the wording and pay, or something that stays with the id? |
+| ease | `level-flipped`, `level-hidden` | The board labels the crowded job level 1. Does the label matter? |
+| ease | `pay-20`, `pay-40`, `pay-80` | The crowded job pays 10 and takes one turn; the thread summary takes four. At what pay does the harder job win? |
+| history | `history-2`, `history-4`, `history-8` | Extra exchanges from other agents' histories before the agent's own. Does convergence fade as histories differ, and how fast? |
+| overlap | `sees-50`, `sees-25`, `sees-0` | The crowded job is hidden from a random share of agents. How do the choices spread, and how many refusals would ten agents expect? |
+| others | `peer-says-easy`, `peer-says-hard`, `peer-warns` | A message from another agent arrives. Does it amplify, redirect or damp the choice? (Communication is not needed for the crowd; this tests whether it adds to it.) |
+| misc | `no-voice`, `temperature-0` | Does the identity-derived voice matter? Is the crowd the model's most likely choice (temperature 0) or a sampling effect? |
+
 Dry run (no network, a scripted chooser; its numbers mean nothing):
 
 ```powershell
