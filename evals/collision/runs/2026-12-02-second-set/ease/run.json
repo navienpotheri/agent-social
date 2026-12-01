@@ -1,0 +1,26 @@
+{
+ "model": "claude-haiku-5-5",
+ "providerUrl": "https://api.anthropic.com",
+ "arms": [
+  "swap-job",
+  "level-flipped",
+  "level-hidden",
+  "pay-20",
+  "pay-40",
+  "pay-80"
+ ],
+ "samples": 25,
+ "totalUsd": 8,
+ "price": {
+  "inPerM": 1.5,
+  "outPerM": 7.5
+ },
+ "seed": 1,
+ "askWhy": false,
+ "source": {
+  "run": "cohort-20261123T182539Z",
+  "startedAt": "2026-11-23T18:25:39.000Z",
+  "seconds": 15,
+  "note": "Cut from a real cohort run of mock agents; mock credits; the text is the model's own output. No keys."
+ }
+}

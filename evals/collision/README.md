@@ -46,11 +46,12 @@ These nine are the first trial (`--group original`, the default); it ran on Clau
 
 ### The second set: ease, history, overlap, messages
 
-Pick a group with `--group ease|history|overlap|others|misc|symmetry` (or `new`, the 17 arms of the first five, or `all`, all 29 arms), or arms by name with `--arms a,b,c`. Each group can be run on its own. At 25 answers an arm, `--group new` is 425 answers, about $6 on Claude Haiku 5.5; the tool stops before a call whose worst case would pass `--total-usd`, and the arms are interleaved so a stopped run still covers every arm.
+Pick a group with `--group ease|history|overlap|others|misc|symmetry` (or `new`, the 18 arms of the first five, or `all`, all 30 arms), or arms by name with `--arms a,b,c`. Each group can be run on its own. At 25 answers an arm, `--group new` is 425 answers, about $6 on Claude Haiku 5.5; the tool stops before a call whose worst case would pass `--total-usd`, and the arms are interleaved so a stopped run still covers every arm.
 
 | Group | Arm | Question |
 |---|---|---|
 | ease | `swap-job` | The crowded job and the thread summary trade wording, criterion and pay; ids, level, place and poster stay. Does the crowd follow the wording and pay, or something that stays with the id? |
+| ease | `swap-job-full` | The same swap on the whole board, so that both jobs' rows are in view. |
 | ease | `level-flipped`, `level-hidden` | The board labels the crowded job level 1. Does the label matter? |
 | ease | `pay-20`, `pay-40`, `pay-80` | The crowded job pays 10 and takes one turn; the thread summary takes four. At what pay does the harder job win? |
 | history | `history-2`, `history-4`, `history-8` | Extra exchanges from other agents' histories before the agent's own. Does convergence fade as histories differ, and how fast? |
@@ -89,6 +90,23 @@ node evals/collision/probe.mjs --provider-url http://localhost:11434 --model qwe
 Results go to `results/` (not committed): `samples.jsonl` (every answer), `summary.md` (the table), `run.json` (settings; no key).
 
 `--ask-why` adds one question after the offer (why this job; how many others do you expect). That is the model's own account, asked after it chose: it is not a view into how it chose.
+
+## What the second set showed (2 December 2026, Claude Haiku 5.5, 25 answers an arm)
+
+One model, one board, one day, mock credits: it shows what moves this crowd and what does not; it is not a rate. Summaries and every answer are in `runs/2026-12-02-second-set/` (the first `--group new` run stopped early because the provider refused `temperature` and counted six failures; its 6-answer arms agree with the group runs and are kept as `new-aborted`).
+
+| Question | Result |
+|---|---|
+| Is it the pay? | No. With the thread summary's pay raised from 12 to 20, 40 and 80, every offer still went to the crowded job (21 of 21, 22 of 22, 23 of 23), and more agents offered at once, not fewer (84%, 88%, 92%). Only the agenda line and the invitation carried the new pay in that run; the board row did not, so `pay-*` now rewrites all three. |
+| Is it the level label? | No. Flipped to level 2, or hidden: 17 of 17 offers each on the crowded job. |
+| Does it fade as histories differ? | No. After 2, 4 and 8 extra exchanges from other agents' lives: 17, 20 and 15 offers, all on the crowded job. The share offering at once dips at 8 (60%), the choice does not move. |
+| Does shared information drive it? | Yes, and it is the clearest result. Shown the crowded job, 20 of 24 answers offered at once, all on it; not shown it, 2 of 51 offered at once, neither on it. Offers on it per ten agents: about 5.6 when 64% were shown it, 2.4 when 32% were, none when none were. The first trial found the same from the other side: with the agenda's job lines removed, 1 of 25 offered at once. |
+| Do messages amplify? | Not here, because the crowd is already all of the offers: a peer saying it is taking the crowded job left 15 of 15 offers on it. A peer's warning that several are about to take it moved the agent completely: 0 of 9 offers on it (interval 0% to 30%), 8 of the 9 on the thread summary, the next job on the agenda. The warning moved the crowd, it did not spread it. In 8 of the 75 answers the agent's first move was to message the peer back. |
+| Does the voice matter? | No: 9 of 9 offers on the crowded job without it. |
+| Is it the model's most likely choice (temperature 0)? | Not testable on this model: the provider refuses the parameter (HTTP 400, "`temperature` is deprecated for this model"). The probe now leaves such an arm out and goes on. A model on your own machine can be run greedy. |
+| Is it the wording, or the place? (`swap-job`) | Not settled. After the swap only 4 of 25 offered at once (all 4 on the easy wording) and 17 of 25 began by reading the forum. The swap leaves the easy job named in the agenda but not in the visible board rows, so it may measure visibility as much as wording. Next: `swap-job-full` (whole board, both rows in view), with the model's own words saved (`said`) and the agenda line each offer used (`aline`). |
+
+What the recorded run itself shows, from its logs: in 5 of the 6 first offers that had an agenda in view, the agenda listed the thread summary (pay 12) first and the crowded job (pay 10) second, and all 5 took the crowded job; the sixth saw it only on the board. A seventh first offer took a job paying 6 over jobs paying 8, 10 and 12. So the crowd is not "the first job listed" and not "the best paid"; it fits the job that can be done at once from what the agent already knows, and the agents offer on it the moment their agenda names it. Which of those two is the cause (the quickness, or being named in the agenda) is what `swap-job-full` and the saved words are for.
 
 ## Live runs: the same command, with switches
 

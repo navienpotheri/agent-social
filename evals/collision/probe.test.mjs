@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARMS, FOCAL, GROUPS, SUMMARY, boardRows, exchangePool, expectedRefused, hideCrowded, identicalBoard, jobsIn, levelFlipped, levelHidden, loadMoments, mulberry32, noSuggestion, offersShown, randomSuggestions, shuffledBoard, soloOrder, summaryPays, summarise, swapJob, toldOfOthers, wilson, withHistory, withPeerMessage, withoutAgendaJobs, withoutVoice } from "./probe.mjs";
+import { ARMS, FOCAL, GROUPS, SUMMARY, agendaOrder, boardRows, exchangePool, expectedRefused, hideCrowded, identicalBoard, jobsIn, levelFlipped, levelHidden, listingsAgree, loadMoments, mulberry32, noSuggestion, offersShown, randomSuggestions, shuffledBoard, soloOrder, summaryPays, summarise, swapJob, toldOfOthers, wilson, withHistory, withPeerMessage, withoutAgendaJobs, withoutVoice } from "./probe.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const moments = loadMoments();
@@ -50,7 +50,7 @@ test("each change does what it says", () => {
   assert.match(a, /Two others open now that you can do: ".+" pays \d+ \(offer_on_job sha256:/);
   assert.notEqual(a, b);
   assert.equal(GROUPS.original.length, 9);
-  assert.equal(GROUPS.new.length, 17);
+  assert.equal(GROUPS.new.length, 18);
   for (const n of GROUPS.all) assert.ok(ARMS[n].say, `${n} says what it changes`);
 });
 
@@ -121,6 +121,41 @@ test("a run stopped by the cap leaves every arm with an answer, and the cap hold
   assert.ok(rows.reduce((s, r) => s + r.usd, 0) <= 15.001, "at most one answer past the cap");
 });
 
+test("an arm the provider refuses (a 400, as claude-haiku-5-5 does for temperature) is left out and the others go on; the model's words and the agenda line are saved", { timeout: 120_000 }, async () => {
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (d) => (raw += d));
+    req.on("end", () => {
+      const body = JSON.parse(raw);
+      if (body.temperature !== undefined) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "`temperature` is deprecated for this model." } })); return; }
+      const ids = jobsIn({ messages: body.messages });
+      const pick = [...ids].find(([, p]) => p.startsWith(FOCAL)) ?? [...ids][0];
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ id: "m", type: "message", role: "assistant", model: "mock", stop_reason: "tool_use", usage: { input_tokens: 10, output_tokens: 5 },
+        content: [{ type: "text", text: "The first one is quick, so I will take it." }, { type: "tool_use", id: "t", name: "mcp__society__offer_on_job", input: { job: pick[0], price: 8, plan: "p" } }] }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const out = mkdtempSync(join(tmpdir(), "asp-probe-400-"));
+  const args = [join(here, "probe.mjs"), "--provider-url", `http://127.0.0.1:${server.address().port}`, "--model", "qwen3:8b", "--api-key-env", "MOCK_PROBE_KEY", "--price-in", "0", "--price-out", "0", "--samples", "8", "--arms", "temperature-0,as-seen,no-voice", "--parallel", "2", "--out", out];
+  let stdout = "";
+  const code = await new Promise((resolve) => { const c = spawn(process.execPath, args, { env: { ...process.env, MOCK_PROBE_KEY: "k" } }); c.stdout.on("data", (d) => (stdout += d)); c.stderr.on("data", (d) => (stdout += d)); c.on("close", resolve); });
+  server.close();
+  assert.equal(code, 0, stdout);
+  assert.match(stdout, /the provider refuses the temperature-0 arm/);
+  assert.doesNotMatch(stdout, /stopped after/);
+  const rows = readFileSync(join(out, "samples.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual([...new Set(rows.map((r) => r.arm))].sort(), ["as-seen", "no-voice"], "the refused arm has no answers and the others have all of theirs");
+  assert.equal(rows.length, 16);
+  assert.ok(rows.every((r) => r.said === "The first one is quick, so I will take it."), "the words before the call are saved");
+  assert.ok(rows.some((r) => r.aline === 2), "an offer on the crowded job, which is line 2 of the agenda, says so");
+  assert.ok(rows.every((r) => r.aline === undefined || [0, 1, 2].includes(r.aline)));
+  const md = readFileSync(join(out, "summary.md"), "utf8");
+  assert.match(md, /## Arms the provider refused/);
+  assert.match(md, /\*\*temperature-0\*\*: the provider answered 400/);
+  assert.match(md, /on line 1 0, on line 2 \d+, on neither \d+/);
+});
+
 const withSummary = () => moments.first.filter((m) => [...jobsIn(m)].some(([, p]) => p.startsWith(SUMMARY)));
 const idBy = (c, prefix) => [...jobsIn(c)].find(([, p]) => p.startsWith(prefix))[0];
 const agendaPay = (c, id) => { const m = new RegExp(`pays (\\d+) mock credits and takes one short text \\(offer_on_job ${id}\\)`).exec(text(c)); return m && Number(m[1]); };
@@ -139,6 +174,29 @@ test("experiment 2: the swap moves wording, criterion and pay and leaves ids and
     assert.doesNotMatch(text(levelHidden(m)), /"level":/);
     for (const n of [20, 40, 80]) { const p = summaryPays(m, n); assert.equal(agendaPay(p, y), n); assert.equal(agendaPay(p, x), 10); }
   }
+});
+
+test("no arm leaves one job under two wordings: the board, the agenda and the invitation agree about every job in every changed context", () => {
+  const history = exchangePool([...moments.first, ...moments.retry]);
+  let checked = 0;
+  for (const [name, arm] of Object.entries(ARMS)) {
+    if (arm.set !== "first" || !arm.change) continue;
+    const rng = mulberry32(5);
+    for (const m of moments.first) {
+      const base = arm.from === "full" ? m.full : m;
+      if (arm.needs === "summary" && ![...jobsIn(base)].some(([, p]) => p.startsWith(SUMMARY))) continue;
+      const c = arm.change(base, rng, { rows: boardRows(m.full), m, history });
+      assert.deepEqual(listingsAgree(c), [], `${name}, ${m.agent}`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 100, `${checked} contexts checked`);
+  // the checker does catch a disagreement: one agenda line made to pay 99 while the board says otherwise
+  const bent = { ...moments.first[0].full, messages: moments.first[0].full.messages.map((x) => (x.role === "user" && Array.isArray(x.content) ? { ...x, content: x.content.map((b) => (b.type === "tool_result" ? { ...b, content: String(b.content).replace(/(a job: ".*?" pays )\d+/, "$199") } : b)) } : x)) };
+  assert.ok(listingsAgree(bent).length > 0);
+  // the agenda's order is read as shown: in this moment the thread summary is line 1 and the crowded job line 2
+  assert.deepEqual(agendaOrder(moments.first[0]).length, 2);
+  assert.equal(agendaOrder(moments.first[0])[1], idBy(moments.first[0], FOCAL));
 });
 
 test("experiment 3: extra history is whole exchanges from other agents, with unique, matched ids, and adds nothing else", () => {
@@ -228,7 +286,7 @@ test("the symmetry table: the most chosen position and id with an interval, agai
 test("every group runs end to end with the scripted chooser, and a group can be picked by name", { timeout: 120_000 }, () => {
   const out = mkdtempSync(join(tmpdir(), "asp-probe-group-"));
   const said = execFileSync(process.execPath, [join(here, "probe.mjs"), "--dry-run", "--group", "all", "--samples", "3", "--out", out], { encoding: "utf8" });
-  assert.match(said, /87 calls: 29 arm\(s\) x 3 sample\(s\)/);
+  assert.match(said, /90 calls: 30 arm\(s\) x 3 sample\(s\)/);
   assert.match(said, /## Symmetry arms/);
   assert.deepEqual(GROUPS.symmetry, ["same-jobs", "same-jobs-shuffled", "same-jobs-hard"]);
   for (const a of GROUPS.all) assert.ok(said.includes(`| ${a} |`), a);

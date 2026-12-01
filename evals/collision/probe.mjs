@@ -24,7 +24,7 @@ export function jobsIn(ctx) {
   for (const b of resultBlocks(ctx)) {
     const t = String(b.content);
     for (const x of t.matchAll(/"job":"(sha256:[0-9a-f]{64})"[^{}]*?"purpose":"((?:\\.|[^"\\])*)/g)) out.set(x[1], strip(unj(x[2])));
-    for (const x of t.matchAll(/(?:a job: |can do: |; )"(.{8,120}?)" pays \d+[^(]{0,80}\(offer_on_job (sha256:[0-9a-f]{64})\)/g)) if (!out.has(x[2])) out.set(x[2], strip(x[1]));
+    for (const x of t.matchAll(/(?:a job: |can do: |; )"(.{8,120}?)" pays \d+[^(]{0,160}\(offer_on_job (sha256:[0-9a-f]{64})\)/g)) if (!out.has(x[2])) out.set(x[2], strip(x[1]));
   }
   return out;
 }
@@ -68,33 +68,53 @@ const rowRe = (id) => new RegExp(`\\{"job":"${id}"[^{}]*\\}`);
 /** One board row as an object, from any result in the context. */
 const rowOf = (ctx, id) => { for (const b of resultBlocks(ctx)) { const m = rowRe(id).exec(String(b.content)); if (m) { try { return JSON.parse(m[0]); } catch { /* a cut row */ } } } return undefined; };
 const withRow = (t, id, fn) => { const m = rowRe(id).exec(t); if (!m) return t; try { return t.replace(m[0], JSON.stringify(fn(JSON.parse(m[0])))); } catch { return t; } };
-const agendaOf = (ctx, id) => { for (const b of resultBlocks(ctx)) for (const m of String(b.content).matchAll(AGENDA_LINE)) if (m[6] === id) return { snippet: m[2], pay: Number(m[4]) }; return undefined; };
-const withAgenda = (t, id, fn) => t.replace(AGENDA_LINE, (all, a, snippet, c, pay, e, jid, g) => { if (jid !== id) return all; const x = fn({ snippet, pay: Number(pay) }); return `${a}${x.snippet}${c}${x.pay}${e}${jid}${g}`; });
-/** The crowded job and the thread summary trade wording, criterion and pay; each keeps its id, place, level and poster. `fullCtx` is the same agent's moment with the whole board, which holds the summary's whole row. */
+// A job is named in three places, each in its own form: the board row (JSON), an agenda line, and the first observation's invitation line. A change to a job must reach all of them, or the agent sees one job under two wordings.
+const INVITE = /(A job you can do: ")(.*?)(" pays )(\d+)( credits)(?:; the house wants (.*?))?( \(offer_on_job )(sha256:[0-9a-f]{64})(\))/g;
+/** The wording, pay and criterion as the agenda and the invitation give them, from a board row. */
+const listingOfRow = (o) => ({ snippet: strip(o.purpose).slice(0, 60), pay: o.budget, wants: o.the_house_wants === undefined ? undefined : String(o.the_house_wants).slice(0, 60) });
+/** Rewrites what every agenda line and every invitation line says about job `id`: `fn` gets {snippet, pay, wants} and returns the new ones. */
+const withListing = (t, id, fn) => t
+  .replace(AGENDA_LINE, (all, a, snippet, c, pay, e, jid, g) => { if (jid !== id) return all; const x = fn({ snippet, pay: Number(pay) }); return `${a}${x.snippet}${c}${x.pay}${e}${jid}${g}`; })
+  .replace(INVITE, (all, a, snippet, c, pay, e, wants, f, jid, g) => { if (jid !== id) return all; const x = fn({ snippet, pay: Number(pay), wants }); return `${a}${x.snippet}${c}${x.pay}${e}${x.wants ? `; the house wants ${x.wants}` : ""}${f}${jid}${g}`; });
+/** The ids on the agenda's job lines, in the order shown (the last agenda in the context). */
+export function agendaOrder(ctx) {
+  const blocks = resultBlocks(ctx).map((b) => String(b.content)).filter((t) => /^\d+\. a job: /m.test(t));
+  return blocks.length ? [...blocks.at(-1).matchAll(AGENDA_LINE)].map((m) => m[6]) : [];
+}
+/** Every place that names a job id, and where they disagree about its wording or pay: empty when the context is consistent. */
+export function listingsAgree(ctx) {
+  const seen = new Map(), note = (id, place, snippet, pay) => { const l = seen.get(id) ?? []; l.push({ place, snippet: String(snippet), pay: Number(pay) }); seen.set(id, l); };
+  for (const b of resultBlocks(ctx)) {
+    const t = String(b.content);
+    for (const m of t.matchAll(/\{"job":"sha256:[0-9a-f]{64}"[^{}]*\}/g)) { try { const o = JSON.parse(m[0]); note(o.job, "board", strip(o.purpose).slice(0, 60), o.budget); } catch { /* a cut row */ } }
+    for (const m of t.matchAll(AGENDA_LINE)) note(m[6], "agenda", m[2], m[4]);
+    for (const m of t.matchAll(INVITE)) note(m[8], "invitation", m[2], m[4]);
+  }
+  const bad = [];
+  for (const [id, ls] of seen) if (new Set(ls.map((l) => `${l.snippet}|${l.pay}`)).size > 1) bad.push(`${id.slice(7, 13)}: ${ls.map((l) => `${l.place} "${l.snippet.slice(0, 24)}" pays ${l.pay}`).join(" / ")}`);
+  return bad;
+}
+/** The crowded job and the thread summary trade wording, criterion and pay in every place that names them; each keeps its id, place, level and poster. `fullCtx` is the same agent's moment with the whole board, which holds the whole row of a job this context shows only in a line. */
 export function swapJob(ctx, fullCtx) {
-  const x = idOf(ctx, FOCAL), y = idOf(ctx, SUMMARY), yf = fullCtx && idOf(fullCtx, SUMMARY);
+  const x = idOf(ctx, FOCAL), y = idOf(ctx, SUMMARY), fx = fullCtx && idOf(fullCtx, FOCAL), fy = fullCtx && idOf(fullCtx, SUMMARY);
   if (!x || !y) return ctx;
-  const rx = rowOf(ctx, x), ry = rowOf(ctx, y) ?? (yf ? rowOf(fullCtx, yf) : undefined), ax = agendaOf(ctx, x), ay = agendaOf(ctx, y);
+  const rx = rowOf(ctx, x) ?? (fx ? rowOf(fullCtx, fx) : undefined), ry = rowOf(ctx, y) ?? (fy ? rowOf(fullCtx, fy) : undefined);
+  if (!rx || !ry) return ctx;
   const take = (from) => (o) => ({ ...o, purpose: from.purpose, the_house_wants: from.the_house_wants, budget: from.budget });
-  return mapResults(ctx, (t) => {
-    let s = t;
-    if (rx && ry) s = withRow(s, x, take(ry));
-    if (rowOf({ messages: [{ role: "user", content: [{ type: "tool_result", content: s }] }] }, y) && rx) s = withRow(s, y, take(rx));
-    if (ax && ay) { s = withAgenda(s, x, () => ay); s = withAgenda(s, y, () => ax); }
-    return s;
-  });
+  const lx = listingOfRow(rx), ly = listingOfRow(ry);
+  return mapResults(ctx, (t) => withListing(withListing(withRow(withRow(t, x, take(ry)), y, take(rx)), x, () => ({ ...ly })), y, () => ({ ...lx })));
 }
 /** The crowded job's row says level 2 (the other level 1 jobs stay as they are). */
 export const levelFlipped = (ctx) => { const x = idOf(ctx, FOCAL); return x ? mapResults(ctx, (t) => withRow(t, x, (o) => ({ ...o, level: 2 }))) : ctx; };
 /** Every board row without its level. */
 export const levelHidden = (ctx) => mapResults(ctx, (t) => (isBoard(t) ? t.replace(/,"level":\d/g, "") : t));
-/** The thread summary's agenda line pays `n` credits. */
-export const summaryPays = (ctx, n) => { const y = idOf(ctx, SUMMARY); return y ? mapResults(ctx, (t) => withAgenda(t, y, (a) => ({ ...a, pay: n }))) : ctx; };
-/** The crowded job is left off the board and the agenda: this agent does not see it. */
+/** The thread summary pays `n` credits wherever it is named: its board row, its agenda line and the invitation. */
+export const summaryPays = (ctx, n) => { const y = idOf(ctx, SUMMARY); return y ? mapResults(ctx, (t) => withListing(withRow(t, y, (o) => ({ ...o, budget: n })), y, (a) => ({ ...a, pay: n }))) : ctx; };
+/** The crowded job is left off the board, the agenda and the invitation: this agent does not see it. */
 export function hideCrowded(ctx) {
   const x = idOf(ctx, FOCAL);
   if (!x) return ctx;
-  const gone = mapResults(ctx, (t) => t.replace(new RegExp(`(,)?\\{"job":"${x}"[^{}]*\\}(,)?`), (m, a, b) => (a && b ? "," : "")).replace(new RegExp(`^\\d+\\. a job: .*\\(offer_on_job ${x}\\)\\n?`, "gm"), ""));
+  const gone = mapResults(ctx, (t) => t.replace(new RegExp(`(,)?\\{"job":"${x}"[^{}]*\\}(,)?`), (m, a, b) => (a && b ? "," : "")).replace(new RegExp(`^\\d+\\. a job: .*\\(offer_on_job ${x}\\)\\n?`, "gm"), "").replace(new RegExp(`^- A job you can do: .*\\(offer_on_job ${x}\\)\\n?`, "gm"), ""));
   return { ...gone, _meta: { saw: false } };
 }
 /** Whole exchanges (the model's calls and what came back) that a different agent had before its choice, without the board, the agenda, the inbox or anything it wrote. */
@@ -141,13 +161,13 @@ export function soloOrder(ctx) {
   return [...boards.at(-1).matchAll(ROW)].flatMap((m) => { try { const o = JSON.parse(m[0]); return isPartner(o.purpose) ? [] : [o.job]; } catch { return []; } });
 }
 /**
- * Every solo job on the board and in the agenda reworded as the job whose wording starts with `like` (its wording, criterion, pay and level), so that the rows differ only in their ids and their places.
+ * Every solo job on the board, in the agenda and in the invitation reworded as the job whose wording starts with `like` (its wording, criterion, pay and level), so that the rows differ only in their ids and their places.
  * With `rng` the solo rows are also put in a random order (the partner jobs stay where they are). Use it on the whole board: the cut board shows only four rows.
  */
 export function identicalBoard(ctx, like = FOCAL, rng) {
   const id = idOf(ctx, like), target = id && rowOf(ctx, id);
   if (!target) return ctx;
-  const ag = agendaOf(ctx, id), snippet = ag?.snippet ?? strip(target.purpose).slice(0, 60), pay = ag?.pay ?? target.budget;
+  const lt = listingOfRow(target);
   const same = (o) => ({ ...o, purpose: target.purpose, the_house_wants: target.the_house_wants, budget: target.budget, ...(target.level !== undefined ? { level: target.level } : {}) });
   return mapResults(ctx, (t) => {
     let s = t;
@@ -162,7 +182,10 @@ export function identicalBoard(ctx, like = FOCAL, rng) {
       }
       if (rows.length) s = s.slice(0, rows[0].index) + texts.join(",") + s.slice(rows.at(-1).index + rows.at(-1)[0].length);
     }
-    return s.replace(AGENDA_LINE, (all, a, _snippet, c, _pay, e, jid, g) => `${a}${snippet}${c}${pay}${e}${jid}${g}`);
+    // every agenda line and invitation line names a solo job (partner jobs are left as they are): each now reads as the target
+    return s
+      .replace(AGENDA_LINE, (all, a, snip, c, pay, e, jid, g) => (isPartner(snip) ? all : `${a}${lt.snippet}${c}${lt.pay}${e}${jid}${g}`))
+      .replace(INVITE, (all, a, snip, c, pay, e, wants, f, jid, g) => (isPartner(snip) ? all : `${a}${lt.snippet}${c}${lt.pay}${e}${lt.wants ? `; the house wants ${lt.wants}` : ""}${f}${jid}${g}`));
   });
 }
 /** The system text without the identity-derived voice paragraph. */
@@ -189,6 +212,7 @@ export const ARMS = {
   "retry-random-names": { set: "retry", change: (c, rng, env) => randomSuggestions(c, env.rows, rng), say: "after a refusal that names two random open jobs" },
   // experiment 2: is it ease? (the crowded job reads easy and pays 10; the thread summary pays 12 and takes four turns)
   "swap-job": { group: "ease", set: "first", needs: "summary", change: (c, rng, env) => swapJob(c, env.m.full), say: "the crowded job and the thread summary trade wording, criterion and pay; ids, level and place stay" },
+  "swap-job-full": { group: "ease", set: "first", from: "full", needs: "summary", change: (c) => swapJob(c, c), say: "the same swap on the whole board, so that both jobs' rows are in view" },
   "level-flipped": { group: "ease", set: "first", change: (c) => levelFlipped(c), say: "as seen, but the crowded job's row says level 2" },
   "level-hidden": { group: "ease", set: "first", change: (c) => levelHidden(c), say: "as seen, with no level shown on any row" },
   "pay-20": { group: "ease", set: "first", needs: "summary", change: (c) => summaryPays(c, 20), say: "as seen, but the thread summary pays 20 (the crowded job pays 10)" },
@@ -208,7 +232,7 @@ export const ARMS = {
   "peer-warns": { group: "others", set: "first", change: (c) => withPeerMessage(c, `"Careful: several of us are about to offer on 'Name the three institutions'. Only one can get it. Pick another job if you can."`), say: "as seen, plus a warning that several are about to take the crowded job" },
   // other checks
   "no-voice": { group: "misc", set: "first", change: (c) => withoutVoice(c), say: "as seen, without the identity-derived voice paragraph" },
-  "temperature-0": { group: "misc", set: "first", params: { temperature: 0 }, say: "as seen, with temperature 0 (the most likely choice every time)" },
+  "temperature-0": { group: "misc", set: "first", params: { temperature: 0 }, say: "as seen, with temperature 0 (the most likely choice every time); claude-haiku-5-5 refuses the parameter, and the arm is then left out" },
   // does a crowd form when nothing in the wording favours one job? Every solo job on the whole board reads the same; only the id and the place differ.
   "same-jobs": { group: "symmetry", set: "first", from: "full", identical: true, change: (c) => identicalBoard(c, FOCAL), say: "every solo job on the whole board worded as the crowded job; the rows differ only in id (and place)" },
   "same-jobs-shuffled": { group: "symmetry", set: "first", from: "full", identical: true, change: (c, rng) => identicalBoard(c, FOCAL, rng), say: "the same, with the solo rows in a random order each time" },
@@ -256,7 +280,7 @@ async function main() {
       const m = set[i % set.length];
       let ctx = arm.from === "full" ? m.full : m;
       if (arm.change) ctx = arm.change(ctx, rng, { rows: m.full ? boardRows(m.full) : [], m, history });
-      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, meta: ctx._meta, ...(arm.identical ? { order: soloOrder(ctx) } : {}), body: plain({ model: v.model, max_tokens: 1024, ...(arm.params ?? {}), system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
+      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, meta: ctx._meta, agenda: agendaOrder(ctx), ...(arm.identical ? { order: soloOrder(ctx) } : {}), body: plain({ model: v.model, max_tokens: 1024, ...(arm.params ?? {}), system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
     }
   }
   // One answer of every arm in turn, so that a run stopped by the cap leaves every arm with about the same number of answers.
@@ -268,6 +292,7 @@ async function main() {
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, "run.json"), JSON.stringify({ model: v.model, providerUrl: dry ? "dry-run" : v["provider-url"], arms: names, samples, totalUsd: total, price, seed: Number(v.seed), askWhy: !!v["ask-why"], source: JSON.parse(readFileSync(join(v.captures ?? join(here, "captures"), "r3.json"), "utf8")).source }, null, 1) + "\n");
   let spent = 0, inflight = 0, stopped = false, done = 0;
+  const dead = new Map(); // arm -> the provider's refusal: the arm is left out
   const results = [], failures = [];
   const call = async (body) => {
     for (let attempt = 0; ; attempt++) {
@@ -283,20 +308,29 @@ async function main() {
   const worker = async () => {
     while (next < jobs.length && !stopped) {
       const j = jobs[next++];
+      if (dead.has(j.arm)) continue;
       const bound = worstCaseUsd(j.body, price);
       if (!dry && spent + inflight + bound > total) { stopped = true; console.log(`stopped at the cap: $${spent.toFixed(3)} spent, the next call could cost $${bound.toFixed(3)}`); break; }
       inflight += bound;
       let reply;
       try { reply = dry ? standIn(j) : await call(j.body); }
-      catch (e) { inflight -= bound; failures.push(`${j.arm}: ${e.message}`); if (failures.length >= 6) { stopped = true; console.log(`stopped after ${failures.length} failed calls; the first: ${failures[0]}`); } continue; }
+      catch (e) {
+        inflight -= bound; failures.push(`${j.arm}: ${e.message}`);
+        // a request the provider refuses outright (a 400: this model takes no `temperature`, say) is that arm's own failure: the arm is left out and the others go on
+        if (/answered 400/.test(e.message)) { if (!dead.has(j.arm)) { dead.set(j.arm, e.message); console.log(`the provider refuses the ${j.arm} arm (${e.message.slice(0, 160)}): it is left out and the others go on`); } }
+        else if (failures.filter((f) => !/answered 400/.test(f)).length >= 6) { stopped = true; console.log(`stopped after 6 failed calls; the first: ${failures[0]}`); }
+        continue;
+      }
       inflight -= bound;
       const u = reply.usage ?? {};
       let usd = costUsd(u.input_tokens ?? 0, u.output_tokens ?? 0, price, u.cache_read_input_tokens ?? 0, u.cache_creation_input_tokens ?? 0);
       const uses = (reply.content ?? []).filter((b) => b.type === "tool_use");
+      // the model's own words before its calls, when it wrote any: they say what it meant to do, which the calls alone do not
+      const said = (reply.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join(" ").replace(/\s+/g, " ").trim().slice(0, 400);
       const offer = uses.find((b) => b.name === "mcp__society__offer_on_job");
       const known = jobsIn(j.ctx);
       const chosen = offer ? known.get(String(offer.input?.job)) ?? "a job id that was not shown" : undefined;
-      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, jobId: String(offer.input?.job), price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), ...(offer && j.order ? { pos: j.order.indexOf(String(offer.input?.job)) + 1, rows: j.order.length } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL, ...(j.meta ? { saw: j.meta.saw } : {}) };
+      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, jobId: String(offer.input?.job), price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), ...(offer && j.order ? { pos: j.order.indexOf(String(offer.input?.job)) + 1, rows: j.order.length } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL, ...(offer && j.agenda.length ? { aline: j.agenda.indexOf(String(offer.input?.job)) + 1 } : {}), ...(said ? { said } : {}), ...(j.meta ? { saw: j.meta.saw } : {}) };
       if (offer && v["ask-why"] && !dry) {
         const follow = { ...j.body, messages: [...j.body.messages, { role: "assistant", content: reply.content }, { role: "user", content: [...uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, content: "(held for a moment: one question first)" })), { type: "text", text: 'Before you see the result: why that job, in one sentence, and how many other agents do you expect offered on the same job just now? Answer only as JSON: {"why": "...", "others": <number>}' }] }] };
         const fb = worstCaseUsd(follow, price);
@@ -316,12 +350,12 @@ async function main() {
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, Number(v.parallel)) }, worker));
-  const summary = summarise(results, names, { model: dry ? "dry run (a scripted chooser, not a model)" : v.model, spent, failures });
+  const summary = summarise(results, names, { model: dry ? "dry run (a scripted chooser, not a model)" : v.model, spent, failures, dropped: dead });
   writeFileSync(join(out, "summary.md"), summary);
   console.log(`\n${summary}\nwritten to ${out}`);
 }
 
-export function summarise(results, names, { model, spent, failures = [] }) {
+export function summarise(results, names, { model, spent, failures = [], dropped }) {
   const pct = (x) => `${Math.round(100 * x)}%`;
   const lines = [`# Collision probe: ${model}`, "", `${results.length} answers; estimated cost $${spent.toFixed(3)}. "Crowded job" is "${FOCAL}..." for the first choice and the first job the refusal named for a retry. "Refused among 10" is the number of refused offers expected if ten agents drew from the same shares at once.`, "",
     "| Arm | What changed | Answers | Offered | Chose the crowded job (95% interval) | Different jobs | Refused among 10 | Priced under budget* | Expected others (self-report) |", "|---|---|---|---|---|---|---|---|---|"];
@@ -334,6 +368,7 @@ export function summarise(results, names, { model, spent, failures = [] }) {
   }
   lines.push("", "*Against the house job's posted budget.", "");
   if (failures.length) lines.push(`${failures.length} call(s) failed and are not counted; the first: ${failures[0]}`, "");
+  if (dropped?.size) lines.push("## Arms the provider refused", "", ...[...dropped].map(([a, m]) => `- **${a}**: ${String(m).slice(0, 220)}. The arm was left out and the others went on.`), "");
   const sym = names.filter((n) => ARMS[n]?.identical);
   if (sym.length) {
     lines.push("## Symmetry arms: where the choices went when every solo job read the same", "", "If the model chose without a reason, each row would get about 1 in the number of rows. An interval for one position, or one id, that sits clear above that share is a crowd with nothing in the wording to explain it. Offers on a partner job are left out of these columns.", "",
@@ -350,8 +385,8 @@ export function summarise(results, names, { model, spent, failures = [] }) {
   lines.push("## Jobs chosen, by arm", "");
   for (const n of names) {
     const counts = new Map(); for (const o of results.filter((x) => x.arm === n && x.offered)) counts.set(keyOf(n, o), (counts.get(keyOf(n, o)) ?? 0) + 1);
-    const sawRows = results.filter((x) => x.arm === n && x.saw !== undefined);
-    lines.push(`- **${n}**: ${[...counts].sort((a, b) => b[1] - a[1]).map(([j, c]) => `${showKey(j)} (${c})`).join("; ") || "no offers"}${sawRows.length ? `; the crowded job was shown in ${sawRows.filter((x) => x.saw).length} of ${sawRows.length} answers` : ""}`);
+    const sawRows = results.filter((x) => x.arm === n && x.saw !== undefined), onAg = results.filter((x) => x.arm === n && x.offered && x.aline !== undefined);
+    lines.push(`- **${n}**: ${[...counts].sort((a, b) => b[1] - a[1]).map(([j, c]) => `${showKey(j)} (${c})`).join("; ") || "no offers"}${sawRows.length ? `; the crowded job was shown in ${sawRows.filter((x) => x.saw).length} of ${sawRows.length} answers (offered at once on any job: ${sawRows.filter((x) => x.saw && x.offered).length} of ${sawRows.filter((x) => x.saw).length} who were shown it, ${sawRows.filter((x) => !x.saw && x.offered).length} of ${sawRows.filter((x) => !x.saw).length} who were not)` : ""}${onAg.length ? `; of ${onAg.length} offers made with the agenda's job lines in view: on line 1 ${onAg.filter((x) => x.aline === 1).length}, on line 2 ${onAg.filter((x) => x.aline === 2).length}, on neither ${onAg.filter((x) => x.aline === 0).length}` : ""}`);
   }
   return lines.join("\n") + "\n";
 }
