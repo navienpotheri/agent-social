@@ -92,7 +92,34 @@ test("against a server that speaks the messages API but is not Anthropic's (as a
   assert.match(readFileSync(join(out, "summary.md"), "utf8"), /\| as-seen \|.*\| 100% \|/);
 });
 
-test("the replay gives the recorded outcomes:the same 16 offers and the same suggestions in all 10 refusals", { timeout: 300_000 }, () => {
+test("a run stopped by the cap leaves every arm with an answer, and the cap holds", { timeout: 120_000 }, async () => {
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (d) => (raw += d));
+    req.on("end", () => {
+      const ids = jobsIn({ messages: JSON.parse(raw).messages });
+      const pick = [...ids].find(([, p]) => p.startsWith(FOCAL)) ?? [...ids][0];
+      res.writeHead(200, { "content-type": "application/json" });
+      // every answer reports five million input tokens: at one dollar a million that is five dollars an answer
+      res.end(JSON.stringify({ id: "m", type: "message", role: "assistant", model: "mock", stop_reason: "tool_use", usage: { input_tokens: 5_000_000, output_tokens: 0 },
+        content: [{ type: "tool_use", id: "t", name: "mcp__society__offer_on_job", input: { job: pick[0], price: 8, plan: "p" } }] }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const out = mkdtempSync(join(tmpdir(), "asp-probe-cap-"));
+  const args = [join(here, "probe.mjs"), "--provider-url", `http://127.0.0.1:${server.address().port}`, "--model", "qwen3:8b", "--api-key-env", "MOCK_PROBE_KEY", "--price-in", "1", "--price-out", "1", "--samples", "6", "--arms", "as-seen,whole-board,retry-as-seen", "--parallel", "1", "--total-usd", "12", "--out", out];
+  let stdout = "";
+  const code = await new Promise((resolve) => { const c = spawn(process.execPath, args, { env: { ...process.env, MOCK_PROBE_KEY: "k" } }); c.stdout.on("data", (d) => (stdout += d)); c.stderr.on("data", (d) => (stdout += d)); c.on("close", resolve); });
+  server.close();
+  assert.equal(code, 0, stdout);
+  assert.match(stdout, /stopped at the cap/);
+  const rows = readFileSync(join(out, "samples.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual([...new Set(rows.map((r) => r.arm))].sort(), ["as-seen", "retry-as-seen", "whole-board"], "every arm has an answer");
+  assert.ok(rows.length >= 2 && rows.length < 18, `${rows.length} answers`);
+  assert.ok(rows.reduce((s, r) => s + r.usd, 0) <= 15.001, "at most one answer past the cap");
+});
+
+test("the replay gives the recorded outcomes: the same 16 offers and the same suggestions in all 10 refusals", { timeout: 300_000 }, () => {
   const out = join(mkdtempSync(join(tmpdir(), "asp-collision-test-")), "captures.json");
   const said = execFileSync(process.execPath, [join(here, "replay.mjs"), "--captures", out], { encoding: "utf8" });
   assert.match(said, /offers with the same job and outcome: 16 of 16; refusals with the same suggestions: 10 of 10/);

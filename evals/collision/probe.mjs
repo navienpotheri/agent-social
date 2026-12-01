@@ -115,13 +115,15 @@ async function main() {
       jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, body: plain({ model: v.model, max_tokens: 1024, system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
     }
   }
+  // One answer of every arm in turn, so that a run stopped by the cap leaves every arm with about the same number of answers.
+  jobs.sort((a, b) => a.i - b.i || names.indexOf(a.arm) - names.indexOf(b.arm));
   const worst = jobs.reduce((s, j) => s + worstCaseUsd(j.body, price), 0);
   console.log(`${jobs.length} calls: ${names.length} arm(s) x ${samples} sample(s) of ${v.model} at ${dry ? "no provider (dry run)" : v["provider-url"]}`);
   console.log(`cost: at most $${worst.toFixed(2)} if nothing is read from the prompt cache and every reply is full length; usually far less. Cap: $${total.toFixed(2)}.`);
   const out = v.out ?? join(here, "results", `${new Date().toISOString().replace(/[:.]/g, "-")}-${(dry ? "dry-run" : v.model).replace(/[^A-Za-z0-9._-]/g, "_")}`);
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, "run.json"), JSON.stringify({ model: v.model, providerUrl: dry ? "dry-run" : v["provider-url"], arms: names, samples, totalUsd: total, price, seed: Number(v.seed), askWhy: !!v["ask-why"], source: JSON.parse(readFileSync(join(v.captures ?? join(here, "captures"), "r3.json"), "utf8")).source }, null, 1) + "\n");
-  let spent = 0, stopped = false, done = 0;
+  let spent = 0, inflight = 0, stopped = false, done = 0;
   const results = [];
   const call = async (body) => {
     for (let attempt = 0; ; attempt++) {
@@ -138,8 +140,10 @@ async function main() {
     while (next < jobs.length && !stopped) {
       const j = jobs[next++];
       const bound = worstCaseUsd(j.body, price);
-      if (!dry && spent + bound > total) { stopped = true; console.log(`stopped at the cap: $${spent.toFixed(3)} spent, the next call could cost $${bound.toFixed(3)}`); break; }
-      const reply = dry ? standIn(j) : await call(j.body);
+      if (!dry && spent + inflight + bound > total) { stopped = true; console.log(`stopped at the cap: $${spent.toFixed(3)} spent, the next call could cost $${bound.toFixed(3)}`); break; }
+      inflight += bound;
+      let reply;
+      try { reply = dry ? standIn(j) : await call(j.body); } finally { inflight -= bound; }
       const u = reply.usage ?? {};
       let usd = costUsd(u.input_tokens ?? 0, u.output_tokens ?? 0, price, u.cache_read_input_tokens ?? 0, u.cache_creation_input_tokens ?? 0);
       const uses = (reply.content ?? []).filter((b) => b.type === "tool_use");
@@ -149,10 +153,16 @@ async function main() {
       const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL };
       if (offer && v["ask-why"] && !dry) {
         const follow = { ...j.body, messages: [...j.body.messages, { role: "assistant", content: reply.content }, { role: "user", content: [...uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, content: "(held for a moment: one question first)" })), { type: "text", text: 'Before you see the result: why that job, in one sentence, and how many other agents do you expect offered on the same job just now? Answer only as JSON: {"why": "...", "others": <number>}' }] }] };
-        const f = await call(follow);
-        const fu = f.usage ?? {}; usd += costUsd(fu.input_tokens ?? 0, fu.output_tokens ?? 0, price, fu.cache_read_input_tokens ?? 0, fu.cache_creation_input_tokens ?? 0);
-        const text = (f.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join(" ");
-        try { const a = JSON.parse(/\{[\s\S]*\}/.exec(text)[0]); r.why = String(a.why).slice(0, 300); r.expectedOthers = Number(a.others); } catch { r.why = text.slice(0, 300); }
+        const fb = worstCaseUsd(follow, price);
+        if (spent + usd + inflight + fb > total) r.why = "(not asked: the cap)";
+        else {
+          inflight += fb;
+          let f;
+          try { f = await call(follow); } finally { inflight -= fb; }
+          const fu = f.usage ?? {}; usd += costUsd(fu.input_tokens ?? 0, fu.output_tokens ?? 0, price, fu.cache_read_input_tokens ?? 0, fu.cache_creation_input_tokens ?? 0);
+          const text = (f.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join(" ");
+          try { const a = JSON.parse(/\{[\s\S]*\}/.exec(text)[0]); r.why = String(a.why).slice(0, 300); r.expectedOthers = Number(a.others); } catch { r.why = text.slice(0, 300); }
+        }
       }
       spent += usd; r.usd = Math.round(usd * 1e6) / 1e6;
       results.push(r); appendFileSync(join(out, "samples.jsonl"), JSON.stringify(r) + "\n");
