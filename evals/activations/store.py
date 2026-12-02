@@ -36,17 +36,27 @@ def _safe_name(pid: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]", "_", pid)[:60] + "-" + hashlib.sha1(pid.encode("utf-8")).hexdigest()[:12]
 
 
+def _replace(tmp: str, path: str) -> None:
+    """os.replace, with one retry for Windows, which refuses to replace a file that a reader still has open (close the Store first, or let it be collected)."""
+    try:
+        os.replace(tmp, path)
+    except PermissionError:
+        import gc
+        gc.collect()
+        os.replace(tmp, path)
+
+
 def _atomic_write(path: str, data: bytes) -> None:
     tmp = path + ".tmp"
     with open(tmp, "wb") as f:
         f.write(data)
-    os.replace(tmp, path)
+    _replace(tmp, path)
 
 
 def _save_atomic(path: str, tensors: dict[str, np.ndarray]) -> None:
     tmp = path + ".tmp"
     save_file(tensors, tmp)
-    os.replace(tmp, path)
+    _replace(tmp, path)
 
 
 class StoreWriter:

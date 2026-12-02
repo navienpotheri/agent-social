@@ -17,9 +17,11 @@ class NemotronHAdapter(ModelAdapter):
     model_types = ("nemotron_h",)
     kinds = ("resid_pre", "resid_post", "mixer_out", "attn_pattern", "router")
     block_paths = ("model.layers", "backbone.layers")
+    scoring_feed = "single"          # measured: the cached multi-token step of the torch Mamba path is not exact (see choice.Scorer)
 
     def __init__(self, model):
         super().__init__(model)
+        self.notes.append("exact choice scoring feeds tokens one at a time here (cached multi-token steps of the plain-torch Mamba path were measured inexact on a tiny model); the capture records the difference from a full pass for the first prompts")
         self.notes.append("Mamba blocks keep a running state instead of an attention matrix: residual stream and mixer output only; without the `mamba-ssm` kernels the slow torch path runs")
 
     def find_layer_types(self) -> list[str]:

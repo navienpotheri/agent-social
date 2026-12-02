@@ -34,8 +34,10 @@ class Scorer:
     """Holds the model's state after reading a prompt and scores continuations of it. `mode`: "crop" rewinds the cache after each branch (cheap, attention-only
     models), "copy" copies it (needed for sliding-window and recurrent layers), "recompute" runs the whole prompt again for each branch (slow, always correct)."""
 
-    def __init__(self, model: Any, prompt_ids: list[int], out: Any = None, mode: str = "auto", layer_types: list[str] | None = None):
-        self.model, self.prompt_ids = model, list(prompt_ids)
+    def __init__(self, model: Any, prompt_ids: list[int], out: Any = None, mode: str = "auto", layer_types: list[str] | None = None, feed: str = "block"):
+        """`feed="single"` feeds new tokens one at a time instead of together: needed where the model's cached multi-token step is not exact (Nemotron-H's Mamba layers
+        on the plain-torch path were off by 0.3 in log-probability when tested; one token at a time agreed to 5e-7)."""
+        self.model, self.prompt_ids, self.feed = model, list(prompt_ids), feed
         self.device = next(model.parameters()).device
         if mode == "auto":
             plain = layer_types is None or all(t in ("attention", "full_attention") for t in layer_types)
@@ -64,6 +66,15 @@ class Scorer:
         total = float(next_lp[toks[0]])
         if len(toks) == 1 and not need_next:
             return total, next_lp
+        if self.feed == "single":
+            cur = next_lp
+            for j, t in enumerate(toks):
+                if j:
+                    total += float(cur[t])
+                if j < len(toks) - 1 or need_next:
+                    with torch.no_grad():
+                        cur = torch.log_softmax(self._forward(torch.tensor([[t]], device=self.device), cache).logits[0, -1].float(), -1)
+            return total, cur
         with torch.no_grad():
             out = self._forward(torch.tensor([toks], device=self.device), cache)
         lp = torch.log_softmax(out.logits[0].float(), -1)          # row j: distribution of the token after toks[j]

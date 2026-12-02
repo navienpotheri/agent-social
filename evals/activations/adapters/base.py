@@ -66,6 +66,7 @@ class ModelAdapter:
     router_names = ("router", "gate")
     # the kinds this architecture can give. "mixer_out" is the token-mixing part of a block (attention, linear attention or Mamba state-space layer).
     kinds = ("resid_pre", "resid_post", "attn_out", "mlp_out", "attn_pattern", "router")
+    scoring_feed = "block"                           # how choice.Scorer feeds candidate tokens after the prompt: "block" (together) or "single" (one at a time)
 
     def __init__(self, model: nn.Module):
         self.model = model

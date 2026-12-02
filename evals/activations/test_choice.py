@@ -161,3 +161,17 @@ def test_a_model_taught_to_choose_gives_probabilities_that_match_sampling(setup)
     for k, (p, c) in enumerate(zip(probs + [rest], counts)):
         f = c / N
         assert abs(f - p) <= 4 * math.sqrt(max(p * (1 - p), 1e-4) / N) + 0.01, f"outcome {k}: scorer says {p:.3f}, sampling says {f:.3f}"
+
+
+def test_single_token_feeding_is_exact_for_a_mamba_hybrid_where_block_feeding_is_not():
+    m = build("nemotron_h")
+    ad = adapter_for(m)
+    assert ad.scoring_feed == "single"
+    g = torch.Generator().manual_seed(2)
+    prompt = torch.randint(4, VOCAB, (14,), generator=g).tolist()
+    conts = conts_for()
+    want = [brute_force_logprob(m, prompt, c) for c in conts]
+    got = Scorer(m, prompt, layer_types=ad.layer_types, feed="single").score(conts)
+    assert max(abs(a - b) for a, b in zip(got, want)) < 1e-4
+    block = Scorer(m, prompt, layer_types=ad.layer_types, feed="block").score(conts)
+    assert max(abs(a - b) for a, b in zip(block, want)) > 1e-3, "if this now agrees, transformers fixed the cached Mamba step: single-token feeding can be dropped"
