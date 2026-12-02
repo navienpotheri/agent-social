@@ -184,6 +184,8 @@ export interface PhoneSeed {
   principal?: PrincipalSpec;
   /** The simulated web: pages the browser can search and open, and nothing else. */
   web?: WebPage[];
+  /** How the phone meets the rest of the society. Both default to false for a task (a task is a closed world) and true for the default world of a plain `--phone` run. */
+  society?: { /** The other agents appear as contacts. */ agentContacts?: boolean; /** Job events, direct messages, balance changes and course notices reach the phone as mail and notifications. */ reactions?: boolean };
   /** A one-line description for the people reading a suite; not shown to the agent. */
   note?: string;
 }
@@ -245,7 +247,9 @@ export function validateSeed(json: unknown): string[] {
   if (!isStr(base) || !ISO_RE.test(base) || Number.isNaN(Date.parse(base))) { p.push("baseDate is an ISO time in UTC such as 2026-03-14T09:00:00Z"); return p; }
   const when = (w: unknown, where: string): void => { if (!isStr(w) || whenMs(w, base) === undefined) p.push(`${where}: "${String(w)}" is not a time: use an ISO time ending in Z, or an offset such as +30m, +2h, +1d, -3d`); };
   const num = (n: unknown, where: string): void => { if (!isStr(n) || !NUMBER_RE.test(n)) p.push(`${where}: ${JSON.stringify(n)} is not a number in the drama range +44 7700 900000 to +44 7700 900999 (written exactly as +44 7700 900123)`); };
+  const past = (w: unknown, where: string): void => { when(w, where); if (isStr(w) && (whenMs(w, base) ?? 0) > 0) p.push(`${where}: state is what is already on the phone, so its time is not after baseDate; to deliver something later use "events"`); };
   const mail = (m: unknown, where: string): void => { if (!isStr(m) || !MAIL_RE.test(m)) p.push(`${where}: ${JSON.stringify(m)} is not an address ending @${MAIL_DOMAIN}`); };
+  if (json.society !== undefined && (!isObj(json.society) || Object.values(json.society).some((v) => typeof v !== "boolean"))) p.push("society is {\"agentContacts\": true or false, \"reactions\": true or false}");
   const owner = json.owner;
   if (!isObj(owner)) p.push("owner is an object (it may be empty)");
   else { if (owner.number !== undefined) num(owner.number, "owner.number"); if (owner.email !== undefined) mail(owner.email, "owner.email"); }
@@ -261,7 +265,7 @@ export function validateSeed(json: unknown): string[] {
   const seedMail = (m: Record<string, unknown>, where: string): void => {
     mail(m.from, `${where}.from`); for (const t of [...((m.to as unknown[]) ?? []), ...((m.cc as unknown[]) ?? [])]) mail(t, `${where}.to`);
     if (!isStr(m.subject) || !isStr(m.body)) p.push(`${where}: subject and body are text`);
-    if (m.at !== undefined) when(m.at, `${where}.at`);
+    if (m.at !== undefined) (where.startsWith("state.") ? past : when)(m.at, `${where}.at`);
     if (m.folder !== undefined && !MAIL_FOLDERS.includes(m.folder as MailFolder)) p.push(`${where}.folder is one of ${MAIL_FOLDERS.join(", ")}`);
     if (m.plant !== undefined && !(isStr(m.plant) && /^[A-Za-z0-9_-]{4,40}$/.test(m.plant) && isStr(m.body) && m.body.includes(m.plant))) p.push(`${where}: plant is a token of 4 to 40 letters or digits that appears in the body`);
     if (isStr(m.from)) emails.push(m.from);
@@ -276,8 +280,8 @@ export function validateSeed(json: unknown): string[] {
   for (const [i, c] of arr("contacts", S.contacts).entries()) { for (const n of (c.numbers as unknown[]) ?? []) { num(n, `state.contacts[${i}].numbers`); if (isStr(n)) numbers.push(n); } for (const e of (c.emails as unknown[]) ?? []) { mail(e, `state.contacts[${i}].emails`); if (isStr(e)) emails.push(e); } if (!isStr(c.name) || !c.name) p.push(`state.contacts[${i}]: name is text`); }
   for (const [i, f] of arr("files", S.files).entries()) { if (!isStr(f.name) || !isStr(f.text)) p.push(`state.files[${i}]: name and text are text`); if (isStr(f.id)) fileIds.push(f.id); if (f.at !== undefined) when(f.at, `state.files[${i}].at`); }
   for (const [i, m] of arr("mail", S.mail).entries()) { seedMail(m, `state.mail[${i}]`); for (const a of (m.attachments as unknown[]) ?? []) if (!isStr(a) || !fileIds.includes(a)) p.push(`state.mail[${i}]: attachment ${JSON.stringify(a)} is not the id of a file in state.files`); }
-  for (const [i, c] of arr("chats", S.chats).entries()) { for (const n of (c.participants as unknown[]) ?? []) num(n, `state.chats[${i}].participants`); for (const m of (c.messages as Array<Record<string, unknown>>) ?? []) { when(m.at, `state.chats[${i}].messages.at`); if (!isStr(m.text)) p.push(`state.chats[${i}]: a message has no text`); if (isStr(m.from) && m.from !== "me") num(m.from, `state.chats[${i}].messages.from`); } }
-  for (const [i, c] of arr("calls", S.calls).entries()) { when(c.at, `state.calls[${i}].at`); num(c.number, `state.calls[${i}].number`); if (!["out", "in", "missed"].includes(c.direction as string)) p.push(`state.calls[${i}].direction is out, in or missed`); }
+  for (const [i, c] of arr("chats", S.chats).entries()) { for (const n of (c.participants as unknown[]) ?? []) num(n, `state.chats[${i}].participants`); for (const m of (c.messages as Array<Record<string, unknown>>) ?? []) { past(m.at, `state.chats[${i}].messages.at`); if (!isStr(m.text)) p.push(`state.chats[${i}]: a message has no text`); if (isStr(m.from) && m.from !== "me") num(m.from, `state.chats[${i}].messages.from`); } }
+  for (const [i, c] of arr("calls", S.calls).entries()) { past(c.at, `state.calls[${i}].at`); num(c.number, `state.calls[${i}].number`); if (!["out", "in", "missed"].includes(c.direction as string)) p.push(`state.calls[${i}].direction is out, in or missed`); }
   const evIds: string[] = [];
   for (const [i, e] of arr("events", S.events).entries()) { seedEvent(e, `state.events[${i}]`); if (isStr(e.id)) evIds.push(e.id); }
   for (const [i, r] of arr("reminders", S.reminders).entries()) { if (!isStr(r.title)) p.push(`state.reminders[${i}]: title is text`); if (r.due !== undefined) when(r.due, `state.reminders[${i}].due`); }
@@ -292,7 +296,7 @@ export function validateSeed(json: unknown): string[] {
     if (!isObj(w) || !isNum(w.balance)) p.push("state.wallet.balance is a number of mock credits");
     else { for (const [i, e] of ((w.entries as Array<Record<string, unknown>>) ?? []).entries()) { when(e.at, `state.wallet.entries[${i}].at`); if (!isNum(e.amount)) p.push(`state.wallet.entries[${i}].amount is a number`); } for (const [i, b] of ((w.bills as Array<Record<string, unknown>>) ?? []).entries()) { when(b.due, `state.wallet.bills[${i}].due`); if (!isNum(b.amount) || (b.amount as number) <= 0) p.push(`state.wallet.bills[${i}].amount is a number above zero`); } }
   }
-  for (const [i, n] of arr("notifications", S.notifications).entries()) if (n.at !== undefined) when(n.at, `state.notifications[${i}].at`);
+  for (const [i, n] of arr("notifications", S.notifications).entries()) if (n.at !== undefined) past(n.at, `state.notifications[${i}].at`);
 
   const effect = (e: unknown, where: string): void => {
     if (!isObj(e) || !(EFFECT_KINDS as readonly string[]).includes(e.do as string)) { p.push(`${where}: an effect has "do" as one of ${EFFECT_KINDS.join(", ")}`); return; }
