@@ -52,7 +52,7 @@ async function getJson(url: string, token?: string): Promise<{ status: number; b
   return { status: res.status, body: await res.json().catch(() => undefined) };
 }
 
-async function load(name: string, v: Flags, io: Io, local: () => Promise<StoredRec[]>): Promise<Journey> {
+async function load(name: string, v: Flags, io: Io, local: () => Promise<StoredRec[]>, now?: string): Promise<Journey> {
   const view = v["sponsor-view"] ? "sponsor" : "public";
   const url = io.env.ASP_LOG_URL, token = io.env.ASP_LOG_TOKEN;
   if (url) {
@@ -66,15 +66,15 @@ async function load(name: string, v: Flags, io: Io, local: () => Promise<StoredR
     return j as Journey;
   }
   const stored = await local();
-  const j = journeyOf({ stored, now: new Date().toISOString() }, name, view);
+  const j = journeyOf({ stored, now: now ?? new Date().toISOString() }, name, view);
   if (!j) throw new JourneyUsage(`no agent named ${name} in the local log; set ASP_LOG_URL to read a service`);
   return j;
 }
 
-export async function journeyCommand(name: string | undefined, v: Flags, io: Io, local: () => Promise<StoredRec[]>, budgetOf?: (did: string) => JourneyBudget, priceOf?: Pricer): Promise<number> {
+export async function journeyCommand(name: string | undefined, v: Flags, io: Io, local: () => Promise<StoredRec[]>, budgetOf?: (did: string) => JourneyBudget, priceOf?: Pricer, now?: string): Promise<number> {
   if (!name) throw new JourneyUsage("asp journey <agent name or did> [--sponsor-view] [--json] [--html-file <file>] [--follow [--interval <seconds>] [--max-polls <n>]]");
   const finish = (x: Journey): Journey => { let y = x; if (budgetOf && y.view === "sponsor") y = withBudget(y, budgetOf(y.did)); if (v.usd) { if (y.view !== "sponsor") throw new JourneyUsage("--usd is part of the sponsor view: add --sponsor-view"); if (priceOf) y = withUsdEstimate(y, priceOf); } return y; };
-  let j = finish(await load(name, v, io, local));
+  let j = finish(await load(name, v, io, local, now));
   if (v["html-file"]) { writeFileSync(v["html-file"], renderJourneyHtml(j)); io.out(`wrote ${v["html-file"]} (${j.view} view, ${j.summary.steps} steps)`); }
   if (v.json) io.out(JSON.stringify(j, null, 2));
   else if (!v["html-file"]) for (const l of renderJourneyText(j)) io.out(l);
@@ -83,7 +83,7 @@ export async function journeyCommand(name: string | undefined, v: Flags, io: Io,
   const every = Math.max(0, Number(v.interval ?? "5")) * 1000, max = v["max-polls"] ? Number(v["max-polls"]) : Infinity;
   for (let n = 0; n < max; n++) {
     await sleep(every);
-    j = finish(await load(name, v, io, local));
+    j = finish(await load(name, v, io, local, now));
     for (const st of j.steps) {
       if (seen.has(st.id)) continue;
       seen.add(st.id);

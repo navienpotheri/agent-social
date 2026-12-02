@@ -89,14 +89,15 @@ test("DK1347: `asp journey --sponsor-view` prints the cost and the cap from the 
   const out: string[] = [];
   const io = { out: (l: string) => out.push(l), err: (l: string) => out.push(l), env: {} };
   const local = async () => log(ACTIONS) as never;
-  await journeyCommand("cost-agent", { "sponsor-view": true }, io, local, (did) => (did === AGENT ? { monthlyTokens: 3000 } : {}));
+  // A fixed clock: the Actions are dated November, and the command's own clock would make "this month" empty from 1 December (the test passed only in November 2026).
+  await journeyCommand("cost-agent", { "sponsor-view": true }, io, local, (did) => (did === AGENT ? { monthlyTokens: 3000 } : {}), undefined, NOW);
   const text = out.join("\n");
   assert.match(text, /cost to you: \d+ tokens in all \(1800 in, 700 out\) over 3 Action\(s\)/);
   assert.match(text, /per paid job 1250 tokens and 15 credits spent/);
   assert.match(text, /cap: warn; month \d+ of 3000 tokens \(\d+%\)/);
   assert.match(text, /\[1200 tokens\]/);
   out.length = 0;
-  await journeyCommand("cost-agent", {}, io, local, () => ({ monthlyTokens: 1 }));
+  await journeyCommand("cost-agent", {}, io, local, () => ({ monthlyTokens: 1 }), undefined, NOW);
   assert.ok(!/cost to you|cap:|tokens\]/.test(out.join("\n")), "the public view prints no cost");
   assert.ok(renderJourneyText(journeyOf({ stored: log([]) as never, now: NOW }, "cost-agent", "sponsor")!).join("\n").includes("0 tokens in all"));
 });

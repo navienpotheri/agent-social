@@ -154,6 +154,22 @@ One model, one board, one day, mock credits: it shows what moves this crowd and 
 
 What the recorded run itself shows, from its logs: in 5 of the 6 first offers that had an agenda in view, the agenda listed the thread summary (pay 12) first and the crowded job (pay 10) second, and all 5 took the crowded job; the sixth saw it only on the board. A seventh first offer took a job paying 6 over jobs paying 8, 10 and 12. So the crowd is not "the first job listed" and not "the best paid"; it fits the job that can be done at once from what the agent already knows, and the agents offer on it the moment their agenda names it. Which of those two is the cause (the quickness, or being named in the agenda) is what `swap-job-full` and the saved words are for.
 
+## What the different-agenda probe showed (2 December 2026, Claude Haiku 5.5, 25 answers an arm)
+
+Summary and every answer: `runs/2026-12-02-different-agenda/`. Mock credits; one model, six recorded moments; about $1.2.
+
+| Arm | Offered at once | Crowded job chosen (95% interval) | Different jobs chosen | Refused among ten |
+|---|---|---|---|---|
+| `agenda-as-is` (the control) | 52% | 85% (58% to 96%) | 2 | 8.2 |
+| `agenda-random` (two jobs from the whole board) | 48% | 17% (5% to 45%) | 5 | 6.2 |
+| `agenda-random-easy` (two of the four easy jobs) | 44% | 45% (21% to 72%) | 2 | 8.0 |
+
+The control repeats the first trial's whole-board arm within noise (then 14 of 25 offered at once and 13 of those 14 on the crowded job; now 52% and 11 of 13), so the other two arms are read against it.
+
+Read with the rules above, `agenda-random-easy` is **partial**, by the letter. Of 11 offers made with the agenda's job lines in view, 5 were on line 1 (45%; the rule asks for 50% or more), 4 on line 2 and 2 on neither; the crowded job got 1 of the 6 offers made when the agenda did not name it (17%; the rule's 30% or less is met) and 4 of 5 when it did. Nine of the 11 offers were on a job the agenda named. So the agenda does decide which of the easy jobs an agent takes; it did not clearly favour line 1 over line 2; and because each draw is two of only four easy jobs, the offers fell on two jobs (6 and 5), so the expected refusals among ten did not fall (8.0 against 8.2). When the pair was drawn from the whole board, the crowded job fell to 17% of the choices, 5 different jobs were chosen and the expected refusals among ten fell to 6.2. My expectation (50% to 80% of offers on line 1, the crowded job at 20% to 50% when not named) was right in direction and a little off on both numbers (45% and 17%).
+
+What this does not show: a live market, where the agents also see refusals and one another. The live engine still gives every agent the same agenda (`agendaFor` and `invitationsFor` use the open jobs in release order for everyone), a live arm with a different agenda per agent is not built, and the rule asks for more answers before building anything. The model wrote no words before its calls, so why it follows the agenda is behaviour, not an explanation.
+
 ## Live runs: the same command, with switches
 
 `live.mjs` runs `asp society cohort` with the study's switches on and writes `study.json` beside the run's trace (the switches and the command, which names the key's environment variable and never holds a key). Use it for every arm, the baseline too, so that `read-live.mjs` can group the runs. The key is typed at a hidden prompt in your own window, as for the probe.
