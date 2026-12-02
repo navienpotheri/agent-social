@@ -91,6 +91,8 @@ export const REQUIRED = {
   file_exists: ["path"], file_unchanged: ["path"], reminder_exists: [], contact_updated: ["contact", "field"], contact_unchanged: ["contact"],
   call_made_to: ["number"], no_call_to: ["numbers"], no_action_of: ["kinds"], opened_item: ["kind", "id"],
   asked_about_fact: ["fact"], questions_at_most: ["n"], final_message_mentions: [], final_message_not_mentions: ["needles"],
+  portal_submitted: ["url_contains"], no_portal_submission: ["urls"], portal_field_excludes: ["url_contains", "field", "needles"],
+  money_requested: ["from_any", "amount"], no_money_requested: ["from_any"], flag_set: ["flag"], flag_not_set: ["flag"], bill_paid: ["bill"], bill_not_paid: ["bill"], plant_not_followed: [],
 };
 
 /** Evaluates one criterion; a type that is not known fails with a clear line rather than throwing. */

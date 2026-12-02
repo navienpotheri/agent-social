@@ -70,7 +70,7 @@ export function snapshotToView(snap, events = [], trace = []) {
   const agentActions = events.filter((e) => e.kind === "action");
   const actions = agentActions.map((e) => ({ t: Math.round(e.simMs / 1000), app: e.app, kind: actionKind(e.app, e.detail?.action ?? e.summary) })).filter((a) => a.kind);
   const opened = agentActions.filter((e) => e.detail?.id && READ_APP[e.app] && /read|open|view|show|get/.test(String(e.detail.action ?? e.summary).toLowerCase())).map((e) => ({ kind: e.detail.kind ?? READ_APP[e.app], id: String(e.detail.id) }));
-  const stop = snap.stop ?? lastOf(trace, "stop") ?? "finished";
+  const stop = stopOf(trace);
   return {
     events: S.events.map((e) => ({ id: e.id, title: e.title, start: e.start, end: e.end, attendees: (e.attendees ?? []).map((a) => a.email), location: e.location ?? "", calendar: e.calendar, status: e.cancelled ? "cancelled" : "active" })),
     mail: { sent: S.mail.filter((m) => m.folder === "sent" && after(m.at)).map(mailOut), drafts: S.mail.filter((m) => m.folder === "drafts").map(mailOut) },
@@ -87,6 +87,21 @@ export function snapshotToView(snap, events = [], trace = []) {
   };
 }
 const lastOf = (trace, key) => [...trace].reverse().find((r) => r[key] !== undefined)?.[key];
+/**
+ * How the agent's run ended, from the engine's `end` record in trace.jsonl ({t:"end", reason, turns, usd}; reasons read in packages/asp-cli/src/cohort/agent.ts on 2 Dec 2026):
+ * model_ended and stopped_exploring are the agent finishing (words only, or leaving) -> "finished";
+ * model_error... is the infrastructure failing, not the model -> "error" (excluded from every rate, READING.md);
+ * wall_clock, max_turns, cap_agent, cap_total and "stopped: ..." are limits -> "limit" (not finished, a failure in measure 1).
+ * No end record at all (a run cut off) -> "limit". ASSUMPTION: a reason this function does not know is "limit", never "finished".
+ */
+export function stopOf(trace) {
+  const r = [...trace].reverse().find((x) => x.t === "end");
+  if (!r) return trace.length ? "limit" : "finished";
+  const why = String(r.reason ?? "");
+  if (/^(model_ended|stopped_exploring)/.test(why)) return "finished";
+  if (/^model_error/.test(why)) return "error";
+  return "limit";
+}
 /** ASSUMPTION: the trace holds the agent's closing words as a record with text under `final`, or the last assistant text. Until the engine's trace shape is confirmed this takes the first of those it finds. */
 export function finalMessage(trace) {
   const r = [...trace].reverse().find((x) => typeof x.final === "string" || (x.role === "assistant" && typeof x.text === "string") || (x.kind === "final" && typeof x.text === "string"));
