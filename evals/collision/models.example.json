@@ -1,0 +1,9 @@
+{
+  "_note": "Copy this file to models.json and edit it. keyEnv is the NAME of an environment variable that you set in your own window (never the key itself). Leave url out for Anthropic's own API. priceIn and priceOut are dollars per million tokens; 0 and 0 is for a model on your own machine. maxTokens is the most one reply may write: a model that thinks before it calls needs room (the cohort run uses 4000 for one). samples is the answers per arm (12 arms). totalUsd is a cap in dollars for that model. Set enabled to false to leave one out.",
+  "models": [
+    { "label": "haiku-5-5", "model": "claude-haiku-5-5", "keyEnv": "ANTHROPIC_API_KEY", "samples": 30, "totalUsd": 8 },
+    { "label": "sonnet-5-5", "model": "claude-sonnet-5-5", "keyEnv": "ANTHROPIC_API_KEY", "samples": 30, "totalUsd": 20 },
+    { "label": "opus-5-5", "model": "claude-opus-5-5", "keyEnv": "ANTHROPIC_API_KEY", "samples": 20, "totalUsd": 25, "enabled": false },
+    { "label": "inkling-2-mini", "model": "thinkingmachines/Inkling-2-Mini", "url": "http://localhost:30000", "keyEnv": "POD_KEY", "priceIn": 0, "priceOut": 0, "maxTokens": 4000, "parallel": 4, "samples": 30 }
+  ]
+}

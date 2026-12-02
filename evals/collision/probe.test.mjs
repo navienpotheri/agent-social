@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARMS, FOCAL, GROUPS, SUMMARY, agendaOrder, boardRows, exchangePool, expectedRefused, hideCrowded, identicalBoard, jobsIn, levelFlipped, levelHidden, listingsAgree, loadMoments, mulberry32, noSuggestion, offersShown, randomAgenda, randomSuggestions, shuffledBoard, soloOrder, summaryPays, summarise, swapJob, toldOfOthers, wilson, withHistory, withPeerMessage, withoutAgendaJobs, withoutVoice } from "./probe.mjs";
+import { ARMS, FOCAL, GROUPS, SUMMARY, agendaOrder, boardRows, exchangePool, expectedRefused, hideCrowded, identicalBoard, jobsIn, levelFlipped, levelHidden, listingsAgree, loadMoments, mulberry32, noSuggestion, offersShown, randomAgenda, randomSuggestions, requestHeaders, shuffledBoard, soloOrder, summaryPays, summarise, suggestedIds, swapJob, toldOfOthers, wilson, withHistory, withPeerMessage, withoutAgendaJobs, withoutVoice } from "./probe.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const moments = loadMoments();
@@ -326,6 +326,57 @@ test("every group runs end to end with the scripted chooser, and a group can be 
   assert.deepEqual(GROUPS.symmetry, ["same-jobs", "same-jobs-shuffled", "same-jobs-hard"]);
   for (const a of GROUPS.all) assert.ok(said.includes(`| ${a} |`), a);
   assert.throws(() => execFileSync(process.execPath, [join(here, "probe.mjs"), "--dry-run", "--group", "nonsense"], { encoding: "utf8", stdio: "pipe" }), /no group called nonsense/);
+});
+
+test("each answer records the jobs in view, why the reply stopped, its length, and which of the two named jobs a retry took; --max-tokens and the bearer form reach the server", { timeout: 120_000 }, async () => {
+  const SECRET = "mock-secret-for-the-test-456", seen = [];
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (d) => (raw += d));
+    req.on("end", () => {
+      const body = JSON.parse(raw);
+      seen.push({ max: body.max_tokens, key: req.headers["x-api-key"], bearer: req.headers.authorization });
+      const named = suggestedIds({ messages: body.messages }), ids = jobsIn({ messages: body.messages });
+      const pick = named.length ? named[1] : ([...ids].find(([, p]) => p.startsWith(FOCAL)) ?? [...ids][0])[0];
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ id: "m", type: "message", role: "assistant", model: "mock", stop_reason: "tool_use", usage: { input_tokens: 10, output_tokens: 7 }, content: [{ type: "tool_use", id: "t", name: "mcp__society__offer_on_job", input: { job: pick, price: 8, plan: "p" } }] }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const out = mkdtempSync(join(tmpdir(), "asp-probe-fields-"));
+  const args = [join(here, "probe.mjs"), "--provider-url", `http://127.0.0.1:${server.address().port}`, "--model", "qwen3:8b", "--api-key-env", "MOCK_PROBE_KEY", "--price-in", "0", "--price-out", "0", "--samples", "5", "--arms", "as-seen,retry-as-seen", "--max-tokens", "4000", "--parallel", "1", "--out", out];
+  let stdout = "";
+  const code = await new Promise((resolve) => { const c = spawn(process.execPath, args, { env: { ...process.env, MOCK_PROBE_KEY: SECRET } }); c.stdout.on("data", (d) => (stdout += d)); c.stderr.on("data", (d) => (stdout += d)); c.on("close", resolve); });
+  server.close();
+  assert.equal(code, 0, stdout);
+  assert.equal(seen.length, 10);
+  assert.ok(seen.every((x) => x.max === 4000 && x.key === SECRET && x.bearer === `Bearer ${SECRET}`), "a server that is not Anthropic's gets the key in both forms, and the reply cap that was asked for");
+  const rows = readFileSync(join(out, "samples.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const first = rows.filter((r) => r.arm === "as-seen"), retry = rows.filter((r) => r.arm === "retry-as-seen");
+  assert.ok(first.every((r) => r.k >= 4 && r.k <= 6 && r.stop === "tool_use" && r.outTok === 7 && r.nline === undefined), JSON.stringify(first[0]));
+  assert.ok(retry.every((r) => r.nline === 2 && r.k >= 5), `a retry that took the second job the refusal named says so: ${JSON.stringify(retry[0])}`);
+  assert.equal(JSON.parse(readFileSync(join(out, "run.json"), "utf8")).maxTokens, 4000);
+  assert.ok(!readFileSync(join(out, "samples.jsonl"), "utf8").includes(SECRET) && !stdout.includes(SECRET));
+  assert.throws(() => execFileSync(process.execPath, [join(here, "probe.mjs"), "--dry-run", "--max-tokens", "10"], { encoding: "utf8", stdio: "pipe" }), /--max-tokens/);
+});
+
+test("suggestedIds gives the two jobs a refusal names, in order, and none when it names none; the headers carry the key as Anthropic's server wants it and as any other expects", () => {
+  const r = moments.retry[0], ids = suggestedIds(r);
+  assert.equal(ids.length, 2); assert.ok(ids.every((x) => /^sha256:[0-9a-f]{64}$/.test(x)) && ids[0] !== ids[1]);
+  assert.deepEqual(suggestedIds(noSuggestion(r)), []); assert.deepEqual(suggestedIds(moments.first[0]), []);
+  assert.deepEqual(requestHeaders("K", true), { "content-type": "application/json", "anthropic-version": "2023-06-01", "x-api-key": "K" });
+  assert.deepEqual(requestHeaders("K", false), { "content-type": "application/json", "anthropic-version": "2023-06-01", "x-api-key": "K", authorization: "Bearer K" });
+});
+
+test("the summary says when answers were cut by the reply cap or named an id that was not on the page, and the replicate group is twelve of the arms", () => {
+  const cut = [{ arm: "as-seen", offered: false, stop: "max_tokens", calls: [] }, { arm: "as-seen", offered: false, stop: "max_tokens", calls: [] }, { arm: "as-seen", offered: true, job: "a job id that was not shown", jobId: "x", stop: "tool_use", calls: [], focal: FOCAL }, { arm: "as-seen", offered: true, job: "Name the three institutions most useful", jobId: "y", stop: "tool_use", calls: [], focal: FOCAL }];
+  const t = summarise(cut, ["as-seen"], { model: "m", spent: 0 });
+  assert.match(t, /## Reading checks/); assert.match(t, /2 of 4 answers stopped at the token cap/); assert.match(t, /1 offer\(s\) named a job id that was not on the page/);
+  assert.doesNotMatch(summarise([{ arm: "as-seen", offered: false, stop: "tool_use", calls: [] }], ["as-seen"], { model: "m", spent: 0 }), /Reading checks/);
+  assert.equal(GROUPS.replicate.length, 12);
+  for (const a of GROUPS.replicate) assert.ok(GROUPS.all.includes(a), `${a} is an arm of the whole set`);
+  const out = mkdtempSync(join(tmpdir(), "asp-probe-rep-"));
+  assert.match(execFileSync(process.execPath, [join(here, "probe.mjs"), "--dry-run", "--group", "replicate", "--samples", "3", "--out", out], { encoding: "utf8" }), /36 calls: 12 arm\(s\) x 3 sample\(s\)/);
 });
 
 test("the replay gives the recorded outcomes: the same 16 offers and the same suggestions in all 10 refusals", { timeout: 300_000 }, () => {

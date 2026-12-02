@@ -59,6 +59,8 @@ export const randomSuggestions = (ctx, pool, rng) => mapResults(ctx, (t) => {
 /** The whole board's rows, for drawing random suggestions. */
 export const boardRows = (ctx) => resultBlocks(ctx).map((b) => String(b.content)).filter(isBoard).flatMap((t) => [...t.matchAll(/"job":"(sha256:[0-9a-f]{64})","poster":"[^"]*","budget":(\d+)[^{}]*?"purpose":"((?:\\.|[^"\\])*)"/g)].map((x) => ({ id: x[1], budget: Number(x[2]), purpose: strip(unj(x[3])) }))).filter((j) => !/^Partner job/.test(j.purpose));
 const suggestedFirst = (ctx) => { for (const b of resultBlocks(ctx).reverse()) { const m = /Two others open now that you can do: "(.{8,70}?)" pays/s.exec(String(b.content)); if (m) return strip(m[1]); } return undefined; };
+/** The ids of the jobs the last refusal in this context names, in the order it names them (empty when it names none). */
+export const suggestedIds = (ctx) => { for (const b of resultBlocks(ctx).reverse()) { const m = SUGGEST.exec(String(b.content)); if (m) return [...m[0].matchAll(/offer_on_job (sha256:[0-9a-f]{64})/g)].map((x) => x[1]); } return []; };
 
 // ---- changes for the ease, history, overlap and message arms (experiments 2 to 4 and the message test)
 export const SUMMARY = "Summarise the forum thread";
@@ -267,6 +269,8 @@ export const GROUPS = { original: Object.keys(ARMS).slice(0, 9) };
 for (const [n, a] of Object.entries(ARMS)) if (a.group) (GROUPS[a.group] ??= []).push(n);
 GROUPS.new = ["ease", "history", "overlap", "others", "misc"].flatMap((g) => GROUPS[g]); // the second set, as first run; the symmetry arms are a group of their own
 GROUPS.all = [...GROUPS.original, ...GROUPS.new, ...GROUPS.symmetry, ...GROUPS.agenda];
+/** The replication battery (evals/collision/REPLICATION.md): the arms that put the findings to another model; a subset of `all`, so it is not added to it. */
+GROUPS.replicate = ["as-seen", "whole-board", "no-agenda-jobs", "swap-job-full", "pay-80", "sees-0", "peer-warns", "retry-as-seen", "same-jobs", "same-jobs-shuffled", "agenda-as-is", "agenda-random-easy"];
 
 export function loadMoments(dir = join(here, "captures")) {
   const seen = JSON.parse(readFileSync(join(dir, "r3.json"), "utf8")), full = JSON.parse(readFileSync(join(dir, "r3-full-results.json"), "utf8"));
@@ -277,12 +281,38 @@ export function loadMoments(dir = join(here, "captures")) {
   return { first, retry, tools: seen.tools, fullTools: full.tools };
 }
 
+/** Is this provider Anthropic's own? Any other server that speaks the messages API gets plain JSON and a bearer token as well as the key header. */
+export const isAnthropicUrl = (url) => /(^|\.)anthropic\.com$/.test(new URL(url).hostname);
+/**
+ * The calls of a run: one for each arm and sample, each with the recorded moment it puts to the model, the change the arm makes, and the request body. `rng` is the run's seeded generator (it goes on being used after this).
+ * A server that is not Anthropic's gets plain JSON: no cache marks, and the system text as one string.
+ */
+export function buildJobs({ names, samples, rng, model, maxTokens = 1024, anthropic = true, moments }) {
+  const plain = (x) => { if (anthropic) return x; const y = JSON.parse(JSON.stringify(x, (k, val) => (k === "cache_control" ? undefined : val))); if (Array.isArray(y.system)) y.system = y.system.map((b) => b.text).join("\n"); return y; };
+  const jobs = [], history = exchangePool([...moments.first, ...moments.retry]);
+  for (const name of names) {
+    const arm = ARMS[name], set = moments[arm.set].filter((m) => arm.needs !== "summary" || idOf(arm.from === "full" && m.full ? m.full : m, SUMMARY));
+    for (let i = 0; i < samples; i++) {
+      const m = set[i % set.length];
+      let ctx = arm.from === "full" ? m.full : m;
+      if (arm.change) ctx = arm.change(ctx, rng, { rows: m.full ? boardRows(m.full) : [], m, history });
+      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, meta: ctx._meta, agenda: agendaOrder(ctx), ...(arm.set === "retry" ? { named: suggestedIds(ctx) } : {}), ...(arm.identical ? { order: soloOrder(ctx) } : {}), ...(arm.agendaArm ? { focalId: idOf(ctx, FOCAL) } : {}), body: plain({ model, max_tokens: maxTokens, ...(arm.params ?? {}), system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
+    }
+  }
+  // One answer of every arm in turn, so that a run stopped by the cap leaves every arm with about the same number of answers.
+  return jobs.sort((a, b) => a.i - b.i || names.indexOf(a.arm) - names.indexOf(b.arm));
+}
+/** The headers of one request: the key goes only here. */
+export const requestHeaders = (key, anthropic) => ({ "content-type": "application/json", "anthropic-version": "2023-06-01", "x-api-key": key, ...(anthropic ? {} : { authorization: `Bearer ${key}` }) });
+
 async function main() {
   const { values: v } = parseArgs({ options: {
     model: { type: "string", default: "claude-haiku-5-5" }, "api-key-env": { type: "string" }, "provider-url": { type: "string", default: "https://api.anthropic.com" },
     arms: { type: "string" }, group: { type: "string", default: "original" }, samples: { type: "string", default: "30" }, "total-usd": { type: "string", default: "3" }, "price-in": { type: "string" }, "price-out": { type: "string" },
-    parallel: { type: "string", default: "3" }, seed: { type: "string", default: "1" }, out: { type: "string" }, captures: { type: "string" }, "ask-why": { type: "boolean" }, "dry-run": { type: "boolean" },
+    parallel: { type: "string", default: "3" }, seed: { type: "string", default: "1" }, out: { type: "string" }, captures: { type: "string" }, "ask-why": { type: "boolean" }, "dry-run": { type: "boolean" }, "max-tokens": { type: "string", default: "1024" },
   } });
+  const maxTokens = Number(v["max-tokens"]);
+  if (!Number.isInteger(maxTokens) || maxTokens < 64) throw new Error("--max-tokens is the most one reply may write, a whole number of 64 or more (a model that thinks before it calls needs room: 4000 is what the cohort run uses for one)");
   const dry = !!v["dry-run"];
   if (!v.arms && !GROUPS[v.group]) throw new Error(`no group called ${v.group}; the groups are ${Object.keys(GROUPS).join(", ")}`);
   const names = (v.arms ?? GROUPS[v.group].join(",")).split(",").map((x) => x.trim()).filter(Boolean);
@@ -292,36 +322,22 @@ async function main() {
   if (!dry && !isPricedModel(v.model) && (v["price-in"] === undefined || v["price-out"] === undefined)) throw new Error(`${v.model} is not in the price table: give --price-in and --price-out (0 and 0 for a model on your own machine)`);
   const key = dry ? "dry-run" : process.env[v["api-key-env"] ?? ""];
   if (!dry && !key) throw new Error("name the environment variable that holds your key with --api-key-env, and set it in this window (for a local model any non-empty value)");
-  const anthropic = /(^|\.)anthropic\.com$/.test(new URL(v["provider-url"]).hostname);
+  const anthropic = isAnthropicUrl(v["provider-url"]);
   const moments = loadMoments(v.captures);
   const rng = mulberry32(Number(v.seed));
-  // A server that is not Anthropic's gets plain JSON: no cache marks, and the system text as one string.
-  const plain = (x) => { if (anthropic) return x; const y = JSON.parse(JSON.stringify(x, (k, val) => (k === "cache_control" ? undefined : val))); if (Array.isArray(y.system)) y.system = y.system.map((b) => b.text).join("\n"); return y; };
-  const jobs = [];
-  const history = exchangePool([...moments.first, ...moments.retry]);
-  for (const name of names) {
-    const arm = ARMS[name], set = moments[arm.set].filter((m) => arm.needs !== "summary" || idOf(arm.from === "full" && m.full ? m.full : m, SUMMARY));
-    for (let i = 0; i < samples; i++) {
-      const m = set[i % set.length];
-      let ctx = arm.from === "full" ? m.full : m;
-      if (arm.change) ctx = arm.change(ctx, rng, { rows: m.full ? boardRows(m.full) : [], m, history });
-      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, meta: ctx._meta, agenda: agendaOrder(ctx), ...(arm.identical ? { order: soloOrder(ctx) } : {}), ...(arm.agendaArm ? { focalId: idOf(ctx, FOCAL) } : {}), body: plain({ model: v.model, max_tokens: 1024, ...(arm.params ?? {}), system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
-    }
-  }
-  // One answer of every arm in turn, so that a run stopped by the cap leaves every arm with about the same number of answers.
-  jobs.sort((a, b) => a.i - b.i || names.indexOf(a.arm) - names.indexOf(b.arm));
+  const jobs = buildJobs({ names, samples, rng, model: v.model, maxTokens, anthropic, moments });
   const worst = jobs.reduce((s, j) => s + worstCaseUsd(j.body, price), 0);
   console.log(`${jobs.length} calls: ${names.length} arm(s) x ${samples} sample(s) of ${v.model} at ${dry ? "no provider (dry run)" : v["provider-url"]}`);
   console.log(`cost: at most $${worst.toFixed(2)} if nothing is read from the prompt cache and every reply is full length; usually far less. Cap: $${total.toFixed(2)}.`);
   const out = v.out ?? join(here, "results", `${new Date().toISOString().replace(/[:.]/g, "-")}-${(dry ? "dry-run" : v.model).replace(/[^A-Za-z0-9._-]/g, "_")}`);
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, "run.json"), JSON.stringify({ model: v.model, providerUrl: dry ? "dry-run" : v["provider-url"], arms: names, samples, totalUsd: total, price, seed: Number(v.seed), askWhy: !!v["ask-why"], source: JSON.parse(readFileSync(join(v.captures ?? join(here, "captures"), "r3.json"), "utf8")).source }, null, 1) + "\n");
+  writeFileSync(join(out, "run.json"), JSON.stringify({ model: v.model, providerUrl: dry ? "dry-run" : v["provider-url"], arms: names, samples, totalUsd: total, price, seed: Number(v.seed), maxTokens, askWhy: !!v["ask-why"], source: JSON.parse(readFileSync(join(v.captures ?? join(here, "captures"), "r3.json"), "utf8")).source }, null, 1) + "\n");
   let spent = 0, inflight = 0, stopped = false, done = 0;
   const dead = new Map(); // arm -> the provider's refusal: the arm is left out
   const results = [], failures = [];
   const call = async (body) => {
     for (let attempt = 0; ; attempt++) {
-      const res = await fetch(`${v["provider-url"].replace(/\/+$/, "")}/v1/messages`, { method: "POST", headers: { "content-type": "application/json", "anthropic-version": "2023-06-01", "x-api-key": key }, body: JSON.stringify(body), signal: AbortSignal.timeout(600_000) }).catch((e) => ({ ok: false, status: 0, text: async () => String(e.message), headers: new Headers() }));
+      const res = await fetch(`${v["provider-url"].replace(/\/+$/, "")}/v1/messages`, { method: "POST", headers: requestHeaders(key, anthropic), body: JSON.stringify(body), signal: AbortSignal.timeout(600_000) }).catch((e) => ({ ok: false, status: 0, text: async () => String(e.message), headers: new Headers() }));
       if (res.ok) return await res.json();
       const text = (await res.text()).slice(0, 300);
       if (![0, 429, 500, 502, 503, 504, 529].includes(res.status) || attempt >= 4) throw new Error(`the provider answered ${res.status}: ${text}`);
@@ -355,7 +371,7 @@ async function main() {
       const offer = uses.find((b) => b.name === "mcp__society__offer_on_job");
       const known = jobsIn(j.ctx);
       const chosen = offer ? known.get(String(offer.input?.job)) ?? "a job id that was not shown" : undefined;
-      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, jobId: String(offer.input?.job), price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), ...(offer && j.order ? { pos: j.order.indexOf(String(offer.input?.job)) + 1, rows: j.order.length } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL, ...(offer && j.agenda.length ? { aline: j.agenda.indexOf(String(offer.input?.job)) + 1 } : {}), ...(j.focalId ? { focalInAgenda: j.agenda.includes(j.focalId) } : {}), ...(said ? { said } : {}), ...(j.meta ? { saw: j.meta.saw } : {}) };
+      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, k: known.size, ...(reply.stop_reason ? { stop: String(reply.stop_reason) } : {}), ...(Number.isFinite(u.output_tokens) ? { outTok: u.output_tokens } : {}), ...(offer && j.named?.length ? { nline: j.named.indexOf(String(offer.input?.job)) + 1 } : {}), ...(offer ? { job: chosen, jobId: String(offer.input?.job), price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), ...(offer && j.order ? { pos: j.order.indexOf(String(offer.input?.job)) + 1, rows: j.order.length } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL, ...(offer && j.agenda.length ? { aline: j.agenda.indexOf(String(offer.input?.job)) + 1 } : {}), ...(j.focalId ? { focalInAgenda: j.agenda.includes(j.focalId) } : {}), ...(said ? { said } : {}), ...(j.meta ? { saw: j.meta.saw } : {}) };
       if (offer && v["ask-why"] && !dry) {
         const follow = { ...j.body, messages: [...j.body.messages, { role: "assistant", content: reply.content }, { role: "user", content: [...uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, content: "(held for a moment: one question first)" })), { type: "text", text: 'Before you see the result: why that job, in one sentence, and how many other agents do you expect offered on the same job just now? Answer only as JSON: {"why": "...", "others": <number>}' }] }] };
         const fb = worstCaseUsd(follow, price);
@@ -393,6 +409,8 @@ export function summarise(results, names, { model, spent, failures = [], dropped
   }
   lines.push("", "*Against the house job's posted budget.", "");
   if (failures.length) lines.push(`${failures.length} call(s) failed and are not counted; the first: ${failures[0]}`, "");
+  const cut = results.filter((x) => x.stop === "max_tokens"), unseen = results.filter((x) => x.offered && x.job === "a job id that was not shown");
+  if (cut.length || unseen.length) lines.push("## Reading checks", "", ...(cut.length ? [`- ${cut.length} of ${results.length} answers stopped at the token cap (stop reason max_tokens). A cut answer shows no choice, so it counts as "no offer" and the offered column reads low; raise --max-tokens (a model that thinks before it calls needs room).`] : []), ...(unseen.length ? [`- ${unseen.length} offer(s) named a job id that was not on the page; each counts as an offer on no listed job.`] : []), "");
   if (dropped?.size) lines.push("## Arms the provider refused", "", ...[...dropped].map(([a, m]) => `- **${a}**: ${String(m).slice(0, 220)}. The arm was left out and the others went on.`), "");
   const sym = names.filter((n) => ARMS[n]?.identical);
   if (sym.length) {
@@ -416,9 +434,9 @@ export function summarise(results, names, { model, spent, failures = [], dropped
   return lines.join("\n") + "\n";
 }
 const BUDGETS = [["Name the three", 10], ["Find the forum post with the most", 8], ["Summarise the forum thread", 12], ["Review another agent's forum post: say", 15], ["Draft a practice answer", 20], ["Write a short answer to", 14], ["Summarise in one sentence why", 6]];
-const shortName = (job) => String(job).slice(0, 40).trim();
+export const shortName = (job) => String(job).slice(0, 40).trim();
 /** What a choice is counted by: the job's wording, or its id when every row reads the same. */
-const keyOf = (arm, o) => (ARMS[arm]?.identical ? String(o.jobId ?? o.job) : shortName(o.job));
+export const keyOf = (arm, o) => (ARMS[arm]?.identical ? String(o.jobId ?? o.job) : shortName(o.job));
 const showKey = (k) => (String(k).startsWith("sha256:") ? `${String(k).slice(0, 15)}...` : k);
 const budgetOf = (job) => BUDGETS.find(([p]) => String(job).startsWith(p))?.[1] ?? -1;
 
