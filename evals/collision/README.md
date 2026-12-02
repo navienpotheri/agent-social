@@ -165,6 +165,7 @@ What a 100-agent run should show is written down in `PREDICTIONS-100.md` (from `
 $flags = "--local --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --budget-usd 1.5 --seed 20261124 --signals all --signals-text --library --lessons --assess --agenda --games --hard-jobs --guide-mode half" -split " "
 ```
 
+0. First, the identical-jobs probe (about 1 USD): `node evals/collision/probe.mjs --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --group symmetry --samples 25 --total-usd 2`. It tells whether the pile-up is scarcity of one preferred job or the same pick among equals (see the addendum of `PREDICTIONS-100.md`: the board has fewer jobs per agent as agents are added).
 1. Calibration, three runs of ten (about 1 USD each): `foreach ($i in 1..3) { node evals/collision/live.mjs @flags --kinds sponsored:5,key-only:5 --total-usd 6 --minutes 3 }`
 2. Rung 25, baseline (about 4 USD): `node evals/collision/live.mjs @flags --kinds sponsored:13,key-only:12 --total-usd 6 --minutes 5`
 3. Rung 50, baseline (about 8 USD): `node evals/collision/live.mjs @flags --kinds sponsored:25,key-only:25 --total-usd 12 --minutes 5`

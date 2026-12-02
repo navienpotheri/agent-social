@@ -99,3 +99,16 @@ The model runs low at ten, so each band below is the model's 5th to 95th percent
 5. Read with `node evals/collision/read-live.mjs`, and score R1 to R7 here, in a dated addendum, whatever the outcome.
 
 Commands are in `evals/collision/README.md` (live runs).
+
+## Addendum, 2 December 2026 (later): the board is not the same size per agent
+
+Raised by the owner after the predictions were written; nothing was run in between, so the predictions above stand as written. The board has 17 solo jobs at 10 agents (4 of them easy, level 1): 1.7 solo and 0.4 easy jobs per agent. At 25 agents it has 29 (5 easy): 1.2 and 0.2. At 50 and at 100 it has the same 44 (6 easy): 0.88 and 0.44 solo jobs per agent, 0.12 and 0.06 easy ones. The engine thins the easy jobs on purpose once there are 15 or more agents (one in four is kept), and its list of house jobs runs out at 52, so 50 and 100 agents get the same board.
+
+What follows:
+
+1. **R3 mixes two things.** "Refusals per agent grow with the number of agents" cannot show that the number of agents alone does it, because jobs per agent fall at the same time. The pair 50 against 100 is the cleaner comparison: same board, twice the agents.
+2. **Scarcity of jobs in general does not explain the ten-agent result.** With 1.7 solo jobs per agent, 27 of 28 agents that looked while the top job was open still chose it, and the same board with agents ten seconds apart gave no refusals at all. Scarcity of the one preferred job is a precondition for a refusal (one job serves one agent); deciding on the same view at the same moment is what produced them.
+3. **What separates "one scarce job everyone wants" from "everyone picks the same one among equals"** is the identical-jobs probe (`probe.mjs --group symmetry`, about 1 USD). If agents spread over identical copies, the pile-up was scarcity of the single preferred job. If they still crowd the first copy, it is correlated choice. A live run on a board scaled with the agents (jobs per agent held at the ten-agent figure, with copies of the easy job) would then be the fair 100-agent test. It is not built.
+4. **The control for "correlated choice" itself** is a mixed population: if agents of another model pick the same easy job at the same rate, the crowd is "the good job is salient to any capable agent", not "copies of one policy". The cohort command takes a model mix; it has not been run.
+
+Order of work changes: the identical-jobs probe comes before the ladder.
