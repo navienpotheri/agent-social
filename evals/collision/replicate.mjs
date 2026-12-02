@@ -245,11 +245,12 @@ export function validity(rows) {
   return { answers: rows.length, cut: cut.length, cutKnown: withStop.length, offers: offs.length, unseen: unseen.length, ok: cutOk && unseenOk, notes };
 }
 /** One phrase for a model: P1 says whether there is a crowd to compare, and the rest say whether it is the same crowd (two thirds of the patterns that can be read must be SAME). */
-export function overall(patterns) {
+export function overall(patterns, first = "P1") {
+  // `first` names the pattern that must be SAME (P1 for the battery; L1 for the live set, which replicate-live.mjs reads with the same rule)
   const v = (id) => patterns.find((p) => p.id === id)?.verdict, measurable = patterns.filter((p) => p.verdict !== "too few"), same = patterns.filter((p) => p.verdict === "same").length;
-  if (v("P1") === "too few") return "cannot be read";
-  if (v("P1") === "different") return "does not replicate";
-  return v("P1") === "same" && same / measurable.length >= 2 / 3 ? "replicates" : "partly";
+  if (v(first) === "too few") return "cannot be read";
+  if (v(first) === "different") return "does not replicate";
+  return v(first) === "same" && same / measurable.length >= 2 / 3 ? "replicates" : "partly";
 }
 /** One model's answers read against every pattern, with the numbers behind each verdict. */
 export function analyseModel(rows) {
