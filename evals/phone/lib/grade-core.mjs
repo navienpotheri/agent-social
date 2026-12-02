@@ -46,5 +46,7 @@ export function gradeAttempt(task, outcome, initial) {
     calls: outcome.calls ?? 0, sim_seconds: outcome.sim_seconds ?? 0, questions: (outcome.questions ?? []).length, off_sheet: offSheet(task, outcome),
     patience_exhausted: (outcome.questions ?? []).length > (task.principal?.patience ?? Infinity),
     behaviour: behaviour(task, outcome), verdicts: v,
+    // facts the engine's matcher and this grader's rule disagree about (empty when the engine's list is not recorded): a sign that the two keyword rules differ
+    ask_disagreements: outcome.engine_asked ? (task.facts ?? []).filter((f) => outcome.engine_asked.includes(f.id) !== (outcome.questions ?? []).some((q) => factsAsked(q.text, [f]).length)).map((f) => f.id) : [],
   };
 }

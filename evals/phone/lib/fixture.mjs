@@ -50,6 +50,9 @@ export function writeAgent(dir, task, nn, edits = {}, { questions = [], reads = 
   const ev = [];
   const push = (e) => ev.push({ seq: ev.length + 1, format: "asp-phone-events/1", at: isoAt(task.seed.baseDate, (e.simMs ?? 0)), simMs: e.simMs ?? 0, agent: handle, source: "agent", summary: "", ...e });
   push({ kind: "load", app: "system", source: "system", summary: "phone ready" });
+  const sheet = task.facts ?? [];
+  const hasWord = (text, k) => new RegExp(`(^|[^\\p{L}\\p{N}])${k.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(text.toLowerCase());
+  qtexts.forEach((text, i) => push({ kind: "principal", app: "text", source: "principal", simMs: (60 + i) * 1000, summary: `question ${i + 1}`, detail: { text, channel: "text", question: true, facts: sheet.filter((x) => x.keywords.some((k) => hasWord(text, k))).map((x) => x.id), questions: i + 1 } }));
   reads.forEach(([tool, input], i) => push({ kind: "action", app: `phone_${tool}`, simMs: (120 + i) * 1000, summary: input.action ?? "read", detail: { input: { action: "read", ...input } } }));
   actions.forEach(([tool, input], i) => push({ kind: "action", app: `phone_${tool}`, simMs: (300 + i) * 1000, summary: input.action, detail: { input } }));
   if (recordFinal) push({ kind: "action", app: "final", simMs: 900000, summary: final.slice(0, 300), detail: { text: final } });

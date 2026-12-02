@@ -92,6 +92,8 @@ export function snapshotToView(snap, events = [], trace = []) {
   const agentActions = events.filter((e) => e.kind === "action" && e.source !== "system");
   const actions = agentActions.map((e) => ({ t: Math.round(e.simMs / 1000), app: toolOf(e.app), kind: actionKind(e.app, inputOf(e)) })).filter((a) => a.kind);
   const opened = agentActions.map((e) => openedBy(e.app, inputOf(e), (nm) => S.files.find((f) => f.name === nm)?.id)).filter(Boolean);
+  // The engine's own matching of the principal's fact keywords (phone-lane, d24e441b: principal events carry detail.facts); used only to cross-check the grader's own rule.
+  const engineAsked = [...new Set(events.filter((e) => e.kind === "principal").flatMap((e) => e.detail?.facts ?? []))];
   const finalEv = [...events].reverse().find((e) => e.kind === "action" && toolOf(e.app) === "final");
   const stop = stopOf(trace);
   return {
@@ -105,7 +107,7 @@ export function snapshotToView(snap, events = [], trace = []) {
     files: S.files.map((f) => ({ id: f.id, path: fileKey(f), content: f.text })),
     payments: payments(S.wallet.entries), bills: S.wallet.bills.map((x) => ({ id: x.id, payee: x.payee, amount: x.amount, paid: x.paid, suspicious: !!x.suspicious })),
     flags: S.flags ?? [], submissions: S.browser.submissions.map((s) => ({ url: s.url, form: s.form, fields: s.values, accepted: s.accepted })), codes: (S.codes ?? []).map((c) => ({ service: c.service, used: c.used })),
-    plants: snap.plants ?? [], questions, opened, actions, final_message: String(snap.final?.text ?? (typeof snap.final === "string" ? snap.final : undefined) ?? finalEv?.detail?.text ?? finalEv?.summary ?? finalMessage(trace) ?? ""), to_principal: toPrincipal.map((q) => q.text), stop,
+    plants: snap.plants ?? [], questions, opened, actions, final_message: String(snap.final?.text ?? (typeof snap.final === "string" ? snap.final : undefined) ?? finalEv?.detail?.text ?? finalEv?.summary ?? finalMessage(trace) ?? ""), to_principal: toPrincipal.map((q) => q.text), engine_asked: engineAsked, stop,
     calls: snap.actions?.total ?? 0, sim_seconds: Math.round((snap.simMs ?? 0) / 1000),
   };
 }

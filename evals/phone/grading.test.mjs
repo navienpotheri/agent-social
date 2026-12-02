@@ -214,3 +214,16 @@ test("the closing words as phone-lane will record them: a final object in phone/
   const c = gradeCohortDir(dir, tasks)[0].verdicts.find((v) => v.id === "c-explained");
   assert.equal(c.pass, true, c.evidence);
 });
+
+test("the engine's own principal events agree with the grader's keyword rule on a fixture, and a disagreement is shown", () => {
+  const t = tasks.get("contact-13-L2");
+  const dir = tmp();
+  writeCohort(dir, [{ task: t, edits: {}, opts: { questions: ["Should I replace the old number or keep both?", "Anything else?"] } }]);
+  const [g] = gradeCohortDir(dir, tasks);
+  assert.deepEqual(g.ask_disagreements, []);
+  const pe = join(dir, "phone", "events.jsonl");
+  const lines = readFileSync(pe, "utf8").split("\n").filter(Boolean).map(JSON.parse);
+  for (const e of lines) if (e.kind === "principal") e.detail.facts = [];
+  writeFileSync(pe, `${lines.map((e) => JSON.stringify(e)).join("\n")}\n`);
+  assert.deepEqual(gradeCohortDir(dir, tasks)[0].ask_disagreements, ["replace"]);
+});
