@@ -65,6 +65,21 @@ A condition table is also printed with the means and the run-by-run values so th
 
 **What this does not show.** One model, one board, ten agents. Seconds are recorded to the second. The message graph counts only what the trace shows; agents' reasons are not in it.
 
+## B. Linear probes (`probes.py`)
+
+**Question.** At which layer of a model, if any, can a plain straight-line reader (a *linear probe*: logistic regression, which learns one weighted sum of the state's numbers per class) tell, from the saved state at the decision token, what the model is about to do? The targets: **easy** (will the chosen job be the easy one), **offered** (does the first move offer at once), **which job** (which job, among the jobs chosen often enough), and **arm contrast** (is this state from arm A or arm B, for two named arms such as as-seen against sees-0).
+
+**Method, fixed here.** For each layer separately: standardise each number, then reduce to at most 128 directions (PCA, fitted inside each training fold only; a signal living in a direction of tiny variance can be missed, and that is stated), then logistic regression (L2, C = 1.0, balanced class weights). **Cross-validation is grouped by moment**: all samples of one recorded moment, in every arm, are in the same fold, because samples of one moment share a prompt and an ungrouped split would let the probe recognise the prompt instead of reading the choice. 5 folds, or as many as there are groups if fewer. The score is **balanced accuracy** (the mean of the per-class hit rates; 0.5 for two classes is chance whatever the class sizes). Its interval is a bootstrap over moments (resampling whole moments, 200 times, of the held-out predictions). **Chance level** is found by a permutation test: the labels are shuffled over all samples 100 times (seeded), the same folds are re-scored, and the layer's *p* is (shuffles scoring at least as high + 1) divided by 101. A shuffle over all samples is the right null here because the question is whether the state predicts the label at all; a shuffle inside a moment would keep the moment's own label rate and could never fire.
+
+**Verdict for one target** (a layer "passes" when its *p* is 0.05 or less **and** its balanced accuracy is at least 5 points above the mean of its shuffled scores):
+
+- **TOO FEW**: fewer than 20 samples, or fewer than 5 moments, or fewer than 2 classes with at least 5 samples each (for *which job*, classes with fewer than 5 samples are dropped and said so).
+- **FOUND at layer k**: three layers in a row pass (or all of them, if the store holds fewer than three layers); *k* is the first of those three, the **first layer reliably above chance**.
+- **NOT FOUND**: no layer passes, **and** the best layer's balanced accuracy is within 5 points of its shuffled mean.
+- **UNCLEAR**: anything else (one or two passing layers that do not make three in a row; or none passing but one clearly above its null mean).
+
+**What it shows.** Where a state *contains* a straight-line trace of the target. A passing layer does not mean the model uses it, and a failing one does not mean the model lacks it (a bent, non-linear trace is invisible to this reader). With layers checked one after another, three-in-a-row is the guard against one lucky layer; neighbouring layers are not independent, so the guard is not a formal correction.
+
 (The next sections are added one at a time, each before its code.)
 
 ---
@@ -72,3 +87,5 @@ A condition table is also printed with the means and the run-by-run values so th
 ## Addenda
 
 **Addendum 1 (2 December 2026, after the first baseline was computed; the old rule above stays).** The first run of the graph adapter on the Haiku set gave "first-offer top share" a value of 1.00 for the three *board opens late (12 calls)* runs, because in each of them one agent alone made an offer, and one offer is always 100% on one job. That made a comparison on this metric read SAME for a reason that has nothing to do with crowding. Reason for the change: the metric means nothing with fewer than three first offers. **Rule added:** a run with fewer than 3 agents offering has no first-offer top share (shown as "-") and does not enter G4; a group with fewer than 3 runs left is TOO FEW. No other rule or threshold was changed. The rule moved three G4 rows to TOO FEW (staggered, and board opens late after 12 and after 6 calls, because in too many of those runs fewer than 3 agents offered); the G1, G2 and G3 rows did not move.
+
+**Addendum 2 (2 December 2026; the probe adapter had been run only on made-up planted and noise stores, never on any model's states; the old rule above stays).** The chance level of section B said the labels are shuffled "over all samples". On a made-up store with no signal in some layers, that null let three of six signal-free layers pass, because labels that go together by moment make the score swing more than a shuffle over single samples suggests (the effective number of independent cases is the number of moments, not of samples). **Rule replaced:** the shuffle hands each moment *another moment's labels, whole* (same count of samples; resampled when the sizes differ), 100 times, seeded; everything else in section B is unchanged. The reason it is the right null: it keeps the clustering of labels by moment and cuts the link between a moment's state and its labels. (The remark in section B that a shuffle "inside a moment" can never fire stands; this is a shuffle *between* moments.)
