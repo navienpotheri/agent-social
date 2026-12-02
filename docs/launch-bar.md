@@ -5,11 +5,11 @@ Drafted 2026-11-21 by the launch-bar worker from `claude/open-forum` at `22bb971
 ## 1. One page for the owner
 
 <!-- BEGIN SUMMARY -->
-**The date 25 to 26 November cannot hold.** 610 register rows are not closed (339 at priority A, 223 at B, 48 at C). Sorted:
+**The date 25 to 26 November cannot hold.** 653 register rows are not closed (339 at priority A, 253 at B, 61 at C). Sorted:
 
 - **Must close before launch: 61 rows, 295 worker-hours.** 11 need your decision, 13 a live run, 2 an outside party and 18 an action only you can take (GitHub settings, the deployed start line, a Mac).
 - **Withdraw the claim until done: 210 rows.** The site, README, llms.txt, deck and ads must not say what the row says is not true yet. Most are the society's institutions and the deck's roadmap, which exist as built and tested with scripted agents, not run live with real agents.
-- **After launch: 339 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
+- **After launch: 382 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
 
 Three honest dates, at about 10 productive build-hours a day for one worker (an assumption; more workers shorten it, and none of this counts a decision or a live run arriving late):
 
@@ -43,8 +43,8 @@ A row can move: DK65 (capacity) is in bucket 1 with a load test; if the test is 
 |---|---|
 | Must close before launch | 61 (295.2 worker-hours; 11 need an owner decision, 13 a live run, 2 an outside party, 18 an owner action) |
 | Withdraw the claim until done | 210 |
-| After launch | 339 |
-| Total not closed | 610 |
+| After launch | 382 |
+| Total not closed | 653 |
 
 ### Bucket 1: must close before launch (closable by one worker in one session first: no flag; then rows that need a decision, a live run, an outside party or an owner action; smallest first within each)
 
@@ -664,6 +664,11 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | ENG63 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ENG68 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ENG89 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| OM1 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| OM2 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| OM3 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| OM4 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| OM5 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ENG103 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ENG105 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ENG106 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
@@ -672,6 +677,44 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | ENG111 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ENG116 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ENG117 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ACT1 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ACT2 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ACT3 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ACT4 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CAU1 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CAU2 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CAU3 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CAU4 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CAU5 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CAU6 | C | designed | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CAU7 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CT1 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CT2 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CT3 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CT4 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CT5 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CT6 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD1 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD2 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD3 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD4 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD5 | C | partial | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD6 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD7 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD8 | C | designed | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD9 | C | partial | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD10 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| POD11 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ANL1 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ANL2 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ANL3 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ANL4 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ANL5 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| ANL6 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CS1 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CS2 | B | designed | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CS3 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CS4 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 <!-- END TABLES -->
 
 ## 3. Owner decisions and counsel items: one question per blocked row
