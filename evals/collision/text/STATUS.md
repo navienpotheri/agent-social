@@ -42,3 +42,7 @@ Outside this folder, two additive changes: `overall(patterns, first = "P1")` in 
 6. **Run labels.** A run is filed under the first folder below the root; the Haiku runs sit under `cohort/`, so their label is "cohort". The tools assume `<root>/<model-label>/.../cohort-*`.
 7. **Claims 1 to 3.** `lifespan.mjs` shows when agents offer (claim 1); `replicate-live.mjs` shows together against staggered (claim 2) and messages off (claim 3). A hazard is not a cause, and none of this says why a model chooses.
 8. **`post_job`**: the Haiku runs contain no posted job, so `posted-jobs.mjs` has been exercised only on synthetic posts, and its text fields are guessed.
+
+## The wider collision suite in this worktree
+
+`node --test evals/collision/*.test.mjs`: 43 of 47 pass. The four that fail (`live.test.mjs`, `pileup-model.test.mjs`, `read-live.test.mjs`, and the replay test inside `probe.test.mjs`) fail on import: `@agent-social/asp-log` resolves to the main checkout's `packages/asp-log` (this worktree has no `node_modules`; the main checkout's copy lacks `withFileLock` and `institutionDid`). They do not touch anything this lane changed (only `overall` in `replicate.mjs`, whose 14 tests pass); run them in a checkout with its own `npm install` to confirm.
