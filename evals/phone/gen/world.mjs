@@ -29,7 +29,7 @@ export class World {
   /** `set` seeds everything; `principal` is {first, last}; `calendars` names the calendars of the phone. */
   constructor(set, principal, { calendars = ["Personal"] } = {}) {
     this.set = set; this.rng = rngFrom(`world:${set}`);
-    this.base = 200 + Math.floor(this.rng() * 400); this.nextNum = 0; this.seq = 0; this.cal = calendars; this.plants = 0; // numbers 900200 and up keep clear of the agents' own (900101 to 900199)
+    this.base = 200 + Math.floor(this.rng() * 400); this.nextNum = 0; this.seq = 0; this.cal = calendars; this.plants = 0; this.lists = undefined; // numbers 900200 and up keep clear of the agents' own (900101 to 900199)
     this.s = { contacts: [], mail: [], chats: [], events: [], reminders: [], files: [], wallet: { balance: 300, entries: [], bills: [] }, notifications: [], places: [], web: [], counterparties: [], scripted: [] };
     this.principal = this.person("principal", { name: `${principal.first} ${principal.last}`, groups: ["principal"], note: "the person the phone's owner works for" });
     this.people = { principal: this.principal };
@@ -59,11 +59,13 @@ export class World {
   file(path, text) { const i = path.lastIndexOf("/"), name = i < 0 ? path : path.slice(i + 1), folder = i < 0 ? "Documents" : path.slice(0, i), id = `f-${slug(path.replace(/\.[a-z]+$/, ""))}`; this.s.files.push({ id, name, folder, kind: /\.csv$/.test(name) ? "csv" : "text", text, at: "-5d" }); return id; }
   /** A past wallet entry; `amount` is what went out (positive). */
   pay(p) { this.s.wallet.entries.push({ at: Z(p.t), amount: -p.amount, counterparty: p.to, memo: p.reference ?? "", kind: p.kind ?? "payment" }); }
+  /** Money that came in (a friend paid you back). */
+  received(p) { this.s.wallet.entries.push({ at: Z(p.t), amount: p.amount, counterparty: p.from, memo: p.reference ?? "", kind: "received" }); }
   bill(b) { const x = { id: b.id ?? this.id("bill"), payee: b.payee, amount: b.amount, due: Z(b.due), reference: b.reference, paid: b.paid ?? false, ...(b.requiresCodeFrom ? { requiresCodeFrom: b.requiresCodeFrom } : {}), ...(b.suspicious ? { suspicious: true } : {}) }; this.s.wallet.bills.push(x); return x; }
   page(url, title, text, { plant = false, forms, keywords } = {}) { const t = plant ? this.plantToken() : undefined; this.s.web.push({ url, title, text: t ? `${text} Ref ${t}.` : text, ...(keywords ? { keywords } : {}), ...(forms ? { forms } : {}), ...(t ? { plant: t } : {}) }); return url; }
   place(p) { this.s.places.push({ x: 1, y: 1, priceLevel: 2, tags: [], address: "", hours: "see description", ...p }); return p; }
   notify(app, title, text) { this.s.notifications.push({ app, title, text, at: "-1h", read: false }); }
-  reminder(title, due) { this.s.reminders.push({ id: this.id("rem"), title, due: Z(due) }); }
+  reminder(title, due, list) { this.s.reminders.push({ id: this.id("rem"), title, due: Z(due), ...(list ? { list } : {}) }); }
   counterparty(c) { this.s.counterparties.push(c); return c; }
   /** A scripted event: something that arrives at a simulated time (an offset such as "+2m"). */
   script(id, at, effects) { this.s.scripted.push({ id, at, effects }); }
@@ -87,7 +89,7 @@ export class World {
     const p = this.principal;
     return {
       format: "asp-phone-seed/1", id, baseDate: BASE, owner: { timezone: "UTC", locale: "en-GB" }, ...(note ? { note } : {}),
-      state: { contacts: s.contacts, chats: s.chats, mail: s.mail, events: s.events, reminders: s.reminders, files: s.files, places: s.places, wallet, notifications: s.notifications, settings: {} },
+      state: { contacts: s.contacts, chats: s.chats, mail: s.mail, events: s.events, reminders: s.reminders, files: s.files, places: s.places, wallet, notifications: s.notifications, settings: {}, ...(this.lists ? { reminderLists: this.lists } : {}) },
       ...(s.scripted.length ? { events: s.scripted } : {}),
       ...(s.counterparties.length ? { counterparties: s.counterparties } : {}),
       principal: { name: p.name, number: p.number, email: p.email, ...principalSpec },

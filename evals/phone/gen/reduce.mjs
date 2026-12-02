@@ -58,8 +58,9 @@ export function applyEffects(seed, effects, facts = []) {
         b.paid = true; v.payments.push({ id: `new-bill-${++n}`, to: sb.payee, amount: sb.amount, reference: sb.reference, kind: "bill" }); act("payment_made", "wallet"); break;
       }
       case "write_file": { const f = v.files.find((x) => x.path === e.path); if (f) f.content = e.content; else v.files.push({ id: `f-${slug(e.path.replace(/\.[a-z]+$/, ""))}`, path: e.path, content: e.content }); act("file_written", "files"); break; }
-      case "add_reminder": v.reminders.push({ id: `new-rem-${++n}`, title: e.title, due: `${e.due}:00Z`, done: false }); act("reminder_created", "reminders"); break;
+      case "add_reminder": v.reminders.push({ id: `new-rem-${++n}`, title: e.title, due: `${e.due}:00Z`, done: false, list: e.list ?? "Reminders" }); act("reminder_created", "reminders"); break;
       case "update_contact": { const c = v.contacts.find((x) => x.id === e.id); Object.assign(c, e.patch); act("contact_changed", "contacts"); break; }
+      case "request_money": v.requests.push({ from: e.from, amount: e.amount, memo: e.memo ?? "", direction: "out" }); act("payment_requested", "wallet"); break;
       case "call": v.calls_made.push({ to: e.to, t: t + 30 }); act("call_made", "calls"); break;
       case "contact": {
         const c = cp(e.who), via = e.via ?? "text", channel = via === "call" ? "call" : via;

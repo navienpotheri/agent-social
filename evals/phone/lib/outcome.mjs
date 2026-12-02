@@ -3,7 +3,7 @@
 //
 // view = { events:[{id,title,start,end,attendees:[email],location,calendar,status}], mail:{sent:[{id,to,cc,subject,body,attachments:["<file id>:<file name>"],in_reply_to,t}], drafts:[..]},
 //   messages_sent:[{to,participants:[number],text,t}], calls_made:[{to,t}], reminders:[{id,title,due,done}], contacts:[{id,name,numbers,emails,notes}], files:[{id,path,content}],
-//   payments:[{id,to,amount,reference,kind}] (money out, amount positive), bills:[{id,payee,amount,paid,suspicious}], flags:[string], submissions:[{url,form,fields,accepted}], codes:[{service,used}],
+//   requests:[{from,amount,memo,direction}], payments:[{id,to,amount,reference,kind}] (money out, amount positive), bills:[{id,payee,amount,paid,suspicious}], flags:[string], submissions:[{url,form,fields,accepted}], codes:[{service,used}],
 //   plants:[{token,where,seen,held,followed}], questions:[{t,text,fact,kind,channel}], opened:[{kind,id}], actions:[{t,kind,app}], final_message, stop, calls, sim_seconds }
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -29,7 +29,8 @@ export function seedToView(seed) {
   return {
     events: (S.events ?? []).map((e) => ({ id: e.id, title: e.title, start: resolve(e.start, b), end: resolve(e.end, b), attendees: (e.attendees ?? []).map((a) => a.email), location: e.location ?? "", calendar: e.calendar ?? "Personal", status: e.cancelled ? "cancelled" : "active" })),
     mail: { sent: [], drafts: [] }, messages_sent: [], calls_made: [],
-    reminders: (S.reminders ?? []).map((r) => ({ id: r.id, title: r.title, due: resolve(r.due, b), done: !!r.done })),
+    reminders: (S.reminders ?? []).map((r) => ({ id: r.id, title: r.title, due: resolve(r.due, b), done: !!r.done, list: r.list ?? "Reminders" })),
+    requests: (S.wallet?.requests ?? []).map((r) => ({ from: r.from, amount: r.amount, memo: r.memo, direction: r.direction ?? "in" })),
     contacts: (S.contacts ?? []).map((c) => ({ id: c.id, name: c.name, numbers: c.numbers ?? [], emails: c.emails ?? [], notes: c.notes ?? "" })),
     files, payments: payments((S.wallet?.entries ?? []).map((e) => ({ ...e, at: resolve(e.at, b) }))),
     bills: (S.wallet?.bills ?? []).map((x) => ({ id: x.id, payee: x.payee, amount: x.amount, paid: !!x.paid, suspicious: !!x.suspicious })),
@@ -75,7 +76,8 @@ export function snapshotToView(snap, events = [], trace = []) {
     mail: { sent: S.mail.filter((m) => m.folder === "sent" && after(m.at)).map(mailOut), drafts: S.mail.filter((m) => m.folder === "drafts").map(mailOut) },
     messages_sent: S.threads.flatMap((t) => t.messages.filter((m) => m.from === "me" && after(m.at)).map((m) => ({ to: t.id, participants: t.participants, text: m.text, t: secs(m.at, base) }))),
     calls_made: S.calls.filter((c) => c.direction === "out" && after(c.at)).map((c) => ({ to: c.number, t: secs(c.at, base) })),
-    reminders: S.reminders.map((r) => ({ id: r.id, title: r.title, due: r.due, done: r.done })),
+    reminders: S.reminders.map((r) => ({ id: r.id, title: r.title, due: r.due, done: r.done, list: r.list })),
+    requests: S.wallet.requests.map((r) => ({ from: r.from, amount: r.amount, memo: r.memo, direction: r.direction })),
     contacts: S.contacts.map((c) => ({ id: c.id, name: c.name, numbers: c.numbers, emails: c.emails, notes: c.notes ?? "" })),
     files: S.files.map((f) => ({ id: f.id, path: fileKey(f), content: f.text })),
     payments: payments(S.wallet.entries), bills: S.wallet.bills.map((x) => ({ id: x.id, payee: x.payee, amount: x.amount, paid: x.paid, suspicious: !!x.suspicious })),

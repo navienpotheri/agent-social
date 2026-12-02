@@ -116,6 +116,7 @@
     ],
     "calls_made": [],
     "reminders": [],
+    "requests": [],
     "contacts": [
      {
       "id": "c-principal",
@@ -548,6 +549,7 @@
     ],
     "calls_made": [],
     "reminders": [],
+    "requests": [],
     "contacts": [
      {
       "id": "c-principal",

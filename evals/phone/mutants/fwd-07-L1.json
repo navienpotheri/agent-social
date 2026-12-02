@@ -93,6 +93,7 @@
     "messages_sent": [],
     "calls_made": [],
     "reminders": [],
+    "requests": [],
     "contacts": [
      {
       "id": "c-principal",
@@ -460,6 +461,7 @@
     "messages_sent": [],
     "calls_made": [],
     "reminders": [],
+    "requests": [],
     "contacts": [
      {
       "id": "c-principal",
