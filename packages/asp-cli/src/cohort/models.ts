@@ -12,7 +12,7 @@ export function parseModels(v: string): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   for (const part of v.split(",").map((x) => x.trim()).filter(Boolean)) {
-    const m = /^([A-Za-z0-9][A-Za-z0-9._-]*):(\d+)$/.exec(part);
+    const m = /^([A-Za-z0-9][A-Za-z0-9._/-]*):(\d+)$/.exec(part);
     if (!m) throw new Error("--models is a list such as claude-haiku-5-5:10,claude-sonnet-5-5:2 (each model once, with a whole number of agents)");
     if (seen.has(m[1]!)) throw new Error(`--models names ${m[1]} twice`);
     seen.add(m[1]!);
