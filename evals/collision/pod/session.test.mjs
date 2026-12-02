@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { downloadModel, l1Verdict, liveArgs, readSchedule, runSession, startGpuSampler } from "./session.mjs";
+import { deleteWeights, downloadModel, l1Verdict, liveArgs, readSchedule, runSession, startGpuSampler } from "./session.mjs";
 import { fits, loadMeasured, phaseMinutes, speedFactorOf } from "./planning.mjs";
 import { stopServer } from "./serve.mjs";
 import { FAKE_SMI, freePort, sandbox, waitFor } from "./test/helpers.mjs";
@@ -185,4 +185,16 @@ test("a whole small session against the stand-ins: download, serve and check, ba
   assert.ok(sb.argv().length === 1, "one start only: the battery and live runs reused the server");
   assert.match(out.lines.join("\n"), /measured [\d.]+ tokens\/s per request/);
   await stopServer({ graceMs: 2000 });
+});
+
+test("deleteWeightsAfter: the model's weights are removed after its stop phase (and only that model's), so a 1 TB schedule fits on a smaller disk", async () => {
+  const sb = sandbox(), port = await freePort();
+  await downloadModel("gpt-oss-20b", { say: () => {} }); await downloadModel("olmo-3-7b", { say: () => {} });
+  const hub = join(sb.HF_HOME, "hub");
+  assert.ok(existsSync(join(hub, "models--openai--gpt-oss-20b")) && existsSync(join(hub, "models--allenai--Olmo-3-7B-Instruct")));
+  const s = stubs();
+  const r = await runSession({ scheduleData: { gpus: 1, deleteWeights: true, models: [{ label: "gpt-oss-20b", phases: ["stop"] }] }, hours: 1, price: 1, port, say: () => {} }, s.deps);
+  assert.ok(!existsSync(join(hub, "models--openai--gpt-oss-20b")), "its weights are gone");
+  assert.ok(existsSync(join(hub, "models--allenai--Olmo-3-7B-Instruct")), "another model's weights are not touched");
+  assert.match(r.state.done["gpt-oss-20b/stop"].info.deletedWeights, /models--openai--gpt-oss-20b/);
 });

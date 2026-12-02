@@ -8,7 +8,7 @@
 // it is printed as skipped and what remains is listed. Logs: pod/logs/session-log.jsonl (every phase start and end, timestamps, the MEASURED decode speed), pod/logs/gpu.csv (memory and utilisation every 30 s).
 // Nothing here reads, prints or stores a key or token. No Anthropic or DeepSeek key belongs on the pod: it runs open models only.
 import { spawn, execFile } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, statfsSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, statfsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -86,6 +86,13 @@ export async function downloadModel(label, { say, serving = loadServing() }) {
   return { weightBytes: bytes, repeatedWithoutFilters: repeated };
 }
 
+/** Removes the Hugging Face cache folder of one model (only a folder named models--<owner>--<name> inside HF_HOME/hub). Returns what it removed. */
+export function deleteWeights(label, serving = loadServing()) {
+  const hfHome = process.env.HF_HOME; if (!hfHome) return "HF_HOME is not set: nothing deleted";
+  const name = `models--${recordOf(label, serving).hf.replace("/", "--")}`, p = join(hfHome, "hub", name);
+  if (!existsSync(p)) return `${name} was not there`;
+  rmSync(p, { recursive: true, force: true }); return name;
+}
 const venvFor = (rec) => (rec.vllm?.nightly && process.env.ASP_POD_ROOT ? join(process.env.ASP_POD_ROOT, "venv-nightly") : undefined);
 
 /** The battery: replicate.mjs against the local server, then the speed it measured. */
@@ -143,7 +150,7 @@ export function readSchedule(file, serving = loadServing()) {
   let j; try { j = JSON.parse(readFileSync(file, "utf8")); } catch (e) { throw new Error(`could not read the schedule ${file}: ${e.message}`); }
   if (!Array.isArray(j?.models) || !j.models.length) throw new Error(`${file} needs a "models" list`);
   const seen = new Set();
-  return { gpus: j.gpus ?? 1, models: j.models.map((m, i) => {
+  return { gpus: j.gpus ?? 1, deleteWeights: !!j.deleteWeightsAfter, models: j.models.map((m, i) => {
     if (typeof m === "string") m = { label: m };
     recordOf(m.label, serving); // throws for an unknown label
     if (seen.has(m.label)) throw new Error(`the label ${m.label} is in the schedule twice`);
@@ -230,7 +237,7 @@ export async function runSession(o, deps = {}) {
               await impl.live(label, i, m); st.done[rk] = { at: new Date(now()).toISOString(), minutes: 0 }; save();
             }
             if (phase === "live1") { let l1; try { l1 = l1Verdict(await impl.readLive(label, LIVE1_RUNS)); } catch (e) { l1 = { crowd: false, reason: `the runs could not be read: ${e.message}`, read: 0 }; } info = { l1 }; say(`[${label}] rule L1: ${l1.crowd ? "the crowd formed" : "no crowd"}: ${l1.reason}`); }
-          } else if (phase === "stop") info = { said: await impl.stop(label) };
+          } else if (phase === "stop") { info = { said: await impl.stop(label) }; if (sched.deleteWeights && !failedHere()) { const d = deleteWeights(label, serving); info.deletedWeights = d; say(`[${label}] deleted its downloaded weights (${d}) to keep the disk free`); } }
           const minutes = (now() - t0) / 60000;
           st.done[key] = { at: new Date(now()).toISOString(), minutes, info }; save();
           log({ event: "phase-end", label, phase, minutes, elapsedMin: elapsedMin(), ...(info.decode ? { decode: info.decode } : {}), ...(info.check ? { check: info.check } : {}), ...(info.l1 ? { l1: info.l1 } : {}) });
