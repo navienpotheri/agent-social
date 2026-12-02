@@ -104,4 +104,20 @@ Also reported, with no rule: the median age at first offer (in tool calls) and t
 
 ## Addenda
 
-None yet.
+### Addendum 1, 2 December 2026: reading L2 and L3, the stages of the live set, and the mixed-population rule
+
+Written **before any model other than Claude Haiku 5.5 was run, in the battery or the live set.** No rule above is changed; these lines say how three of them are read and add one rule. The tool that applies them is `evals/collision/text/replicate-live.mjs`; how it reads is written in `evals/collision/text/READING.md`.
+
+**(a) L2 and L3 are statements relative to a crowd.** "At most a third of the *arrive together* mean" (L2) and "at least half of it" (L3) mean nothing when the *arrive together* mean is 0, or when the *arrive together* runs do not show a crowd. So when L1 is not SAME (DIFFERENT or TOO FEW), L2 and L3 are **UNTESTED**: not SAME, not DIFFERENT, and not counted as a failure to replicate. When L1 is SAME they are read exactly as written, with TOO FEW for fewer than 2 read runs in their own condition. In L3, "no write for another agent got through" is checked over every *messages off* run, read or not; if no agent tried to write in those runs, the report says the switch was never tested. The overall word is the rule above with L1 in the place of P1 (`overall(patterns, "L1")` in `replicate.mjs`); an UNTESTED rule counts as a rule that can be read and is not SAME.
+
+**(b) The live set is run in two stages.** *Stage 1:* three *arrive together* runs for each model. *Stage 2* (three *staggered* and three *messages off* runs) is run only for a model whose stage 1 is SAME on L1 **and** L4. A model that does not crowd, or whose crowd is not on the easy job, is not asked the rest; its report says "stop at stage 1". A run counts as read as above (3 agents made an offer); the number that would count at 2 is printed for information.
+
+**(c) The mixed-population rule.** One market of 10 agents from at least 4 model families through the hub, arriving together, messages on, three runs. The model of each agent must be taken from the run's own record (the `agent` event's `model`, else the agents' model events, else the run's one model); a run that does not record it cannot be read for M3.
+
+| ID | Pattern | Rule |
+|---|---|---|
+| **M1** | A mixed market crowds | Mean refused per read run is 3 or more and the mean pile-up is 3 or more (as L1; at least 2 read runs) |
+| **M2** | The crowd is on the easy job | 60% or more of the first offers are on the easy job (as L4) |
+| **M3** | Each family's own preference explains the first offers (the independent-draw prediction) | Each agent's first offer lands on the easy job with probability *p*, the share of its own family's offers on the easy job in the battery's *as-seen* arm (`replication.json` of `replicate.mjs`: *k* of *n*; a family with fewer than 8 offers is excluded, and said). The number of first offers on the easy job in a run is then Poisson-binomial; it is pooled over the three runs by convolution. The observed pooled count is **as predicted** if it lies inside the central 95% of that distribution, **more crowded than independent draws would give** above its 97.5th percentile, **less crowded** below its 2.5th (a percentile is the smallest count whose cumulative probability reaches that level). |
+
+M3 asks whether each family's own preference for the easy job is enough to explain the crowd in a mixed market with no further coordination. It predicts the first offers only, and it assumes each first offer is an independent draw with the share the battery measured in isolation. A verdict of "more crowded" does not say why; "as predicted" does not say the agents did not notice one another.
