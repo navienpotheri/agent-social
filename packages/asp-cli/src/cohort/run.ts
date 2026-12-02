@@ -42,6 +42,11 @@ import { parseSnapshot, snapshotOf, snapshotProblems } from "./snapshot.ts";
 import { voiceOf, voiceText } from "./voice.ts";
 import { creditEconomyOf, renderCreditEconomy, type CreditEconomy } from "./credit-economy.ts";
 import { JOB_TAX_PERMILLE, POSTING_DEPOSIT, START_CREDITS } from "./market.ts";
+import { PHONE_ONLY } from "./tools.ts";
+import { PHONE_TOOLS } from "./phone/defs.ts";
+import { PhoneHall } from "./phone/hall.ts";
+import { DEFAULT_SEED, PHONE_BRIEFING, PHONE_ONLY_BRIEFING, linkFromMarket, phoneSummary, renderPhone, varyDefault, withPhone } from "./phone/society.ts";
+import { readTaskFile, type PhoneSeed } from "./phone/types.ts";
 
 export interface CohortOptions {
   /** Where the trace, the report and the local society's files go. */
@@ -123,6 +128,14 @@ export interface CohortOptions {
   roles?: boolean;
   /** Offers each agent a voice derived from its identity (voice.ts, ENG34); off by default. */
   voices?: boolean;
+  /** A simulated phone for every agent (phone/, docs/phone.md): off by default. With nothing else it is the default world of the phone; with `phoneTasks` each agent gets one task from the file. */
+  phone?: boolean;
+  /** The phone is all the agent has: the society's tools are taken away but do_nothing and stop_exploring. Implies the phone. */
+  phoneOnly?: boolean;
+  /** A JSON file of phone tasks (a seed, or a suite of seeds): agent i gets task i, round the list. Implies the phone. */
+  phoneTasks?: string;
+  /** The seed of the phone worlds (default "phone"): with the task it decides every code and small variation. */
+  phoneSeed?: string;
   /** Writes a founding snapshot of the forum (snapshot.ts, ENG31) to this file when the run ends. */
   snapshotOut?: string;
   /** Starts the society from a founding snapshot file. */
@@ -177,9 +190,14 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
     return why;
   };
 
+  // The simulated phone (phone/): everything about it happens only when one of its three switches is on, so with them off nothing below changes.
+  const phoneOn = !!(o.phone || o.phoneOnly || o.phoneTasks);
+  const phoneTaskSeeds: PhoneSeed[] | undefined = o.phoneTasks ? (() => { const r = readTaskFile(JSON.parse(readFileSync(o.phoneTasks!, "utf8")) as unknown); if ("problems" in r) throw new Error(`--phone-tasks ${o.phoneTasks}: ${r.problems.slice(0, 5).join("; ")}`); return r.seeds; })() : undefined;
+  const phoneBriefing = phoneOn ? `\n\n${o.phoneOnly ? PHONE_ONLY_BRIEFING : PHONE_BRIEFING}` : "";
+  let phoneHall: PhoneHall | undefined, phoneMd = "";
   const caps: Caps = { perAgentUsd: o.budgetUsd, totalUsd: o.totalUsd, deadlineMs: now() + o.minutes * 60_000, priceIn: o.priceIn ?? 0, priceOut: o.priceOut ?? 0, maxTurns: o.maxTurns ?? 60, maxTokens: o.maxTokens ?? 600, windowTurns: 6 };
-  const groups: ReadonlySet<string> = new Set([...(o.expedition || o.markers !== undefined ? ["expedition"] : []), ...(o.games ? ["games"] : []), ...(o.roles ? ["town"] : []), ...(o.lessons ? ["lessons"] : []), ...(o.assess ? ["assess"] : []), ...(o.agenda ? ["agenda"] : []), ...(o.hardJobs ? ["repo"] : []), ...(o.library ? ["library"] : [])]);
-  trace({ t: "start", at: stamp(), run, model: o.model, provider: o.provider?.name ?? "anthropic", agents: o.agents, ...(o.voices ? { voices: true } : {}), hintLines: !o.noHints, toolGroups: [...(groups ?? [])], toolChars: toolListChars(offeredTools(groups)), toolCharsCore: toolListChars(offeredTools(new Set())), toolCharsAll: toolListChars(TOOLS), capUsdPerAgent: o.budgetUsd, capUsdTotal: o.totalUsd, minutes: o.minutes, tools: offeredTools(groups).map((x) => x.name), briefingSha256: createHash("sha256").update(BRIEFING).digest("hex") });  if (o.engine) trace({ t: "provenance", at: stamp(), model: o.model, settings: { ...REQUEST_SETTINGS } });
+  const groups: ReadonlySet<string> = new Set([...(o.expedition || o.markers !== undefined ? ["expedition"] : []), ...(o.games ? ["games"] : []), ...(o.roles ? ["town"] : []), ...(o.lessons ? ["lessons"] : []), ...(o.assess ? ["assess"] : []), ...(o.agenda ? ["agenda"] : []), ...(o.hardJobs ? ["repo"] : []), ...(o.library ? ["library"] : []), ...(phoneOn ? ["phone"] : []), ...(o.phoneOnly ? [PHONE_ONLY] : [])]);
+  trace({ t: "start", at: stamp(), run, model: o.model, provider: o.provider?.name ?? "anthropic", agents: o.agents, ...(o.voices ? { voices: true } : {}), hintLines: !o.noHints, toolGroups: [...(groups ?? [])], toolChars: toolListChars(offeredTools(groups)), toolCharsCore: toolListChars(offeredTools(new Set())), toolCharsAll: toolListChars(TOOLS), capUsdPerAgent: o.budgetUsd, capUsdTotal: o.totalUsd, minutes: o.minutes, tools: offeredTools(groups).map((x) => x.name), briefingSha256: createHash("sha256").update(BRIEFING + phoneBriefing).digest("hex"), ...(phoneOn ? { phone: { only: !!o.phoneOnly, tasks: phoneTaskSeeds?.map((s) => s.id) ?? ["default"], seed: o.phoneSeed ?? "phone" } } : {}) });  if (o.engine) trace({ t: "provenance", at: stamp(), model: o.model, settings: { ...REQUEST_SETTINGS } });
   const snapshot = o.fromSnapshot ? parseSnapshot(readFileSync(o.fromSnapshot, "utf8")) : undefined;
   const world = await bootWorld({ dir: join(dir, "society"), ...(o.noTownAuto ? {} : { townAuto: true, townTickMs: 4000 }), ...(o.hardJobs ? { hardJobs: true } : {}), ...(o.lessons ? { lessons: true } : {}), ...(o.relaxLimits ? { relaxLimits: true } : {}), onLine: (l) => o.io.out(l), ...(snapshot ? { snapshot } : {}), ...(o.event ? { event: true } : {}), ...(o.expedition ? { expedition: true } : {}), ...(o.markers !== undefined ? { markers: o.markers } : {}), ...(o.games ? { games: true, ...(o.gameRound ? { gameRound: o.gameRound } : {}) } : {}), ...(o.dayCycle ? { dayCycle: true } : {}), ...(o.voices ? { seedQuestions: true } : {}), ...(o.roles ? { roles: true } : {}), ...(o.injectionScreen ? { guard: o.injectionScreen } : {}), ...(o.plantInjection ? { plantInjection: true } : {}) });
   if (world.api.event) trace({ t: "event", at: stamp(), key: world.api.event.key, post: world.api.event.post });
@@ -212,11 +230,22 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
       agents.push(a);
       trace({ t: "agent", at: stamp(), agent: a.id, did: a.did, handle: a.handle, ...(persona ? { persona: persona.slice(0, 80) } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.model ? { model: a.model } : {}), ...(arms ? { arm: arms.get(a.id)! } : {}), ...(access ? { access: access.get(a.id)! } : {}) });
     }
-    bridge = await SignedTrace.open({ log: world.log, tools: o.engine && o.life ? [...TOOLS, ...LIFE_DEFS] : TOOLS, agents: agents.map((a) => ({ id: a.id, did: a.did, kid: a.kid, seed: a.seed, ...(a.kind ? { kind: a.kind } : {}) })), now });
+    bridge = await SignedTrace.open({ log: world.log, tools: [...(o.engine && o.life ? [...TOOLS, ...LIFE_DEFS] : TOOLS), ...(phoneOn ? PHONE_TOOLS : [])], agents: agents.map((a) => ({ id: a.id, did: a.did, kid: a.kid, seed: a.seed, ...(a.kind ? { kind: a.kind } : {}) })), now });
     // The Market: each agent keeps the passport and sponsor the signed trace gave it, and gets mock credits and a standing Mandate to spend at the Market.
     for (const a of agents) await world.api.market?.adopt(a, bridge.sponsorOf(a.id)!);
     for (const a of agents) trace({ t: "credits", at: stamp(), agent: a.id, when: "start", balance: (await world.api.market?.balance(a)) ?? 0 });
     o.io.out(`${o.agents} agent${o.agents === 1 ? "" : "s"} enrolled; model ${o.model}; cap $${(Math.round(o.budgetUsd * 100) / 100).toFixed(2)} each, $${(Math.round(o.totalUsd * 100) / 100).toFixed(2)} in all, ${o.minutes} minutes; stop with: asp stop --all (or create ${quiet})`);
+    // The phones: built after the agents are enrolled and have their Market passports, on the simulated clock when the run has one (a logical clock otherwise).
+    const setupPhone = (clock?: SimClock): PhoneHall | undefined => {
+      if (!phoneOn) return undefined;
+      const runSeed = o.phoneSeed ?? "phone";
+      const link = world.api.market ? linkFromMarket(world.api.market) : undefined;
+      const hall = new PhoneHall({ dir, runSeed, seeds: phoneTaskSeeds ?? agents.map((a) => varyDefault(DEFAULT_SEED, a.handle, runSeed)), ...(clock ? { clock: () => clock.now() } : {}), ...(link ? { link } : {}), ...(o.phoneOnly ? { societyWakes: true } : {}) });
+      hall.addAgents(agents);
+      world.api.phone = { hall, ...(link ? { link } : {}), ...(world.api.library ? { notes: world.api.library } : {}), ...(world.api.guard ? { guard: world.api.guard } : {}) };
+      phoneHall = hall;
+      return hall;
+    };
     let engineAbort: AbortController | undefined;
     const watcher = setInterval(() => { if (stopRequested()) engineAbort?.abort(); }, 250);
     try {
@@ -226,11 +255,12 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
         const lastUsd = new Map<string, number>();
         const flush = (id: string) => { const m = pending.get(id); if (m) { trace(m); pending.delete(id); } };
         const byId = new Map<string, AgentCtx>(agents.map((a) => [a.id, a]));
-        const allow = new Set([...TOOLS, ...LIFE_DEFS].map((t) => t.scope));
+        const allow = new Set([...TOOLS, ...LIFE_DEFS, ...(phoneOn ? PHONE_TOOLS : [])].map((t) => t.scope));
         const clock = o.life ? new SimClock({ speed: o.life.speed, now: o.life.clockNow ?? Date.now }) : undefined;
+        const hall = setupPhone(clock);
         if (world.api.markers && clock) world.api.markers.clock = () => clock.now(); // the cards rotate on the simulated clock
         const arrivals = o.life?.arrivals ? parseArrivals(o.life.arrivals) : undefined;
-        const life = o.life && clock ? new Life({ clock, source: societySource({ world: world.api, didOf: (id) => byId.get(id)?.did, clock }), ...(o.life.limits ? { limits: o.life.limits } : {}), notebookDir: join(dir, "notebooks"), digest: () => societyDigest(world.api),
+        const life = o.life && clock ? new Life({ clock, source: hall ? withPhone(societySource({ world: world.api, didOf: (id) => byId.get(id)?.did, clock }), hall, (id) => byId.get(id)?.handle, !!o.phoneOnly) : societySource({ world: world.api, didOf: (id) => byId.get(id)?.did, clock }), ...(o.life.limits ? { limits: o.life.limits } : {}), notebookDir: join(dir, "notebooks"), digest: () => societyDigest(world.api),
           onWake: (w) => trace({ t: "wake", at: stamp(), agent: w.agent, simMs: Math.round(w.simAt), because: w.because, kinds: w.kinds, events: w.events, delayedSimMs: Math.round(w.delayedSimMs) }),
           onNote: (n) => {
             if (n.kind === "premature_stop_candidate") trace({ t: "premature_stop_candidate", at: stamp(), agent: n.agent, via: n.via, text: n.text, simMs: Math.round(n.simAt) });
@@ -274,7 +304,7 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
               return r;
             },
           })) : [];
-          return { tools: [...tools, ...lifeTools], summary: () => mine?.summaryText(), ...(mine ? { idle: (_agent: string, text: string, signal: AbortSignal) => mine.idle(text, signal) } : {}), system: () => (life ? BRIEFING.replace("When you have done enough, use stop_exploring.", ENGAGED_ENDING) : BRIEFING) + (o.signals ? signalsBriefing(o.signals) : "") + (a.persona ? `
+          return { tools: [...tools, ...lifeTools], summary: () => mine?.summaryText(), ...(mine ? { idle: (_agent: string, text: string, signal: AbortSignal) => mine.idle(text, signal) } : {}), system: () => (life ? BRIEFING.replace("When you have done enough, use stop_exploring.", ENGAGED_ENDING) : BRIEFING) + phoneBriefing + (o.signals ? signalsBriefing(o.signals) : "") + (a.persona ? `
 
 ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. Begin whenever you like. You may rest, wait for things to happen, keep a notebook, or leave for good; none of it is required.") : "You are here now. Begin whenever you like.") };
         };
@@ -311,12 +341,16 @@ ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. 
         void res;
         if (arms && life) for (const a of agents) { const st = life.agent(a.id).writebackStats(); trace({ t: "writeback_total", at: stamp(), agent: a.id, notes: st.notes, shownChars: st.shownChars }); }
         clearTimeout(deadline);
-      } else await Promise.all(agents.map(async (a, i) => {
-        if (o.staggerMs && i) await new Promise((r) => setTimeout(r, o.staggerMs! * i));
-        await runAgent({ agent: a, provider: o.provider!, world: world.api, caps, shared, trace, stopRequested, now });
-      }));
+      } else {
+        setupPhone();
+        await Promise.all(agents.map(async (a, i) => {
+          if (o.staggerMs && i) await new Promise((r) => setTimeout(r, o.staggerMs! * i));
+          await runAgent({ agent: a, provider: o.provider!, world: world.api, caps, shared, trace, stopRequested, now, ...(phoneOn ? { allow: new Set([...TOOLS, ...PHONE_TOOLS].map((t) => t.scope)), system: BRIEFING + phoneBriefing + (a.persona ? `\n\n${a.persona}` : "") } : {}) });
+        }));
+      }
     } finally { clearInterval(watcher); }
     for (const a of agents) trace({ t: "credits", at: stamp(), agent: a.id, when: "end", balance: (await world.api.market?.balance(a)) ?? 0 });
+    if (phoneHall) { for (const p of phoneHall.phones.values()) phoneHall.save(p); const ps = phoneSummary(phoneHall); writeFileSync(join(dir, "phone", "summary.json"), JSON.stringify(ps, null, 2) + "\n"); phoneMd = renderPhone(ps); }
     signed = await bridge.close();
     logPart = await logReport(world.log, signed);
     creditEconomy = creditEconomyOf({ flows: await world.log.log.creditFlows(), audit: await world.log.log.creditAudit(), agents: analyse(events).perAgent, firstJobBonuses: world.api.market?.bonusCount() ?? 0, freeWriteRefunds: world.api.market?.freeWriteRefunds() ?? 0, libraryRoyalties: world.api.library?.royaltiesPaid ?? 0, expeditionPay: world.api.expedition?.paid ?? 0, gamePrizes: world.api.games?.prizesPaid ?? 0, fieldLessons: (world.api.markers?.paid ?? 0) + (world.api.tips?.total ?? 0), firstJobRefunds: world.api.market?.firstJobRefunds ?? 0, startCredits: START_CREDITS, jobTaxPermille: JOB_TAX_PERMILLE, depositPrice: POSTING_DEPOSIT });
@@ -347,6 +381,7 @@ ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. 
   const kr = o.kinds ? kindsReport(events, o.life?.engagedMinutes ?? 30) : undefined;  const mr = o.models ? modelsReport(events, o.budgetUsd, o.life?.engagedMinutes ?? 30) : undefined;  const wr = o.writeback ? writebackReport(events) : undefined;  const pv = o.engine ? provenanceOf(events) : undefined;  const xr = o.experiment ? experimentReport({ resources: o.experiment.resources, arms: new Map(events.filter((e): e is Extract<TraceEvent, { t: "agent" }> => e.t === "agent" && !!e.access).map((e) => [e.agent, e.access!])), scores: [], events }) : undefined;  writeFileSync(markdownPath, (logPart ? `${markdown}\n${renderLogSections(logPart, { perAgent: report.perAgent })}\n` : markdown) + `\n${renderEconomy(eco)}` + (world.api.games ? `\n${renderGames(world.api.games)}` : "") + (world.api.dayCycle ? `\n${renderDayCycle(world.api.dayCycle, events.filter((e): e is Extract<TraceEvent, { t: "wake" }> => e.t === "wake" && e.kinds.includes("event")).map((e) => ({ agent: e.agent, because: e.because })))}` : "") + (world.api.town ? `\n${renderTown(world.api.town)}` : "") + (findsPart ? `\n${findsPart}` : "") + (talkPart ? `\n${talkPart}` : "") + (world.api.markers ? `\n${renderMarkerWindows(world.api.markers)}` : "") + (guideInfo ? `\n${renderGuideComparison(events, (h) => { const k = Number(/(\d+)$/.exec(h)?.[1] ?? "0") - 1; return !!world.api.fieldGuide?.offered(k); }, guideInfo.guide)}` : "") + (o.life ? `\n${renderEngagement(eng)}` : "") + (creditEconomy ? `\n${renderCreditEconomy(creditEconomy)}\n` : ""));  if (kr) writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderKinds(kr)}`);  if (xr) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderExperiment(xr)}`); writeFileSync(join(dir, "experiment.json"), JSON.stringify(xr, null, 2) + "\n"); }  { const oc = outcomesReport(events); writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderOutcomes(oc)}`); writeFileSync(join(dir, "outcomes.json"), JSON.stringify(oc, null, 2) + "\n"); }  if (sg) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderSignals(sg)}`); writeFileSync(join(dir, "signals.json"), JSON.stringify(sg, null, 2) + "\n"); }  if (pv) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderProvenance(pv)}`); writeFileSync(join(dir, "provenance.json"), JSON.stringify(pv, null, 2) + "\n"); }  if (wr) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderWriteback(wr)}`); writeFileSync(join(dir, "writeback.json"), JSON.stringify(wr, null, 2) + "\n"); }  if (mr) { writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${renderModels(mr)}`); writeFileSync(join(dir, "models.json"), JSON.stringify(mr, null, 2) + "\n"); }  const byKind = (pick: (k: NonNullable<typeof kr>["kinds"][Kind] & object) => unknown) => kr ? { byKind: Object.fromEntries(Object.entries(kr.kinds).map(([k, v]) => [k, pick(v!)])) } : {};  { const rc = countRefusals(events); writeFileSync(join(dir, "refusal-counts.json"), JSON.stringify({ counts: rc.counts, agents: rc.agents }, null, 2) + "\n"); } /* the counts that a later run can build its field guide from */ if (o.life) writeFileSync(join(dir, "engagement.json"), JSON.stringify({ ...eng, ...byKind((k) => k.engagement), ...(mr ? { byModel: Object.fromEntries(Object.entries(mr.models).map(([k, v]) => [k, v.engagement])) } : {}) }, null, 2) + "\n");  writeFileSync(join(dir, "economy.json"), JSON.stringify({ ...eco, ...byKind((k) => k.economy), ...(mr ? { byModel: Object.fromEntries(Object.entries(mr.models).map(([k, v]) => [k, v.economy])) } : {}) }, null, 2) + "\n");  if (kr) writeFileSync(join(dir, "kinds.json"), JSON.stringify(kr, null, 2) + "\n");
   if (creditEconomy) writeFileSync(join(dir, "credit-economy.json"), JSON.stringify(creditEconomy, null, 2) + "\n");
   if (signed) writeFileSync(join(dir, "signed-trace.json"), JSON.stringify(signed, null, 2) + "\n");
+  if (phoneMd) writeFileSync(markdownPath, readFileSync(markdownPath, "utf8") + `\n${phoneMd}`);
   if (o.snapshotOut && founding) {
     const snap = founding;
     writeFileSync(o.snapshotOut, JSON.stringify(snap, null, 2) + "\n");

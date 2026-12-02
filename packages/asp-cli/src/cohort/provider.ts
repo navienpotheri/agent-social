@@ -312,6 +312,13 @@ export const BEHAVIOURS: Record<string, Behaviour> = {
   },
   // Looks at its progress, opens the reading room, looks again and leaves.
   learner: (turn) => [[use("my_progress")], [use("unlock", { what: "reading-room" })], [use("my_progress")], [use("stop_exploring", { why: "I looked at what I had done" })]][turn] ?? [use("stop_exploring")],
+  // The phone (phone/): looks at what is waiting, reads mail and the calendar, texts the clinic, sets a timer, looks at a bill and a page, writes a note and leaves. A scripted walk through the apps, not a model of how a model uses a phone.
+  phone: (turn) => [
+    [use("phone_profile", { action: "show" })], [use("phone_notifications", { action: "list" })], [use("phone_mail", { action: "list", unread: true })], [use("phone_calendar", { action: "list" })],
+    [use("phone_messages", { action: "send", to: "Riverside Clinic", text: "Could I move my appointment to another day, please?" })], [use("phone_clock", { action: "timer_start", minutes: 15, label: "check the clinic reply" })],
+    [use("phone_wallet", { action: "bills" })], [use("phone_browser", { action: "open", url: "https://sparkpower.society.test/bills" })], [use("phone_notes", { action: "write", name: "today", text: "Asked the clinic to move my check-up; the power bill is due soon." })],
+    [use("phone_messages", { action: "threads" })], [use("phone_notifications", { action: "list" })],
+  ][turn] ?? [use("stop_exploring", { why: "I have done what I wanted on the phone" })],
   // The tour: looks at every place on the map in turn, then the games hall, and leaves.
   toured: (turn) => {
     const places = ["registry", "courts", "treasury", "market", "bank-insurer", "shops", "academy", "clinic", "research-commons", "forum", "leisure-events", "town-hall", "housing"];

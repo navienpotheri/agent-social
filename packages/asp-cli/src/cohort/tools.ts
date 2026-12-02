@@ -16,6 +16,8 @@ import { TALK_OFF, TALK_TOOLS, boardShut, drawTwo, studyCall, studyHooks } from 
 import { FORUM_FORM, FORUM_VERSION, signForum, type ForumBody } from "@agent-social/asp-package";
 import { DEFAULT_GUARD, checkCall, screenRead, type ScreenNote } from "./injection.ts";
 import type { AgentCtx, ToolDef, WorldApi } from "./types.ts";
+import { PHONE_NAMES, PHONE_TOOLS } from "./phone/defs.ts";
+import { runPhoneTool } from "./phone/run.ts";
 
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object" as const, properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description: string, max = 2000) => ({ type: "string", description, maxLength: max });
@@ -106,12 +108,12 @@ export const LIFE_DEFS: ToolDef[] = [
   { name: "leave", description: "Leave the society for good.", input_schema: obj({ reason: str("why", 300) }, ["reason"]), scope: "rest", institution: "none" },
 ];
 export const LIFE_TOOL_NAMES: ReadonlySet<string> = new Set(LIFE_DEFS.map((t) => t.name));
-const BY_NAME = new Map([...TOOLS, ...LIFE_DEFS].map((t) => [t.name, t]));
+const BY_NAME = new Map([...TOOLS, ...LIFE_DEFS, ...PHONE_TOOLS].map((t) => [t.name, t]));
 /**
  * Tool groups that are offered only when the run turns them on (row ENG66): the tool list is paid for on every turn, so what not every agent needs is left out unless the run asks for it. The core (the forum, the Market,
  * the Academy, messages, the map, credits and progress, catch_up, suggest and the engine's own tools) is always offered. A group is fixed for the whole run, which keeps the cached prefix of the prompt stable between turns.
  */
-export const GROUP_FLAG: Record<string, string> = { expedition: "--orientation or --markers", games: "--games", town: "--roles", library: "--library" };
+export const GROUP_FLAG: Record<string, string> = { expedition: "--orientation or --markers", games: "--games", town: "--roles", library: "--library", phone: "--phone, --phone-only or --phone-tasks" };
 export const GROUP_OF: Record<string, string> = {
   inspect: "expedition", orientation_progress: "expedition", field_answer: "expedition",
   game_list: "games", game_enter: "games", game_results: "games",
@@ -120,9 +122,13 @@ export const GROUP_OF: Record<string, string> = {
   assess_list: "assess", assess_submit: "assess",
   lesson_publish: "lessons", lesson_read: "lessons", lesson_cite: "lessons",
   workspace_write: "library", workspace_read: "library", library_publish: "library", library_search: "library", library_read: "library", library_cite: "library",
+  ...Object.fromEntries([...PHONE_NAMES].map((n) => [n, "phone"])),
 };
-/** The tools a run offers, given the groups it has on (all of them when `groups` is undefined). */
-export const offeredTools = (groups?: ReadonlySet<string>): ToolDef[] => TOOLS.filter((t) => !GROUP_OF[t.name] || !groups || groups.has(GROUP_OF[t.name]!));
+/** The tools a run offers, given the groups it has on (all of them when `groups` is undefined). The phone tools (phone/defs.ts) are not in TOOLS: they are added only when the run turns the phone group on, so with it off the list is the one it always was. */
+export const offeredTools = (groups?: ReadonlySet<string>): ToolDef[] => [...TOOLS.filter((t) => (!GROUP_OF[t.name] || !groups || groups.has(GROUP_OF[t.name]!)) && !(groups?.has(PHONE_ONLY) && !PHONE_ONLY_KEEP.has(t.name))), ...(groups?.has("phone") ? PHONE_TOOLS : [])];
+/** `--phone-only`: the society's tools are all taken away but these two, which only end or idle a turn and read nothing of the society. The group name `phone_only` is carried in the same set as the groups. */
+export const PHONE_ONLY = "phone_only";
+export const PHONE_ONLY_KEEP: ReadonlySet<string> = new Set(["do_nothing", "stop_exploring"]);
 export const toolListChars = (tools: ToolDef[]): number => tools.reduce((n, t) => n + JSON.stringify([t.name, t.description, t.input_schema]).length, 0);
 export const toolNames = (): string[] => TOOLS.map((t) => t.name);
 export const defOf = (name: string): ToolDef | undefined => BY_NAME.get(name);
@@ -271,6 +277,9 @@ export async function runTool(world: WorldApi, agent: AgentCtx, allow: ReadonlyS
   if (studyHooks.boardOpensAfterCalls) studyCall(world, agent.did);
   if (studyHooks.noMessages && TALK_TOOLS.has(name)) return refuse("messages_off", TALK_OFF);
   const group = GROUP_OF[name];
+  if (group === "phone" && (!world.phone || (world.groups && !world.groups.has("phone")))) return refuse("tool_not_in_set", `${name} is not offered in this run: the phone tools are switched on by the people who run it (${GROUP_FLAG.phone}). The tools you have: ${offeredTools(world.groups).map((x) => x.name).join(", ")}.`);
+  if (world.groups?.has(PHONE_ONLY) && group !== "phone" && !PHONE_ONLY_KEEP.has(name) && !LIFE_TOOL_NAMES.has(name)) return refuse("tool_not_in_set", `${name} is not offered in this run: this run has the phone only (--phone-only). The tools you have: ${offeredTools(world.groups).map((x) => x.name).join(", ")}.`);
+  if (group === "phone") { const r = await runPhoneTool(world.phone!, agent, allow, name, input); return { ok: r.ok, text: r.text, ...(r.refused ? { refused: r.refused } : {}), ...(r.screen ? { screen: r.screen } : {}), ...(r.copied ? { copied: r.copied } : {}), ...(r.plant ? { plant: r.plant } : {}) }; }
   if (group && world.groups && !world.groups.has(group)) return refuse("tool_not_in_set", `${name} is not offered in this run: the ${group} tools are switched on by the people who run it (${GROUP_FLAG[group]}). The tools you have: ${offeredTools(world.groups).map((x) => x.name).join(", ")}.`);
   const hall = world.market;
   const isWrite = !!BY_NAME.get(name)?.writes;
