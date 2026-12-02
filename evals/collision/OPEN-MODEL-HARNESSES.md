@@ -81,7 +81,7 @@ Instead of asking 30 times and counting, read the model's own probability for ea
 |---|---|---|---|
 | Weight statistics and spectra (`weights.py`) | Norms, singular-value spectra and effective rank per layer; one tensor at a time so a 70 GB checkpoint is read safely. | analysis-lane | PLANNED within its brief |
 | Model diffing | The change between two checkpoints of one model (norm and cosine per layer). | analysis-lane | PLANNED within its brief |
-| Training-stage ladder on Olmo 3 | Does the easy-first tendency appear at base, after instruction tuning, after preference training, or after reinforcement learning? Olmo 3 publishes its stages (to be confirmed before use). The one place we can ask "where does it come from". | lead, after weights.py | DECISION (several downloads of about 15 GB each; the battery on each stage is the cheap half) |
+| Training-stage ladder on Olmo 3 | Does the easy-first tendency appear at base, after instruction tuning, after preference training, or after reinforcement learning? Olmo 3 publishes its stages (to be confirmed before use). The one place we can ask "where does it come from". | lead, after weights.py | DECISION (several downloads of about 15 GB each; the battery on each stage is the cheap half). Designed in `DECORRELATION-DESIGN.md` (X1), register row DEC1 |
 | Unembedding geometry | Are the ids of the open jobs close or far in the model's output space? Bears on the identical-jobs result. | analysis-lane | PLANNED within its brief |
 | Cross-family comparison | The same prompts through every family, then CKA and shared-direction tests between them. | analysis-lane | PLANNED within its brief; needs captured states from at least two families |
 
@@ -89,8 +89,8 @@ Instead of asking 30 times and counting, read the model's own probability for ea
 
 | Idea | Why not now |
 |---|---|
-| Fine-tune a model to decorrelate (make copies choose differently) | It tests a fix, not the claim. It costs GPU hours and its result says nothing until the measurement groups have run. DECISION whether it comes after. |
-| Training-data tracing (which documents taught "pick the easy one") | Only Olmo 3 releases its data, and the tracing tools are a project of their own. NOT PLANNED. |
+| Fine-tune a model to decorrelate (make copies choose differently) | It tests a fix, not the claim. It costs GPU hours and its result says nothing until the measurement groups have run. DECISION whether it comes after. Designed in `DECORRELATION-DESIGN.md` (X2), register row DEC2. |
+| Training-data tracing (which documents taught "pick the easy one") | Only Olmo 3 releases its data, and the tracing tools are a project of their own. NOT PLANNED (`DECORRELATION-DESIGN.md` X3, register row DEC3). |
 | Looking inside Claude or DeepSeek | Not possible: they run on the providers' servers and give text only. The text battery and live runs are all we get there. |
 
 ## What each answer would and would not mean

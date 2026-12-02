@@ -3,8 +3,8 @@
  "counts": {
   "must": 61,
   "withdraw": 210,
-  "after": 382,
-  "total": 653
+  "after": 385,
+  "total": 656
  },
  "mustWorkerHours": 295.2,
  "entries": [
@@ -7991,6 +7991,42 @@
    "size": "",
    "flags": "",
    "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "DEC1",
+   "pri": "C",
+   "status": "designed",
+   "gap": "WHERE THE EASY-FIRST CHOICE COMES FROM IS NOT KNOWN, AND THE TRAINING-STAGE LADDER IS DESIGNED, NOT BUILT OR RUN. Whether it appears at the base, after instruction tuning, after preference training o…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "DEC2",
+   "pri": "C",
+   "status": "designed",
+   "gap": "WHETHER A SHORT FINE-TUNE CAN MAKE COPIES CHOOSE DIFFERENTLY IS DESIGNED, NOT BUILT OR RUN. The moments builder, the training script and the three-arm runner (decorrelate, sham, reversed) do not exis…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "DEC3",
+   "pri": "C",
+   "status": "open",
+   "gap": "WHICH TRAINING DOCUMENTS TAUGHT \"PICK THE EASY ONE\" IS NOT KNOWN AND TRACING IT IS NOT PLANNED. Olmo 3's data is public, but the tracing tool has not been read for this model; the one cheap piece (co…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
    "says": "not claimed; the register row is the plan"
   }
  ]
