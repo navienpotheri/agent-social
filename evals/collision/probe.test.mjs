@@ -379,6 +379,24 @@ test("the summary says when answers were cut by the reply cap or named an id tha
   assert.match(execFileSync(process.execPath, [join(here, "probe.mjs"), "--dry-run", "--group", "replicate", "--samples", "3", "--out", out], { encoding: "utf8" }), /36 calls: 12 arm\(s\) x 3 sample\(s\)/);
 });
 
+test("--dump-requests writes every request of the run, one JSON per line, with its arm, moment and the jobs in view; it needs no key and sends nothing", { timeout: 120_000 }, () => {
+  const file = join(mkdtempSync(join(tmpdir(), "asp-probe-dump-")), "sub", "requests.jsonl");
+  const said = execFileSync(process.execPath, [join(here, "probe.mjs"), "--group", "replicate", "--samples", "2", "--dump-requests", file], { encoding: "utf8", env: { ...process.env, ANTHROPIC_API_KEY: "" } });
+  assert.match(said, /24 request\(s\) of 12 arm\(s\) x 2 sample\(s\) written to .*requests\.jsonl; nothing was sent\./);
+  const rows = readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  assert.equal(rows.length, 24);
+  assert.equal(new Set(rows.map((r) => r.id)).size, 24, "the ids are unique");
+  assert.deepEqual([...new Set(rows.map((r) => r.arm))].sort(), [...GROUPS.replicate].sort());
+  for (const r of rows) {
+    assert.ok(r.body.messages.length > 0 && r.body.tools.length > 0 && r.body.system, r.id);
+    assert.ok(Array.isArray(r.labels.jobsInView), r.id);
+    assert.match(r.moment, /@/);
+    assert.ok(!JSON.stringify(r).includes("x-api-key"), "no header or key travels with a request");
+  }
+  const whole = rows.filter((r) => r.arm === "whole-board");
+  assert.ok(whole.length && whole.every((r) => String(r.labels.easyId).startsWith("sha256:") && r.labels.jobsInView.includes(r.labels.easyId)), "the whole board shows the easy job, and its id is on the page");
+});
+
 test("the replay gives the recorded outcomes: the same 16 offers and the same suggestions in all 10 refusals", { timeout: 300_000 }, () => {
   const out = join(mkdtempSync(join(tmpdir(), "asp-collision-test-")), "captures.json");
   const said = execFileSync(process.execPath, [join(here, "replay.mjs"), "--captures", out], { encoding: "utf8" });

@@ -7,7 +7,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BATTERY, PATTERNS, RULES, analyseModel, checkModel, overall, probeArgs, readConfig, readFolder, render, safeName, settingsOf, validity } from "./replicate.mjs";
+import { BATTERY, NO_KEY_VAR, PATTERNS, RULES, analyseModel, checkModel, guard, isLocalUrl, keyVarOf, overall, probeArgs, readConfig, readFolder, render, safeName, secretFor, servesModel, settingsOf, validity } from "./replicate.mjs";
 import { FOCAL, GROUPS, jobsIn } from "./probe.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -103,7 +103,9 @@ test("answers cut by the token cap, and offers on an id that was not on the page
 
 test("the config: the template loads; a duplicate label, a key where a name belongs, a bad address and half a price are refused, and the message never repeats the key", () => {
   const good = readConfig(join(here, "models.example.json"));
-  assert.ok(good.length >= 3 && good.every((m) => m.label && m.model && m.keyEnv));
+  assert.ok(good.length >= 8 && good.every((m) => m.label && m.model && (m.keyEnv || isLocalUrl(m.url))), "every model has a key variable, or is on this machine");
+  for (const label of ["gpt-oss-20b", "qwen3-6-27b", "gemma-4-31b", "deepseek-v4-flash", "inkling-2-mini", "haiku-5-5"]) assert.ok(good.some((m) => m.label === label && m.enabled !== false), `${label} is in the template and on`);
+  assert.ok(good.filter((m) => isLocalUrl(m.url ?? "")).every((m) => m.priceIn === 0 && m.priceOut === 0 && !m.keyEnv), "a model on this machine is free and has no key");
   assert.equal(good.find((m) => m.label === "inkling-2-mini").url, "http://localhost:30000");
   const m = { label: "a", model: "x", keyEnv: "K" };
   assert.throws(() => readConfig(config([m, m])), /used twice/);
@@ -121,6 +123,36 @@ test("the config: the template loads; a duplicate label, a key where a name belo
   assert.deepEqual(args.slice(1, 5), ["--group", "replicate", "--samples", "30"]);
   assert.ok(args.includes("--max-tokens") && args[args.indexOf("--max-tokens") + 1] === "4000" && args.includes("--price-in") && args.includes("--api-key-env"));
   assert.ok(!args.some((a) => String(a).includes(FAKE)), "the key is named by its variable, never passed");
+  // a server on this machine needs no key; any other needs one, named by its variable
+  assert.doesNotThrow(() => readConfig(config([{ label: "l", model: "x", url: "http://localhost:30000" }])));
+  assert.throws(() => readConfig(config([{ label: "r", model: "x", url: "https://api.example.com" }])), /Only a server on this machine/);
+  assert.throws(() => readConfig(config([{ label: "r", model: "x" }])), /NAME of the environment variable/);
+  for (const u of ["http://localhost:30000", "http://127.0.0.1:8000", "http://[::1]:8000", "http://pod.localhost:1"]) assert.equal(isLocalUrl(u), true, u);
+  for (const u of ["https://api.anthropic.com", "http://localhost.evil.com", "http://10.0.0.5:8000", "nonsense"]) assert.equal(isLocalUrl(u), false, u);
+  assert.equal(secretFor({ url: "http://localhost:1" }, {}), "local"); assert.equal(secretFor({ keyEnv: "K" }, { K: "v" }), "v"); assert.equal(secretFor({ keyEnv: "K" }, {}), undefined); assert.equal(secretFor({}, {}, "https://x.example"), undefined);
+  assert.equal(keyVarOf({ url: "http://localhost:1" }), NO_KEY_VAR); assert.equal(keyVarOf({ keyEnv: "K", url: "http://localhost:1" }), "K");
+  const local = probeArgs({ model: "q", priceIn: 0, priceOut: 0 }, settingsOf({ url: "http://localhost:30000" }), { out: "/o" });
+  assert.equal(local[local.indexOf("--api-key-env") + 1], NO_KEY_VAR);
+});
+
+test("the served-model guard: a name matches with or without the owner's part and in any case; another build or another model does not; only a server on this machine is asked", async () => {
+  assert.equal(servesModel(["Qwen/Qwen3.6-27B"], "Qwen/Qwen3.6-27B"), true);
+  assert.equal(servesModel(["qwen3.6-27b"], "Qwen/Qwen3.6-27B"), true);
+  assert.equal(servesModel(["Qwen/Qwen3.6-27B-FP8"], "Qwen/Qwen3.6-27B"), false, "a different build is a different model");
+  assert.equal(servesModel(["openai/gpt-oss-20b"], "Qwen/Qwen3.6-27B"), false);
+  assert.equal(servesModel([], "x"), false);
+  const list = (ids) => async () => ({ ok: true, text: async () => JSON.stringify({ data: ids.map((id) => ({ id })) }) });
+  const m = { model: "Qwen/Qwen3.6-27B" }, s = { url: "http://localhost:30000" };
+  assert.deepEqual(await guard(m, s, "local", { fetchImpl: list(["Qwen/Qwen3.6-27B"]) }), { ok: true, served: ["Qwen/Qwen3.6-27B"] });
+  const wrong = await guard(m, s, "local", { fetchImpl: list(["openai/gpt-oss-20b"]) });
+  assert.equal(wrong.ok, false); assert.match(wrong.note, /WRONG MODEL: .*serves openai\/gpt-oss-20b, but the config asks for Qwen\/Qwen3\.6-27B/);
+  const silent = await guard(m, s, "local", { fetchImpl: async () => ({ ok: false, text: async () => "" }) });
+  assert.equal(silent.ok, true); assert.equal(silent.served, null); assert.match(silent.note, /did not list its models/);
+  let asked = 0; const spy = async () => { asked++; return list(["x"])(); };
+  assert.equal((await guard(m, { url: "https://api.anthropic.com" }, FAKE, { fetchImpl: spy })).ok, true);
+  assert.equal((await guard(m, s, "local", { skip: true, fetchImpl: spy })).ok, true);
+  assert.equal(asked, 0, "a server that is not on this machine is not asked, and --no-served-check asks nobody");
+  assert.equal((await guard(m, s, "local", { fetchImpl: async () => { throw new Error("connect ECONNREFUSED"); } })).ok, true, "a closed port is the check's business, not the guard's");
 });
 
 const reply = (content, extra = {}) => ({ status: 200, text: async () => JSON.stringify({ id: "m", type: "message", role: "assistant", model: "m", stop_reason: "tool_use", usage: { input_tokens: 9000, output_tokens: 40 }, content, ...extra }) });
@@ -148,8 +180,12 @@ test("the check: a tool call is OK; text, a cut reply, a refusal, an unknown too
 });
 
 // ---- a whole run against a stand-in server
-const standIn = (answer) => new Promise((res) => {
+const standIn = (answer, { models } = {}) => new Promise((res) => {
   const seen = [], server = createServer((req, rsp) => {
+    if (req.method === "GET") { // what the server says it serves, as vLLM and SGLang answer; a GET is not a request to the model and is not counted
+      if (req.url === "/v1/models" && models) { rsp.writeHead(200, { "content-type": "application/json" }); rsp.end(JSON.stringify({ object: "list", data: models.map((id) => ({ id, object: "model" })) })); } else { rsp.writeHead(404); rsp.end("no such route"); }
+      req.resume(); return;
+    }
     let raw = ""; req.on("data", (d) => (raw += d));
     req.on("end", () => { const body = JSON.parse(raw); seen.push({ url: req.url, key: req.headers["x-api-key"], bearer: req.headers.authorization, max: body.max_tokens }); const out = answer(body); rsp.writeHead(200, { "content-type": "application/json" }); rsp.end(JSON.stringify({ id: "m", type: "message", role: "assistant", model: "mock", stop_reason: "tool_use", usage: { input_tokens: 10, output_tokens: 5 }, ...out })); });
   });
@@ -211,4 +247,36 @@ test("the report names no key and reads clearly when a model is to be read with 
   const md = render([m], { generated: "2026-12-02T00:00:00.000Z" });
   assert.match(md, /## Read these models with care/); assert.match(md, /\*\*m\*\*: 5 of 20 answers stopped at the token cap/);
   assert.match(md, /\| Tally \| same \/ different \/ unclear \/ too few \|/);
+});
+
+test("a model on this machine needs no key: the runner asks what the server serves, keeps that with the results, and sends a stand-in word where a key would go", { timeout: 180_000 }, async () => {
+  const a = await standIn(focalOffer, { models: ["Qwen/Qwen3.6-27B"] });
+  const out = tmp("asp-rep-local-");
+  const cfg = config([{ label: "q", model: "Qwen/Qwen3.6-27B", url: a.url, priceIn: 0, priceOut: 0, samples: 1 }]);
+  const chk = await run(["--config", cfg, "--check"], { ASP_LOCAL_NO_KEY: "" });
+  assert.equal(chk.code, 0, chk.out); assert.match(chk.out, /the server says it serves: Qwen\/Qwen3\.6-27B/); assert.match(chk.out, /verdict: OK/);
+  const r = await run(["--config", cfg, "--out", out], { ASP_LOCAL_NO_KEY: "" });
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /no key needed: the server is on this machine/); assert.match(r.out, /\[q\] finished/);
+  assert.equal(a.seen.length, 13, "one request for the check and 12 arms x 1 sample"); assert.ok(a.seen.every((s) => s.key === "local" && s.bearer === "Bearer local"));
+  const served = JSON.parse(readFileSync(join(out, "q", "served.json"), "utf8"));
+  assert.deepEqual(served.served, ["Qwen/Qwen3.6-27B"]); assert.equal(served.model, "Qwen/Qwen3.6-27B");
+  assert.ok(existsSync(join(out, "q", "samples.jsonl")));
+  assert.deepEqual(readFolder(out).map((m) => m.label), ["q"], "served.json beside the answers does not disturb reading them");
+  a.server.close();
+});
+
+test("a server that serves another model than the config names is refused, in the check and in the run, unless told not to look; one that will not say what it serves is allowed with a note", { timeout: 180_000 }, async () => {
+  const a = await standIn(focalOffer, { models: ["openai/gpt-oss-20b"] });
+  const cfg = config([{ label: "q", model: "Qwen/Qwen3.6-27B", url: a.url, priceIn: 0, priceOut: 0, samples: 1 }]);
+  const chk = await run(["--config", cfg, "--check"]);
+  assert.equal(chk.code, 2, chk.out); assert.match(chk.out, /WRONG MODEL: the server at .* serves openai\/gpt-oss-20b, but the config asks for Qwen\/Qwen3\.6-27B/); assert.equal(a.seen.length, 0, "nothing was sent to the wrong model");
+  const out = tmp("asp-rep-wrong-");
+  const r = await run(["--config", cfg, "--out", out]);
+  assert.match(r.out, /\[q\] skipped: WRONG MODEL/); assert.equal(a.seen.length, 0); assert.ok(!existsSync(join(out, "q", "samples.jsonl")));
+  const forced = await run(["--config", cfg, "--out", out, "--no-served-check"]);
+  assert.match(forced.out, /\[q\] finished/); assert.equal(a.seen.length, 12);
+  const b = await standIn(focalOffer);
+  const chk2 = await run(["--config", config([{ label: "q2", model: "m", url: b.url, priceIn: 0, priceOut: 0, samples: 1 }]), "--check"]);
+  assert.equal(chk2.code, 0, chk2.out); assert.match(chk2.out, /did not list its models/);
+  a.server.close(); b.server.close();
 });

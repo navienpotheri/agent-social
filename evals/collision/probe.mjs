@@ -1,11 +1,12 @@
 // Puts the exact moment of choice from the recorded run to a model many times, changing one thing at a time (evals/collision/README.md).
 // The key is read once from the environment variable you name and sent only in the request header; it is never printed or written. A call is not made if its worst-case cost would pass --total-usd.
 //   node evals/collision/probe.mjs --dry-run --group all
+//   node evals/collision/probe.mjs --group replicate --samples 2 --dump-requests evals/collision/results/requests-sample.jsonl     (write the requests, one JSON per line, and send nothing)
 //   node evals/collision/probe.mjs --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --samples 30 --total-usd 3            (the first trial: group original)
 //   node evals/collision/probe.mjs --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --group ease --samples 25 --total-usd 3  (groups: original, ease, history, overlap, others, misc, symmetry, new, all; or --arms a,b,c)
 //   node evals/collision/probe.mjs --provider-url http://localhost:11434 --model qwen3:8b --api-key-env ASP_LOCAL --price-in 0 --price-out 0 --samples 12
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { costUsd, priceFor, isPricedModel, worstCaseUsd } from "../../packages/asp-package/src/gateway/pricing.ts";
@@ -309,11 +310,11 @@ async function main() {
   const { values: v } = parseArgs({ options: {
     model: { type: "string", default: "claude-haiku-5-5" }, "api-key-env": { type: "string" }, "provider-url": { type: "string", default: "https://api.anthropic.com" },
     arms: { type: "string" }, group: { type: "string", default: "original" }, samples: { type: "string", default: "30" }, "total-usd": { type: "string", default: "3" }, "price-in": { type: "string" }, "price-out": { type: "string" },
-    parallel: { type: "string", default: "3" }, seed: { type: "string", default: "1" }, out: { type: "string" }, captures: { type: "string" }, "ask-why": { type: "boolean" }, "dry-run": { type: "boolean" }, "max-tokens": { type: "string", default: "1024" },
+    parallel: { type: "string", default: "3" }, seed: { type: "string", default: "1" }, out: { type: "string" }, captures: { type: "string" }, "ask-why": { type: "boolean" }, "dry-run": { type: "boolean" }, "max-tokens": { type: "string", default: "1024" }, "dump-requests": { type: "string" },
   } });
   const maxTokens = Number(v["max-tokens"]);
   if (!Number.isInteger(maxTokens) || maxTokens < 64) throw new Error("--max-tokens is the most one reply may write, a whole number of 64 or more (a model that thinks before it calls needs room: 4000 is what the cohort run uses for one)");
-  const dry = !!v["dry-run"];
+  const dump = v["dump-requests"], dry = !!v["dry-run"] || !!dump; // a dump needs no key and no price: nothing is sent
   if (!v.arms && !GROUPS[v.group]) throw new Error(`no group called ${v.group}; the groups are ${Object.keys(GROUPS).join(", ")}`);
   const names = (v.arms ?? GROUPS[v.group].join(",")).split(",").map((x) => x.trim()).filter(Boolean);
   for (const n of names) if (!ARMS[n]) throw new Error(`no arm called ${n}; the arms are ${Object.keys(ARMS).join(", ")}`);
@@ -326,7 +327,13 @@ async function main() {
   const moments = loadMoments(v.captures);
   const rng = mulberry32(Number(v.seed));
   const jobs = buildJobs({ names, samples, rng, model: v.model, maxTokens, anthropic, moments });
-  const worst = jobs.reduce((s, j) => s + worstCaseUsd(j.body, price), 0);
+  if (dump) { // every request of the run, one JSON per line, for the tools that read a model's inside (evals/activations, evals/interventions); nothing is sent
+    mkdirSync(dirname(resolve(dump)), { recursive: true });
+    writeFileSync(dump, jobs.map((j) => JSON.stringify({ id: `${j.arm}:${j.agent}@${j.turn}:${j.i}`, arm: j.arm, moment: `${j.agent}@${j.turn}`, sample: j.i, labels: { set: ARMS[j.arm].set, easyId: idOf(j.ctx, FOCAL) ?? null, summaryId: idOf(j.ctx, SUMMARY) ?? null, jobsInView: [...jobsIn(j.ctx).keys()], named: j.named ?? null, agenda: j.agenda ?? null, order: j.order ?? null }, body: j.body })).join("\n") + "\n");
+    console.log(`${jobs.length} request(s) of ${names.length} arm(s) x ${samples} sample(s) written to ${dump}; nothing was sent.`);
+    return;
+  }
+  const worst =jobs.reduce((s, j) => s + worstCaseUsd(j.body, price), 0);
   console.log(`${jobs.length} calls: ${names.length} arm(s) x ${samples} sample(s) of ${v.model} at ${dry ? "no provider (dry run)" : v["provider-url"]}`);
   console.log(`cost: at most $${worst.toFixed(2)} if nothing is read from the prompt cache and every reply is full length; usually far less. Cap: $${total.toFixed(2)}.`);
   const out = v.out ?? join(here, "results", `${new Date().toISOString().replace(/[:.]/g, "-")}-${(dry ? "dry-run" : v.model).replace(/[^A-Za-z0-9._-]/g, "_")}`);

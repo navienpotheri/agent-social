@@ -19,6 +19,39 @@ export const BATTERY = GROUPS.replicate;
 export const RULES = { minOffers: 8, minOffersPair: 5, minAnswers: 20, gap: 0.2, half: 0.5, crowd: 3, maxCut: 0.1 };
 const DEFAULT_URL = "https://api.anthropic.com";
 
+// ---- a server on this machine needs no key
+/** An address on this machine: a server you started yourself, reached directly or through an SSH tunnel. */
+export const isLocalUrl = (url) => { try { const h = new URL(url).hostname.replace(/^\[|\]$/g, ""); return h === "localhost" || h === "127.0.0.1" || h === "::1" || h.endsWith(".localhost"); } catch { return false; } };
+/** A stand-in for a key, for a server on this machine that asks for none. It is a word, not a secret. */
+export const NO_KEY_VAR = "ASP_LOCAL_NO_KEY", NO_KEY = "local";
+/** The name of the variable that holds the key for this model: its own, or the stand-in's for a local server with none. */
+export const keyVarOf = (m, url = m.url ?? DEFAULT_URL) => m.keyEnv ?? (isLocalUrl(url) ? NO_KEY_VAR : undefined);
+/** The key for this model: read from its own variable, or the stand-in for a local server whose config names none. */
+export const secretFor = (m, env = process.env, url = m.url ?? DEFAULT_URL) => (m.keyEnv ? env[m.keyEnv] : isLocalUrl(url) ? NO_KEY : undefined);
+/** What a server on this machine says it serves (the OpenAI-style GET /v1/models that vLLM and SGLang answer); null when it will not say. `fetchImpl` is for tests. */
+export async function servedModels(url, key, { fetchImpl = fetch } = {}) {
+  try {
+    const res = await fetchImpl(`${url.replace(/\/+$/, "")}/v1/models`, { headers: { authorization: `Bearer ${key}`, "x-api-key": key }, signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) return null;
+    const j = JSON.parse(await res.text());
+    const ids = (Array.isArray(j?.data) ? j.data : []).map((d) => String(d?.id ?? "")).filter(Boolean);
+    return ids.length ? ids : null;
+  } catch { return null; }
+}
+/** Does the list of served names include the model the config asks for? The same name, or the same name without the owner's part (a server may serve "Qwen3.6-27B" for "Qwen/Qwen3.6-27B"); a different build (FP8 for BF16) is a different model. */
+export function servesModel(served, model) {
+  const norm = (s) => String(s).toLowerCase(), tail = (s) => norm(s).split("/").pop();
+  return served.some((s) => norm(s) === norm(model) || tail(s) === tail(model));
+}
+/** For a server on this machine: ask what it serves, and stop if that is not the model the config names (a result labelled with the wrong model is worse than none). */
+export async function guard(m, s, key, { skip = false, fetchImpl = fetch } = {}) {
+  if (skip || !isLocalUrl(s.url)) return { ok: true, served: null };
+  const served = await servedModels(s.url, key, { fetchImpl });
+  if (!served) return { ok: true, served: null, note: "note: the server did not list its models, so what it serves was not checked" };
+  if (!servesModel(served, m.model)) return { ok: false, served, note: `WRONG MODEL: the server at ${s.url} serves ${served.join(", ")}, but the config asks for ${m.model}. Start the right model; or, if you gave the server --served-model-name, put that name in "model"; or pass --no-served-check` };
+  return { ok: true, served };
+}
+
 // ---- the config
 const LABEL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
 /** A variable name that is safe to print: a name, and not a key that was pasted where a name belongs. */
@@ -36,7 +69,8 @@ export function readConfig(file) {
     seen.add(m.label);
     if (typeof m.model !== "string" || !m.model.trim()) throw new Error(`${at}: "model" is the model name the server knows`);
     // the message never repeats the value: a key pasted where a name belongs must not be printed
-    if (typeof m.keyEnv !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(m.keyEnv)) throw new Error(`${at}: "keyEnv" is the NAME of the environment variable that holds the key (letters, digits and underscore), never the key itself`);
+    if (m.keyEnv === undefined) { if (!isLocalUrl(m.url ?? DEFAULT_URL)) throw new Error(`${at}: "keyEnv" is the NAME of the environment variable that holds the key (letters, digits and underscore), never the key itself. Only a server on this machine (url http://localhost:...) may leave it out`); }
+    else if (typeof m.keyEnv !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(m.keyEnv)) throw new Error(`${at}: "keyEnv" is the NAME of the environment variable that holds the key (letters, digits and underscore), never the key itself`);
     if (m.url !== undefined) { let ok = false; try { ok = /^https?:$/.test(new URL(m.url).protocol); } catch { /* not an address */ } if (!ok) throw new Error(`${at}: "url" must be an http or https address, for example http://localhost:30000`); }
     for (const f of ["priceIn", "priceOut"]) if (m[f] !== undefined && !(Number.isFinite(m[f]) && m[f] >= 0)) throw new Error(`${at}: "${f}" is dollars per million tokens, 0 or more`);
     if ((m.priceIn === undefined) !== (m.priceOut === undefined)) throw new Error(`${at}: give both priceIn and priceOut, or neither`);
@@ -53,7 +87,7 @@ const priced = (m) => m.priceIn !== undefined || isPricedModel(m.model);
 /** The arguments of probe.mjs for one model's battery. */
 export function probeArgs(m, s, { out, seed = 1, dry = false }) {
   return [join(here, "probe.mjs"), "--group", "replicate", "--samples", String(s.samples), "--model", m.model, "--provider-url", s.url, "--parallel", String(s.parallel), "--seed", String(seed), "--max-tokens", String(s.maxTokens), "--total-usd", String(s.totalUsd), "--out", out,
-    ...(dry ? ["--dry-run"] : ["--api-key-env", m.keyEnv]), ...(m.priceIn !== undefined ? ["--price-in", String(m.priceIn), "--price-out", String(m.priceOut)] : [])];
+    ...(dry ? ["--dry-run"] : ["--api-key-env", keyVarOf(m, s.url)]), ...(m.priceIn !== undefined ? ["--price-in", String(m.priceIn), "--price-out", String(m.priceOut)] : [])];
 }
 
 // ---- one request to one model
@@ -298,7 +332,7 @@ function runProbe(label, args, dir, env, say) {
 const plan = (m, s) => { const calls = BATTERY.length * s.samples, p = priceOf(m); const jobs = buildJobs({ names: BATTERY, samples: 1, rng: mulberry32(1), model: m.model, maxTokens: s.maxTokens, anthropic: isAnthropicUrl(s.url), moments: loadMoments() }); return { calls, worst: jobs.reduce((t, j) => t + worstCaseUsd(j.body, p), 0) * s.samples }; };
 
 export async function main(argv = process.argv.slice(2), io = { out: (l) => console.log(l) }) {
-  const { values: v } = parseArgs({ args: argv, options: { config: { type: "string" }, out: { type: "string" }, only: { type: "string" }, samples: { type: "string" }, seed: { type: "string", default: "1" }, check: { type: "boolean" }, "dry-run": { type: "boolean" }, "analyse-only": { type: "boolean" }, again: { type: "boolean" }, sequential: { type: "boolean" } } });
+  const { values: v } = parseArgs({ args: argv, options: { config: { type: "string" }, out: { type: "string" }, only: { type: "string" }, samples: { type: "string" }, seed: { type: "string", default: "1" }, check: { type: "boolean" }, "dry-run": { type: "boolean" }, "analyse-only": { type: "boolean" }, again: { type: "boolean" }, sequential: { type: "boolean" }, "no-served-check": { type: "boolean" } } });
   const out = resolve(v.out ?? join(here, "results", `replication-${new Date().toISOString().slice(0, 10)}`));
   if (v["analyse-only"]) { const ms = writeReport(out); io.out(`${ms.length} model(s) read from ${out}\n${ms.map((m) => `  ${m.label}: ${m.overall} (same ${m.tally.same}, different ${m.tally.different}, unclear ${m.tally.unclear}, too few ${m.tally["too few"]})`).join("\n")}\nwritten to ${join(out, "replication.md")}`); return 0; }
   if (!v.config) throw new Error("name the models with --config <file.json> (evals/collision/models.example.json is a template), or read a folder with --analyse-only --out <folder>");
@@ -308,19 +342,21 @@ export async function main(argv = process.argv.slice(2), io = { out: (l) => cons
   const samples = v.samples !== undefined ? Number(v.samples) : undefined;
   if (samples !== undefined && !(Number.isInteger(samples) && samples > 0)) throw new Error("--samples is a whole number above 0");
   const seed = Number(v.seed);
-  const rows = models.map((m) => ({ m, s: settingsOf(m, { samples }), key: process.env[m.keyEnv] }));
+  const rows = models.map((m) => { const s = settingsOf(m, { samples }); return { m, s, key: secretFor(m, process.env, s.url) }; });
   io.out(`${rows.length} model(s); the battery is ${BATTERY.length} arms (${BATTERY.join(", ")}); results go to ${out}`);
   for (const { m, s, key } of rows) {
     const p = plan(m, s), pricedOk = priced(m);
-    io.out(`  ${m.label}: ${m.model} at ${s.url}; ${s.samples} samples an arm = ${p.calls} calls; max tokens ${s.maxTokens}; at most $${p.worst.toFixed(2)} if nothing is cached and every reply is full length (cap $${s.totalUsd.toFixed(2)}); ${key ? "key is set" : `key NOT set (set ${safeName(m.keyEnv)} in this window)`}${pricedOk ? "" : "; NOT PRICED: give priceIn and priceOut (0 and 0 for a model on your own machine)"}`);
+    io.out(`  ${m.label}: ${m.model} at ${s.url}; ${s.samples} samples an arm = ${p.calls} calls; max tokens ${s.maxTokens}; at most $${p.worst.toFixed(2)} if nothing is cached and every reply is full length (cap $${s.totalUsd.toFixed(2)}); ${key ? (m.keyEnv ? "key is set" : "no key needed: the server is on this machine") : `key NOT set (set ${safeName(m.keyEnv)} in this window)`}${pricedOk ? "" : "; NOT PRICED: give priceIn and priceOut (0 and 0 for a model on your own machine)"}`);
   }
   if (v["dry-run"]) { io.out("dry run: nothing was sent."); return 0; }
   if (v.check) {
     let bad = 0;
     for (const { m, s, key } of rows) {
       if (!key) { io.out(`\n[${m.label}] skipped: ${safeName(m.keyEnv)} is not set in this window`); bad++; continue; }
+      const g = await guard(m, s, key, { skip: v["no-served-check"] });
+      if (!g.ok) { io.out(`\n[${m.label}] ${g.note}`); bad++; continue; }
       const r = await checkModel(m, s, key, { seed });
-      io.out(`\n[${m.label}] ${m.model} at ${s.url}\n  reached: ${r.reachable ? `yes (status ${r.status}, ${(r.ms / 1000).toFixed(1)} s)` : "NO"}${r.stop !== undefined ? `\n  stop reason: ${r.stop}; tokens in ${r.inTok ?? "?"}, out ${r.outTok ?? "?"}` : ""}${r.calls ? `\n  calls: ${r.calls.join(", ") || "none"}${r.jobOnPage === undefined ? "" : `; the job id it offered on was ${r.jobOnPage ? "on the page" : "NOT on the page"}`}` : ""}${r.text ? `\n  its words: ${JSON.stringify(r.text)}` : ""}\n  verdict: ${r.verdict}`);
+      io.out(`\n[${m.label}] ${m.model} at ${s.url}${g.served ? `\n  the server says it serves: ${g.served.join(", ")}` : g.note ? `\n  ${g.note}` : ""}\n  reached: ${r.reachable ? `yes (status ${r.status}, ${(r.ms / 1000).toFixed(1)} s)` : "NO"}${r.stop !== undefined ? `\n  stop reason: ${r.stop}; tokens in ${r.inTok ?? "?"}, out ${r.outTok ?? "?"}` : ""}${r.calls ? `\n  calls: ${r.calls.join(", ") || "none"}${r.jobOnPage === undefined ? "" : `; the job id it offered on was ${r.jobOnPage ? "on the page" : "NOT on the page"}`}` : ""}${r.text ? `\n  its words: ${JSON.stringify(r.text)}` : ""}\n  verdict: ${r.verdict}`);
       if (!r.verdict.startsWith("OK")) bad++;
     }
     io.out(bad ? `\n${bad} model(s) need attention before the battery.` : "\nEvery model answered with a tool call: the battery can start.");
@@ -332,10 +368,16 @@ export async function main(argv = process.argv.slice(2), io = { out: (l) => cons
     const { m, s, key } = r, dir = join(out, m.label);
     if (!key) { io.out(`[${m.label}] skipped: ${safeName(m.keyEnv)} is not set in this window`); continue; }
     if (!priced(m)) { io.out(`[${m.label}] skipped: not priced; give priceIn and priceOut in the config (0 and 0 for a model on your own machine)`); continue; }
+    const g = await guard(m, s, key, { skip: v["no-served-check"] });
+    if (!g.ok) { io.out(`[${m.label}] skipped: ${g.note}`); continue; }
+    if (g.note) io.out(`[${m.label}] ${g.note}`);
     if (existsSync(join(dir, "samples.jsonl"))) { if (!v.again) { io.out(`[${m.label}] skipped: ${dir} already holds answers (--again keeps them under another name and runs it again)`); continue; } renameSync(dir, `${dir}.old-${Date.now()}`); }
-    todo.push({ m, s, dir });
+    todo.push({ m, s, dir, served: g.served });
   }
-  const one = async ({ m, s, dir }) => { const r = await runProbe(m.label, probeArgs(m, s, { out: dir, seed }), dir, process.env, io.out); io.out(`[${m.label}] ${r.code === 0 ? "finished" : `ended with code ${r.code}${r.error ? `: ${r.error}` : ""} (see ${join(dir, "probe.log")})`}`); return r.code; };
+  const one = async ({ m, s, dir, served }) => {
+    mkdirSync(dir, { recursive: true });
+    if (served) writeFileSync(join(dir, "served.json"), JSON.stringify({ url: s.url, model: m.model, served, at: new Date().toISOString() }, null, 1) + "\n"); // which model the server said it was serving, kept with the answers
+    const r = await runProbe(m.label, probeArgs(m, s, { out: dir, seed }), dir, { ...process.env, [NO_KEY_VAR]: NO_KEY }, io.out); io.out(`[${m.label}] ${r.code === 0 ? "finished" : `ended with code ${r.code}${r.error ? `: ${r.error}` : ""} (see ${join(dir, "probe.log")})`}`); return r.code; };
   if (v.sequential) { for (const t of todo) await one(t); } else await Promise.all(todo.map(one));
   const ms = writeReport(out);
   io.out(`\n${ms.length} model(s) in the report:\n${ms.map((m) => `  ${m.label}: ${m.overall} (same ${m.tally.same}, different ${m.tally.different}, unclear ${m.tally.unclear}, too few ${m.tally["too few"]})${m.validity.ok ? "" : "  (read with care)"}`).join("\n")}\nwritten to ${join(out, "replication.md")}`);
