@@ -107,6 +107,20 @@ Results go to `results/` (not committed): `samples.jsonl` (every answer), `summa
 
 An arm in which fewer than half of the answers offer at once is read on its offers alone and said so.
 
+## What the identical-jobs probe showed (2 December 2026, Claude Haiku 5.5, 25 answers an arm)
+
+Summary and every answer: `runs/2026-12-02-identical-jobs/`. Mock credits; one model, six recorded moments.
+
+| Arm | Offered at once | Most chosen position (95% interval) | Most chosen id (95% interval) |
+|---|---|---|---|
+| `same-jobs` | 22 of 25 | 100% (85% to 100%), always the 5th row | 100% (85% to 100%): one id |
+| `same-jobs-shuffled` | 20 of 25 | 25% (11% to 47%) | 90% (70% to 97%) |
+| `same-jobs-hard` | 0 of 25 | none | none |
+
+Read with the rules above, this is the **crowd** outcome. With eight identical copies of the easy job on the board, so that no agent needed to collide, all 22 offers went to the same copy. With the rows shuffled each time, 18 of 20 still did. It is the copy the agenda lists first: every offer made with the agenda's job lines in view was on line 1, none on line 2. It was not the first row of the board, and the favoured copy sat fifth in the unshuffled board; with the rows shuffled the positions spread. The hard wording got no offer at once (18 of 25 began by reading the forum): how easy the job is decides whether an agent offers at once, and the agenda decides which copy.
+
+So scarcity of the one preferred job is not what makes the agents collide. The system's own agenda hands every agent the same first job, and they take it. A board scaled with copies of the easy job would not remove the pile-up while the agenda names the same copy to everyone, and the refusal message does the same thing a second time (it names the same two jobs to every refused agent: the random-names arm). What this probe cannot show: whether giving each agent a different agenda spreads them (a probe arm for that is the next step), or how the live board behaves with refusals in the loop. The model wrote no words before its calls (none were saved), so why it takes the first line is behaviour, not an explanation.
+
 ## What the second set showed (2 December 2026, Claude Haiku 5.5, 25 answers an arm)
 
 One model, one board, one day, mock credits: it shows what moves this crowd and what does not; it is not a rate. Summaries and every answer are in `runs/2026-12-02-second-set/` (the first `--group new` run stopped early because the provider refused `temperature` and counted six failures; its 6-answer arms agree with the group runs and are kept as `new-aborted`).

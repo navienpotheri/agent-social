@@ -112,3 +112,9 @@ What follows:
 4. **The control for "correlated choice" itself** is a mixed population: if agents of another model pick the same easy job at the same rate, the crowd is "the good job is salient to any capable agent", not "copies of one policy". The cohort command takes a model mix; it has not been run.
 
 Order of work changes: the identical-jobs probe comes before the ladder.
+
+### Result of the identical-jobs probe (same day, run after the addendum above)
+
+The probe came out as **crowd** (`runs/2026-12-02-identical-jobs/`, README): with eight identical copies of the easy job all 22 offers went to the same copy, and with the rows shuffled 18 of 20 still did, the copy the agenda lists first. So point 3 is answered at the level of one agent's choice: scarcity of the single preferred job is not what makes agents collide; the shared agenda is. A board scaled with copies of the easy job is therefore not needed to answer the scarcity objection, and would not by itself remove the pile-up. The confound in R3 (jobs per agent fall as agents are added) stands, and 50 against 100 agents stays the cleaner pair.
+
+It also shows a second shared signal the predictions above do not randomize: the agenda (and the first invitation) name the same first job to every agent, and the first-choice pile-up (about 26 at 100 agents) follows it. `--random-names` changes only the refusal message, which is why the model predicts it leaves that pile-up unchanged. A third arm that gives each agent a different agenda would be the fix for the first wave; it is not built, and is not part of the predictions above.
