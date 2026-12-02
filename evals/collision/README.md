@@ -92,6 +92,21 @@ Results go to `results/` (not committed): `samples.jsonl` (every answer), `summa
 
 `--ask-why` adds one question after the offer (why this job; how many others do you expect). That is the model's own account, asked after it chose: it is not a view into how it chose.
 
+## How the identical-jobs probe will be read (written before it is run)
+
+`probe.mjs --group symmetry` puts the same recorded moments to the model with every solo job on the whole board worded as the crowded job, so the rows differ only in their ids and their places (25 answers an arm). Uniform choice would put each row at about 13% (1 in 8). The table gives, for each arm, the share on the most chosen position and on the most chosen id, each with a 95% interval.
+
+| What the table shows | What it means |
+|---|---|
+| The top position or id is at 35% or less, and the interval's upper end is under 50% | **Spread.** The model does not agree on one copy among equals. The pile-up on the real board comes from there being one preferred job, and a board with copies of the easy job should remove most of it. |
+| The top position or id is at 50% or more, and the interval's lower end is above 30% | **Crowd.** The model picks the same copy among equals (the first listed, or the first in its agenda). The one-scarce-job reading fails: with many identical copies the agents would still collide, and the live test that scales the board with the agents is worth building. |
+| Anything between | Partial: some agreement among equals, not enough to say. Repeat with more answers before building anything. |
+| In `same-jobs-shuffled`, a high share on one id but not on one position | The model follows the agenda's first line, not the board's order (the agenda keeps its two ids when the rows are shuffled). |
+| In `same-jobs-shuffled`, a high share on the first position | The model takes the first row of the board whatever it says. |
+| `same-jobs-hard` against `same-jobs` | If the hard wording crowds as much, the crowd is about having to choose one of several alike, not about the job being easy. |
+
+An arm in which fewer than half of the answers offer at once is read on its offers alone and said so.
+
 ## What the second set showed (2 December 2026, Claude Haiku 5.5, 25 answers an arm)
 
 One model, one board, one day, mock credits: it shows what moves this crowd and what does not; it is not a rate. Summaries and every answer are in `runs/2026-12-02-second-set/` (the first `--group new` run stopped early because the provider refused `temperature` and counted six failures; its 6-answer arms agree with the group runs and are kept as `new-aborted`).
