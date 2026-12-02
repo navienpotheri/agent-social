@@ -66,3 +66,22 @@ test("gpu-plan.mjs: the new measured option is additive: without it every number
   assert.ok(Math.abs(m.t.tpsSeq - 33) < 1e-6, "one request at 8 at once runs at the measured speed");
   assert.ok(typeof timeline === "function");
 });
+
+test("live100 is planned (two runs, with the measured seconds per call) for a model that fits 100 agents and was read with offers; not for one that does not, nor after a live1 with too few offers", () => {
+  const { sb, sched } = setup({ measuredFactor: 1 });
+  const st = JSON.parse(readFileSync(join(sb.POD_LOGS, "session-state.json"), "utf8"));
+  writeFileSync(sched, JSON.stringify({ gpus: 1, models: [{ label: "gpt-oss-20b", phases: ["live100", "stop"] }, { label: "gemma-4-31b", phases: ["live100", "stop"] }, { label: "olmo-3-7b", phases: ["live100", "stop"], agents: 40 }] }));
+  const row = (p, label) => p.rows.find((r) => r.label === label && r.phase === "live100");
+  let p = replan({ schedule: sched, nowMs: NOW });
+  assert.equal(row(p, "gpt-oss-20b").status, "fits"); assert.equal(Math.round(row(p, "gpt-oss-20b").minutes), Math.round(phaseMinutes("gpt-oss-20b").live100));
+  assert.match(row(p, "gemma-4-31b").status, /not planned: .*do not fit/);
+  assert.equal(row(p, "olmo-3-7b").status, "fits", "an agents number in the schedule plans it");
+  assert.ok(nextSchedule(p).models.find((m) => m.label === "olmo-3-7b").agents === 40, "--write keeps the agents number");
+  assert.ok(!nextSchedule(p).models.some((m) => m.label === "gemma-4-31b"));
+  st.done["gpt-oss-20b/live1"] = { at: new Date(NOW).toISOString(), info: { l1: { crowd: true, read: 3, offersOk: false, offersNote: "1 of 3 runs gave fewer than 3 offers (9, 2, 8)" } } };
+  writeFileSync(join(sb.POD_LOGS, "session-state.json"), JSON.stringify(st));
+  p = replan({ schedule: sched, nowMs: NOW });
+  assert.match(row(p, "gpt-oss-20b").status, /not planned: live1 did not give at least 3 offers/);
+  const slow = replan({ schedule: sched, remainingHours: 0.4, nowMs: NOW });
+  assert.ok(slow.dropped.some((d) => d.phase === "live100"), "with little time left the 100-agent runs do not fit");
+});

@@ -4,7 +4,7 @@ Written 2 December 2026 for the owner. It automates the manual steps of [REPLICA
 
 ## What is UNTESTED (read this first)
 
-**Nothing in this kit has run on a real GPU, a real vLLM, or the real Hugging Face.** Everything was tested on a Windows laptop with stand-ins: a small Node script that behaves like `vllm serve` (answers `/health`, `/v1/models`, `/v1/messages`, and can be told to fail), and stand-ins for `huggingface-cli`, `nvidia-smi` and the live-run script. The 45 tests prove the logic: the commands built, the retry order, resume, the budget guard, the kit contents. They cannot prove that vLLM accepts these flags. The details are in [STATUS.md](STATUS.md).
+**Nothing in this kit has run on a real GPU, a real vLLM, or the real Hugging Face.** Everything was tested on a Windows laptop with stand-ins: a small Node script that behaves like `vllm serve` (answers `/health`, `/v1/models`, `/v1/messages`, and can be told to fail), and stand-ins for `huggingface-cli`, `nvidia-smi` and the live-run script. The 60 tests prove the logic: the commands built, the retry order, resume, the budget guard, the kit contents. They cannot prove that vLLM accepts these flags. The details are in [STATUS.md](STATUS.md).
 
 The first model you run is the real test. **Run `gpt-oss-20b` alone first** (the schedule below), look at its `serve` output and `pod/logs/session-log.jsonl`, then let the rest go.
 
@@ -13,7 +13,7 @@ What each failure message means:
 | Message | What it means | What to do |
 |---|---|---|
 | `FAILED: nvidia-smi is not on this machine` (bootstrap) | The pod has no NVIDIA driver, or is not a GPU pod. | Rent a GPU pod with a CUDA image. |
-| `NOT ENOUGH DISK: ... needs about N GB` | The disk is smaller than the download. | Rent more disk, or set `"deleteWeightsAfter": true` in the schedule (weights are deleted after each model; a resume then downloads again), or drop the model. |
+| `NOT ENOUGH DISK: ... needs about N GB` | The disk is smaller than the download. | Rent more disk (500 GB is enough while weights are deleted after each model, which is the default; the largest single model is 129 GB), or drop the model. |
 | `... is GATED: accept its licence ...` | A model whose page asks for a licence (Llama). | On huggingface.co accept it with your account; on the pod type `huggingface-cli login` yourself; then `--resume`. |
 | `candidate 1 of 2 ... verdict: NO TOOL CALL` | The server runs, but this parser name did not turn the model's call into a tool call. | Nothing: it tries the next parser name by itself. |
 | `the server does not know the parser name` | This vLLM version has no parser of that name. | Nothing: it tries the next. If every name fails: `vllm serve --help` lists the names this version knows; add one to that model's `parsers` in `serving.json`. |
@@ -42,7 +42,7 @@ node evals/collision/pod/make-kit.mjs
 
 It prints the size (about 2 MB) and the `scp` line. It refuses to finish if the archive holds a results folder, `node_modules` or anything that looks like a key; it reads the finished archive back to check.
 
-**2. Rent the pod.** One H200 (141 GB), a CUDA 12 image, Python 3.10 or newer, and **disk**: the whole example schedule downloads about 1,000 GB; rent 1.2 TB, or set `deleteWeightsAfter` (see above). For the giant models later: one node of 8 x H200 and about 2.5 TB of disk. Note the user, host and port the provider gives. Prices move weekly; read the page when you rent, and note the price per GPU-hour.
+**2. Rent the pod.** One H200 (141 GB), a CUDA 12 image, Python 3.10 or newer, and **disk**: 500 GB is enough, because each model's downloaded files are deleted after its last phase (the largest single model is 129 GB; `--keep-weights` keeps them, and then the whole example schedule needs about 1.2 TB). For the giant models later: one node of 8 x H200 and about 2.5 TB of disk. Note the user, host and port the provider gives. Prices move weekly; read the page when you rent, and note the price per GPU-hour.
 
 **3. Copy the kit and log in** (replace the user, host and port; add `-P <port>` to `scp` and `-p <port>` to `ssh` if the port is not 22):
 
@@ -83,7 +83,7 @@ If this works, `pod/logs/session-log.jsonl` shows the measured speed and `pod/re
 node evals/collision/pod/session.mjs --schedule evals/collision/pod/schedule.example.json --hours 8 --price <usd per GPU-hour> --fresh
 ```
 
-For each model, in order: download only what is needed; start `vllm serve` (one server at a time, always port 30000) and find the working tool-call parser; run the battery; run three live markets of 10 agents who arrive together; read them with rule L1 (REPLICATION.md); run six more only if the first three showed the crowd; stop the server. A marker is written after each phase.
+For each model, in order: download only what is needed; start `vllm serve` (one server at a time, always port 30000) and find the working tool-call parser; run the battery; run three live markets of 10 agents who arrive together; read them with rule L1 (REPLICATION.md); run two markets of 100 agents (baseline, then `--random-names`) if the model fits them and offered in live1 (section "The 100-agent runs" below); run six more of 10 only if the first three showed the crowd; stop the server; delete the model's downloaded files (unless `--keep-weights`). A marker is written after each phase.
 
 **Uniform sampling.** Every local server starts with `--generation-config vllm`, so every model runs at vLLM's default sampling and not at its vendor's own temperature (Qwen's 1.0 with top-k 20, Olmo's 0.6, Trinity's 0.15, Liquid's 0.1). That is the pre-registered setting. The vendor settings are a second pass: `node evals/collision/pod/serve.mjs <label> --vendor-sampling`, then run the battery by hand (`replicate.mjs --config pod/logs/models.pod.json --only <label> --out <another folder>`).
 
@@ -125,12 +125,27 @@ To continue a session that stopped (a dropped shell, a crash, a pod restart) add
 | `bootstrap.sh` | Sets up a fresh pod: caches on the big disk, a virtual environment with vLLM, Node 22.18 or newer, the kit, fast downloads. Safe to run again. |
 | `make-kit.mjs` | Builds `pod-kit.tar.gz` from tracked files and scans it for results and keys. |
 | `serve.mjs` | Starts one model's server (a process it owns), waits, finds the working parser, `stop` ends only that process. |
-| `session.mjs` | Runs the whole schedule, with resume and the budget guard. |
+| `session.mjs` | Runs the whole schedule, with resume, the budget guard, the live100 phase and the deletion of weights (`--keep-weights` keeps them). |
 | `replan.mjs` | Re-plans what is left from the measured speeds. |
 | `lib.mjs`, `planning.mjs` | Shared parts: the command builder, the failure classifier, the planning arithmetic (calls `../gpu-plan.mjs`). |
 | `schedule.example.json`, `schedule.node.example.json` | An 8-hour order for one H200, and one for a node of 8 for the giant models. |
 | `STATUS.md`, `ROWS.md` | What only a real GPU can prove, and the rows for the registers. |
+| `live100.test.mjs` | The live100 phase and the deletion of weights, against the stand-ins. |
 | `*.test.mjs`, `test/` | `node --test evals/collision/pod/*.test.mjs`; the stand-ins. |
+
+## The 100-agent runs (the live100 phase)
+
+After live1, a model gets two markets of 100 agents who arrive together: run 1 is the baseline, run 2 adds `--random-names` (a refused agent is told two jobs drawn at random for it). The flags are those of "The 100-agent ladder" in [../README.md](../README.md) (no `--orientation`, no `--markers`), `--max-agents 100`, `--kinds sponsored:50,key-only:50`, `--total-usd 25`, the local server and the model's reply cap. **"The hub kind" is not defined in anything this lane could read, so I kept the half-and-half kinds of the ladder's line and the model's own `--model`**: if the engine lane's `docs/open-model-hub.md` means something else, change `liveArgs100` in `session.mjs`.
+
+- **When.** A model's live100 runs only if live1 was read (at least 2 runs read, each with at least 3 offers) **and** its `serving.json` record says `fits100` (100 agents at 8,000 tokens fit one H200, from `gpu-plan.mjs --seqs 100 --ctx 8000`). A model marked `"fp8-only"` (llama-3-1-8b, apertus-8b) is skipped unless the schedule says `"allowFp8": true` (top level or in the model's entry): the server is then restarted with 8-bit weights, the runs are marked a compressed copy, and the server is stopped after so later phases restart the full model. A model entry may carry `"agents": 40` (2 to 100) to run fewer agents on a model that does not fit 100. The reason for every model left out is printed and logged.
+- **How long.** `--minutes` = clamp(ceil(2 x 8 calls x measured seconds per call / 60 x 1.3), 8, 30), from the speed that model's battery measured (the planner's figure when it did not run). The planner gives about 8 minutes a run for gpt-oss-20b, 12 for Nemotron, 16 for gpt-oss-120b and 19 for Qwen3.8-27B. The budget guard and `replan.mjs` count 2 x (that + 3 minutes of start and wind-down), so a live100 that would pass the budget is skipped and listed.
+- **Where.** Its own ASP home, `results/live100/<label>/asp-home` (read with `node evals/collision/read-live.mjs --home pod/results/live100/<label>/asp-home --last 1`), with a marker after each run, so `--resume` between the two makes only the second.
+- **Of the owner's eight first models**, gpt-oss-20b, qwen3-8-27b, nemotron-3-nano and gpt-oss-120b fit 100 agents on one card; gemma-4-31b, inkling-2-mini, ministral-3-14b and olmo-3-7b do not (their cache for 100 agents queues or needs 2 cards): they get 10-agent runs only unless you give them an `agents` number.
+- **Needs the engine lane.** `--max-agents` and `--random-names` are on the engine lane's branch (with `--reply-tokens`, `--record-prompts`, `--model-price`), not here: until it is merged the real run stops with the cohort's "unknown option" error.
+
+## Weights are deleted after each model
+
+After a model's last phase (stop included) its Hugging Face cache folder (`models--<owner>--<name>`) is deleted, so a 500 GB disk is enough. It is **not** deleted when that model failed, when one of its phases is still to do (skipped for time: a resume would download it again), or when its schedule has no `stop` phase. `--keep-weights` on `session.mjs`, or `"keepWeights": true` in the schedule, keeps everything. A resume of a model whose weights were deleted downloads them again.
 
 ## The giant models (a node of 8 GPUs, later)
 

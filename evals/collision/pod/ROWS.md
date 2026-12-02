@@ -1,6 +1,6 @@
 # Rows for the registers (for the lead to add at merge; this lane does not edit the registers)
 
-Gaps register, in the format of the table with columns `ID | Gap | Covered today by | Fix | Detail | Pri | Status` (status exactly `open`, `designed`, `partial` or `closed`). The IDs POD1 to POD10 are proposals: renumber to the register's own scheme.
+Gaps register, in the format of the table with columns `ID | Gap | Covered today by | Fix | Detail | Pri | Status` (status exactly `open`, `designed`, `partial` or `closed`). The IDs POD1 to POD11 are proposals: renumber to the register's own scheme.
 
 | ID | Gap | Covered today by | Fix | Detail | Pri | Status |
 |---|---|---|---|---|---|---|
@@ -13,6 +13,7 @@ Gaps register, in the format of the table with columns `ID | Gap | Covered today
 | POD7 | The live phases of the pod session need the engine lane's `--reply-tokens`, `--record-prompts` and `--model-price`, which are on `claude/engine-lane-6a7684` and not on this branch; the live command is tested only with a stand-in `live.mjs` | `session.test.mjs` (the command, the L1 rule, resume inside live1) | Merge the engine lane, rebuild the kit, run one live market against a real open-model server | `pod/session.mjs liveArgs` | A | partial |
 | POD8 | The thinking switch is only applied as the server's default (`serve.mjs --thinking`, via `--default-chat-template-kwargs`); the flag name and values are unverified, and the battery cannot send per-request `chat_template_kwargs` | `serving.test.mjs` (the switch names are in each template) | A runner option for per-request kwargs, or the server default for a second pass | `pod/serving.json thinking` | C | designed |
 | POD9 | The guard against ending a process that reused our pid (the `/proc/<pid>/stat` start time) cannot be exercised on the Windows machine the kit was built on | `serve.test.mjs` (a bystander and a stale pid file are left alone) | Run the stop test on Linux | `pod/serve.mjs stopServer` | C | partial |
+| POD11 | The live100 phase (two markets of 100 agents on an open model, baseline and `--random-names`) and the per-model deletion of weights have never run on a real GPU or with the engine lane's `--max-agents`/`--random-names`; `fits100` is gpu-plan arithmetic, "the hub kind" was read as the ladder's half-and-half kinds, and the 8-bit-weights restart is tested through a hook | `evals/collision/pod/live100.test.mjs` (13 tests: gate, command, minutes clamp, resume, guard, deletion) and `serving.test.mjs` (fits100 recomputed) | Merge the engine lane, run gpt-oss-20b live100 on the first pod, read both runs with read-live.mjs, compare the measured `--minutes` with the run's real length | `pod/session.mjs liveArgs100`, `pod/planning.mjs live100Gate` | A | partial |
 | POD10 | Sarvam-30B needs a vLLM fork or a patched vLLM 0.15 (not automated); DeepSeek-V4.1-Flash is an unrun extra | the record's `special` text | Build that vLLM by hand if the model is wanted | `serving.json` | C | open |
 
 Testing map, in the format `ID | [roles] what the test shows | file | live? | spec-delta | related | priority`:
@@ -21,4 +22,5 @@ Testing map, in the format `ID | [roles] what the test shows | file | live? | sp
 | UC-POD2 | [owner] the server starts as a child the kit owns, parser autodiscovery picks the working parser, each memory remedy is tried in order, and stop ends only that process | evals/collision/pod/serve.test.mjs | no | none | none | P1 |
 | UC-POD3 | [owner] the session runs the phases in order, resumes after a failure, keeps to the budget, applies rule L1 and logs the measured speed | evals/collision/pod/session.test.mjs | no | none | none | P1 |
 | UC-POD4 | [owner] the kit holds no results, no node_modules and no key-like string, and bootstrap.sh never touches a token | evals/collision/pod/kit.test.mjs | no | none | none | P1 |
+| UC-POD6 | [owner] live100 runs two 100-agent markets only for a model that offered in live1 and fits one card, with --minutes from its measured speed, resumes between the runs, is counted by the budget guard and the re-plan, and a model's weights are deleted after its last phase unless kept | evals/collision/pod/live100.test.mjs | no | none | none | P1 |
 | UC-POD5 | [owner] the re-plan uses measured speeds and gpu-plan.mjs's old results are unchanged | evals/collision/pod/replan.test.mjs | no | none | none | P2 |

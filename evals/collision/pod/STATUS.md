@@ -1,6 +1,6 @@
 # Status of the pod kit (2 December 2026)
 
-Built and tested on a Windows laptop with no GPU. **45 tests pass** (`node --test evals/collision/pod/*.test.mjs`: 12 in `serving.test.mjs`, 11 in `serve.test.mjs`, 13 in `session.test.mjs`, 4 in `replan.test.mjs`, 5 in `kit.test.mjs`). `gpu-plan.test.mjs` (8 tests) still passes; `gpu-plan.mjs` gained only an exported `DEFAULT_OPTIONS`, a `plan(..., { measured })` option and a scale inside `timeline` that is exactly 1 without it (a test shows the whole plan is unchanged without `measured`).
+Built and tested on a Windows laptop with no GPU. **60 tests pass** (`node --test evals/collision/pod/*.test.mjs`: 13 in `serving.test.mjs`, 11 in `serve.test.mjs`, 13 in `session.test.mjs`, 13 in `live100.test.mjs`, 5 in `replan.test.mjs`, 5 in `kit.test.mjs`). `gpu-plan.test.mjs` (8 tests) still passes; `gpu-plan.mjs` gained only an exported `DEFAULT_OPTIONS`, a `plan(..., { measured })` option and a scale inside `timeline` that is exactly 1 without it (a test shows the whole plan is unchanged without `measured`).
 
 ## What the tests prove
 
@@ -8,6 +8,8 @@ Built and tested on a Windows laptop with no GPU. **45 tests pass** (`node --tes
 - Every command carries `--generation-config vllm` unless `--vendor-sampling`; three commands are snapshot-tested (gpt-oss-20b, Gemma 4, DeepSeek-V4-Pro), with the cumulative remedies and the Docker line for Ergo.
 - `serve`, wait and `stop` touch only their own process (a bystander process survives; a port someone else answers on is refused); autodiscovery picks the second parser; an unknown parser name moves on without remedies; out of memory tries each remedy in order; early exits give the right message with the log tail.
 - `session.mjs`: `--resume` skips finished phases (and finished live runs); the budget guard skips a phase that would overrun and a later short phase still runs; rule L1 decides live2; a whole small session runs against the stand-ins and logs timestamps and a measured speed.
+- `live100` (stand-ins): runs after live1 as two runs (baseline, `--random-names`) with `--max-agents 100` and `--minutes` clamped from the measured seconds per call; not run when live1 was not read, a run had fewer than 3 offers, `fits100` is false (unless the schedule gives `agents`) or the model is fp8-only (unless `allowFp8`); fp8 restart hook; resume between the two runs; the guard and `replan.mjs` count it; `fits100` is recomputed from `gpu-plan.mjs`.
+- Weights: deleted after a label's last phase by default; kept with `--keep-weights`/`keepWeights`, when the label failed, when a phase is still to do, or with no stop phase.
 - `make-kit.mjs`: the real kit holds the study and the engine and no results, no `node_modules`, no tests, no recorded runs, no key-like string; a planted key or results folder makes it refuse and delete the archive. (By hand I also unpacked the kit, linked `node_modules`, and ran `live.mjs` with the cohort's offline stand-in model from the unpacked folder: it works.)
 
 ## What only a real GPU can prove (UNTESTED)
@@ -23,6 +25,14 @@ Built and tested on a Windows laptop with no GPU. **45 tests pass** (`node --tes
 9. **Ergo on H200 is UNRESOLVED**: its weights are MXFP4; SGLang's page says that needs Blackwell; vLLM's presets are 4 x GB300, 8 x B300 and `h200_dep2_tp4`. Its Docker route (image `vllm/vllm-openai:amazon-fmr-ergo`) is built from the recipe and untested. Sarvam-30B needs a vLLM fork or a patched 0.15 and is not automated.
 10. **Models that need a nightly** (inkling-2-mini, glm-4-7-flash, lfm2-5-24b, mistral-medium-3-5, ergo) are served from `venv-nightly` (`bootstrap.sh --nightly`, found through `ASP_POD_ROOT`); that path is untested. Inkling asks for vLLM 0.35 per its recipe, which I could not confirm exists as a nightly.
 11. **Time estimates** come from `gpu-plan.mjs`'s assumptions until the first battery measures a speed. Download time uses `neededGB` from `serving.json` at the assumed 200 MB/s.
+
+## What is UNTESTED about live100 and the deletion
+
+12. **No 100-agent run has been made with an open model.** Whether 100 agents at `--max-model-len 65536` really fit one H200 is gpu-plan.mjs arithmetic (`fits100`), not a measurement; a server that queues or runs out of memory shows as slow or failed runs. The `--minutes` clamp is the lead's formula applied to the battery's measured seconds per call (wall time x 8 / answers), which includes prefill and tool latency, **and was measured with 8 requests in flight: with 100 agents in flight each call is slower, so the clamp can be short** (the first live100 will show it). Before a battery has measured anything the planner's per-call time at 10 in flight gives 8, 8, 8 and 13 minutes a run for gpt-oss-20b, Nemotron, gpt-oss-120b and Qwen3.8-27B; the brief's 8, 12, 16 and 19 are not reproduced by `gpu-plan.mjs` as it stands.
+13. **"The hub kind" is not defined** in anything this lane could read; the command keeps the ladder's half sponsored, half key-only kinds. `--max-agents` and `--random-names` are on the engine lane's branch, so the real live100 fails with an "unknown option" error until it is merged.
+14. **The 8-bit-weights restart** (`allowFp8`) uses the `weights-fp8` remedy and `startServer` directly and is tested only through a stand-in hook; vLLM's `--quantization fp8` on these two models has not run.
+15. **Weight deletion** removes `HF_HOME/hub/models--<owner>--<name>`; tested on a stand-in cache with that layout, not on a real one. A parser plugin file kept in `work/<label>/` is not deleted (small).
+16. **smollm3-3b**: gpu-plan.mjs (`--seqs 100 --ctx 8000`) says it fits one card without 8-bit weights (`fits100: true`); the brief listed it as fp8-only. llama-3-1-8b and apertus-8b are the two fp8-only models (12 plain + 2 fp8-only = 14, the brief's total).
 
 ## Not done
 

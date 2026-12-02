@@ -3,24 +3,24 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { deleteWeights, downloadModel, l1Verdict, liveArgs, readSchedule, runSession, startGpuSampler } from "./session.mjs";
-import { fits, loadMeasured, phaseMinutes, speedFactorOf } from "./planning.mjs";
+import { deleteWeights, downloadModel, l1Verdict, liveArgs, liveArgs100, readSchedule, runSession, startGpuSampler } from "./session.mjs";
+import { LIVE100_OVERHEAD_MIN, fits, live100Gate, live100Minutes, loadMeasured, phaseMinutes, speedFactorOf } from "./planning.mjs";
 import { stopServer } from "./serve.mjs";
 import { FAKE_SMI, freePort, sandbox, waitFor } from "./test/helpers.mjs";
 import { readJsonl, servedIds } from "./lib.mjs";
 
 const quiet = () => { const lines = []; return { lines, say: (l) => lines.push(l) }; };
 /** Stand-ins for the phase executors that record their calls and advance a fake clock by the minutes each phase "takes". */
-function stubs(minutes = {}, { failOnce } = {}) {
-  const calls = [], clock = { t: Date.parse("2026-12-03T00:00:00Z") }, failed = new Set();
+function stubs(minutes = {}, { failOnce, secPerCall = 20, offers = 12 } = {}) {
+  const calls = [], args100 = [], ensured = [], clock = { t: Date.parse("2026-12-03T00:00:00Z") }, failed = new Set();
   const adv = (key) => { clock.t += (minutes[key] ?? 1) * 60_000; };
   const step = (name) => async (label, ...rest) => {
     calls.push(`${label}/${name}`);
     if (failOnce === `${label}/${name}` && !failed.has(failOnce)) { failed.add(failOnce); throw new Error("stand-in failure"); }
     adv(`${label}/${name}`);
-    return name === "battery" ? { decode: { tpsPerRequest: 40, tpsAggregate: 320 } } : {};
+    return name === "battery" ? { decode: { tpsPerRequest: 40, tpsAggregate: 320, secPerCall } } : {};
   };
-  return { calls, clock, deps: { noGpuLog: true, now: () => clock.t, download: step("download"), serveCheck: step("serve+check"), battery: step("battery"), ensure: async () => {}, live: async (label, n) => { calls.push(`${label}/live.run${n}`); adv(`${label}/live`); return {}; }, readLive: async () => [{ refused: 8, pile: 5 }, { refused: 2, pile: 3 }, { refused: 9, pile: 4 }], stop: async (label) => { calls.push(`stop`); return "stopped"; }, planned: (label, phase) => minutes[`${label}/${phase}`] ?? 1 } };
+  return { calls, args100, ensured, clock, deps: { noGpuLog: true, now: () => clock.t, download: step("download"), serveCheck: step("serve+check"), battery: step("battery"), ensure: async (label) => { ensured.push(label); }, live100: async (label, n, o) => { calls.push(`${label}/live100.run${n}`); args100.push({ n, ...o }); adv(`${label}/live100`); return {}; }, fp8: async (label) => { calls.push(`${label}/fp8`); return { alreadyFp8: false }; }, live: async (label, n) => { calls.push(`${label}/live.run${n}`); adv(`${label}/live`); return {}; }, readLive: async () => [{ refused: 8, pile: 5, offers }, { refused: 2, pile: 3, offers }, { refused: 9, pile: 4, offers }], stop: async (label) => { calls.push(`stop`); return "stopped"; }, planned: (label, phase) => minutes[`${label}/${phase}`] ?? 1 } };
 }
 const sched = (labels, phases) => ({ gpus: 1, models: labels.map((label) => ({ label, phases: phases ?? ["download", "serve+check", "battery", "live1", "live2", "stop"] })) });
 
@@ -112,7 +112,7 @@ test("a schedule is checked: unknown labels, unknown phases and repeated labels 
   assert.throws(() => readSchedule(f({ models: ["gpt-oss-20b", "gpt-oss-20b"] })), /twice/);
   const s = readSchedule(f({ models: ["gpt-oss-20b", { label: "olmo-3-7b", phases: ["stop", "download"] }] }));
   assert.deepEqual(s.models[1].phases, ["download", "stop"], "phases always run in the fixed order");
-  assert.deepEqual(s.models[0].phases, ["download", "serve+check", "battery", "live1", "live2", "stop"]);
+  assert.deepEqual(s.models[0].phases, ["download", "serve+check", "battery", "live1", "live100", "live2", "stop"]);
 });
 
 test("download: only the files needed (Mistral's second copy and gpt-oss's original/ are left out); a filter that matches nothing falls back to a full download; a plugin file is fetched", async () => {
@@ -187,14 +187,14 @@ test("a whole small session against the stand-ins: download, serve and check, ba
   await stopServer({ graceMs: 2000 });
 });
 
-test("deleteWeightsAfter: the model's weights are removed after its stop phase (and only that model's), so a 1 TB schedule fits on a smaller disk", async () => {
+test("a model's downloaded weights are deleted after its last phase by default (and only that model's), so a 500 GB disk is enough", async () => {
   const sb = sandbox(), port = await freePort();
   await downloadModel("gpt-oss-20b", { say: () => {} }); await downloadModel("olmo-3-7b", { say: () => {} });
   const hub = join(sb.HF_HOME, "hub");
   assert.ok(existsSync(join(hub, "models--openai--gpt-oss-20b")) && existsSync(join(hub, "models--allenai--Olmo-3-7B-Instruct")));
   const s = stubs();
-  const r = await runSession({ scheduleData: { gpus: 1, deleteWeights: true, models: [{ label: "gpt-oss-20b", phases: ["stop"] }] }, hours: 1, price: 1, port, say: () => {} }, s.deps);
+  const r = await runSession({ scheduleData: { gpus: 1, models: [{ label: "gpt-oss-20b", phases: ["stop"] }] }, hours: 1, price: 1, port, say: () => {} }, s.deps);
   assert.ok(!existsSync(join(hub, "models--openai--gpt-oss-20b")), "its weights are gone");
   assert.ok(existsSync(join(hub, "models--allenai--Olmo-3-7B-Instruct")), "another model's weights are not touched");
-  assert.match(r.state.done["gpt-oss-20b/stop"].info.deletedWeights, /models--openai--gpt-oss-20b/);
+  assert.match(r.state.deleted["gpt-oss-20b"], /models--openai--gpt-oss-20b/);
 });

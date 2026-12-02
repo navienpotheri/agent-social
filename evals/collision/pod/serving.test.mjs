@@ -152,3 +152,10 @@ test("the two example schedules are valid and name only models of serving.json",
   for (const m of node.models) assert.ok(recordOf(m.label).tp >= 4, `${m.label} needs a node`);
   assert.ok(!one.models.some((m) => m.label === "sarvam-30b"), "the model that needs a special build is not scheduled");
 });
+
+test("fits100 in serving.json is what gpu-plan.mjs says for 100 agents at 8,000 tokens on one H200 (true; 'fp8-only' when it needs 8-bit weights; false otherwise)", () => {
+  const p = plan(facts, { ...DEFAULT_OPTIONS, seqs: 100, ctx: 8000 }), all = { ...serving.models, ...serving.extras };
+  for (const r of p.rows) assert.equal(all[r.label].fits100, r.nGpu === 1 ? (r.fp8 ? "fp8-only" : true) : false, r.label);
+  for (const [label, rec] of Object.entries(all)) assert.ok([true, false, "fp8-only"].includes(rec.fits100), `${label} has a fits100`);
+  assert.ok(Object.entries(all).filter(([, r]) => r.fits100 === true).length >= 12);
+});
