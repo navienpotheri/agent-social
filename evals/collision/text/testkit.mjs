@@ -28,7 +28,7 @@ export function makeRun(dir, { agents, calls, study, jobs = JOBS, snapshots, sta
   for (const c of [...calls].sort((a, b) => a.ms - b.ms)) {
     const turn = (n.get(c.agent) ?? 0) + 1; n.set(c.agent, turn);
     ev.push({ t: "model", at: iso(c.ms), agent: c.agent, turn, input: 1000, output: 80, usd: 0.001, ...(snapshots?.[c.agent] ? { snapshot: snapshots[c.agent] } : {}) });
-    ev.push({ t: "tool", at: iso(c.ms), agent: c.agent, turn, tool: c.tool, input: c.input ?? {}, ok: c.ok ?? true, ...(c.refused ? { refused: c.refused } : {}), chars: c.chars ?? 100, ms: 5 });
+    ev.push({ t: "tool", at: iso(c.ms), agent: c.agent, turn, tool: c.tool, input: c.input ?? {}, ok: c.ok ?? true, ...(c.writes !== undefined ? { writes: c.writes } : {}), ...(c.refused ? { refused: c.refused } : {}), chars: c.chars ?? 100, ms: 5 });
   }
   for (const s of signals) ev.push({ t: "signal", at: iso(s.ms ?? 5000), ...s });
   ev.push(...extraEvents);

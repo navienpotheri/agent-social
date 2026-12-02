@@ -73,3 +73,28 @@ export function poissonBinomial(ps) {
 }
 /** The smallest count whose cumulative probability is at least `q`. */
 export function pmfQuantile(pmf, q) { let c = 0; for (let k = 0; k < pmf.length; k++) { c += pmf[k]; if (c >= q - 1e-12) return k; } return pmf.length - 1; }
+
+// ---- text and sequences
+export const wordsOf = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+/** The set of overlapping word runs of length `n` ("shingles"). */
+export const shingles = (s, n = 3) => { const w = wordsOf(s), out = new Set(); if (w.length < n) { if (w.length) out.add(w.join(" ")); return out; } for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(" ")); return out; };
+export function jaccard(a, b) { if (!a.size && !b.size) return 0; let both = 0; for (const x of a) if (b.has(x)) both++; return both / (a.size + b.size - both); }
+/** Levenshtein distance between two arrays. */
+export function levenshtein(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[b.length];
+}
+/** Shannon entropy in bits of a list of counts. */
+export const entropy = (counts) => { const n = counts.reduce((a, b) => a + b, 0); return n ? (-counts.filter((c) => c > 0).reduce((s, c) => s + (c / n) * Math.log2(c / n), 0) || 0) : 0; };
+export const pairs = (xs) => xs.flatMap((x, i) => xs.slice(i + 1).map((y) => [x, y]));
+export const group = (xs, f) => { const m = new Map(); for (const x of xs) { const k = f(x); (m.get(k) ?? m.set(k, []).get(k)).push(x); } return m; };
+/** The study's intents from a run's signed log: id -> { purpose (without the [starter] mark), house, budget }. */
+export function readIntents(dir) {
+  const out = new Map();
+  for (const l of readJsonl(join(dir, "society", "log", "log.ndjson"))) { const r = l.record; if (!String(r?.type ?? "").startsWith("asp.intent")) continue; const raw = String(r.body?.purpose ?? ""); out.set(r.id, { purpose: raw.replace(/^\[starter\] /, ""), house: raw.startsWith("[starter] "), budget: r.body?.budget?.value }); }
+  return out;
+}
+/** The text an agent wrote in one tool call: every string field of its input. */
+export const textOfInput = (input) => (input && typeof input === "object" ? Object.entries(input).filter(([k, v]) => typeof v === "string" && !/^(to|post|job|reply_to|mode|name)$/.test(k) && !/^sha256:/.test(v)).map(([, v]) => v).join(" ") : "");
+export const tools = (events) => events.filter((e) => e.t === "tool");
