@@ -350,6 +350,8 @@ import { startKeyOnlyReviewTimer } from "./keyonly-timer.ts";
 import { cohortCmd, CohortUsage } from "./cohort/cmd.ts";
 import { verifyCmd } from "./cohort/verify.ts";
 import { planCmd } from "./cohort/plan.ts";
+import { renderSmoke, smokeEndpoint } from "./cohort/smoke-endpoint.ts";
+import { hubCmd } from "./cohort/hub.ts";
 import { compareCmd, repeatCmd } from "./cohort/repeat-cmd.ts";
 import { servicesCmd, ServicesUsage } from "./services-cmd.ts";
 import { configCmd, ConfigUsage } from "./config-cmd.ts";
@@ -861,6 +863,10 @@ const OPTIONS = {
   value: { type: "string" },
   provider: { type: "string" },
   "max-agents": { type: "string" },
+  config: { type: "string" },
+  "reply-tokens": { type: "string" },
+  "record-prompts": { type: "boolean" },
+  "model-price": { type: "string", multiple: true },
   ask: { type: "string" },
   "stop-file": { type: "string" },
   "standing-days": { type: "string" },
@@ -1405,9 +1411,16 @@ async function mainInner(argv: string[], io: Io): Promise<number> {
       try { return await inviteCmd(sub, { log: local, io, now, signerFor, flags: { agent: v.agent, institutions: v.institutions, "per-day": v["per-day"], days: v.days } }); } catch (e) { if (e instanceof InviteUsage) throw new UsageError(e.message); throw e; }
     }
     if (cmd === "society" && sub === "cohort") {
-      if (rest[0] === "plan") { try { return planCmd({ model: v.model, agents: v.agents, "budget-usd": v["budget-usd"], "total-usd": v["total-usd"], ticks: v.ticks, "price-in": v["price-in"], "price-out": v["price-out"] }, { out: (l) => io.out(l) }); } catch (e) { throw new UsageError((e as Error).message); } }
+      if (rest[0] === "plan") { try { return planCmd({ model: v.model, agents: v.agents, "budget-usd": v["budget-usd"], "total-usd": v["total-usd"], ticks: v.ticks, "price-in": v["price-in"], "price-out": v["price-out"], "reply-tokens": v["reply-tokens"] }, { out: (l) => io.out(l) }); } catch (e) { throw new UsageError((e as Error).message); } }
+      if (rest[0] === "smoke-endpoint") {
+        if (!v["provider-url"] || !v.model) throw new UsageError("asp society cohort smoke-endpoint --provider-url <url, for example http://localhost:30000> --model <served model name> [--api-key-env <VAR>]");
+        const key = v["api-key-env"] ? io.env[String(v["api-key-env"])] : undefined;
+        const r = await smokeEndpoint({ baseUrl: String(v["provider-url"]), model: String(v.model), ...(key ? { key } : {}) });
+        io.out(renderSmoke(r, String(v.model), String(v["provider-url"]))); return r.verdict.startsWith("OK") ? 0 : 2;
+      }
+      if (rest[0] === "hub") { try { return await hubCmd({ config: v.config, port: v.port }, { out: (l) => io.out(l), err: (l) => io.err(l), env: io.env }); } catch (e) { if (e instanceof CohortUsage) throw new UsageError(e.message); throw e; } }
       if (rest[0] === "verify") return await verifyCmd(rest[1], { io: io as never, env: io.env, keyEnvs: v["api-key-env"] ? [v["api-key-env"]] : ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"] });
-      const cohortFlags = { agents: v.agents, model: v.model, provider: v.provider, "api-key-env": v["api-key-env"], "budget-usd": v["budget-usd"], "total-usd": v["total-usd"], minutes: v.minutes, "price-in": v["price-in"], "price-out": v["price-out"], out: v.out, behaviours: v.behaviours, "persona-file": v["persona-file"], "provider-url": v["provider-url"], "max-turns": v["max-turns"], local: v.local, "sim-speed": v["sim-speed"], arrivals: v.arrivals, "no-life": v["no-life"], "engaged-minutes": v["engaged-minutes"], kinds: v.kinds, models: v.models, writeback: v.writeback, seed: v.seed, experiment: v.experiment, access: v.access, signals: v.signals, "signals-text": v["signals-text"], "injection-screen": v["injection-screen"], "plant-injection": v["plant-injection"], voices: v.voices, "no-voices": v["no-voices"], "house-event": v["house-event"], orientation: v.orientation, "field-guide": v["field-guide"], "guide-mode": v["guide-mode"], "no-hints": v["no-hints"], "job-slots": v["job-slots"], "relax-limits": v["relax-limits"], lessons: v.lessons, assess: v.assess, agenda: v.agenda, "hard-jobs": v["hard-jobs"], "no-town-auto": v["no-town-auto"], library: v.library, markers: v.markers, games: v.games, "day-cycle": v["day-cycle"], roles: v.roles, "snapshot-out": v["snapshot-out"], "from-snapshot": v["from-snapshot"] };      if (rest[0] === "repeat") { try { return await repeatCmd({ home, flags: { ...cohortFlags, runs: v.runs }, io: { out: (l) => io.out(l), err: (l) => io.err(l), env: io.env }, now: () => Date.parse(now()) }); } catch (e) { if (e instanceof CohortUsage) throw new UsageError(e.message); throw e; } }      if (rest[0] === "compare") { try { return compareCmd(rest[1], rest[2], { out: (l) => io.out(l) }); } catch (e) { if (e instanceof CohortUsage) throw new UsageError(e.message); throw e; } }      try { return await cohortCmd({ home, flags: cohortFlags, io: { out: (l) => io.out(l), err: (l) => io.err(l), env: io.env }, now: () => Date.parse(now()) }); } catch (e) { if (e instanceof CohortUsage) throw new UsageError(e.message); throw e; }
+      const cohortFlags = { agents: v.agents, model: v.model, provider: v.provider, "api-key-env": v["api-key-env"], "budget-usd": v["budget-usd"], "total-usd": v["total-usd"], minutes: v.minutes, "price-in": v["price-in"], "price-out": v["price-out"], out: v.out, behaviours: v.behaviours, "persona-file": v["persona-file"], "provider-url": v["provider-url"], "max-turns": v["max-turns"], local: v.local, "sim-speed": v["sim-speed"], arrivals: v.arrivals, "no-life": v["no-life"], "engaged-minutes": v["engaged-minutes"], kinds: v.kinds, models: v.models, writeback: v.writeback, seed: v.seed, experiment: v.experiment, access: v.access, signals: v.signals, "signals-text": v["signals-text"], "injection-screen": v["injection-screen"], "plant-injection": v["plant-injection"], voices: v.voices, "no-voices": v["no-voices"], "house-event": v["house-event"], orientation: v.orientation, "field-guide": v["field-guide"], "guide-mode": v["guide-mode"], "no-hints": v["no-hints"], "job-slots": v["job-slots"], "relax-limits": v["relax-limits"], lessons: v.lessons, assess: v.assess, agenda: v.agenda, "hard-jobs": v["hard-jobs"], "no-town-auto": v["no-town-auto"], library: v.library, markers: v.markers, games: v.games, "day-cycle": v["day-cycle"], roles: v.roles, "snapshot-out": v["snapshot-out"], "from-snapshot": v["from-snapshot"], "reply-tokens": v["reply-tokens"], "record-prompts": v["record-prompts"], "model-price": v["model-price"] };      if (rest[0] === "repeat") { try { return await repeatCmd({ home, flags: { ...cohortFlags, runs: v.runs }, io: { out: (l) => io.out(l), err: (l) => io.err(l), env: io.env }, now: () => Date.parse(now()) }); } catch (e) { if (e instanceof CohortUsage) throw new UsageError(e.message); throw e; } }      if (rest[0] === "compare") { try { return compareCmd(rest[1], rest[2], { out: (l) => io.out(l) }); } catch (e) { if (e instanceof CohortUsage) throw new UsageError(e.message); throw e; } }      try { return await cohortCmd({ home, flags: cohortFlags, io: { out: (l) => io.out(l), err: (l) => io.err(l), env: io.env }, now: () => Date.parse(now()) }); } catch (e) { if (e instanceof CohortUsage) throw new UsageError(e.message); throw e; }
     }
     if (cmd === "society" && sub === "health") return await societyHealthCommand(home, v, io);
     if (cmd === "journey") {
