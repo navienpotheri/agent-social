@@ -1,0 +1,11 @@
+{
+  "_note": "One H200 for 8 hours. The owner's named families come first (gpt-oss-20b, qwen3-8-27b, gemma-4-31b, inkling-2-mini, nemotron-3-nano, ministral-3-14b, olmo-3-7b, gpt-oss-120b), then the rest of the one-GPU models. session.mjs runs them in this order and skips whatever would pass the budget. inkling-2-mini (4th) needs a vLLM nightly: run bootstrap.sh --nightly first, or remove it (glm-4-7-flash and lfm2-5-24b, last, need it too). A model's downloaded files are deleted after its last phase (so a 500 GB disk is enough; the largest single model here is 129 GB): set keepWeights to true, or give --keep-weights, to keep them. live100 (two runs of 100 agents: baseline and --random-names) runs for a model only when live1 was read with at least 3 offers a run AND serving.json marks it fits100; a model marked 'fp8-only' (llama-3-1-8b, apertus-8b) is skipped unless allowFp8 is true (it is then a compressed copy); add \"agents\": 50 to a model's entry to run fewer agents on a model that does not fit 100. Of the first eight, gpt-oss-20b, qwen3-8-27b, nemotron-3-nano and gpt-oss-120b get live100; gemma-4-31b, inkling-2-mini, ministral-3-14b and olmo-3-7b do not fit 100 agents on one card (give them an agents number to run fewer). A gated model (llama-3-1-8b, llama-4-scout) is not in this list: add it only after accepting its licence and typing huggingface-cli login yourself. sarvam-30b is left out: it needs a special vLLM build (see serving.json).",
+  "gpus": 1,
+  "keepWeights": false,
+  "allowFp8": false,
+  "models": [
+    "gpt-oss-20b", "qwen3-8-27b", "gemma-4-31b", "inkling-2-mini", "nemotron-3-nano", "ministral-3-14b", "olmo-3-7b", "gpt-oss-120b",
+    "qwen3-6-27b", "olmo-3-1-32b", "exaone-4-32b", "granite-4-2-8b", "trinity-mini", "apertus-8b", "smollm3-3b", "jamba2-mini", "falcon-h1-34b", "kimi-linear-48b", "phi-4",
+    "glm-4-7-flash", "lfm2-5-24b"
+  ]
+}

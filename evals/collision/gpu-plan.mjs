@@ -73,7 +73,10 @@ export function minGpus(m, gpu, { seqs, ctx, kvB, fp8 = false }) {
 /** Minutes for each phase of one model on `nGpu` GPUs, from the assumptions in `A`. */
 export function timeline(m, gpu, nGpu, A) {
   const act = ACTIVE_B[m.label], gb = servedGB(m, { fp8: A.fp8 }), kvTok = kvBytes(m, 10000, A.kvB) / 10000;
-  const step = (seqs) => Math.max(nGpu > 1 ? 25 : A.floorMs, (1000 * (weightsReadGB(m, gb, seqs) / nGpu + (seqs * 10000 * kvTok) / 1e9 / nGpu)) / (gpu.bw * 1000 * A.bwEff));
+  const modelStep = (seqs) => Math.max(nGpu > 1 ? 25 : A.floorMs, (1000 * (weightsReadGB(m, gb, seqs) / nGpu + (seqs * 10000 * kvTok) / 1e9 / nGpu)) / (gpu.bw * 1000 * A.bwEff));
+  // A.measuredTps (optional): the speed one request really got at A.seqs requests at once; the arithmetic keeps its shape and is scaled to it. Without it the scale is exactly 1.
+  const scale = A.measuredTps > 0 ? 1000 / A.measuredTps / modelStep(A.seqs) : 1;
+  const step = (seqs) => modelStep(seqs) * scale;
   const D = m.thinks ? A.thinkTokens : A.plainTokens;
   const prefillTps = ((m.arch?.experts ? 0.25 : 0.4) * gpu.tflops * 1e12 * nGpu) / (2 * act * 1e9);
   const tpsSeq = (s) => 1000 / step(s);
@@ -83,6 +86,9 @@ export function timeline(m, gpu, nGpu, A) {
   const capture = 4 + (gb / 3) / 60 * 60 / 60 + (A.captureTokens / ((m.arch?.experts ? 0.08 : 0.25) * gpu.tflops * 1e12 / (2 * act * 1e9))) / 60 * (m.arch?.experts ? 2 : 1) + 3;
   return { stepMs: step(A.seqs), tpsSeq: tpsSeq(A.seqs), download, start, check: 1, battery, live1: 3 * run, live2: 6 * run, run, capture };
 }
+
+/** The options main() uses when none are given (pod/replan.mjs plans with the same ones). `plan` also takes `measured`: { label: tokens per second for one request at `seqs` at once }. */
+export const DEFAULT_OPTIONS = { gpu: "h200", hours: 8, seqs: 8, ctx: 14000, thinkTokens: 1500, netMBps: 200, floorMs: 12, bwEff: 0.55 };
 
 export function loadFacts(file = new URL("./model-facts.json", import.meta.url)) {
   const p = file instanceof URL ? decodeURIComponent(file.pathname).replace(/^\/([A-Za-z]:)/, "$1") : file;
@@ -104,7 +110,7 @@ export function plan(models, o) {
     const fit1 = minGpus(m, gpu, { seqs: A.seqs, ctx: A.ctx, kvB: A.kvB }), fit1fp8 = minGpus(m, gpu, { seqs: A.seqs, ctx: A.ctx, kvB: A.kvB, fp8: true });
     const fp8 = fit1.n !== 1 && fit1fp8.n === 1 && m.paramsByDtype && (m.paramsByDtype.BF16 ?? 0) > 0.9 * m.paramsTotal;
     const best = fp8 ? fit1fp8 : fit1, nGpu = best.n ?? 8;
-    const t = timeline(m, gpu, nGpu, { ...A, fp8, kvB: nGpu > 1 ? 1 : 2 });
+    const t = timeline(m, gpu, nGpu, { ...A, fp8, kvB: nGpu > 1 ? 1 : 2, measuredTps: o.measured?.[m.label] });
     const h200 = minGpus(m, GPUS.h200, { seqs: A.seqs, ctx: A.ctx, kvB: A.kvB }), h100 = minGpus(m, GPUS.h100, { seqs: A.seqs, ctx: A.ctx, kvB: A.kvB });
     rows.push({ label: m.label, tier: m.tier, builder: m.builder, country: m.country, thinks: m.thinks, gated: m.gated, storedGB: m.storedGB, servedGB: servedGB(m, { fp8 }), kvGB: (A.seqs * kvBytes(m, A.ctx, A.kvB)) / 1e9, nGpu: best.n, needGB: best.needGB, fp8, h100: h100.n, h200: h200.n, t });
   }
