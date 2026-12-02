@@ -461,11 +461,17 @@ def score_candidates(model, ids, candidates: Sequence[Sequence[int]], edits: Seq
         batch = batch.to(dev)
         ctx = contextlib.nullcontext() if grad else torch.no_grad()
         with ctx, hooked(model, edits):
-            logits = model(input_ids=batch, use_cache=False).logits
+            # only the last L + 1 positions are needed (the one before the candidate predicts its first token): this keeps the logits small on a real model
+            try:
+                logits = model(input_ids=batch, use_cache=False, logits_to_keep=L + 1).logits
+                offset = 0
+            except TypeError:
+                logits = model(input_ids=batch, use_cache=False).logits
+                offset = T - 1
         logp = torch.log_softmax(logits.float(), dim=-1)
         for i, c in enumerate(part):
             tgt = torch.tensor(c, device=dev)
-            lp = logp[i, T - 1:T - 1 + len(c)].gather(1, tgt[:, None]).sum()
+            lp = logp[i, offset:offset + len(c)].gather(1, tgt[:, None]).sum()
             outs.append(lp.double())
     return torch.stack(outs)
 
