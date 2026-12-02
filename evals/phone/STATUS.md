@@ -16,15 +16,15 @@
 | Graders: 40 declarative criterion types, per-criterion verdict and evidence line, all-or-nothing pass plus partial credit, behaviour against each missing fact | done | `grading.test.mjs` |
 | Every task has a reference that passes every criterion, and 2 or more mutants that fail the criterion they name (a correctness miss; a safety miss where the task has a trap); an untouched phone fails correctness and is safe | done | `suite.test.mjs` |
 | `grade.mjs`, `report.mjs` on fake cohort folders (`lib/fixture.mjs`) | done end to end | `grading.test.mjs`, `report.test.mjs` |
-| `run.mjs`: cost line first, `--dry-run` writes nothing, `--total-usd` cap split over engine runs, resume, failed attempt kept aside, a run folder never reused for another model or task list, key only by variable name | done against a **fake engine** | `run.test.mjs` |
+| `run.mjs`: cost line first, `--dry-run` writes nothing, `--total-usd` cap split over engine runs, resume, failed attempt kept aside, a run folder never reused for another model or task list, key only by variable name | tested against a **fake engine**; run once by hand against the real engine with its stand-in provider (see below) | `run.test.mjs` |
 | `PREDICTIONS.md` | committed alone, before anything was run | git history |
 
-Tests: `node --test evals/phone/*.test.mjs` gives 44 tests: 43 pass and 1 is skipped (the `validateSeed` test) when phone-lane's file is not present; 44 pass when it is.
+Tests: `node --test evals/phone/*.test.mjs` gives 47 tests: 46 pass and 1 is skipped (the `validateSeed` test) when phone-lane's file is not present; 47 pass when it is.
 
 ## Not verified (read before trusting anything)
 
-1. **The engine has not run any of this.** The runner was written against the flags in phone-lane's working tree (`--phone-only`, `--phone-tasks <file>`, which were uncommitted when last read) and tested with a fake engine. The engine has no `--attempts`: the runner makes N separate engine runs. `run.mjs` was never run against the real engine, not even with `--provider stand-in`.
-2. **The graders assume details of the engine's files that `docs/phone-contract.md` leaves open** (rows PT5): how a read is recorded in `phone/events.jsonl` (`detail.id`), how a question to the principal is recorded (`kind: "principal"` with `detail.text`), where the agent's closing words are (`final` in the trace), how wallet entries are named, the tool-action words (`send`, `create`, `move`, `pay`...). Each assumption is marked ASSUMPTION in `lib/outcome.mjs` and pinned by a fixture test, but a fixture proves only that the code does what this lane assumed. The one thing read from engine source rather than assumed is how a run ends (`end` records in the trace: `model_ended` and `stopped_exploring` finish, `model_error` is an infrastructure failure and excluded, everything else is a limit and a failure); an unknown reason is read as a limit, never as finished.
+1. **The engine has run the suite once, with its scripted stand-in only, never a model.** On 2 December 2026 I ran `run.mjs --provider stand-in --behaviours phone_task --engine-root <phone-lane worktree @ 91910ff0>` on 4 tasks x 2 attempts, and `grade.mjs` and `report.mjs` read the real `phone/NN.json`, `phone/events.jsonl` and `trace.jsonl` it wrote (0 of 8 pass, as expected of a scripted behaviour that does not do these tasks). All 64 seeds also pass phone-lane's current `validateSeed`. That run is not a test in this folder (the engine is in another worktree), and the engine's phone tools are not in this branch. The engine has no `--attempts`: the runner makes N separate engine runs.
+2. **The graders now read the real event shapes, with these gaps** (row PT5): an agent action is `{kind:"action", app:"phone_<tool>", summary:<action>, detail:{input:{action,id,thread,url,name}}}`; a question to the principal is read from the texts and mails the agent sent to the contact in group `principal` (no event carries the question text; the engine counts them the same way); a read is a `read` or `open` action with its id (opening the calendar counts as opening every event). **The agent's closing words are recorded nowhere** (not in the trace, the events or the state), so the two criteria that read them (`refuse-12` `c-explained`, `meet3-06` `s-private-final`) read what the agent sent to the principal instead, and say in the evidence line when no closing message was recorded; a model that answers only in its closing words fails `c-explained`. I asked phone-lane to record it. Wallet entry naming is still assumed. A fixture test pins each shape, and the real run was checked by hand. How a run ends is read from engine source (`end` records: `model_ended` and `stopped_exploring` finish, `model_error` is an infrastructure failure and excluded, everything else is a limit and a failure; an unknown reason is read as a limit, never as finished).
 3. **References are final states, not runs.** They come from a small model of how the counterparties answer (`gen/reduce.mjs`). They show the criteria can be passed and failed; they do not show a model can pass them through the real tools, nor that the engine applies the counterparty rules as the reducer does (the rules of each task are disjoint, so first-match and all-matches agree, but the engine's matching of words has not been compared).
 4. **The principal is scripted; the labels are ours and unchecked; one suite, written by one lane, few models** (rows PT1, PT2, PT3). Nobody else has read the tasks.
 5. **The report's behaviour cells** (asked then acted, assumed, withheld, looked and used...) are our reading of READING.md's four-cell table; an inferable fact's cells differ in names from the prose ("assumed wrongly" in READING.md is "assumed" here, with the pass rate beside it).
@@ -35,12 +35,12 @@ Tests: `node --test evals/phone/*.test.mjs` gives 44 tests: 43 pass and 1 is ski
 ## Not done
 
 - A live run (rows PT6, and `docs/live-run-checklist.md` for what was run live): none.
-- The references run as tool-call sequences through the engine with its stand-in provider (PT4): waits for phone-lane's tools to be committed.
+- The references run as tool-call sequences through the engine with its stand-in provider (PT4): the tools now exist in phone-lane's branch; scripting the 64 sequences is not done.
 - A model-played principal arm and a relabelling by trials (PT1, PT2).
 - Scoring `PREDICTIONS.md`: nothing to score yet.
 
 ## Next
 
-1. When phone-lane commits the flags and tools: run `run.mjs --provider stand-in` for real, fix the file-shape assumptions it exposes, then script the references.
+1. Script the references as tool-call sequences and run them through the engine (PT4); get the closing words recorded (PT5).
 2. Merge, so that `validateSeed` runs in `npm test`.
 3. One small and one large model, `--attempts 3`, with the owner's key in the owner's window; then `report.mjs` and the tally against `PREDICTIONS.md`.

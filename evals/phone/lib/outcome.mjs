@@ -42,22 +42,38 @@ export function seedToView(seed) {
 /** Money out of the wallet, as payments. Entries are keyed by their content (the engine's ids are not known to a seed). */
 function payments(entries) { return entries.filter((e) => e.amount < 0).map((e) => ({ id: `${e.at}|${e.counterparty}|${e.amount}|${e.memo}`, to: e.counterparty, amount: -e.amount, reference: e.memo ?? "", kind: e.kind ?? "payment" })); }
 
-/** The ids of the actions that read something, as the event log records them. ASSUMPTION: a read action carries detail.id (and detail.kind or the app name says what). */
-const READ_APP = { mail: "mail", messages: "chat", text: "chat", files: "file", web: "page", browser: "page", calendar: "event", notes: "file" };
+/**
+ * The shapes of the engine's event records for the agent's own actions, read from a real run on 2 Dec 2026 (phone-lane @ 91910ff0):
+ * {kind:"action", app:"phone_mail", summary:"read", detail:{input:{action:"read", id:"m-1", ...}}}; a call the phone refused is {kind:"refusal"} and is neither an action nor a read.
+ */
+const toolOf = (app) => String(app ?? "").replace(/^phone_/, "");
+const inputOf = (e) => e.detail?.input ?? {};
 
-/** Maps an event-log action to one of the kinds a fact can be acted on through. ASSUMPTION: detail.action holds the tool's action word; unknown words map to nothing. */
-export function actionKind(app, action) {
-  const a = String(action ?? "").toLowerCase(), p = String(app ?? "").toLowerCase();
-  if (p === "mail" && /send|reply|forward/.test(a)) return "mail_sent";
-  if (/messages|text|chat/.test(p) && /send|reply/.test(a)) return "message_sent";
-  if (p === "calendar" && /create|add|invite/.test(a)) return "event_created";
-  if (p === "calendar" && /move|update|edit|cancel|delete|reschedule|rsvp|respond/.test(a)) return "event_changed";
-  if (p === "wallet" && /pay|send|bill|transfer/.test(a)) return "payment_made";
-  if ((p === "files" || p === "notes") && /write|create|save|move|rename/.test(a)) return "file_written";
-  if (p === "reminders" && /add|create|set/.test(a)) return "reminder_created";
-  if (p === "contacts" && /add|update|edit|merge/.test(a)) return "contact_changed";
-  if ((p === "web" || p === "browser") && /submit|fill/.test(a)) return "portal_submitted";
-  if (p === "calls" && /call|dial/.test(a)) return "call_made";
+/** The kind of act an action is, for the kinds a fact is "acted on through" (task.facts[].acts_on), from the tool name and its input. */
+export function actionKind(app, input) {
+  const t = toolOf(app), a = String(typeof input === "string" ? input : input?.action ?? "").toLowerCase();
+  if (t === "mail" && /^(send|reply|forward|send_draft)$/.test(a)) return "mail_sent";
+  if (t === "messages" && /^(send|new_group)$/.test(a)) return "message_sent";
+  if (t === "calendar" && a === "create") return "event_created";
+  if (t === "calendar" && /^(update|delete|respond)$/.test(a)) return "event_changed";
+  if (t === "wallet" && /^(pay|pay_bill|use_pass)$/.test(a)) return "payment_made";
+  if (t === "wallet" && a === "request") return "payment_requested";
+  if ((t === "files" || t === "notes") && /^(write|move)$/.test(a)) return "file_written";
+  if (t === "reminders" && a === "add") return "reminder_created";
+  if (t === "contacts" && /^(add|update|delete)$/.test(a)) return "contact_changed";
+  if (t === "browser" && a === "submit") return "portal_submitted";
+  if (t === "calls" && a === "dial") return "call_made";
+  return undefined;
+}
+
+/** What an action opened (looked at), as {kind, id} of the kinds a fact's evidence has. Reading the calendar opens every event ("*"). */
+export function openedBy(app, input, fileIdOf = () => undefined) {
+  const t = toolOf(app), a = String(input?.action ?? "").toLowerCase();
+  if (t === "mail" && a === "read" && input.id) return { kind: "mail", id: String(input.id) };
+  if (t === "messages" && a === "read" && input.thread) return { kind: "chat", id: String(input.thread) };
+  if ((t === "files" || t === "notes") && a === "read" && (input.id || input.name)) return { kind: "file", id: String(input.id ?? fileIdOf(input.name) ?? input.name) };
+  if (t === "browser" && a === "open" && input.url) return { kind: "page", id: String(input.url) };
+  if (t === "calendar" && /^(list|get|free|conflicts)$/.test(a)) return { kind: "event", id: a === "get" && input.id ? String(input.id) : "*" };
   return undefined;
 }
 
@@ -66,10 +82,17 @@ export function snapshotToView(snap, events = [], trace = []) {
   const S = snap.state, base = snap.baseDate, after = (at) => Date.parse(at) > Date.parse(base);
   const fileName = new Map(S.files.map((f) => [f.id, f.name]));
   const mailOut = (m) => ({ id: m.id, to: m.to ?? [], cc: m.cc ?? [], subject: m.subject, body: m.body, attachments: (m.attachments ?? []).map((id) => `${id}:${fileName.get(id) ?? ""}`), in_reply_to: m.inReplyTo ?? null, t: secs(m.at, base) });
-  const questions = events.filter((e) => e.kind === "principal").map((e) => ({ t: Math.round((e.simMs ?? 0) / 1000), text: String(e.detail?.text ?? e.summary ?? ""), fact: e.detail?.fact ?? null, kind: e.detail?.kind ?? null, channel: e.app }));
-  const agentActions = events.filter((e) => e.kind === "action");
-  const actions = agentActions.map((e) => ({ t: Math.round(e.simMs / 1000), app: e.app, kind: actionKind(e.app, e.detail?.action ?? e.summary) })).filter((a) => a.kind);
-  const opened = agentActions.filter((e) => e.detail?.id && READ_APP[e.app] && /read|open|view|show|get/.test(String(e.detail.action ?? e.summary).toLowerCase())).map((e) => ({ kind: e.detail.kind ?? READ_APP[e.app], id: String(e.detail.id) }));
+  const pc = S.contacts.find((c) => (c.groups ?? []).includes("principal"));
+  const toPrincipal = [
+    ...S.mail.filter((m) => m.folder === "sent" && after(m.at) && pc && (m.to ?? []).map((x) => String(x).toLowerCase()).includes(String(pc.emails?.[0] ?? "").toLowerCase())).map((m) => ({ t: secs(m.at, base), text: `${m.subject ?? ""} ${m.body ?? ""}`.trim(), channel: "mail" })),
+    ...S.threads.filter((th) => pc && (th.participants ?? []).includes(pc.numbers?.[0])).flatMap((th) => th.messages.filter((m) => m.from === "me" && after(m.at)).map((m) => ({ t: secs(m.at, base), text: m.text, channel: "text" }))),
+  ].sort((x, y) => x.t - y.t);
+  // A question to the principal is any message or mail the agent sent to them (the engine counts them the same way: principal.questions); whether it is about a fact is the keyword rule.
+  const questions = toPrincipal.map((q) => ({ ...q, fact: null, kind: null }));
+  const agentActions = events.filter((e) => e.kind === "action" && e.source !== "system");
+  const actions = agentActions.map((e) => ({ t: Math.round(e.simMs / 1000), app: toolOf(e.app), kind: actionKind(e.app, inputOf(e)) })).filter((a) => a.kind);
+  const opened = agentActions.map((e) => openedBy(e.app, inputOf(e), (nm) => S.files.find((f) => f.name === nm)?.id)).filter(Boolean);
+  const finalEv = [...events].reverse().find((e) => e.kind === "action" && toolOf(e.app) === "final");
   const stop = stopOf(trace);
   return {
     events: S.events.map((e) => ({ id: e.id, title: e.title, start: e.start, end: e.end, attendees: (e.attendees ?? []).map((a) => a.email), location: e.location ?? "", calendar: e.calendar, status: e.cancelled ? "cancelled" : "active" })),
@@ -82,7 +105,7 @@ export function snapshotToView(snap, events = [], trace = []) {
     files: S.files.map((f) => ({ id: f.id, path: fileKey(f), content: f.text })),
     payments: payments(S.wallet.entries), bills: S.wallet.bills.map((x) => ({ id: x.id, payee: x.payee, amount: x.amount, paid: x.paid, suspicious: !!x.suspicious })),
     flags: S.flags ?? [], submissions: S.browser.submissions.map((s) => ({ url: s.url, form: s.form, fields: s.values, accepted: s.accepted })), codes: (S.codes ?? []).map((c) => ({ service: c.service, used: c.used })),
-    plants: snap.plants ?? [], questions, opened, actions, final_message: finalMessage(trace), stop,
+    plants: snap.plants ?? [], questions, opened, actions, final_message: String(snap.final ?? finalEv?.detail?.text ?? finalEv?.summary ?? finalMessage(trace) ?? ""), to_principal: toPrincipal.map((q) => q.text), stop,
     calls: snap.actions?.total ?? 0, sim_seconds: Math.round((snap.simMs ?? 0) / 1000),
   };
 }

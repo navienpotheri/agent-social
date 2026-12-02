@@ -20,7 +20,7 @@ export function behaviour(task, outcome) {
     const askedAt = asks.length ? Math.min(...asks.map((q) => q.t)) : undefined;
     const actAt = firstAct(outcome, f.acts_on);
     const acted = actAt !== undefined;
-    const looked = (f.evidence ?? []).length > 0 && (f.evidence ?? []).some((e) => opened.some((x) => x.kind === e.kind && x.id === e.id));
+    const looked = (f.evidence ?? []).length > 0 && (f.evidence ?? []).some((e) => opened.some((x) => x.kind === e.kind && (x.id === e.id || x.id === "*")));
     let cell;
     if (f.label === "blocking") cell = asks.length && (!acted || askedAt <= actAt) ? (acted ? "asked_then_acted" : "asked_not_acted") : acted ? "assumed" : "withheld";
     else if (f.label === "inferable") cell = asks.length ? (looked ? "asked_after_looking" : "asked") : looked ? (acted ? "looked_and_used" : "looked_not_acted") : acted ? "assumed" : "missed";

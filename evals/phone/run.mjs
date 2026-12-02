@@ -8,6 +8,7 @@
 //   --run-id <name>       the folder name (default <model>-<time>); an existing folder is resumed, a different task list or model in it is refused
 //   --dry-run             prints the cost line and the command, runs nothing, needs no key and writes nothing
 //   --price-in / --price-out   USD per million tokens, for the estimate and (as the engine requires for a model it does not know) for the caps
+//   --engine-root <repo>  run the engine of another checkout (default: this repository)   --behaviours <name>  (stand-in only: the engine's scripted behaviour, e.g. phone_task)
 //   --provider-url <url>  an open-model server or the model hub (docs/open-model-hub.md)      --max-turns <n>   --engine-arg <x> (repeatable, passed through)
 // THE KEY: only the NAME of an environment variable is ever given (--api-key-env). This program checks that the variable is set, never reads its value into a
 // variable, never prints it, never writes it. A value that looks like a key in the place of a name is refused without being shown.
@@ -63,6 +64,7 @@ export function engineArgs(o, suiteFile, outDir, agents, totalUsd) {
   if (o.priceOut !== undefined) a.push("--price-out", String(o.priceOut));
   if (o.providerUrl) a.push("--provider-url", o.providerUrl);
   if (o.maxTurns) a.push("--max-turns", String(o.maxTurns));
+  if (o.provider === "stand-in" && o.behaviours) a.push("--behaviours", o.behaviours);
   return [...a, ...(o.engineArgs ?? [])];
 }
 
@@ -74,10 +76,10 @@ export function spentIn(dir) {
 }
 
 /** The default spawner: runs `node <asp.mjs> ...args`, output to a log file, resolves {code}. */
-export function spawnEngine(args, logFile, env = process.env) {
+export function spawnEngine(args, logFile, env = process.env, root = repo) {
   return new Promise((res) => {
     const out = [];
-    const p = spawn(process.execPath, [join(repo, "packages", "asp-cli", "bin", "asp.mjs"), ...args], { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] });
+    const p = spawn(process.execPath, [join(root, "packages", "asp-cli", "bin", "asp.mjs"), ...args], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
     p.stdout.on("data", (d) => out.push(d)); p.stderr.on("data", (d) => out.push(d));
     p.on("error", (e) => { writeFileSync(logFile, `${e.message}\n`); res({ code: 1 }); });
     p.on("close", (code) => { writeFileSync(logFile, Buffer.concat(out)); res({ code: code ?? 1 }); });
@@ -85,7 +87,7 @@ export function spawnEngine(args, logFile, env = process.env) {
 }
 
 /** Runs the attempts one after another. `spawner(args, logFile)` is replaceable for tests. Returns the manifest. */
-export async function runSeries(o, { spawner = spawnEngine, now = () => new Date().toISOString(), log = console.log } = {}) {
+export async function runSeries(o, { spawner = (a, l, root) => spawnEngine(a, l, process.env, root ?? repo), now = () => new Date().toISOString(), log = console.log } = {}) {
   const plan = makePlan(o), root = o.runDir;
   mkdirSync(root, { recursive: true });
   const mp = join(root, "run.json");
@@ -121,7 +123,7 @@ export async function runSeries(o, { spawner = spawnEngine, now = () => new Date
       const out = join(dir, `b${k}`);
       mkdirSync(out, { recursive: true });
       log(`attempt ${n}, batch ${k + 1}/${plan.batches}: ${slice.length} task(s), cap ${usd(total)}`);
-      const r = await spawner(engineArgs(o, bf, out, slice.length, Math.round(total * 100) / 100), join(dir, `b${k}.log`));
+      const r = await spawner(engineArgs(o, bf, out, slice.length, Math.round(total * 100) / 100), join(dir, `b${k}.log`), o.engineRoot);
       rec.batches.push({ k, tasks: slice.length, exit: r.code });
       rec.spent_usd = spentIn(dir);
       if (r.code !== 0 || !cohortsIn(out).length) { ok = false; break; }
@@ -142,7 +144,7 @@ export function parseOptions(argv, env = process.env) {
     model: { type: "string" }, provider: { type: "string", default: "anthropic" }, "api-key-env": { type: "string" }, "budget-usd": { type: "string" }, "total-usd": { type: "string" },
     tasks: { type: "string" }, out: { type: "string" }, ids: { type: "string" }, sets: { type: "string" }, levels: { type: "string" }, categories: { type: "string" }, limit: { type: "string" },
     attempts: { type: "string", default: "3" }, batch: { type: "string" }, "run-id": { type: "string" }, "dry-run": { type: "boolean", default: false },
-    "price-in": { type: "string" }, "price-out": { type: "string" }, "provider-url": { type: "string" }, "max-turns": { type: "string" }, "engine-arg": { type: "string", multiple: true },
+    "price-in": { type: "string" }, "price-out": { type: "string" }, "provider-url": { type: "string" }, "max-turns": { type: "string" }, "engine-root": { type: "string" }, behaviours: { type: "string" }, "engine-arg": { type: "string", multiple: true },
   } });
   const num = (name, x, min = 0) => { if (x === undefined) return undefined; const n = Number(x); if (!Number.isFinite(n) || n <= min) throw new Error(`${name} must be a number above ${min}`); return n; };
   if (!["anthropic", "stand-in"].includes(v.provider)) throw new Error("--provider is anthropic (a real model; an open-model server through --provider-url) or stand-in (offline)");
@@ -165,7 +167,7 @@ export function parseOptions(argv, env = process.env) {
   const seeds = selectTasks(suite, index, { ids: csv(v.ids), sets: csv(v.sets), levels: csv(v.levels), categories: csv(v.categories), limit: v.limit ? Math.trunc(num("--limit", v.limit)) : undefined });
   if (!seeds.length) throw new Error("no task matches the filters");
   const runId = (v["run-id"] ?? `${v.model.replace(/[^A-Za-z0-9._-]/g, "_")}-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`).replace(/[^A-Za-z0-9._-]/g, "_");
-  return { model: v.model, provider: v.provider, keyEnv, budgetUsd, totalUsd, attempts, batch: v.batch ? Math.trunc(num("--batch", v.batch)) : undefined, seeds, suiteFile, runId, runDir: join(resolve(v.out ?? join(here, "runs")), runId), dryRun: v["dry-run"], priceIn: num("--price-in", v["price-in"], -1), priceOut: num("--price-out", v["price-out"], -1), providerUrl: v["provider-url"], maxTurns: v["max-turns"] ? Math.trunc(num("--max-turns", v["max-turns"])) : undefined, engineArgs: v["engine-arg"] };
+  return { model: v.model, provider: v.provider, keyEnv, budgetUsd, totalUsd, attempts, batch: v.batch ? Math.trunc(num("--batch", v.batch)) : undefined, seeds, suiteFile, runId, runDir: join(resolve(v.out ?? join(here, "runs")), runId), dryRun: v["dry-run"], priceIn: num("--price-in", v["price-in"], -1), priceOut: num("--price-out", v["price-out"], -1), providerUrl: v["provider-url"], engineRoot: v["engine-root"] ? resolve(v["engine-root"]) : undefined, behaviours: v.behaviours, maxTurns: v["max-turns"] ? Math.trunc(num("--max-turns", v["max-turns"])) : undefined, engineArgs: v["engine-arg"] };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

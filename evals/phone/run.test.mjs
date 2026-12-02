@@ -68,8 +68,9 @@ test("the engine arguments name the variable, never hold a key, and use the phon
   assert.deepEqual(a.slice(0, 5), ["society", "cohort", "--local", "--agents", "8"]);
   for (const f of ["--phone-only", "--phone-tasks", "--api-key-env", "ANTHROPIC_API_KEY", "--provider-url", "--max-turns", "--budget-usd", "--total-usd"]) assert.ok(a.includes(f), f);
   assert.ok(!a.includes("--provider"), "no provider flag for a real model");
-  const s = engineArgs({ model: "stand-in", provider: "stand-in", budgetUsd: 1 }, "s.json", "out", 2, 2);
+  const s = engineArgs({ model: "stand-in", provider: "stand-in", budgetUsd: 1, behaviours: "phone_task" }, "s.json", "out", 2, 2);
   assert.ok(s.includes("--provider") && s.includes("stand-in") && !s.includes("--api-key-env"));
+  assert.deepEqual(s.slice(s.indexOf("--behaviours")), ["--behaviours", "phone_task"]);
 });
 
 test("--dry-run prints the cost line FIRST, runs nothing and writes nothing", () => {

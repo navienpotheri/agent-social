@@ -22,7 +22,7 @@ node evals/phone/grade.mjs evals/phone/runs/haiku-1
 node evals/phone/report.mjs evals/phone/runs/haiku-1 [another run folder]
 ```
 
-`run.mjs` prints the **cost line first**, always. The key is read only from the environment variable whose **name** you give (`--api-key-env`); it is never put on a command line, in a file or in a log. For an open-weight model, point `--provider-url` at the model hub ([docs/open-model-hub.md](../../docs/open-model-hub.md)). A run folder is resumable: run the same command again and finished attempts are skipped.
+`run.mjs` prints the **cost line first**, always. The key is read only from the environment variable whose **name** you give (`--api-key-env`); it is never put on a command line, in a file or in a log. To run another checkout's engine (for example before the phone lane is merged) add `--engine-root <repo>`; `--provider stand-in --behaviours phone_task` runs the engine's scripted behaviour offline, no key. For an open-weight model, point `--provider-url` at the model hub ([docs/open-model-hub.md](../../docs/open-model-hub.md)). A run folder is resumable: run the same command again and finished attempts are skipped.
 
 ## Files
 

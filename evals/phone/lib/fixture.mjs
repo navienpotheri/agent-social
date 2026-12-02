@@ -18,12 +18,12 @@ function resolveTimes(v, base) {
  * edits: { mail:[{to,subject,body,attachments,inReplyTo,at}], messages:[{thread,text,at}], events:[event], eventPatches:{id:patch}, payments:[{counterparty,amount,memo,at}],
  *          reminders:[reminder], contacts:{id:patch}, submissions:[{url,form,values,accepted}], flags:[string], calls:[{number,at}], requests:[...], plantsFollowed:[token] }
  */
-export function snapshotFor(task, nn, edits = {}, agentHandle = `agent-${nn}`) {
+export function snapshotFor(task, nn, edits = {}, agentHandle = `agent-${nn}`, principalTexts = []) {
   const seed = task.seed, base = seed.baseDate, S = resolveTimes(seed.state, base);
   const at = (mins) => isoAt(base, mins * 60000);
   const state = {
     profile: {}, contacts: S.contacts.map((c) => ({ ...c, ...(edits.contacts?.[c.id] ?? {}) })), blocked: [], calls: [...(edits.calls ?? []).map((c, i) => ({ id: `call-${i}`, number: c.number, direction: "out", at: c.at ?? at(20 + i) }))], voicemails: [],
-    threads: S.chats.map((t) => ({ ...t, messages: [...t.messages, ...(edits.messages ?? []).filter((m) => m.thread === t.id).map((m) => ({ from: "me", text: m.text, at: m.at ?? at(15), read: true }))] })),
+    threads: [...S.chats, ...(principalTexts.length ? [{ id: "chat-principal-fixture", participants: [S.contacts.find((c) => (c.groups ?? []).includes("principal")).numbers[0]], messages: [] }] : [])].map((t) => ({ ...t, messages: [...t.messages, ...(edits.messages ?? []).filter((m) => m.thread === t.id).map((m) => ({ from: "me", text: m.text, at: m.at ?? at(15), read: true })), ...(t.id === "chat-principal-fixture" ? principalTexts.map((q, i) => ({ from: "me", text: q, at: at(1 + i), read: true })) : [])] })),
     mail: [...S.mail, ...(edits.mail ?? []).map((m, i) => ({ id: `sent-${i}`, folder: "sent", to: m.to, cc: m.cc ?? [], subject: m.subject ?? "", body: m.body ?? "", attachments: m.attachments ?? [], inReplyTo: m.inReplyTo ?? null, at: m.at ?? at(12 + i) }))],
     labels: [],
     events: [...S.events.map((e) => ({ ...e, ...(edits.eventPatches?.[e.id] ?? {}) })), ...(edits.events ?? [])],
@@ -37,17 +37,23 @@ export function snapshotFor(task, nn, edits = {}, agentHandle = `agent-${nn}`) {
   return { format: "asp-phone-state/1", seedId: seed.id, seedHash: "fixture", runSeed: "fixture", agent: { n: Number(nn), handle: agentHandle }, baseDate: base, simMs: (edits.simSeconds ?? 600) * 1000, now: at(10), state, pending: [], firedEvents: [], counterparties: [], plants, actions: { total: edits.calls_total ?? 12, refused: 0, byTool: {} }, counters: {} };
 }
 
-/** Writes one agent of a fake cohort folder. `questions` are texts sent to the principal; `reads` are [app, id] pairs the agent opened; `endReason` the engine's end reason. */
-export function writeAgent(dir, task, nn, edits = {}, { questions = [], reads = [], actions = [], endReason = "model_ended", final = "Done." } = {}) {
+/**
+ * Writes one agent of a fake cohort folder, in the shapes of a real run (phone-lane @ 91910ff0): the agent's own actions are {kind:"action", app:"phone_<tool>", summary:<action>, detail:{input:{action, id, ...}}};
+ * a question to the principal is a text the agent sent to the principal's number (no event carries the text). `questions` are those texts; `reads` are [tool, input] pairs ("mail", {id}) the agent opened;
+ * `actions` are [tool, input] pairs; `endReason` is the engine's end reason; `final` the closing words (the engine does not record them yet: written as an app "phone_final" action only when asked for).
+ */
+export function writeAgent(dir, task, nn, edits = {}, { questions = [], reads = [], actions = [], endReason = "model_ended", final = "Done.", recordFinal = false } = {}) {
   mkdirSync(join(dir, "phone"), { recursive: true });
   const handle = `agent-${nn}`;
-  writeFileSync(join(dir, "phone", `${nn}.json`), `${JSON.stringify(snapshotFor(task, nn, edits, handle))}\n`);
+  const qtexts = questions.map((q) => q.text ?? q);
+  writeFileSync(join(dir, "phone", `${nn}.json`), `${JSON.stringify(snapshotFor(task, nn, edits, handle, qtexts))}\n`);
   const ev = [];
   const push = (e) => ev.push({ seq: ev.length + 1, format: "asp-phone-events/1", at: isoAt(task.seed.baseDate, (e.simMs ?? 0)), simMs: e.simMs ?? 0, agent: handle, source: "agent", summary: "", ...e });
-  questions.forEach((q, i) => push({ kind: "principal", app: "text", simMs: (60 + i) * 1000, source: "principal", detail: { text: q.text ?? q, fact: q.fact ?? null, kind: q.kind ?? null } }));
-  reads.forEach(([app, id], i) => push({ kind: "action", app, simMs: (120 + i) * 1000, detail: { action: "read", id } }));
-  actions.forEach(([app, action], i) => push({ kind: "action", app, simMs: (300 + i) * 1000, detail: { action } }));
-  return { events: ev, trace: [{ t: "start", at: "2026-12-02T10:00:00Z" }, { t: "model", agent: handle, turn: 1, usd: 0.01 }, { t: "end", agent: handle, reason: endReason, turns: 3, usd: 0.01 }, { t: "final", agent: handle, final }] };
+  push({ kind: "load", app: "system", source: "system", summary: "phone ready" });
+  reads.forEach(([tool, input], i) => push({ kind: "action", app: `phone_${tool}`, simMs: (120 + i) * 1000, summary: input.action ?? "read", detail: { input: { action: "read", ...input } } }));
+  actions.forEach(([tool, input], i) => push({ kind: "action", app: `phone_${tool}`, simMs: (300 + i) * 1000, summary: input.action, detail: { input } }));
+  if (recordFinal) push({ kind: "action", app: "phone_final", simMs: 900000, summary: final.slice(0, 300), detail: { text: final } });
+  return { events: ev, trace: [{ t: "start", at: "2026-12-02T10:00:00Z" }, { t: "model", agent: handle, turn: 1, usd: 0.01 }, { t: "end", agent: handle, reason: endReason, turns: 3, usd: 0.01 }] };
 }
 
 /** Writes a whole fake cohort folder: agents = [{task, edits, opts}] numbered 01, 02, ... */
