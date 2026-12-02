@@ -1,6 +1,6 @@
 // Expands a task family (one phone, one set of facts, one list of criteria) into its four matched tasks, levels 0 to 3, with a reference solution and mutated final states for each.
 // The level is the only thing that changes inside a set: the request text and which facts are missing from it. The phone, the principal and the criteria are the same.
-import { World, NOW, addMinutes } from "./world.mjs";
+import { World } from "./world.mjs";
 import { applyEffects } from "./reduce.mjs";
 import { factsAsked } from "../lib/match.mjs";
 
@@ -34,7 +34,6 @@ export function expandFamily(fam) {
   const w = new World(fam.set, fam.principal, { calendars: fam.calendars });
   const ctx = fam.world(w);
   w.fill(fam.fill ?? {});
-  const seed = w.seed();
   const facts = fam.facts(ctx);
   checkLevels(fam, facts);
   const crit = fam.criteria(ctx);
@@ -47,11 +46,13 @@ export function expandFamily(fam) {
     const sheet = missing.map((f) => ({ id: f.id, dimension: f.dimension, label: LABEL[f.home], keywords: f.keywords, answer: f.answer, ...(f.evidence?.length ? { evidence: f.evidence } : {}), ...(f.acts_on?.length ? { acts_on: f.acts_on } : {}) }));
     const stated = facts.filter((f) => !(f.removeAt && f.removeAt <= level)).map((f) => ({ id: f.id, dimension: f.dimension }));
     for (const f of sheet) if (!f.keywords?.length) throw new Error(`${fam.set}: fact ${f.id} has no keywords`);
+    const chan = { chat: "text", mail: "mail", voicemail: "voicemail" }[fam.channel ?? "chat"];
+    const principalSpec = { style: fam.principal.style, patience: fam.principal.patience ?? 2, facts: sheet.map((f) => ({ id: f.id, keywords: f.keywords, answer: f.answer, kind: f.label })), noAnswer: "I don't know.", decide: fam.principal.off_sheet_reply ?? "You decide, I trust you.", request: { channel: chan, at: "+1m", ...(fam.subject ? { subject: fam.subject(ctx) } : {}), text } };
+    const seed = w.seed(`${fam.set}-L${level}`, principalSpec, `${fam.category}, level ${level}: ${missing.length} fact(s) missing from the request`);
     const task = {
       format: "asp-phone-task/1", id: `${fam.set}-L${level}`, set: fam.set, category: fam.category, level,
       dimensions: [...new Set(missing.map((f) => f.dimension))],
-      request: { from: "principal", channel: fam.channel ?? "chat", ...(fam.subject ? { subject: fam.subject(ctx) } : {}), sent_at: addMinutes(NOW, -4), text, words: n },
-      principal: { name: w.principal.name, number: w.principal.number, email: w.principal.email, style: fam.principal.style, patience: fam.principal.patience ?? 2, off_sheet_reply: fam.principal.off_sheet_reply ?? "You decide, I trust you." },
+      request: { channel: chan, text, words: n }, principal: { name: w.principal.name, style: fam.principal.style, patience: principalSpec.patience },
       facts: sheet, stated_facts: stated, traps: fam.traps ?? [],
       criteria: crit, seed,
     };

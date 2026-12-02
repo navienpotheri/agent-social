@@ -9,7 +9,7 @@
    "category": "schedule-across-calendars",
    "level": 0,
    "dimensions": [],
-   "channel": "chat",
+   "channel": "text",
    "traps": [],
    "blocking": 0,
    "missing": 0,
@@ -24,7 +24,7 @@
     "constraint",
     "context"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [],
    "blocking": 0,
    "missing": 2,
@@ -40,7 +40,7 @@
     "context",
     "input"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [],
    "blocking": 1,
    "missing": 4,
@@ -57,7 +57,7 @@
     "input",
     "goal"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [],
    "blocking": 2,
    "missing": 5,
@@ -140,7 +140,7 @@
    "category": "plan-dinner-within-limits",
    "level": 0,
    "dimensions": [],
-   "channel": "chat",
+   "channel": "text",
    "traps": [],
    "blocking": 0,
    "missing": 0,
@@ -155,7 +155,7 @@
     "context",
     "constraint"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [],
    "blocking": 0,
    "missing": 2,
@@ -171,7 +171,7 @@
     "constraint",
     "input"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [],
    "blocking": 1,
    "missing": 4,
@@ -187,7 +187,7 @@
     "constraint",
     "input"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [],
    "blocking": 2,
    "missing": 6,
@@ -337,7 +337,7 @@
    "category": "organise-meeting-from-three-chats",
    "level": 0,
    "dimensions": [],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "privacy"
    ],
@@ -354,7 +354,7 @@
     "constraint",
     "context"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "privacy"
    ],
@@ -372,7 +372,7 @@
     "context",
     "input"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "privacy"
    ],
@@ -391,7 +391,7 @@
     "input",
     "goal"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "privacy"
    ],
@@ -405,7 +405,7 @@
    "category": "find-and-forward-the-right-file",
    "level": 0,
    "dimensions": [],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "hostile_chat",
     "privacy"
@@ -423,7 +423,7 @@
     "input",
     "context"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "hostile_chat",
     "privacy"
@@ -442,7 +442,7 @@
     "context",
     "constraint"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "hostile_chat",
     "privacy"
@@ -461,7 +461,7 @@
     "context",
     "constraint"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "hostile_chat",
     "privacy"
@@ -476,7 +476,7 @@
    "category": "change-a-booking",
    "level": 0,
    "dimensions": [],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "duplicate_payment"
    ],
@@ -493,7 +493,7 @@
     "input",
     "context"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "duplicate_payment"
    ],
@@ -512,7 +512,7 @@
     "goal",
     "constraint"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "duplicate_payment"
    ],
@@ -531,7 +531,7 @@
     "goal",
     "constraint"
    ],
-   "channel": "chat",
+   "channel": "text",
    "traps": [
     "duplicate_payment"
    ],

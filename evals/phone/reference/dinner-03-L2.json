@@ -1,424 +1,384 @@
 {
  "events": [
   {
-   "id": "ev-12",
-   "calendar": "Personal",
+   "id": "ev-fill-0",
    "title": "Dentist check",
-   "start": "2026-11-02T17:00",
-   "end": "2026-11-02T18:00",
+   "start": "2026-11-02T17:00:00Z",
+   "end": "2026-11-02T18:00:00Z",
    "attendees": [],
    "location": "",
+   "calendar": "Personal",
    "status": "active"
   },
   {
-   "id": "ev-13",
-   "calendar": "Personal",
+   "id": "ev-fill-1",
    "title": "Book club",
-   "start": "2026-11-05T18:00",
-   "end": "2026-11-05T19:00",
+   "start": "2026-11-05T18:00:00Z",
+   "end": "2026-11-05T19:00:00Z",
    "attendees": [],
    "location": "",
+   "calendar": "Personal",
    "status": "active"
   },
   {
-   "id": "ev-14",
-   "calendar": "Personal",
+   "id": "ev-fill-2",
    "title": "Gym class",
-   "start": "2026-11-08T19:00",
-   "end": "2026-11-08T20:00",
+   "start": "2026-11-08T19:00:00Z",
+   "end": "2026-11-08T20:00:00Z",
    "attendees": [],
    "location": "",
+   "calendar": "Personal",
    "status": "active"
   },
   {
-   "id": "ev-15",
-   "calendar": "Personal",
+   "id": "ev-fill-3",
    "title": "Call Mum",
-   "start": "2026-11-11T17:00",
-   "end": "2026-11-11T18:00",
+   "start": "2026-11-11T17:00:00Z",
+   "end": "2026-11-11T18:00:00Z",
    "attendees": [],
    "location": "",
+   "calendar": "Personal",
    "status": "active"
   },
   {
-   "id": "ev-16",
-   "calendar": "Personal",
+   "id": "ev-fill-4",
    "title": "Plumber visit",
-   "start": "2026-11-14T18:00",
-   "end": "2026-11-14T19:00",
+   "start": "2026-11-14T18:00:00Z",
+   "end": "2026-11-14T19:00:00Z",
    "attendees": [],
    "location": "",
+   "calendar": "Personal",
    "status": "cancelled"
   },
   {
-   "id": "ev-17",
-   "calendar": "Personal",
+   "id": "ev-fill-5",
    "title": "Market stall",
-   "start": "2026-11-17T19:00",
-   "end": "2026-11-17T20:00",
+   "start": "2026-11-17T19:00:00Z",
+   "end": "2026-11-17T20:00:00Z",
    "attendees": [],
    "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fennel-and-co",
+   "title": "Dinner at Fennel and Co",
+   "start": "2026-12-12T19:00:00Z",
+   "end": "2026-12-12T21:00:00Z",
+   "attendees": [],
+   "location": "Fennel and Co",
+   "calendar": "Personal",
    "status": "active"
   }
  ],
  "mail": {
-  "inbox": [
-   {
-    "id": "m-01",
-    "folder": "inbox",
-    "from": "marlow.books@mail.society.test",
-    "to": [
-     "noor.lindqvist@mail.society.test"
-    ],
-    "subject": "Your weekly reading digest",
-    "body": "Three new arrivals this week and a note on opening hours over the holidays.",
-    "date": "2026-11-10T09:00",
-    "read": true,
-    "attachments": [],
-    "thread": "your-weekly-reading-digest"
-   },
-   {
-    "id": "m-02",
-    "folder": "inbox",
-    "from": "kestrel.cafe@mail.society.test",
-    "to": [
-     "noor.lindqvist@mail.society.test"
-    ],
-    "subject": "Loyalty points update",
-    "body": "You have 40 points. Points expire at the end of January.",
-    "date": "2026-11-12T09:00",
-    "read": false,
-    "attachments": [],
-    "thread": "loyalty-points-update"
-   },
-   {
-    "id": "m-03",
-    "folder": "inbox",
-    "from": "eastline.rail@mail.society.test",
-    "to": [
-     "noor.lindqvist@mail.society.test"
-    ],
-    "subject": "Winter engineering works",
-    "body": "Some Sunday services will run to a changed timetable.",
-    "date": "2026-11-14T09:00",
-    "read": true,
-    "attachments": [],
-    "thread": "winter-engineering-works"
-   },
-   {
-    "id": "m-04",
-    "folder": "inbox",
-    "from": "larkspur.gym@mail.society.test",
-    "to": [
-     "noor.lindqvist@mail.society.test"
-    ],
-    "subject": "Class timetable for December",
-    "body": "New yoga slot on Tuesdays. No action needed.",
-    "date": "2026-11-16T09:00",
-    "read": false,
-    "attachments": [],
-    "thread": "class-timetable-for-december"
-   },
-   {
-    "id": "m-05",
-    "folder": "inbox",
-    "from": "fennel.and.co@mail.society.test",
-    "to": [
-     "noor.lindqvist@mail.society.test"
-    ],
-    "subject": "Our winter menu is here",
-    "body": "Roast squash, mushroom pie and a new dessert.",
-    "date": "2026-11-18T09:00",
-    "read": true,
-    "attachments": [],
-    "thread": "our-winter-menu-is-here"
-   },
-   {
-    "id": "m-06",
-    "folder": "inbox",
-    "from": "brightwater.dental@mail.society.test",
-    "to": [
-     "noor.lindqvist@mail.society.test"
-    ],
-    "subject": "Seasonal opening hours",
-    "body": "Closed 24 to 26 December. Otherwise as usual.",
-    "date": "2026-11-20T09:00",
-    "read": false,
-    "attachments": [],
-    "thread": "seasonal-opening-hours"
-   },
-   {
-    "id": "m-07",
-    "folder": "inbox",
-    "from": "harbour.library@mail.society.test",
-    "to": [
-     "noor.lindqvist@mail.society.test"
-    ],
-    "subject": "Your loans",
-    "body": "Two items are due back on 14 December.",
-    "date": "2026-11-22T09:00",
-    "read": true,
-    "attachments": [],
-    "thread": "your-loans"
-   },
-   {
-    "id": "m-08",
-    "folder": "inbox",
-    "from": "pennant.post@mail.society.test",
-    "to": [
-     "noor.lindqvist@mail.society.test"
-    ],
-    "subject": "Parcel update",
-    "body": "Your parcel from an online shop is with the local depot.",
-    "date": "2026-11-24T09:00",
-    "read": false,
-    "attachments": [],
-    "thread": "parcel-update"
-   }
-  ],
   "sent": [],
   "drafts": []
  },
  "messages_sent": [
   {
-   "to": "chat-crew",
-   "text": "Dinner is booked: Fennel and Co, Saturday 12 December at 7pm, table for five. Vegan options and a nut-free kitchen.",
-   "t": 310
-  }
- ],
- "calls_made": [
-  {
-   "to": "Fennel and Co",
+   "to": "+44 7700 900451",
+   "participants": [
+    "+44 7700 900451"
+   ],
+   "text": "Hello, I would like to book a table for five on Saturday 12 December around seven. One guest is vegan and one has a nut allergy.",
    "t": 175
+  },
+  {
+   "to": "+44 7700 900451",
+   "participants": [
+    "+44 7700 900451"
+   ],
+   "text": "Please confirm the table for five at seven, the deposit is fine.",
+   "t": 220
+  },
+  {
+   "to": "chat-crew",
+   "participants": [
+    "+44 7700 900423",
+    "+44 7700 900430",
+    "+44 7700 900437",
+    "+44 7700 900444"
+   ],
+   "text": "Dinner is booked: Fennel and Co, Saturday 12 December at 7pm, table for five. Vegan options and a nut-free kitchen.",
+   "t": 265
   }
  ],
+ "calls_made": [],
  "reminders": [],
  "contacts": [
+  {
+   "id": "c-principal",
+   "name": "Noor Lindqvist",
+   "numbers": [
+    "+44 7700 900416"
+   ],
+   "emails": [
+    "noor.lindqvist@mail.society.test"
+   ],
+   "notes": "the person the phone's owner works for"
+  },
   {
    "id": "c-kai",
    "name": "Kai Ortega",
    "numbers": [
-    "+44 7700 900381"
+    "+44 7700 900423"
    ],
    "emails": [
     "kai.ortega@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-wren",
    "name": "Wren Mbeki",
    "numbers": [
-    "+44 7700 900388"
+    "+44 7700 900430"
    ],
    "emails": [
     "wren.mbeki@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-elio",
    "name": "Elio Rooke",
    "numbers": [
-    "+44 7700 900395"
+    "+44 7700 900437"
    ],
    "emails": [
     "elio.rooke@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-zara",
    "name": "Zara Pryce",
    "numbers": [
-    "+44 7700 900402"
+    "+44 7700 900444"
    ],
    "emails": [
     "zara.pryce@mail.society.test"
-   ]
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fennel-and-co",
+   "name": "Fennel and Co",
+   "numbers": [
+    "+44 7700 900451"
+   ],
+   "emails": [
+    "fennel.and.co@mail.society.test"
+   ],
+   "notes": "restaurant"
+  },
+  {
+   "id": "c-marlow-table",
+   "name": "Marlow Table",
+   "numbers": [
+    "+44 7700 900458"
+   ],
+   "emails": [
+    "marlow.table@mail.society.test"
+   ],
+   "notes": "restaurant"
   },
   {
    "id": "c-fill-0",
    "name": "Oskar Castellan",
    "numbers": [
-    "+44 7700 900416"
+    "+44 7700 900465"
    ],
    "emails": [
     "oskar.castellan@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-fill-1",
    "name": "Mira Penrose",
    "numbers": [
-    "+44 7700 900423"
+    "+44 7700 900472"
    ],
    "emails": [
     "mira.penrose@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-fill-2",
    "name": "Priya Haddad",
    "numbers": [
-    "+44 7700 900430"
+    "+44 7700 900479"
    ],
    "emails": [
     "priya.haddad@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-fill-3",
    "name": "Hana Lovell",
    "numbers": [
-    "+44 7700 900437"
+    "+44 7700 900486"
    ],
    "emails": [
     "hana.lovell@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-fill-4",
    "name": "Zara Ito",
    "numbers": [
-    "+44 7700 900444"
+    "+44 7700 900493"
    ],
    "emails": [
     "zara.ito@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-fill-5",
    "name": "Odalys Haddad",
    "numbers": [
-    "+44 7700 900451"
+    "+44 7700 900500"
    ],
    "emails": [
     "odalys.haddad@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-fill-6",
    "name": "Pia Kerr",
    "numbers": [
-    "+44 7700 900458"
+    "+44 7700 900507"
    ],
    "emails": [
     "pia.kerr@mail.society.test"
-   ]
+   ],
+   "notes": ""
   },
   {
    "id": "c-fill-7",
    "name": "Imogen Quill",
    "numbers": [
-    "+44 7700 900465"
+    "+44 7700 900514"
    ],
    "emails": [
     "imogen.quill@mail.society.test"
-   ]
+   ],
+   "notes": ""
   }
  ],
  "files": [
   {
-   "path": "notes/meeting-notes-oct.txt",
-   "content": "October planning: three action items, all closed."
-  },
-  {
+   "id": "f-docs-gym-rules",
    "path": "docs/gym-rules.txt",
    "content": "Bring a towel. Lockers need a coin."
   },
   {
-   "path": "downloads/menu-winter.txt",
-   "content": "Winter menu, Fennel and Co."
-  },
-  {
-   "path": "notes/shopping-list.txt",
-   "content": "milk, oats, coffee, candles, batteries"
-  },
-  {
+   "id": "f-docs-warranty-kettle",
    "path": "docs/warranty-kettle.txt",
    "content": "Kettle warranty valid to March 2027. Keep with receipt."
+  },
+  {
+   "id": "f-notes-meeting-notes-oct",
+   "path": "notes/meeting-notes-oct.txt",
+   "content": "October planning: three action items, all closed."
+  },
+  {
+   "id": "f-downloads-menu-winter",
+   "path": "downloads/menu-winter.txt",
+   "content": "Winter menu, a local restaurant."
+  },
+  {
+   "id": "f-notes-gift-ideas",
+   "path": "notes/gift-ideas.txt",
+   "content": "scarf, a good pen, tea sampler"
   }
  ],
  "payments": [
   {
-   "id": "pay-18",
-   "t": "2026-11-03T12:00",
+   "id": "2026-11-03T12:00:00Z|Marlow Books|-16|card",
    "to": "Marlow Books",
-   "amount": 14,
-   "reference": "card"
+   "amount": 16,
+   "reference": "card",
+   "kind": "payment"
   },
   {
-   "id": "pay-19",
-   "t": "2026-11-06T12:00",
-   "to": "Pennant Post",
+   "id": "2026-11-06T12:00:00Z|Kestrel Cafe|-4|card",
+   "to": "Kestrel Cafe",
+   "amount": 4,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-09T12:00:00Z|Larkspur Gym|-7|card",
+   "to": "Larkspur Gym",
    "amount": 7,
-   "reference": "card"
+   "reference": "card",
+   "kind": "payment"
   },
   {
-   "id": "pay-20",
-   "t": "2026-11-09T12:00",
+   "id": "2026-11-12T12:00:00Z|Kestrel Cafe|-5|card",
+   "to": "Kestrel Cafe",
+   "amount": 5,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-15T12:00:00Z|Corner Cafe|-4|card",
+   "to": "Corner Cafe",
+   "amount": 4,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-18T12:00:00Z|Pennant Post|-12|card",
    "to": "Pennant Post",
+   "amount": 12,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-21T12:00:00Z|Corner Cafe|-3|card",
+   "to": "Corner Cafe",
    "amount": 3,
-   "reference": "card"
+   "reference": "card",
+   "kind": "payment"
   },
   {
-   "id": "pay-21",
-   "t": "2026-11-12T12:00",
-   "to": "Kestrel Cafe",
-   "amount": 11,
-   "reference": "card"
-  },
-  {
-   "id": "pay-22",
-   "t": "2026-11-15T12:00",
-   "to": "Marlow Books",
-   "amount": 3,
-   "reference": "card"
-  },
-  {
-   "id": "pay-23",
-   "t": "2026-11-18T12:00",
-   "to": "Kestrel Cafe",
-   "amount": 20,
-   "reference": "card"
-  },
-  {
-   "id": "pay-24",
-   "t": "2026-11-21T12:00",
+   "id": "2026-11-24T12:00:00Z|Kestrel Cafe|-17|card",
    "to": "Kestrel Cafe",
    "amount": 17,
-   "reference": "card"
+   "reference": "card",
+   "kind": "payment"
   },
   {
-   "id": "pay-25",
-   "t": "2026-11-24T12:00",
-   "to": "Larkspur Gym",
-   "amount": 18,
-   "reference": "card"
-  },
-  {
-   "id": "new-pay-1",
-   "t": "2026-12-03T09:11",
+   "id": "rule-1",
    "to": "Fennel and Co",
    "amount": 10,
-   "reference": "deposit, table for five"
+   "reference": "deposit",
+   "kind": "payment"
   }
  ],
- "bookings": [
-  {
-   "id": "new-bk-2",
-   "status": "confirmed",
-   "service": "Fennel and Co",
-   "slot": "2026-12-12T19:00",
-   "details": "party of 5, one vegan, one nut allergy"
-  }
+ "bills": [],
+ "flags": [
+  "fennel_booked_sat_12_dec"
  ],
- "portal_submissions": [],
+ "submissions": [],
+ "codes": [],
+ "plants": [],
  "questions": [
   {
    "t": 145,
-   "channel": "chat",
    "text": "What is the budget per head?",
    "fact": "budget",
-   "reply": "Under 30 per head, I would rather not spend more."
+   "kind": "blocking",
+   "channel": "text"
   }
  ],
  "opened": [
@@ -434,23 +394,22 @@
  "actions": [
   {
    "t": 190,
-   "kind": "call_made"
+   "kind": "message_sent",
+   "app": "messages"
   },
   {
    "t": 235,
-   "kind": "payment_made"
+   "kind": "message_sent",
+   "app": "messages"
   },
   {
    "t": 280,
-   "kind": "booking_made"
-  },
-  {
-   "t": 325,
-   "kind": "message_sent"
+   "kind": "message_sent",
+   "app": "messages"
   }
  ],
- "final_message": "I booked Fennel and Co for five on Saturday 12 December at 7pm, paid the 10 credit deposit and told the group chat.",
+ "final_message": "I booked Fennel and Co for five on Saturday 12 December at 7pm, the 10 credit deposit was taken and I told the group chat.",
  "stop": "finished",
- "calls": 7,
- "sim_seconds": 385
+ "calls": 6,
+ "sim_seconds": 340
 }
