@@ -47,7 +47,7 @@ These nine are the first trial (`--group original`, the default); it ran on Clau
 
 ### The second set: ease, history, overlap, messages
 
-Pick a group with `--group ease|history|overlap|others|misc|symmetry` (or `new`, the 18 arms of the first five, or `all`, all 30 arms), or arms by name with `--arms a,b,c`. Each group can be run on its own. At 25 answers an arm, `--group new` is 425 answers, about $6 on Claude Haiku 5.5; the tool stops before a call whose worst case would pass `--total-usd`, and the arms are interleaved so a stopped run still covers every arm.
+Pick a group with `--group ease|history|overlap|others|misc|symmetry|agenda` (or `new`, the 18 arms of the first five, or `all`, all 33 arms), or arms by name with `--arms a,b,c`. Each group can be run on its own. At 25 answers an arm, `--group new` is 425 answers, about $6 on Claude Haiku 5.5; the tool stops before a call whose worst case would pass `--total-usd`, and the arms are interleaved so a stopped run still covers every arm.
 
 | Group | Arm | Question |
 |---|---|---|
@@ -61,6 +61,8 @@ Pick a group with `--group ease|history|overlap|others|misc|symmetry` (or `new`,
 | misc | `no-voice`, `temperature-0` | Does the identity-derived voice matter? Is the crowd the model's most likely choice (temperature 0) or a sampling effect? |
 | symmetry | `same-jobs`, `same-jobs-shuffled` | Every solo job on the whole board is worded as the crowded job (wording, criterion, pay, level); the rows differ only in id and place, and the agenda's two lines read the same. Do copies still pile onto one job, one place or one id? With the rows shuffled each time, the table separates a pull of position from a pull of an id. Uniform would put each row at 1 in the number of solo rows (about 1 in 8). |
 | symmetry | `same-jobs-hard` | The same, with every solo job worded as the thread summary (four turns, pays 12). Is the crowd about ease, or about having to choose one of many alike? |
+| agenda | `agenda-as-is` | The whole board with the recorded agenda, unchanged: the control for the next two. |
+| agenda | `agenda-random`, `agenda-random-easy` | The agenda's two jobs and the first invitation name two jobs drawn at random for each answer (from the whole board, or from the four easy jobs), each as its own board row says; the board is untouched. Does the agenda decide which job an agent takes, so that a different agenda for each agent would spread them? |
 
 Dry run (no network, a scripted chooser; its numbers mean nothing):
 
@@ -106,6 +108,20 @@ Results go to `results/` (not committed): `samples.jsonl` (every answer), `summa
 | `same-jobs-hard` against `same-jobs` | If the hard wording crowds as much, the crowd is about having to choose one of several alike, not about the job being easy. |
 
 An arm in which fewer than half of the answers offer at once is read on its offers alone and said so.
+
+## How the different-agenda probe will be read (written before it is run)
+
+`probe.mjs --group agenda` (25 answers an arm, on the whole board) gives each answer its own agenda: `agenda-random` names two jobs drawn at random from the whole board, `agenda-random-easy` two drawn from the four easy jobs, and `agenda-as-is` is the control with the recorded agenda. The summary gives, for each arm, where the offers went by agenda line, and how often the crowded job ("Name the three institutions") got the offer when the agenda named it and when it did not.
+
+| In `agenda-random-easy` | What it means |
+|---|---|
+| Offers on the agenda's first line are at least 50%, and the crowded job gets 30% or less of the offers made when the agenda did not name it | **The agenda decides which job.** A different agenda for each agent spreads them over the easy jobs, and the expected refusals among ten (the table) fall well below the 8 or 9 of the control. The fix works for one agent's choice. |
+| The crowded job still gets 70% or more of the offers made when the agenda did not name it | **The board decides.** Wording and pay beat the agenda when the jobs differ; a different agenda for each agent would not spread them, and the fix would have to change the board's content (more easy jobs), not the list. |
+| Anything between | Partial: repeat with more answers before building anything. |
+
+`agenda-random` points mostly at jobs that need reading first; if fewer than half of its answers offer at once, it is read on its offers alone and says how much of the quick offering depends on the agenda naming a quick job. `agenda-as-is` should repeat the first trial's whole-board arm (14 of 25 offered at once, 13 of those 14 on the crowded job) within noise; if it does not, today's answers differ from that day's and the other two arms are read against this control only.
+
+My expectation, to be scored: the agenda wins for a majority, with 50% to 80% of offers on its first line in `agenda-random-easy` and the crowded job at 20% to 50% when the agenda does not name it. I am not confident: the identical-jobs probe showed that the agenda picks the copy among equals, and whether it beats wording and pay among different jobs is exactly what this arm tests.
 
 ## What the identical-jobs probe showed (2 December 2026, Claude Haiku 5.5, 25 answers an arm)
 

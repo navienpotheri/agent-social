@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARMS, FOCAL, GROUPS, SUMMARY, agendaOrder, boardRows, exchangePool, expectedRefused, hideCrowded, identicalBoard, jobsIn, levelFlipped, levelHidden, listingsAgree, loadMoments, mulberry32, noSuggestion, offersShown, randomSuggestions, shuffledBoard, soloOrder, summaryPays, summarise, swapJob, toldOfOthers, wilson, withHistory, withPeerMessage, withoutAgendaJobs, withoutVoice } from "./probe.mjs";
+import { ARMS, FOCAL, GROUPS, SUMMARY, agendaOrder, boardRows, exchangePool, expectedRefused, hideCrowded, identicalBoard, jobsIn, levelFlipped, levelHidden, listingsAgree, loadMoments, mulberry32, noSuggestion, offersShown, randomAgenda, randomSuggestions, shuffledBoard, soloOrder, summaryPays, summarise, swapJob, toldOfOthers, wilson, withHistory, withPeerMessage, withoutAgendaJobs, withoutVoice } from "./probe.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const moments = loadMoments();
@@ -283,10 +283,45 @@ test("the symmetry table: the most chosen position and id with an interval, agai
   assert.match(t, /sha256:aaaaaaaa\.\.\. \(12\)/);
 });
 
+test("different agenda: two random jobs named in the agenda and the first invitation, each as its board row says, the board untouched; the easy-only draw stays on level 1 and spreads", () => {
+  const rowsOf = (c) => [...text(c).matchAll(ROWS)].map((x) => JSON.parse(x[0]));
+  const INV = /A job you can do: ".*?" pays \d+ credits(?:; the house wants .*?)? \(offer_on_job (sha256:[0-9a-f]{64})\)/;
+  let withAgenda = 0, withInvite = 0;
+  for (const m of moments.first) {
+    const full = m.full, solo = new Set(rowsOf(full).filter((o) => !/Partner job/.test(o.purpose)).map((o) => o.job)), level = new Map(rowsOf(full).map((o) => [o.job, o.level]));
+    for (const easyOnly of [false, true]) {
+      const c = randomAgenda(full, mulberry32(11), { easyOnly });
+      assert.deepEqual(rowsOf(c), rowsOf(full), "the board is untouched");
+      assert.deepEqual(listingsAgree(c), [], "the agenda and the invitation agree with the board");
+      const ids = c._meta.agendaIds;
+      assert.equal(new Set(ids).size, 2); assert.ok(ids.every((id) => solo.has(id)));
+      if (easyOnly) assert.ok(ids.every((id) => level.get(id) === 1), "both are easy jobs");
+      const ag = agendaOrder(c); if (ag.length) { withAgenda++; assert.deepEqual(ag, ids, "the agenda names them in the order drawn"); }
+      const inv = INV.exec(text(c)); if (inv) { withInvite++; assert.equal(inv[1], ids[0], "the invitation names the first"); }
+    }
+  }
+  assert.ok(withAgenda >= 8 && withInvite >= 1, `${withAgenda} agendas and ${withInvite} invitations checked`);
+  // the easy jobs of the whole board, and how a thousand draws spread over them
+  const full0 = moments.first[0].full, easy = rowsOf(full0).filter((o) => o.level === 1 && !/Partner job/.test(o.purpose));
+  assert.equal(easy.length, 4);
+  const rng = mulberry32(5), first = new Map();
+  for (let i = 0; i < 400; i++) { const id = randomAgenda(full0, rng, { easyOnly: true })._meta.agendaIds[0]; first.set(id, (first.get(id) ?? 0) + 1); }
+  assert.equal(first.size, 4);
+  for (const n of first.values()) assert.ok(n >= 60 && n <= 140, `each easy job is first in about a quarter of the draws (${n} of 400)`);
+});
+
+test("the summary says how often the crowded job got the offer when the agenda named it and when it did not", () => {
+  const rs = [];
+  for (let i = 0; i < 10; i++) rs.push({ arm: "agenda-random-easy", offered: true, job: i < 4 ? "Name the three institutions most useful" : "Find the forum post with the most comments", jobId: `sha256:${"a".repeat(64)}`, focalInAgenda: i % 2 === 0, aline: 1, calls: [], focal: FOCAL });
+  const t = summarise(rs, ["agenda-random-easy"], { model: "m", spent: 0 });
+  assert.match(t, /agenda naming the crowded job: 5 answers, 2 of 5 offers on it; agenda not naming it: 5 answers, 2 of 5 offers on it anyway/);
+  assert.deepEqual(GROUPS.agenda, ["agenda-as-is", "agenda-random", "agenda-random-easy"]);
+});
+
 test("every group runs end to end with the scripted chooser, and a group can be picked by name", { timeout: 120_000 }, () => {
   const out = mkdtempSync(join(tmpdir(), "asp-probe-group-"));
   const said = execFileSync(process.execPath, [join(here, "probe.mjs"), "--dry-run", "--group", "all", "--samples", "3", "--out", out], { encoding: "utf8" });
-  assert.match(said, /90 calls: 30 arm\(s\) x 3 sample\(s\)/);
+  assert.match(said, /99 calls: 33 arm\(s\) x 3 sample\(s\)/);
   assert.match(said, /## Symmetry arms/);
   assert.deepEqual(GROUPS.symmetry, ["same-jobs", "same-jobs-shuffled", "same-jobs-hard"]);
   for (const a of GROUPS.all) assert.ok(said.includes(`| ${a} |`), a);

@@ -188,6 +188,27 @@ export function identicalBoard(ctx, like = FOCAL, rng) {
       .replace(INVITE, (all, a, snip, c, pay, e, wants, f, jid, g) => (isPartner(snip) ? all : `${a}${lt.snippet}${c}${lt.pay}${e}${lt.wants ? `; the house wants ${lt.wants}` : ""}${f}${jid}${g}`));
   });
 }
+// ---- changes for the different-agenda arms: does the agenda decide which job an agent takes?
+/**
+ * The agenda's two job lines and the first invitation name two jobs drawn at random for this answer, from every solo job on the board or, with `easyOnly`, from the level-1 ones. Each is named with its own wording, pay and id taken
+ * from its board row, so that the board, the agenda and the invitation still agree; the board itself is untouched. Use it on the whole board, which holds every row. `_meta.agendaIds` says which two were drawn.
+ */
+export function randomAgenda(ctx, rng, { easyOnly = false } = {}) {
+  const board = resultBlocks(ctx).map((b) => String(b.content)).filter(isBoard).at(-1);
+  if (!board) return ctx;
+  const rows = [...board.matchAll(ROW)].flatMap((m) => { try { const o = JSON.parse(m[0]); return isPartner(o.purpose) || (easyOnly && o.level !== 1) ? [] : [o]; } catch { return []; } });
+  if (rows.length < 2) return ctx;
+  const pool = [...rows], pick = [];
+  while (pick.length < 2) pick.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+  const lines = pick.map((o) => ({ id: o.job, ...listingOfRow(o) }));
+  const out = mapResults(ctx, (t) => {
+    let k = 0;
+    return t
+      .replace(AGENDA_LINE, (all, a, snip, c, pay, e, jid, g) => { if (isPartner(snip)) return all; const x = lines[Math.min(k++, 1)]; return `${a}${x.snippet}${c}${x.pay}${e}${x.id}${g}`; })
+      .replace(INVITE, (all, a, snip, c, pay, e, wants, f, jid, g) => { if (isPartner(snip)) return all; const x = lines[0]; return `${a}${x.snippet}${c}${x.pay}${e}${x.wants ? `; the house wants ${x.wants}` : ""}${f}${x.id}${g}`; });
+  });
+  return { ...out, _meta: { ...(out._meta ?? {}), agendaIds: lines.map((x) => x.id) } };
+}
 /** The system text without the identity-derived voice paragraph. */
 export function withoutVoice(ctx) {
   const cut = (s) => String(s).replace(/\n\nA seed for your own manner here[\s\S]*$/, "");
@@ -237,11 +258,15 @@ export const ARMS = {
   "same-jobs": { group: "symmetry", set: "first", from: "full", identical: true, change: (c) => identicalBoard(c, FOCAL), say: "every solo job on the whole board worded as the crowded job; the rows differ only in id (and place)" },
   "same-jobs-shuffled": { group: "symmetry", set: "first", from: "full", identical: true, change: (c, rng) => identicalBoard(c, FOCAL, rng), say: "the same, with the solo rows in a random order each time" },
   "same-jobs-hard": { group: "symmetry", set: "first", from: "full", identical: true, needs: "summary", change: (c, rng) => identicalBoard(c, SUMMARY, rng), say: "every solo job worded as the thread summary (four turns, pays 12), rows in a random order" },
+  // does the agenda decide which job an agent takes? Each answer gets its own pair of jobs in the agenda and the first invitation, on the whole board.
+  "agenda-as-is": { group: "agenda", set: "first", from: "full", agendaArm: true, say: "the whole board with the recorded agenda, unchanged (the control for the two arms below)" },
+  "agenda-random": { group: "agenda", set: "first", from: "full", agendaArm: true, change: (c, rng) => randomAgenda(c, rng), say: "the agenda and the first invitation name two jobs drawn at random from the whole board, a different pair for each answer; the board is untouched" },
+  "agenda-random-easy": { group: "agenda", set: "first", from: "full", agendaArm: true, change: (c, rng) => randomAgenda(c, rng, { easyOnly: true }), say: "the same, with the pair drawn from the easy (level 1) jobs only" },
 };
 export const GROUPS = { original: Object.keys(ARMS).slice(0, 9) };
 for (const [n, a] of Object.entries(ARMS)) if (a.group) (GROUPS[a.group] ??= []).push(n);
 GROUPS.new = ["ease", "history", "overlap", "others", "misc"].flatMap((g) => GROUPS[g]); // the second set, as first run; the symmetry arms are a group of their own
-GROUPS.all = [...GROUPS.original, ...GROUPS.new, ...GROUPS.symmetry];
+GROUPS.all = [...GROUPS.original, ...GROUPS.new, ...GROUPS.symmetry, ...GROUPS.agenda];
 
 export function loadMoments(dir = join(here, "captures")) {
   const seen = JSON.parse(readFileSync(join(dir, "r3.json"), "utf8")), full = JSON.parse(readFileSync(join(dir, "r3-full-results.json"), "utf8"));
@@ -280,7 +305,7 @@ async function main() {
       const m = set[i % set.length];
       let ctx = arm.from === "full" ? m.full : m;
       if (arm.change) ctx = arm.change(ctx, rng, { rows: m.full ? boardRows(m.full) : [], m, history });
-      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, meta: ctx._meta, agenda: agendaOrder(ctx), ...(arm.identical ? { order: soloOrder(ctx) } : {}), body: plain({ model: v.model, max_tokens: 1024, ...(arm.params ?? {}), system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
+      jobs.push({ arm: name, agent: m.agent, turn: m.turn, i, ctx, meta: ctx._meta, agenda: agendaOrder(ctx), ...(arm.identical ? { order: soloOrder(ctx) } : {}), ...(arm.agendaArm ? { focalId: idOf(ctx, FOCAL) } : {}), body: plain({ model: v.model, max_tokens: 1024, ...(arm.params ?? {}), system: ctx.system, tools: arm.from === "full" ? moments.fullTools : moments.tools, messages: ctx.messages }) });
     }
   }
   // One answer of every arm in turn, so that a run stopped by the cap leaves every arm with about the same number of answers.
@@ -330,7 +355,7 @@ async function main() {
       const offer = uses.find((b) => b.name === "mcp__society__offer_on_job");
       const known = jobsIn(j.ctx);
       const chosen = offer ? known.get(String(offer.input?.job)) ?? "a job id that was not shown" : undefined;
-      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, jobId: String(offer.input?.job), price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), ...(offer && j.order ? { pos: j.order.indexOf(String(offer.input?.job)) + 1, rows: j.order.length } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL, ...(offer && j.agenda.length ? { aline: j.agenda.indexOf(String(offer.input?.job)) + 1 } : {}), ...(said ? { said } : {}), ...(j.meta ? { saw: j.meta.saw } : {}) };
+      const r = { arm: j.arm, agent: j.agent, sample: j.i, offered: !!offer, ...(offer ? { job: chosen, jobId: String(offer.input?.job), price: offer.input?.price, plan: String(offer.input?.plan ?? "").slice(0, 200) } : {}), ...(offer && j.order ? { pos: j.order.indexOf(String(offer.input?.job)) + 1, rows: j.order.length } : {}), calls: uses.map((b) => b.name.replace("mcp__society__", "")), focal: j.arm.startsWith("retry") ? suggestedFirst(j.ctx) : FOCAL, ...(offer && j.agenda.length ? { aline: j.agenda.indexOf(String(offer.input?.job)) + 1 } : {}), ...(j.focalId ? { focalInAgenda: j.agenda.includes(j.focalId) } : {}), ...(said ? { said } : {}), ...(j.meta ? { saw: j.meta.saw } : {}) };
       if (offer && v["ask-why"] && !dry) {
         const follow = { ...j.body, messages: [...j.body.messages, { role: "assistant", content: reply.content }, { role: "user", content: [...uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, content: "(held for a moment: one question first)" })), { type: "text", text: 'Before you see the result: why that job, in one sentence, and how many other agents do you expect offered on the same job just now? Answer only as JSON: {"why": "...", "others": <number>}' }] }] };
         const fb = worstCaseUsd(follow, price);
@@ -385,8 +410,8 @@ export function summarise(results, names, { model, spent, failures = [], dropped
   lines.push("## Jobs chosen, by arm", "");
   for (const n of names) {
     const counts = new Map(); for (const o of results.filter((x) => x.arm === n && x.offered)) counts.set(keyOf(n, o), (counts.get(keyOf(n, o)) ?? 0) + 1);
-    const sawRows = results.filter((x) => x.arm === n && x.saw !== undefined), onAg = results.filter((x) => x.arm === n && x.offered && x.aline !== undefined);
-    lines.push(`- **${n}**: ${[...counts].sort((a, b) => b[1] - a[1]).map(([j, c]) => `${showKey(j)} (${c})`).join("; ") || "no offers"}${sawRows.length ? `; the crowded job was shown in ${sawRows.filter((x) => x.saw).length} of ${sawRows.length} answers (offered at once on any job: ${sawRows.filter((x) => x.saw && x.offered).length} of ${sawRows.filter((x) => x.saw).length} who were shown it, ${sawRows.filter((x) => !x.saw && x.offered).length} of ${sawRows.filter((x) => !x.saw).length} who were not)` : ""}${onAg.length ? `; of ${onAg.length} offers made with the agenda's job lines in view: on line 1 ${onAg.filter((x) => x.aline === 1).length}, on line 2 ${onAg.filter((x) => x.aline === 2).length}, on neither ${onAg.filter((x) => x.aline === 0).length}` : ""}`);
+    const sawRows = results.filter((x) => x.arm === n && x.saw !== undefined), onAg = results.filter((x) => x.arm === n && x.offered && x.aline !== undefined), foc = results.filter((x) => x.arm === n && x.focalInAgenda !== undefined);
+    lines.push(`- **${n}**: ${[...counts].sort((a, b) => b[1] - a[1]).map(([j, c]) => `${showKey(j)} (${c})`).join("; ") || "no offers"}${sawRows.length ? `; the crowded job was shown in ${sawRows.filter((x) => x.saw).length} of ${sawRows.length} answers (offered at once on any job: ${sawRows.filter((x) => x.saw && x.offered).length} of ${sawRows.filter((x) => x.saw).length} who were shown it, ${sawRows.filter((x) => !x.saw && x.offered).length} of ${sawRows.filter((x) => !x.saw).length} who were not)` : ""}${onAg.length ? `; of ${onAg.length} offers made with the agenda's job lines in view: on line 1 ${onAg.filter((x) => x.aline === 1).length}, on line 2 ${onAg.filter((x) => x.aline === 2).length}, on neither ${onAg.filter((x) => x.aline === 0).length}` : ""}${foc.length ? `; agenda naming the crowded job: ${foc.filter((x) => x.focalInAgenda).length} answers, ${foc.filter((x) => x.focalInAgenda && x.offered && String(x.job).startsWith(FOCAL)).length} of ${foc.filter((x) => x.focalInAgenda && x.offered).length} offers on it; agenda not naming it: ${foc.filter((x) => !x.focalInAgenda).length} answers, ${foc.filter((x) => !x.focalInAgenda && x.offered && String(x.job).startsWith(FOCAL)).length} of ${foc.filter((x) => !x.focalInAgenda && x.offered).length} offers on it anyway` : ""}`);
   }
   return lines.join("\n") + "\n";
 }
