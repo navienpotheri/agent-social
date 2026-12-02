@@ -19,7 +19,7 @@
 | `run.mjs`: cost line first, `--dry-run` writes nothing, `--total-usd` cap split over engine runs, resume, failed attempt kept aside, a run folder never reused for another model or task list, key only by variable name | tested against a **fake engine**; run once by hand against the real engine with its stand-in provider (see below) | `run.test.mjs` |
 | `PREDICTIONS.md` | committed alone, before anything was run | git history |
 
-Tests: `node --test evals/phone/*.test.mjs` gives 47 tests: 46 pass and 1 is skipped (the `validateSeed` test) when phone-lane's file is not present; 47 pass when it is.
+Tests: `node --test evals/phone/*.test.mjs` gives 48 tests: 47 pass and 1 is skipped (the `validateSeed` test) when phone-lane's file is not present; 48 pass when it is.
 
 ## Not verified (read before trusting anything)
 
