@@ -199,7 +199,19 @@ class DirStore:
 
 
 def open_store(path: str | Path) -> ActivationStore:
-    return DirStore(path)
+    """Open a store folder: the capture tool's own layout (it has manifest.json; read with `evals.activations.store.Store`, which satisfies
+    this protocol) or this lane's plain layout (model.json, written by `save_store`)."""
+    p = Path(path)
+    if (p / "manifest.json").exists():
+        try:
+            from evals.activations.store import Store      # the capture lane's reader; lives on its branch until merged
+        except ImportError as e:
+            raise ImportError("this folder was written by the capture tool (it has manifest.json), whose reader is evals/activations/store.py; "
+                              "it is not on this checkout yet. Merge the capture lane's branch, or pass a store object to the adapters directly.") from e
+        return Store(str(p))
+    if (p / "model.json").exists():
+        return DirStore(p)
+    raise FileNotFoundError(f"{p} is not a store folder (neither manifest.json nor model.json is there)")
 
 
 # ---------------------------------------------------------------------------

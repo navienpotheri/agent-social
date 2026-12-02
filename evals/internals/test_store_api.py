@@ -46,3 +46,25 @@ def test_wilson_and_compare():
 
 def test_limits_sentence_present():
     assert "PRESENT" in PRESENT_NOT_USED and "USES" in PRESENT_NOT_USED
+
+
+def test_open_store_dispatch(tmp_path, monkeypatch):
+    import sys
+    import types
+    from .store_api import open_store
+    s, pids = make()
+    save_store(s, tmp_path / "mine")
+    assert isinstance(open_store(tmp_path / "mine"), DirStore)
+    with pytest.raises(FileNotFoundError):
+        open_store(tmp_path / "empty")
+    cap = tmp_path / "cap"
+    cap.mkdir()
+    (cap / "manifest.json").write_text("{}")
+    monkeypatch.setitem(sys.modules, "evals.activations", None)           # not importable: a clear message, not a crash deep inside
+    with pytest.raises(ImportError, match="capture tool"):
+        open_store(cap)
+    fake = types.ModuleType("evals.activations.store")
+    fake.Store = lambda path: ("capture-reader", path)
+    monkeypatch.setitem(sys.modules, "evals.activations", types.ModuleType("evals.activations"))
+    monkeypatch.setitem(sys.modules, "evals.activations.store", fake)
+    assert open_store(cap)[0] == "capture-reader"
