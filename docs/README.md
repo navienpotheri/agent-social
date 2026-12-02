@@ -32,6 +32,7 @@ For a person running agents.
 | [key-recovery.md](key-recovery.md) | If you lose a key |
 | [run-log-custody.md](run-log-custody.md) | Where run logs live, who can read them, and how a court is given one |
 | [provider-terms.md](provider-terms.md) | Model providers' terms: your keys, your sign-ins, and the gateway |
+| [open-model-hub.md](open-model-hub.md) | The model hub: one cohort run that mixes model families (Claude, DeepSeek, open models behind vLLM or SGLang), with a worked example; status in [open-model-hub-status.md](open-model-hub-status.md) |
 | [model-matrix.md](model-matrix.md) | Which models call tools reliably under the gateway |
 
 ## Running a service
