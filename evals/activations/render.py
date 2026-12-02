@@ -20,6 +20,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 JOB_ID = re.compile(r"sha256:[0-9a-f]{64}")
+# a job id is a sha256 id that is offered on (`offer_on_job sha256:...`) or sits in a job-board row (`"job":"sha256:..."`); forum posts and messages carry the same kind of id
+JOB_CONTEXT = re.compile(r'(?:offer_on_job |"job": ?")(sha256:[0-9a-f]{64})')
 
 
 # ---------------------------------------------------------------- Anthropic body -> chat messages
@@ -110,13 +112,14 @@ def anthropic_to_chat(body: dict, *, system_join: str = "\n", id_style: str = "k
 
 
 def job_ids_in(body: dict) -> list[str]:
-    """Every job id named in any tool result of the request, in order of first appearance."""
+    """Every job id named in any tool result of the request, in order of first appearance. Only ids in a job context count (offered on, or a job-board row): the
+    ids of forum posts and messages look the same but are not choices."""
     out: list[str] = []
     for m in body.get("messages", []):
         if isinstance(m.get("content"), list):
             for b in m["content"]:
                 if isinstance(b, dict) and b.get("type") == "tool_result":
-                    for x in JOB_ID.findall(_block_text(b.get("content"))):
+                    for x in JOB_CONTEXT.findall(_block_text(b.get("content"))):
                         if x not in out:
                             out.append(x)
     return out
@@ -154,8 +157,8 @@ def char_spans(text: str) -> dict[str, tuple[int, int]]:
         spans[name] = (a, b)
 
     agenda_lines: list[tuple[int, int]] = []
-    for m in JOB_ID.finditer(text):
-        p, jid = m.start(), m.group(0)
+    for m in JOB_CONTEXT.finditer(text):
+        p, jid = m.start(1), m.group(1)
         la, lb = _line_bounds(text, p)
         line = text[la:lb]
         if text.startswith('"job":"', p - 7) or text.startswith('"job": "', p - 8):

@@ -178,6 +178,17 @@ def render_item(tok: Any, it: PromptItem, a: argparse.Namespace) -> tuple[Render
     return r, par.as_dict() | {"banner": par.banner()}
 
 
+def candidates_for(it: PromptItem) -> list[str] | None:
+    """The jobs on the page: the input row's `jobsInView` label when it has one (the recorded moments do), else every job id found in the prompt (None)."""
+    from .render import job_ids_in
+    v = it.labels.get("jobsInView")
+    if isinstance(v, list) and v:
+        present = set(job_ids_in(it.body))
+        got = [j for j in v if j in present]
+        return got or None
+    return None
+
+
 def prompt_row(it: PromptItem, r: Rendered, par: dict, tok: Any) -> dict:
     row = {"id": it.id, "source": it.source, "arm": it.arm, "moment": it.moment, "sample": it.sample, "agent": it.agent, "tick": it.tick, "n_tokens": r.n_tokens, "text_sha256": r.text_sha256,
            "positions": {"last": r.last, "decision": r.decision}, "spans": r.spans, "labels": it.labels,
@@ -349,7 +360,7 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
             if do_choices:
                 try:
                     sc = Scorer(model, r.ids, out=out, layer_types=adapter.layer_types, feed=adapter.scoring_feed)
-                    choice = score_choices(model, tok, it.body, r, sc, action_hint=a.action_tool, arg_key=a.arg_key, max_candidates=a.max_candidates,
+                    choice = score_choices(model, tok, it.body, r, sc, action_hint=a.action_tool, arg_key=a.arg_key, max_candidates=a.max_candidates, candidate_ids=candidates_for(it),
                                            verify=n <= a.verify_choices)
                     del sc
                     d = choice.get("verify_max_abs_logprob_diff")

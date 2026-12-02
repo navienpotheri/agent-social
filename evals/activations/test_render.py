@@ -94,3 +94,19 @@ def test_parity_other_tokenizer_is_loose_and_unknown_is_quiet():
     assert render.parity_check(10, None).level == "unknown"
     assert render.recorded_input_tokens({"usage": {"input_tokens": 10, "cache_read_input_tokens": 90}}) == 100
     assert render.recorded_input_tokens({}) is None
+
+
+def test_two_rows_of_the_real_recorded_sample_render_and_name_their_jobs(tok):
+    """A slice of the study's recorded moments (the lead's requests-sample.jsonl): forum-post and message ids look like job ids but are not choices."""
+    import os
+    from . import capture, inputs
+    items = inputs.load_requests(os.path.join(os.path.dirname(__file__), "fixtures", "requests-sample-2rows.jsonl"))
+    assert [i.arm for i in items] == ["as-seen", "same-jobs"] and items[0].source == "battery" and items[0].server_tokenizer == "other"
+    for it in items:
+        r = render.render_body(tok, it.body)
+        view = it.labels["jobsInView"]
+        assert render.job_ids_in(it.body) == view == capture.candidates_for(it)
+        assert r.text.endswith("<|im_start|>assistant\n") and r.last == r.n_tokens - 1
+        assert all(any(n.endswith(render.short(j)) or f":{render.short(j)}#" in n for n in r.spans) for j in view)
+        assert not any(n.startswith("mention:") and not any(render.short(j) in n for j in view) for n in r.spans)
+    assert any(n.startswith("agenda_line:") for n in render.render_body(tok, items[0].body).spans)
