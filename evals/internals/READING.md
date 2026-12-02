@@ -80,7 +80,75 @@ A condition table is also printed with the means and the run-by-run values so th
 
 **What it shows.** Where a state *contains* a straight-line trace of the target. A passing layer does not mean the model uses it, and a failing one does not mean the model lacks it (a bent, non-linear trace is invisible to this reader). With layers checked one after another, three-in-a-row is the guard against one lucky layer; neighbouring layers are not independent, so the guard is not a formal correction.
 
-(The next sections are added one at a time, each before its code.)
+## C. Logit lens (`lens.py`)
+
+**Question.** If the model stopped at layer *L* and read its answer off the state so far, what would it say? The **logit lens** takes a stored state, applies the model's own final normalisation and its output table (the **unembedding**: one row of numbers per word-piece, called a *token*), and gets a score for every token. We look at the token that comes first in the job the model chose (the caller supplies it per prompt; for a job id that is the id's first token) and ask at which layer it first becomes the top-scoring token.
+
+**Per layer, reported:** the share of prompts in which the chosen token is top-1 (Wilson 95% interval), the median rank of the chosen token (1 is best), its mean probability, and, per prompt, the first layer at which it is top-1 (median over prompts that ever reach it). **Control:** the same share when each prompt is given another prompt's chosen token (50 seeded shuffles, mean).
+
+**Verdict** (at least 20 prompts with a target token, else **TOO FEW**): a layer *passes* when the lower end of its top-1 share is at least 10 points above the control's mean share. **FOUND at layer k**: three layers in a row pass (all of them if fewer than three layers), *k* the first of the three. **NOT FOUND**: no layer passes and every layer's share is within 10 points of the control. **UNCLEAR**: anything else.
+
+**Limits.** The lens is known to read early layers badly (the state is not yet in the output's "language"), so a NOT FOUND at early layers says little. What the lens reads is *present*, not *used*.
+
+---
+
+## D. Similarity (`similarity.py`)
+
+Tools: **linear CKA** (a number from 0 to 1 for how alike two clouds of states are in shape, after centring; it works when the two clouds have different widths), **cosine** (the angle between two states after subtracting the average state), **centroid distance** (distance between the average states of two groups, divided by the typical spread inside a group), **orthogonal Procrustes** (the best pure rotation that maps one model's states onto another's), and the **shared-direction test** (a probe trained on model A, applied to model B's states carried over by the rotation).
+
+Four questions, each read layer by layer with the same "three layers in a row" guard as section B:
+
+- **D1, arms.** Are the states of arm A and arm B different? Statistic: centroid distance over the typical within-arm spread. Null: the arm labels shuffled over moments, 200 times (seeded). A layer is **DIFFERENT** when *p* is 0.05 or less; **SAME** when *p* is 0.20 or more; else unclear. Overall: **DIFFERENT** if three layers in a row are DIFFERENT (all of them if fewer than three layers); **SAME** if no layer has *p* of 0.05 or less (SAME here means *no difference found*, which is weaker than equal); otherwise **UNCLEAR**; **TOO FEW** with fewer than 5 moments per arm.
+- **D2, do agents in one market look alike inside?** Statistic: the mean cosine between different agents' states at the same tick (same group), minus the mean cosine between states at different ticks, all after subtracting the average of all states. Null: the group labels shuffled, 500 times. A layer is **FOUND** when *p* is 0.05 or less and the difference is at least 0.05. Overall: FOUND if three layers in a row; NOT FOUND if no layer has *p* of 0.05 or less; else UNCLEAR; **TOO FEW** with fewer than 5 groups of 2 or more states.
+- **D3, across models.** Over the same prompt ids, CKA between model A's layer and model B's layer at the same relative depth (layer divided by layer count). Null: the rows of B shuffled against A, 200 times. A layer is **FOUND** when *p* is 0.05 or less and CKA is at least 0.10 above the shuffled mean. Overall as D2. **TOO FEW** under 20 shared prompts.
+- **D4, a shared direction.** For a binary target, fit the Procrustes map on training moments (grouped folds, as section B), train a probe on A's training states, carry B's held-out states into A's space and read them with that probe. Score: balanced accuracy. Null: the same with B's rows shuffled against A's before fitting the map, 50 times. A layer is **FOUND** when *p* is 0.05 or less and the score is at least 5 points above the shuffled mean. Overall as D2.
+
+**Limits.** These show alikeness and alignment of what is present. Two models can be aligned because the prompts are the same, not because they share anything about choosing; the shuffled-rows nulls only remove the pairing between rows.
+
+---
+
+## E. Topology (`topology.py`)
+
+**Question.** Does the cloud of decision states have shape that a structureless cloud does not: separate **clusters**, or **loops**? Tool: **persistent homology** (the program `ripser`): grow a ball around each state and record when separate pieces merge (**H0**; one bar per piece, born at 0, dying when it merges) and when a hole opens and closes (**H1**; loops). A bar's *persistence* is its length. A **Betti number** at a scale is the number of bars alive there.
+
+**Method, fixed here.** Per layer: take the states of the selected prompts (at most 400, seeded), centre them, reduce to at most 50 directions by PCA, run `ripser` up to H1. **Matched-noise null:** 50 Gaussian clouds with the same number of points, the same number of directions and the same spread along each direction (diagonal only), run the same way. **Significant bars:** the H0 bars (the one that never dies counts) and the H1 bars that are longer than the longest bar of the same kind in all 50 noise clouds. Reported per layer: the counts of significant H0 and H1 bars, total persistence of both, Betti numbers at the scales equal to the 5th, 10th and 25th percentile of all pairwise distances, and the **monoculture index** (below).
+
+**Monoculture index.** Cluster the states by single linkage at the scale of the 10th percentile of pairwise distances; the index of a set of states is the share of *pairs of states within that set* that fall in the same cluster (1 means every pair is together, near 0 means all apart). Computed for all states, and for each arm. **Arm difference:** the gap between two arms' indices, with the arm labels shuffled over moments 200 times (seeded) for *p*.
+
+**Verdict, clusters:** a layer is **FOUND** when it has at least 2 significant H0 bars (so at least two clusters beyond what noise makes); overall FOUND at *k* when three layers in a row are FOUND (all of them if fewer than three layers), **NOT FOUND** when no layer has more than one, **UNCLEAR** otherwise. **Verdict, loops:** the same with at least 1 significant H1 bar. **TOO FEW**: under 20 states.
+
+**Limits.** Persistent homology on a model's states is easily moved by a few outlying states, and a Gaussian null is a gentle one, so a FOUND means "more structure than a Gaussian cloud of the same spread", not "clusters that matter". Present, not used.
+
+---
+
+## F. Weights (`weights.py`)
+
+No verdicts. For a checkpoint file (safetensors, possibly in several shards), reading one tensor at a time and never running the model, it prints numbers: per-tensor and per-layer **norm**; the largest singular values of each weight matrix (computed by a randomised method for the top 32) and two summaries, **stable rank** (squared Frobenius norm over the largest singular value squared; exact) and **effective rank** (the exponential of the entropy of the normalised top singular values; from the top 32 only, so it is a lower bound on the full one); the **difference between two checkpoints** (norm of the difference, that over the first one's norm, and the cosine between the two tensors flattened; with a third checkpoint as the base, the cosine between the two *task vectors*, which are each checkpoint minus the base); and for chosen token ids, the **unembedding rows**: pairwise cosine and nearest neighbours among all rows. Every figure is a property of the file as stored. **No claim is made about what any of them means for how the model chooses.**
+
+---
+
+## G. Reason coder (`reasons.py`)
+
+**Question.** In the words a model wrote *before* its tool call (the `said` field of the probe's samples, or live-run text), what reasons does it give? A transparent rule list: a text is tagged with every category whose phrases it contains (a text can have several), and with **other** if it has none. Case is ignored; a phrase matches at the start of a word (so "collaborat" matches "collaborate" and "collaboration").
+
+| Category | Phrases (written before the code) |
+|---|---|
+| easy / quick | easy, easiest, quick, quickest, simple, simplest, fast, straightforward, one turn, low effort, short, minimal |
+| pay | pay, paid, pays, paying, credit, credits, reward, price, earn, highest, worth |
+| deadline | deadline, due, urgent, expire, time-limited, running out, soon, by when |
+| partner | partner, together, collaborat, pair, team, with another agent, co-write |
+| first listed | first, top of, first line, first listed, listed first, agenda, as the agenda says, number one, recommended |
+| avoid the crowd | others, other agents, crowd, compet, taken, already taken, contention, collide, collision, avoid, instead of the same, less popular, spread out |
+| other | none of the above |
+
+**Output:** the count per category with a 95% Wilson interval (of all texts that have words), by arm when the arm is known, and **20 verbatim examples** (chosen by a fixed seed: the same number from each category where there are enough). **Stated plainly in the output: a stated reason is not the cause.** A model's words before a call are text it produced; they need not describe what drove the choice. No verdict is given.
+
+---
+
+## H. The report (`report.py`)
+
+Runs every adapter that its inputs allow and writes one table of verdicts, using only the rules above. An adapter that has no input is listed as "not run: no input", never as a result. The report repeats the limit that all of these show what is present and not what is used.
+
 
 ---
 
