@@ -14,15 +14,15 @@ import { ALLOW, rig } from "./phone-util.ts";
 const example = JSON.parse(readFileSync(new URL("../src/cohort/phone/example-seed.json", import.meta.url), "utf8")) as PhoneSeed;
 const DAY = 24 * 3_600_000;
 
-test("fifteen tools, one for each app, each with an action; every tool has a scope and a short description", () => {
-  assert.equal(PHONE_TOOLS.length, 15);
+test("twenty tools, one for each app (tier 2 adds five), each with an action; every tool has a scope and a short description", () => {
+  assert.equal(PHONE_TOOLS.length, 20);
   for (const t of PHONE_TOOLS) {
     assert.match(t.name, /^phone_[a-z]+$/);
     assert.ok((t.input_schema.properties as Record<string, unknown>).action, `${t.name} has an action`);
     assert.ok(["read.phone", "write.phone"].includes(t.scope) && t.institution === "phone");
-    assert.ok(t.description.length < 520, `${t.name}: ${t.description.length} characters of description`);
+    assert.ok(t.description.length < 640, `${t.name}: ${t.description.length} characters of description`);
   }
-  assert.equal(PHONE_NAMES.size, 15);
+  assert.equal(PHONE_NAMES.size, 20);
 });
 
 test("a call is checked before anything happens: scope, unknown tool, unknown argument, wrong type, bad enum, too long, missing action", async () => {

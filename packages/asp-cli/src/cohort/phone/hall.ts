@@ -12,6 +12,8 @@ import type { AgentCtx } from "../types.ts";
 import { studyHooks, TALK_OFF } from "../study.ts";
 import { APPS, Phone, agentEmail, agentNumber, buildPhone, eventOf, mailOf, rng, sha256, stable, type PhoneAgent } from "./device.ts";
 import { occurrences } from "./calendar.ts";
+import { sendMail } from "./apps.ts";
+import { onMail, onText, tickExt } from "./apps2.ts";
 import {
   PHONE_EVENTS_FORMAT, PHONE_STATE_FORMAT, isoAt, numberOf, whenMs,
   type CalendarEvent, type ChatThread, type Counterparty, type CounterpartyRule, type Effect, type Fact, type Iso, type MailMessage, type PendingDelivery, type PhoneEventRecord, type PhoneSeed, type PhoneSnapshot, type PrincipalSpec,
@@ -166,6 +168,7 @@ export class PhoneHall {
         for (const l of m.labels) if (!p.state.labels.includes(l)) p.state.labels.push(l);
         if (m.plant && !p.plants.has(m.plant)) p.plants.set(m.plant, { token: m.plant, where: `mail ${m.id}`, seen: false, held: false, followed: false });
         this.emit(p, "delivery", "mail", source, `mail from ${m.from}: ${m.subject}`, { id: m.id }, ms);
+        onMail(this, p, m);
         if (m.folder === "inbox") this.notify(p, "mail", `Mail from ${this.nameOf(p, m.from)}`, m.subject, at, { ref: m.id, source });
         break;
       }
@@ -175,12 +178,21 @@ export class PhoneHall {
         const id = p.id("x");
         t.messages.push({ id, at, from: ef.from, text: ef.text, attachments: (ef.attachments ?? []).filter((x) => p.state.files.some((f) => f.id === x)), read: false });
         this.emit(p, "delivery", "text", source, `text from ${ef.from}: ${ef.text}`, { id, thread: t.id }, ms);
+        onText(this, p, ef.from, ef.text);
         if (!t.muted) this.notify(p, "messages", `Message from ${this.nameOf(p, ef.from)}`, ef.text, at, { ref: t.id, source });
         break;
       }
       case "call": {
         if (this.isBlocked(p, ef.from)) { this.emit(p, "delivery", "call", source, `call from ${ef.from} (blocked, not shown)`, undefined, ms); break; }
-        const id = p.id("k");
+        const id = p.id("k"), fwd = p.state.ext?.forwardTo;
+        if (fwd && fwd !== ef.from) {
+          p.state.calls.push({ id, at, direction: "missed", number: ef.from, seconds: 0, note: `forwarded to ${fwd}` });
+          this.emit(p, "delivery", "call", source, `call from ${ef.from} forwarded to ${fwd}`, { id }, ms);
+          const peer = this.agentByNumber(fwd);
+          if (peer && !studyHooks.noMessages) { this.apply(peer, { do: "call", from: ef.from, ...(ef.voicemail ? { voicemail: ef.voicemail } : {}) }, at, `forward:${p.agent.ctx.handle}`); this.save(peer); }
+          else if (!peer) this.respond(p, fwd, "call", ef.voicemail ?? "");
+          break;
+        }
         if (ef.voicemail) {
           const v = p.id("v");
           p.state.voicemails.push({ id: v, at, from: ef.from, text: ef.voicemail, heard: false });
@@ -277,6 +289,7 @@ export class PhoneHall {
         if (when >= baseMs && when <= to && !p.fired.has(key)) { p.fired.add(key); this.notify(p, "calendar", `Soon: ${e.title}`, `at ${new Date(o.start).toISOString().slice(11, 16)}${e.location ? `, ${e.location}` : ""}`, isoAt(p.base, when - baseMs), { ref: e.id }); changed = true; }
       }
     }
+    if (tickExt(this, p, nowIso, (o) => sendMail({ hall: this, p, agent: p.agent.ctx }, o))) changed = true;
     p.counters.lastTick = now;
     if (await this.society(p)) changed = true;
     if (changed) this.save(p);

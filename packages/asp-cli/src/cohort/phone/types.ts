@@ -8,6 +8,7 @@
  * TIMES are ISO-8601 strings in UTC with a trailing Z ("2026-03-14T09:00:00Z"), in SIMULATED time. A seed names the base date (`baseDate`: simulated time zero of the run); the engine's SimClock (milliseconds since the run began) maps onto it.
  * Where a seed says WHEN something happens it may use an absolute ISO time or an OFFSET from the base date: "+30m", "+2h", "+1d", or negative ("-3d": the past, for history before the run began).
  */
+import { validateExt, type Ext, type SeedExt } from "./ext.ts";
 
 /** The version strings of the four documents of the contract. A reader refuses what it does not know. */
 export const PHONE_SEED_FORMAT = "asp-phone-seed/1";
@@ -88,6 +89,8 @@ export interface PhoneState {
   notifications: Notification[]; settings: Settings; codes: OneTimeCode[];
   /** Facts the world recorded (a booking confirmed, an appointment moved): the task's graders read them. */
   flags: string[];
+  /** Tier 2 (orders, photos, sheets, a vault, automations, filters ...): built the first time something needs it. See ext.ts. */
+  ext?: Ext;
 }
 
 // ---------------------------------------------------------------- effects, counterparties, the principal, scripted events
@@ -168,6 +171,8 @@ export interface SeedState {
   contacts?: SeedContact[]; blocked?: string[]; calls?: SeedCall[]; chats?: SeedChat[]; mail?: SeedMail[]; labels?: string[];
   events?: SeedEvent[]; reminders?: SeedReminder[]; reminderLists?: string[]; alarms?: Array<{ at: When; label: string; enabled?: boolean; repeat?: "daily" | "weekdays" }>;
   files?: SeedFile[]; places?: Place[]; savedPlaces?: string[]; location?: string; bookmarks?: string[];
+  /** Tier 2: a shop catalogue, photos, a vault's entries (never secrets), health days, sheets, locations others share. See ext.ts. */
+  ext?: SeedExt;
   wallet?: SeedWallet; notifications?: Array<{ app: string; title: string; text: string; at?: When; read?: boolean }>; settings?: Partial<Omit<Settings, "apps">> & { apps?: Record<string, Partial<AppSettings>> };
 }
 
@@ -291,6 +296,7 @@ export function validateSeed(json: unknown): string[] {
   for (const [i, x] of places.entries()) { if (!isNum(x.x) || !isNum(x.y)) p.push(`state.places[${i}]: x and y are numbers (kilometres)`); if (x.number !== undefined) num(x.number, `state.places[${i}].number`); }
   if (S.location !== undefined && !placeIds.includes(String(S.location))) p.push(`state.location ${JSON.stringify(S.location)} is not the id of a place in state.places`);
   for (const s of (S.savedPlaces as unknown[]) ?? []) if (!placeIds.includes(String(s))) p.push(`state.savedPlaces: ${JSON.stringify(s)} is not a place in state.places`);
+  p.push(...validateExt(S.ext, placeIds));
   const w = S.wallet;
   if (w !== undefined) {
     if (!isObj(w) || !isNum(w.balance)) p.push("state.wallet.balance is a number of mock credits");

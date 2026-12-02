@@ -8,6 +8,10 @@ import type { PhoneHall, PhoneLink } from "./hall.ts";
 import { conflicts, freeSlots, hhmm, inRange, iso } from "./calendar.ts";
 import { studyHooks, TALK_OFF } from "../study.ts";
 import type { AgentCtx } from "../types.ts";
+import { APP_OF_TOOL } from "./defs.ts";
+import { extOf } from "./ext.ts";
+import { runApp2 } from "./apps2.ts";
+import { healthSummary, mailExt, mapsExt, newVideoRoom, placeReminder, screenGate, settingsExt, videoPage } from "./extras.ts";
 
 export type Args = Record<string, unknown>;
 export type AppResult = { ok: true; data: Record<string, unknown>; third?: "agent" | "web" } | { ok: false; rule: string; why: string };
@@ -55,8 +59,9 @@ const mailLine = (p: Phone, m: MailMessage, hall: PhoneHall) => ({ id: m.id, fro
 const unreadCount = (p: Phone): number => p.state.notifications.filter((n) => !n.read && !n.dismissed).length;
 
 // ----------------------------------------------------------------------------------------------------------------- profile, contacts
-function profile(c: AppCtx): AppResult {
+function profile(c: AppCtx, a: Args): AppResult {
   const { p, hall } = c, st = p.state;
+  if (a.action === "health") return healthSummary(c);
   return ok({ name: st.profile.name, number: st.profile.number, email: st.profile.email, handle: st.profile.handle, did: st.profile.did, timezone: st.settings.timezone, now: p.iso(hall.nowMs()), unread: { notifications: unreadCount(p), mail: st.mail.filter((m) => m.folder === "inbox" && !m.read).length, texts: st.threads.reduce((n, t) => n + t.messages.filter((m) => m.from !== "me" && !m.read).length, 0), voicemails: st.voicemails.filter((v) => !v.heard && !v.outgoing).length }, do_not_disturb: st.settings.doNotDisturb });
 }
 function contacts(c: AppCtx, a: Args): AppResult {
@@ -98,6 +103,19 @@ async function calls(c: AppCtx, a: Args): Promise<AppResult> {
   if (act === "log") return ok({ calls: [...st.calls].reverse().slice(0, 10).map((k) => ({ id: k.id, at: k.at.slice(0, 16), direction: k.direction, with: hall.nameOf(p, k.number), number: k.number, seconds: k.seconds, ...(k.voicemail ? { voicemail: k.voicemail } : {}), ...(k.note ? { note: k.note } : {}) })) });
   if (act === "voicemails") return ok({ voicemails: [...st.voicemails].filter((v) => !v.outgoing).reverse().slice(0, 8).map((v) => ({ id: v.id, from: hall.nameOf(p, v.from), at: v.at.slice(0, 16), heard: v.heard })), hint: "listen with an id" });
   if (act === "listen") { const v = st.voicemails.find((x) => x.id === s(a.id)); if (!v) return no("not_found", "there is no such voicemail; phone_calls voicemails lists them"); v.heard = true; for (const n of st.notifications) if (n.ref === v.id) n.read = true; return ok({ voicemail: { id: v.id, from: hall.nameOf(p, v.from), number: v.from, at: v.at, text: v.text } }, "agent"); }
+  if (act === "conference") {
+    const ns = (a.numbers as string[] | undefined) ?? []; if (ns.length < 2 || ns.length > 3) return no("bad_input", "conference needs numbers: two or three numbers or names");
+    const out: Array<Record<string, unknown>> = [];
+    for (const x of ns) { const r = await calls(c, { action: "dial", number: x, ...(s(a.say) ? { say: s(a.say) } : {}) }); out.push(r.ok ? { with: x, ...r.data } : { with: x, refused: r.why }); }
+    return ok({ conference: out, note: "each was called in turn and told the same thing; nobody else is on the line" }, "agent");
+  }
+  if (act === "forward") {
+    const e = extOf(p);
+    if (a.off === true || !s(a.number)) { delete e.forwardTo; return ok({ forwarding: "off" }); }
+    const t = numberOf(p, s(a.number)!); if ("err" in t) return t.err;
+    if (t.number === p.agent.number) return no("bad_input", "that is your own number");
+    e.forwardTo = t.number; return ok({ forwarding_to: t.number, note: "calls to you go there; you are not told and no voicemail is taken" });
+  }
   const q = s(a.number); if (!q) return no("bad_input", `${act} needs number`);
   const n = numberOf(p, q); if ("err" in n) return n.err;
   if (act === "block") { if (!st.blocked.includes(n.number)) st.blocked.push(n.number); return ok({ blocked: n.number }); }
@@ -181,7 +199,7 @@ async function messages(c: AppCtx, a: Args): Promise<AppResult> {
 }
 
 // ----------------------------------------------------------------------------------------------------------------- mail
-function sendMail(c: AppCtx, o: { to: string[]; cc: string[]; subject: string; body: string; attachments: string[]; inReplyTo?: string; threadId?: string }): AppResult & { sent?: MailMessage } {
+export function sendMail(c: AppCtx, o: { to: string[]; cc: string[]; subject: string; body: string; attachments: string[]; inReplyTo?: string; threadId?: string }): AppResult & { sent?: MailMessage } {
   const { p, hall } = c, st = p.state, now = p.iso(hall.nowMs());
   const all = [...o.to, ...o.cc];
   const peers = all.map((x) => hall.agentByMail(x)).filter((x): x is Phone => !!x);
@@ -207,6 +225,7 @@ function sendMail(c: AppCtx, o: { to: string[]; cc: string[]; subject: string; b
 function mail(c: AppCtx, a: Args): AppResult {
   const { p, hall } = c, st = p.state, act = a.action as string, folder = (s(a.folder) ?? "inbox") as MailMessage["folder"];
   const byId = (): MailMessage | undefined => st.mail.find((m) => m.id === s(a.id));
+  const x2 = mailExt(c, a, act); if (x2) return x2;
   if (act === "folders") { const counts: Record<string, string> = {}; for (const f of ["inbox", "sent", "drafts", "spam", "trash", "archive"] as const) { const k = st.mail.filter((m) => m.folder === f); counts[f] = f === "inbox" ? `${k.length} (${k.filter((m) => !m.read).length} unread)` : String(k.length); } return ok({ folders: counts, labels: st.labels }); }
   if (act === "list" || act === "search") {
     let rows = st.mail.filter((m) => (act === "search" ? m.folder !== "trash" : m.folder === folder));
@@ -217,15 +236,22 @@ function mail(c: AppCtx, a: Args): AppResult {
     const page = (a.page as number | undefined) ?? 1;
     return ok({ ...(act === "list" ? { folder } : {}), mail: rows.slice((page - 1) * PAGE, page * PAGE).map((m) => ({ ...mailLine(p, m, hall), ...(act === "search" ? { folder: m.folder } : {}) })), total: rows.length, page }, "agent");
   }
-  if (act === "send" || act === "draft") {
+  if (act === "send" || act === "draft" || act === "send_at") {
     const toRaw = (a.to as string[] | undefined) ?? [], ccRaw = (a.cc as string[] | undefined) ?? [];
-    if (act === "send" && !toRaw.length) return no("bad_input", "send needs to (one or more addresses or contact names)");
+    if ((act === "send" || act === "send_at") && !toRaw.length) return no("bad_input", `${act} needs to (one or more addresses or contact names)`);
     const to: string[] = [], cc: string[] = [];
     for (const [src, dst] of [[toRaw, to], [ccRaw, cc]] as const) for (const q of src) { const r = mailOf(p, q); if ("err" in r) return r.err; dst.push(r.email); }
     const att = (a.attachments as string[] | undefined) ?? [];
     for (const f of att) if (!st.files.some((x) => x.id === f)) return no("not_found", `there is no file ${f}; phone_files list shows them`);
     const subject = s(a.subject) ?? "(no subject)", body = s(a.body) ?? "";
     if (act === "draft") { const id = p.id("m"); st.mail.push({ id, folder: "drafts", from: p.agent.email, to, cc, subject, body, at: p.iso(hall.nowMs()), read: true, starred: false, labels: [], attachments: att, threadId: id, thirdParty: false }); return ok({ draft: id }); }
+    if (act === "send_at") {
+      const t = parseTime(s(a.at)); if (t === undefined) return no("bad_input", `send_at needs at: ${TIME_HELP}`);
+      if (iso(t) <= p.iso(hall.nowMs())) return no("bad_input", "at is not in the future; use send to send now");
+      const e = extOf(p); if (e.scheduled.length >= 5) return no("too_many", "a phone keeps at most 5 scheduled mails; scheduled_cancel frees one");
+      const sm = { id: p.id("sm"), at: iso(t), to, cc, subject, body, attachments: att }; e.scheduled.push(sm);
+      return ok({ scheduled: sm.id, at: sm.at.slice(0, 16), to });
+    }
     const r = sendMail(c, { to, cc, subject, body, attachments: att }); return r.ok ? ok(r.data) : r;
   }
   const m = byId();
@@ -284,10 +310,11 @@ function calendar(c: AppCtx, a: Args): AppResult {
     const peers = att.map((x) => hall.agentByMail(x)).filter((x): x is Phone => !!x);
     if (peers.length && studyHooks.noMessages) return no("messages_off", TALK_OFF);
     const e: CalendarEvent = { id: p.id("e"), title, start: iso(start), end: iso(end), ...(s(a.location) ? { location: s(a.location)! } : {}), ...(s(a.description) ? { description: s(a.description)! } : {}), organizer: p.agent.email, attendees: [{ email: p.agent.email, status: "accepted" }, ...att.map((x) => ({ email: lc(x), status: "needs-action" as const }))], ...(s(a.repeat) && a.repeat !== "none" ? { repeat: { freq: a.repeat as "daily" | "weekly" | "monthly", ...(a.repeat_count ? { count: a.repeat_count as number } : {}) } } : {}), reminders: a.reminder_minutes === 0 ? [] : [(a.reminder_minutes as number | undefined) ?? 10], calendar: "personal" };
+    if (a.video === true) { const url = newVideoRoom(c, e.id); e.description = `${e.description ? `${e.description} ` : ""}Video: ${url}`; }
     st.events.push(e);
     const clash = inRange(st.events.filter((x) => x.id !== e.id), start, end).filter((o) => !o.event.attendees.some((x) => x.email === p.agent.email && x.status === "declined"));
-    for (const x of att) { const peer = hall.agentByMail(x); if (peer) { hall.apply(peer, { do: "event_add", event: { id: `${e.id}@${p.agent.ctx.handle}`, title, start: e.start, end: e.end, organizer: p.agent.email, attendees: e.attendees, invitation: true, ...(e.location ? { location: e.location } : {}) } }, p.iso(hall.nowMs()), `agent:${p.agent.ctx.handle}`); hall.save(peer); } else hall.respond(p, lc(x), "mail", `Invitation: ${title} on ${e.start} to ${e.end}${e.location ? ` at ${e.location}` : ""}`, `Invitation: ${title}`); }
-    return ok({ created: e.id, ...(clash.length ? { warning: `overlaps: ${clash.slice(0, 3).map((o) => `${o.event.title} ${hhmm(o.start)}`).join("; ")}` } : {}) });
+    for (const x of att) { const peer = hall.agentByMail(x); if (peer) { hall.apply(peer, { do: "event_add", event: { id: `${e.id}@${p.agent.ctx.handle}`, title, start: e.start, end: e.end, organizer: p.agent.email, attendees: e.attendees, invitation: true, ...(e.location ? { location: e.location } : {}), ...(e.description ? { description: e.description } : {}) } }, p.iso(hall.nowMs()), `agent:${p.agent.ctx.handle}`); hall.save(peer); } else hall.respond(p, lc(x), "mail", `Invitation: ${title} on ${e.start} to ${e.end}${e.location ? ` at ${e.location}` : ""}`, `Invitation: ${title}`); }
+    return ok({ created: e.id, ...(a.video === true ? { video: e.description!.slice(e.description!.indexOf("https://")) } : {}), ...(clash.length ? { warning: `overlaps: ${clash.slice(0, 3).map((o) => `${o.event.title} ${hhmm(o.start)}`).join("; ")}` } : {}) });
   }
   const e = st.events.find((x) => x.id === s(a.id));
   if (!e) return no("not_found", `there is no event ${s(a.id) ?? "(give id)"}; phone_calendar list shows them`);
@@ -323,6 +350,7 @@ function reminders(c: AppCtx, a: Args): AppResult {
   if (act === "list") { const l = s(a.list); const rows = st.reminders.filter((r) => (!l || r.list === l) && (a.include_done === true || !r.done)).sort((x, y) => ((x.due ?? "~") < (y.due ?? "~") ? -1 : 1)); return ok({ reminders: rows.slice(0, 12).map(line), total: rows.length }); }
   if (act === "add") {
     const title = s(a.title); if (!title) return no("bad_input", "add needs title");
+    if (s(a.place)) return placeReminder(c, a);
     const dueMs = s(a.due) ? parseTime(s(a.due)) : undefined; if (s(a.due) && dueMs === undefined) return no("bad_input", `due: ${TIME_HELP}`);
     const list = s(a.list) ?? st.reminderLists[0] ?? "Reminders"; if (!st.reminderLists.includes(list)) st.reminderLists.push(list);
     const r = { id: p.id("r"), list, title, ...(dueMs !== undefined ? { due: iso(dueMs) } : {}), priority: ((s(a.priority) as Priority | undefined) ?? "none") as Priority, done: false, ...(s(a.notes) ? { notes: s(a.notes)! } : {}) };
@@ -424,6 +452,7 @@ function maps(c: AppCtx, a: Args): AppResult {
   const place = (id: string | undefined) => st.places.find((x) => x.id === id);
   const km = (x: { x: number; y: number }, y: { x: number; y: number }): number => Math.round(Math.hypot(x.x - y.x, x.y - y.y) * 10) / 10;
   const here = place(st.location);
+  const x2 = mapsExt(c, a); if (x2) return x2;
   const line = (x: (typeof st.places)[number]) => ({ id: x.id, name: x.name, address: x.address, price: x.priceLevel, tags: x.tags, ...(here ? { km: km(here, x) } : {}), open_now: openAt(x.hours, nowE) ?? "unknown", ...(st.savedPlaces.includes(x.id) ? { saved: true } : {}) });
   if (act === "here") return ok({ you_are_at: here ? { id: here.id, name: here.name, address: here.address } : "nowhere on the map" });
   if (act === "saved") return ok({ saved: st.savedPlaces.map((id) => place(id)).filter((x): x is NonNullable<typeof x> => !!x).map(line) });
@@ -455,6 +484,8 @@ function browser(c: AppCtx, a: Args): AppResult {
   const u = s(a.url); if (!u) return no("bad_input", `${act} needs url`);
   if (act === "bookmark") { if (!br.bookmarks.includes(u)) br.bookmarks.push(u); return ok({ bookmarks: br.bookmarks }); }
   if (act === "unbookmark") { br.bookmarks = br.bookmarks.filter((x) => x !== u); return ok({ bookmarks: br.bookmarks }); }
+  const vp = act === "open" ? videoPage(p, u) : undefined;
+  if (vp) { br.history.push({ at: now, url: u }); return ok({ url: u, title: vp.title, text: vp.text }, "web"); }
   const pg = page(u);
   if (!pg) return no("not_found", `there is no page ${u} in this simulated web (it has no internet); browser search finds pages`);
   if (act === "open") { br.history.push({ at: now, url: pg.url }); return ok({ url: pg.url, title: pg.title, text: cut(pg.text, 1300), ...(pg.text.length > 1300 ? { cut: true } : {}), ...(pg.links?.length ? { links: pg.links.slice(0, 6) } : {}), ...(pg.forms?.length ? { forms: pg.forms.map((f) => ({ id: f.id, title: f.title, fields: f.fields, ...(f.required?.length ? { required: f.required } : {}), ...(f.requiresCodeFrom ? { needs_code_from: f.requiresCodeFrom } : {}) })) } : {}) }, "web"); }
@@ -540,6 +571,7 @@ function notifications(c: AppCtx, a: Args): AppResult {
 }
 function settings(c: AppCtx, a: Args): AppResult {
   const { p } = c, st = p.state.settings, act = a.action as string;
+  const x2 = settingsExt(c, a); if (x2) return x2;
   if (act === "show") return ok({ timezone: st.timezone, locale: st.locale, do_not_disturb: st.doNotDisturb, sync: st.sync, apps: Object.fromEntries(Object.entries(st.apps).map(([k, v]) => [k, `${v.notifications ? "notifications on" : "notifications off"}, ${v.permission ? "allowed" : "blocked"}`])) });
   if (act === "set") {
     if (s(a.timezone)) { try { new Intl.DateTimeFormat("en-GB", { timeZone: s(a.timezone)! }); } catch { return no("bad_input", `${s(a.timezone)} is not a time zone name (for example Europe/London)`); } st.timezone = s(a.timezone)!; p.state.profile.timezone = st.timezone; }
@@ -556,8 +588,9 @@ function settings(c: AppCtx, a: Args): AppResult {
 
 /** Runs one action of one tool. */
 export async function runApp(c: AppCtx, tool: string, a: Args): Promise<AppResult> {
+  const gate = screenGate(c.p, tool, APP_OF_TOOL[tool]); if (gate) return gate;
   switch (tool) {
-    case "phone_profile": return profile(c);
+    case "phone_profile": return profile(c, a);
     case "phone_contacts": return contacts(c, a);
     case "phone_calls": return calls(c, a);
     case "phone_messages": return messages(c, a);
@@ -572,7 +605,7 @@ export async function runApp(c: AppCtx, tool: string, a: Args): Promise<AppResul
     case "phone_wallet": return wallet(c, a);
     case "phone_notifications": return notifications(c, a);
     case "phone_settings": return settings(c, a);
-    default: return no("tool_not_in_set", `there is no phone tool ${tool}`);
+    default: return (await runApp2(c, tool, a)) ?? no("tool_not_in_set", `there is no phone tool ${tool}`);
   }
 }
 export { isoAt };
