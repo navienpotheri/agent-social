@@ -65,6 +65,7 @@ export HF_HUB_ENABLE_HF_TRANSFER=1
 export PIP_CACHE_DIR="$ROOT/pip"
 export UV_CACHE_DIR="$ROOT/uv"
 export npm_config_cache="$ROOT/npm"
+export ASP_POD_ROOT="$ROOT"
 [ -d "$ROOT/node/bin" ] && export PATH="$ROOT/node/bin:\$PATH"
 [ -f "$ROOT/venv/bin/activate" ] && [ -z "\${VIRTUAL_ENV:-}" ] && source "$ROOT/venv/bin/activate"
 EOF

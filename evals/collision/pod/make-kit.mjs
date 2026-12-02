@@ -11,7 +11,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { parseArgs } from "node:util";
-import { POD_DIR, REPO_DIR } from "./lib.mjs";
+import { REPO_DIR } from "./lib.mjs";
 
 /** What the pod needs: the study, the cohort engine and what it imports, the lockfile and the rules for agents. */
 export const KIT_PATHS = ["AGENTS.md", "package.json", "package-lock.json", "evals/collision", "packages", "spec"];
@@ -79,7 +79,7 @@ export function main(argv = process.argv.slice(2), io = { out: (l) => console.lo
   if (!r.ok) { io.out(`REFUSED: the kit was NOT kept. ${r.bad.length} problem(s):\n${r.bad.map((b) => `  ${b.file}: ${b.kind}`).join("\n")}`); return 1; }
   io.out(`built ${out}: ${(r.size / 1e6).toFixed(1)} MB, ${r.files} files, from commit ${r.sha.slice(0, 10)}; sha256 ${r.sha256.slice(0, 16)}...`);
   io.out(`no results folder, no node_modules, no key-like string (the archive was read back and scanned).`);
-  io.out(`\nCopy it to the pod yourself (use the user, host and port your provider shows; add -P <port> if the port is not 22):\n\n  scp ${out} ${join(POD_DIR, "bootstrap.sh")} <user>@<host>:~/\n\nThen on the pod:  bash ~/bootstrap.sh --kit ~/pod-kit.tar.gz`);
+  io.out(`\nCopy it to the pod yourself (use the user, host and port your provider shows; add -P <port> if the port is not 22):\n\n  scp ${v.out ?? "pod-kit.tar.gz"} evals/collision/pod/bootstrap.sh <user>@<host>:~/\n\nThen on the pod:  bash ~/bootstrap.sh --kit ~/pod-kit.tar.gz`);
   return 0;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { try { process.exitCode = main(); } catch (e) { console.error(e.message); process.exitCode = 1; } }

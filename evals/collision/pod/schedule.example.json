@@ -1,0 +1,9 @@
+{
+  "_note": "One H200 for 8 hours: the first wave of the REPLICATION-RUNBOOK, then the second wave, then the rest of the one-GPU models. session.mjs runs them in this order and skips whatever would pass the budget. Models that need a vLLM nightly (inkling-2-mini, glm-4-7-flash, lfm2-5-24b) are last because bootstrap.sh --nightly builds a second environment for them; remove them if you did not run it. Gated models (llama-3-1-8b) need your own huggingface-cli login first. sarvam-30b is left out: it needs a special vLLM build (see serving.json).",
+  "gpus": 1,
+  "models": [
+    "gpt-oss-20b", "qwen3-6-27b", "gemma-4-31b", "ministral-3-14b", "nemotron-3-nano", "olmo-3-7b",
+    "qwen3-8-27b", "gpt-oss-120b", "olmo-3-1-32b", "exaone-4-32b", "granite-4-2-8b", "trinity-mini", "apertus-8b", "smollm3-3b", "jamba2-mini", "falcon-h1-34b", "kimi-linear-48b", "phi-4",
+    "inkling-2-mini", "glm-4-7-flash", "lfm2-5-24b"
+  ]
+}

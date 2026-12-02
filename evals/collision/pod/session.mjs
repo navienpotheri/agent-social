@@ -1,0 +1,261 @@
+// Runs the whole rented-GPU session from a schedule, resumes after a failure, and keeps to the budget.
+//   node evals/collision/pod/session.mjs --schedule schedule.json --hours 8 --price 4.5 [--resume] [--fresh] [--port 30000] [--gpus 1]
+// A schedule lists models in order, each with phases (all of them when left out):
+//   { "gpus": 1, "models": [ { "label": "gpt-oss-20b" }, { "label": "qwen3-6-27b", "phases": ["download", "serve+check", "battery"] } ] }
+// Phases: download (huggingface-cli, only the files needed), serve+check (serve.mjs: start vLLM, find the working parser), battery (replicate.mjs against the local server),
+//   live1 (three cohort runs of 10 agents who arrive together), live2 (six more, only when live1 showed the crowd: rule L1 of REPLICATION.md), stop (ends the server this kit started).
+// A marker is written after each phase (pod/logs/session-state.json): --resume skips finished phases. BUDGET GUARD: a phase is not started when its planned time would pass the budget minus 10 minutes;
+// it is printed as skipped and what remains is listed. Logs: pod/logs/session-log.jsonl (every phase start and end, timestamps, the MEASURED decode speed), pod/logs/gpu.csv (memory and utilisation every 30 s).
+// Nothing here reads, prints or stores a key or token. No Anthropic or DeepSeek key belongs on the pod: it runs open models only.
+import { spawn, execFile } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, statfsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { COLLISION_DIR, appendLog, dirs, ensure, loadServing, nowIso, readJson, recordOf, servedIds, sleep, writePodModels } from "./lib.mjs";
+import { NEEDS, PHASES, fits, fmtMin, loadMeasured, phaseMinutes, speedFactorOf } from "./planning.mjs";
+import { ensureServer, serveLabel, stopServer } from "./serve.mjs";
+import { lastRuns, readRun } from "../read-live.mjs";
+
+const stateFile = () => join(ensure(dirs().logs), "session-state.json");
+const logFile = () => join(ensure(dirs().logs), "session-log.jsonl");
+export const LIVE1_RUNS = 3, LIVE2_RUNS = 6;
+
+// ---- the live command (the README's Haiku baseline, pointed at the local server)
+/** The arguments of live.mjs for one run of 10 agents who arrive together. `--reply-tokens` and `--record-prompts` come from the engine lane's branch: until that is merged the cohort command refuses them. */
+export function liveArgs(label, { port = 30000, serving = loadServing() } = {}) {
+  const rec = recordOf(label, serving);
+  return ["--local", "--kinds", "sponsored:5,key-only:5", "--model", rec.hf, "--model-price", `${rec.hf}=0/0`, "--provider-url", `http://127.0.0.1:${port}`, "--api-key-env", "ASP_LOCAL", "--reply-tokens", String(rec.maxTokens), "--record-prompts",
+    "--budget-usd", "1.5", "--total-usd", "6", "--minutes", "3", "--seed", "20261124", "--signals", "all", "--signals-text", "--orientation", "--markers", "--library", "--lessons", "--assess", "--agenda", "--games", "--hard-jobs", "--guide-mode", "half"];
+}
+/** Rule L1 of REPLICATION.md: agents who arrive together crowd when, over at least 2 runs read, the mean refused offers per run is 3 or more and the mean pile-up is 3 or more. */
+export function l1Verdict(runs) {
+  if (runs.length < 2) return { crowd: false, reason: `only ${runs.length} run(s) could be read: L1 needs at least 2`, read: runs.length };
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length, refused = mean(runs.map((r) => r.refused)), pile = mean(runs.map((r) => r.pile));
+  return { crowd: refused >= 3 && pile >= 3, refused, pile, read: runs.length, reason: `mean refused ${refused.toFixed(1)} and mean pile-up ${pile.toFixed(1)} over ${runs.length} runs (L1 needs 3 or more of each)` };
+}
+
+// ---- the real phase executors (tests replace them)
+function findOnPath(names) {
+  for (const n of names) for (const d of (process.env.PATH ?? "").split(process.platform === "win32" ? ";" : ":")) for (const ext of process.platform === "win32" ? [".exe", ".cmd", ""] : [""]) if (d && existsSync(join(d, n + ext))) return join(d, n + ext);
+  return undefined;
+}
+const hfCli = () => { const o = process.env.POD_HF_CLI; if (o) return /\.(mjs|js)$/.test(o) ? { cmd: process.execPath, pre: [o] } : { cmd: o, pre: [] }; const f = findOnPath(["huggingface-cli", "hf"]); return f ? { cmd: f, pre: [] } : undefined; };
+const run = (cmd, args, { env, logPath } = {}) => new Promise((done) => {
+  const out = [];
+  const c = spawn(cmd, args, { env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+  const eat = (d) => { out.push(String(d)); if (logPath) appendFileSync(logPath, d); };
+  c.stdout.on("data", eat); c.stderr.on("data", eat);
+  c.on("error", (e) => done({ code: 1, text: e.message }));
+  c.on("close", (code) => done({ code, text: out.join("") }));
+});
+/** Bytes of .safetensors the Hugging Face cache holds for a repo. */
+export function cachedWeightBytes(hf, hfHome = process.env.HF_HOME ?? join(process.env.HOME ?? process.env.USERPROFILE ?? ".", ".cache", "huggingface")) {
+  const snaps = join(hfHome, "hub", `models--${hf.replace("/", "--")}`, "snapshots");
+  let total = 0;
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.safetensors$/.test(e.name)) { try { total += statSync(p).size; } catch { /* a dangling link */ } } } };
+  try { if (existsSync(snaps)) walk(snaps); } catch { /* unreadable */ }
+  return total;
+}
+/** `huggingface-cli download` of only what is needed. If the filtered download leaves no weights, it is repeated without the filters. */
+export async function downloadModel(label, { say, serving = loadServing() }) {
+  const rec = recordOf(label, serving), d = serving.defaults, cli = hfCli();
+  if (!cli) throw new Error("huggingface-cli (or hf) is not installed: run bootstrap.sh first");
+  const hfHome = process.env.HF_HOME;
+  try { const s = statfsSync(hfHome ?? "."); const freeGB = (s.bavail * s.bsize) / 1e9; if (freeGB < rec.download.neededGB * 1.1) throw new Error(`NOT ENOUGH DISK: ${rec.hf} needs about ${rec.download.neededGB} GB and ${hfHome ?? "."} has ${freeGB.toFixed(0)} GB free. Rent more disk or drop this model from the schedule`); } catch (e) { if (/NOT ENOUGH DISK/.test(e.message)) throw e; }
+  const include = rec.download.include ?? d.downloadInclude, exclude = [...new Set([...(rec.download.exclude ?? []), ...d.downloadExclude.filter(() => !rec.download.include)])];
+  const args = ["download", rec.hf, "--include", ...include, ...(rec.download.files ?? []), ...(exclude.length ? ["--exclude", ...exclude] : [])];
+  const logPath = join(ensure(dirs().logs), `${label}.download.log`);
+  say(`[${label}] downloading ${rec.hf} (about ${rec.download.neededGB} GB)`);
+  let r = await run(cli.cmd, [...cli.pre, ...args], { logPath });
+  const gated = (t) => /401|403|gated|Access to model|authenticated|Repository Not Found/i.test(t);
+  if (r.code !== 0) throw new Error(gated(r.text) ? `${rec.hf} is GATED: accept its licence on huggingface.co with your own account and type  huggingface-cli login  yourself on the pod, then --resume. (No token was read or stored by this kit.)` : `the download failed (exit ${r.code}); last words: ${r.text.trim().split("\n").slice(-3).join(" | ").slice(0, 300)}`);
+  let bytes = cachedWeightBytes(rec.hf, hfHome), repeated = false;
+  if (!bytes) {
+    say(`[${label}] the filtered download left no .safetensors weights (the file-name patterns in serving.json matched nothing): repeating it without filters`);
+    r = await run(cli.cmd, [...cli.pre, "download", rec.hf], { logPath }); repeated = true;
+    if (r.code !== 0) throw new Error(`the unfiltered download failed (exit ${r.code})`);
+    bytes = cachedWeightBytes(rec.hf, hfHome);
+    if (!bytes) throw new Error(`no .safetensors weights in the cache for ${rec.hf} after a full download: look at ${logPath}`);
+  }
+  for (const f of rec.download.files ?? []) {
+    const target = join(dirs().work, label); mkdirSync(target, { recursive: true });
+    const r2 = await run(cli.cmd, [...cli.pre, "download", rec.hf, f, "--local-dir", target], { logPath });
+    if (r2.code !== 0) throw new Error(`the file ${f} (a parser plugin) could not be fetched from ${rec.hf}`);
+  }
+  return { weightBytes: bytes, repeatedWithoutFilters: repeated };
+}
+
+const venvFor = (rec) => (rec.vllm?.nightly && process.env.ASP_POD_ROOT ? join(process.env.ASP_POD_ROOT, "venv-nightly") : undefined);
+
+/** The battery: replicate.mjs against the local server, then the speed it measured. */
+export async function runBattery(label, { port, say, samples }) {
+  const out = join(ensure(dirs().results), "replication"), dir = join(out, label), cfg = writePodModels({ port, samples: samples ? { [label]: samples } : {} });
+  const rows = (f) => (existsSync(f) ? readFileSync(f, "utf8").split("\n").filter(Boolean).length : 0);
+  const again = rows(join(dir, "samples.jsonl")) > 0; // a half-finished earlier try: keep it under another name
+  const serving = loadServing(), want = 12 * (samples ?? serving.defaults.samples);
+  const logPath = join(ensure(out), `${label}.battery.log`);
+  say(`[${label}] battery: 12 arms x ${samples ?? serving.defaults.samples} answers against http://127.0.0.1:${port}${again ? " (an earlier partial try is kept under another name)" : ""}`);
+  const t0 = Date.now();
+  const r = await run(process.execPath, [join(COLLISION_DIR, "replicate.mjs"), "--config", cfg, "--only", label, "--out", out, ...(again ? ["--again"] : [])], { logPath });
+  const wallS = (Date.now() - t0) / 1000;
+  if (r.code !== 0) throw new Error(`replicate.mjs exited with ${r.code}: ${r.text.trim().split("\n").slice(-2).join(" | ")}`);
+  const got = rows(join(dir, "samples.jsonl"));
+  if (got < 0.9 * want) throw new Error(`the battery wrote ${got} of ${want} answers (see ${join(dir, "probe.log")}): not counted as done`);
+  const rs = readFileSync(join(dir, "samples.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), outTok = rs.reduce((s, x) => s + (x.outTok ?? 0), 0), par = serving.defaults.parallel;
+  const tpsAggregate = outTok / wallS;
+  return { answers: got, wallS, outTok, decode: { tpsAggregate, tpsPerRequest: tpsAggregate / par, parallel: par, note: "tokens written divided by the battery's wall time (prefill and tool latency included, so it under-states pure decode); per request = aggregate / parallel" } };
+}
+
+/** One cohort run of 10 agents. The model is the one this kit's server serves; every run gets its own ASP home so that runs of different models are never mixed. */
+export async function runLive(label, runNo, { port, say }) {
+  const home = join(ensure(dirs().results), "live", label, "asp-home"), script = process.env.POD_LIVE_SCRIPT ?? join(COLLISION_DIR, "live.mjs");
+  mkdirSync(home, { recursive: true });
+  const logPath = join(dirs().results, "live", label, `run-${runNo}.log`);
+  say(`[${label}] live run ${runNo}: 10 agents arrive together, 3 minutes`);
+  const r = await run(process.execPath, [script, ...liveArgs(label, { port })], { env: { ASP_HOME: home, ASP_LOCAL: "local" }, logPath });
+  if (r.code !== 0) throw new Error(`live run ${runNo} ended with code ${r.code}: ${r.text.trim().split("\n").slice(-3).join(" | ").slice(0, 300)} (if the cohort command does not know --reply-tokens or --record-prompts, the engine lane's branch is not merged yet)`);
+  return { home };
+}
+/** The runs of a label read with read-live.mjs: [{ refused, pile }]. */
+export function readLiveRuns(label, n) {
+  const home = join(dirs().results, "live", label, "asp-home");
+  return lastRuns(home, n).map((d) => { const r = readRun(d); return { dir: d, refused: r.refused, pile: r.pile.size }; });
+}
+
+// ---- the GPU log
+export function startGpuSampler(file, { everyMs = Number(process.env.POD_GPU_SAMPLE_MS ?? 30_000) } = {}) {
+  const bin = process.env.POD_NVIDIA_SMI ?? "nvidia-smi";
+  if (bin === "none") return { stop() {} };
+  let dead = false;
+  if (!existsSync(file)) writeFileSync(file, "time,gpu,memory_used_mib,memory_total_mib,utilization_pct\n");
+  const [cmd, pre] = /\.(mjs|js)$/.test(bin) ? [process.execPath, [bin]] : [bin, []];
+  const tick = () => execFile(cmd, [...pre, "--query-gpu=index,memory.used,memory.total,utilization.gpu", "--format=csv,noheader,nounits"], { timeout: 20_000 }, (e, out) => {
+    if (e) { if (!dead) { dead = true; appendFileSync(file, `# nvidia-smi unavailable at ${nowIso()}: ${String(e.message).slice(0, 80)}\n`); clearInterval(h); } return; }
+    appendFileSync(file, out.split("\n").filter(Boolean).map((l) => `${nowIso()},${l.split(",").map((x) => x.trim()).join(",")}`).join("\n") + "\n");
+  });
+  const h = setInterval(tick, everyMs); h.unref(); tick();
+  return { stop() { clearInterval(h); } };
+}
+
+// ---- the schedule
+export function readSchedule(file, serving = loadServing()) {
+  let j; try { j = JSON.parse(readFileSync(file, "utf8")); } catch (e) { throw new Error(`could not read the schedule ${file}: ${e.message}`); }
+  if (!Array.isArray(j?.models) || !j.models.length) throw new Error(`${file} needs a "models" list`);
+  const seen = new Set();
+  return { gpus: j.gpus ?? 1, models: j.models.map((m, i) => {
+    if (typeof m === "string") m = { label: m };
+    recordOf(m.label, serving); // throws for an unknown label
+    if (seen.has(m.label)) throw new Error(`the label ${m.label} is in the schedule twice`);
+    seen.add(m.label);
+    const phases = m.phases ?? PHASES;
+    for (const p of phases) if (!PHASES.includes(p)) throw new Error(`models[${i}] (${m.label}): "${p}" is not a phase; the phases are ${PHASES.join(", ")}`);
+    return { label: m.label, phases: PHASES.filter((p) => phases.includes(p)), samples: m.samples };
+  }) };
+}
+
+/** The elapsed minutes, the money so far and the schedule's remainder, as one block of text. */
+export function summarise(st, { totalMin, price, gpus, nowMs }) {
+  const el = (nowMs - Date.parse(st.startedAt)) / 60000, cost = (el / 60) * price * gpus;
+  const L = [`elapsed ${fmtMin(el)} of ${fmtMin(totalMin)}; about $${cost.toFixed(2)} so far at $${price}/GPU-hour x ${gpus} GPU(s)`];
+  const done = Object.keys(st.done), skipped = st.skipped ?? [], failed = st.failed ?? [];
+  L.push(`finished phases (${done.length}): ${done.join(", ") || "none"}`);
+  if (failed.length) L.push(`FAILED (${failed.length}): ${failed.map((f) => `${f.label}/${f.phase}: ${f.error}`).join("; ")}`);
+  if (skipped.length) L.push(`SKIPPED (${skipped.length}):\n${skipped.map((s) => `  ${s.label}/${s.phase}: ${s.reason}`).join("\n")}`);
+  return L.join("\n");
+}
+
+/**
+ * The session. `deps` replaces the phase executors (the tests do): { download, serveCheck, battery, live, readLive, stop, planned, now }.
+ * Returns { ok, state, summary }.
+ */
+export async function runSession(o, deps = {}) {
+  const say = o.say ?? ((l) => console.log(l)), serving = loadServing(), sched = o.scheduleData ?? readSchedule(o.schedule, serving);
+  const now = deps.now ?? Date.now, port = o.port ?? 30000, gpus = o.gpus ?? sched.gpus, totalMin = o.hours * 60, margin = o.marginMin ?? 10;
+  let st = readJson(stateFile());
+  if (st && !o.resume) {
+    if (!o.fresh) throw new Error(`a session is already recorded in ${stateFile()} (started ${st.startedAt}). To continue it: add --resume. To start over: add --fresh (the old record is kept under another name)`);
+    renameSync(stateFile(), `${stateFile()}.old-${Date.now()}`); st = undefined;
+  }
+  if (!st) { st = { startedAt: new Date(now()).toISOString(), hours: o.hours, price: o.price, gpus, schedule: sched.models.map((m) => m.label), done: {}, skipped: [], failed: [] }; }
+  else say(`resuming the session that started ${st.startedAt}: ${Object.keys(st.done).length} phase(s) already finished`);
+  st.skipped = []; st.failed = []; // these are decided again on each run
+  const save = () => writeFileSync(stateFile(), JSON.stringify(st, null, 1) + "\n");
+  const log = (e) => appendLog(logFile(), e);
+  const elapsedMin = () => (now() - Date.parse(st.startedAt)) / 60000;
+  for (const m of sched.models) { const r = recordOf(m.label, serving); if (r.tp > gpus) say(`WARNING: ${m.label} needs ${r.tp} GPUs (tensor-parallel ${r.tp}) and the schedule says ${gpus}`); }
+  log({ event: o.resume ? "session-resume" : "session-start", hours: o.hours, price: o.price, gpus, labels: sched.models.map((m) => m.label) });
+  const sampler = deps.noGpuLog ? { stop() {} } : startGpuSampler(join(ensure(dirs().logs), "gpu.csv"));
+  const impl = {
+    download: deps.download ?? ((label) => downloadModel(label, { say })),
+    serveCheck: deps.serveCheck ?? (async (label, m) => { const rec = recordOf(label, serving); const r = await serveLabel(label, { port, venv: venvFor(rec), samples: m.samples ? { [label]: m.samples } : undefined }, say); if (!r.ok) throw new Error(r.message); return { parser: r.flags.parser, remedies: r.flags.remedies, check: r.flags.check }; }),
+    battery: deps.battery ?? ((label, m) => runBattery(label, { port, say, samples: m.samples })),
+    ensure: deps.ensure ?? (async (label) => { const rec = recordOf(label, serving), r = await ensureServer(label, { port, venv: venvFor(rec) }, say); if (!r.ok) throw new Error(r.message); }),
+    live: deps.live ?? ((label, n) => runLive(label, n, { port, say })),
+    readLive: deps.readLive ?? ((label, n) => readLiveRuns(label, n)),
+    stop: deps.stop ?? (() => stopServer()),
+  };
+  let anyFailed = false;
+  try {
+    for (const m of sched.models) {
+      const label = m.label;
+      const failedHere = () => st.failed.some((f) => f.label === label);
+      for (const phase of m.phases) {
+        const key = `${label}/${phase}`;
+        if (st.done[key]) { say(`[${label}] ${phase}: already finished (${st.done[key].at}); skipped on resume`); log({ event: "phase-resume-skip", label, phase }); continue; }
+        if (phase !== "stop") {
+          const need = NEEDS[phase];
+          if (need && m.phases.includes(need) && !st.done[`${label}/${need}`]) { const why = failedHere() ? `${need} failed` : `${need} was not run`; st.skipped.push({ label, phase, reason: `prerequisite: ${why}` }); log({ event: "phase-skip", label, phase, reason: why }); continue; }
+          if (phase === "live2" && st.done[`${label}/live1`]?.info?.l1 && !st.done[`${label}/live1`].info.l1.crowd) { st.done[key] = { at: new Date(now()).toISOString(), minutes: 0, info: { skippedBecause: "L1 not met", l1: st.done[`${label}/live1`].info.l1 } }; say(`[${label}] live2: not run: ${st.done[`${label}/live1`].info.l1.reason}`); log({ event: "phase-skip", label, phase, reason: "L1 not met", l1: st.done[`${label}/live1`].info.l1 }); save(); continue; }
+          const measured = loadMeasured(logFile()), { factor } = speedFactorOf(measured);
+          const planned = deps.planned ? deps.planned(label, phase) : phaseMinutes(label, { measured, speedFactor: factor, serving })[phase];
+          if (!fits(planned, elapsedMin(), totalMin, margin)) {
+            const reason = `planned ${fmtMin(planned)} would pass the budget: ${fmtMin(elapsedMin())} used of ${fmtMin(totalMin)}, with a ${margin} minute margin`;
+            st.skipped.push({ label, phase, reason }); say(`[${label}] ${phase}: SKIPPED: ${reason}`); log({ event: "phase-skip", label, phase, reason, plannedMin: planned, elapsedMin: elapsedMin() }); save(); continue;
+          }
+          log({ event: "phase-start", label, phase, plannedMin: planned, elapsedMin: elapsedMin() });
+        } else log({ event: "phase-start", label, phase, plannedMin: 0.5, elapsedMin: elapsedMin() });
+        const t0 = now(); say(`[${label}] ${phase}: start (${fmtMin(elapsedMin())} into the session)`);
+        try {
+          let info = {};
+          if (phase === "download") info = await impl.download(label, m);
+          else if (phase === "serve+check") info = await impl.serveCheck(label, m);
+          else if (phase === "battery") { await impl.ensure(label, m); info = await impl.battery(label, m); }
+          else if (phase === "live1" || phase === "live2") {
+            await impl.ensure(label, m);
+            const first = phase === "live1" ? 1 : LIVE1_RUNS + 1, n = phase === "live1" ? LIVE1_RUNS : LIVE2_RUNS;
+            for (let i = first; i < first + n; i++) {
+              const rk = `${label}/${phase}.run${i}`;
+              if (st.done[rk]) { say(`[${label}] live run ${i}: already finished`); continue; }
+              await impl.live(label, i, m); st.done[rk] = { at: new Date(now()).toISOString(), minutes: 0 }; save();
+            }
+            if (phase === "live1") { let l1; try { l1 = l1Verdict(await impl.readLive(label, LIVE1_RUNS)); } catch (e) { l1 = { crowd: false, reason: `the runs could not be read: ${e.message}`, read: 0 }; } info = { l1 }; say(`[${label}] rule L1: ${l1.crowd ? "the crowd formed" : "no crowd"}: ${l1.reason}`); }
+          } else if (phase === "stop") info = { said: await impl.stop(label) };
+          const minutes = (now() - t0) / 60000;
+          st.done[key] = { at: new Date(now()).toISOString(), minutes, info }; save();
+          log({ event: "phase-end", label, phase, minutes, elapsedMin: elapsedMin(), ...(info.decode ? { decode: info.decode } : {}), ...(info.check ? { check: info.check } : {}), ...(info.l1 ? { l1: info.l1 } : {}) });
+          say(`[${label}] ${phase}: done in ${fmtMin(minutes)}${info.decode ? `; measured ${info.decode.tpsPerRequest.toFixed(1)} tokens/s per request (${info.decode.tpsAggregate.toFixed(1)} in all)` : ""}`);
+        } catch (e) {
+          anyFailed = true; st.failed.push({ label, phase, error: String(e.message).slice(0, 400) });
+          log({ event: "phase-failed", label, phase, error: String(e.message).slice(0, 800), minutes: (now() - t0) / 60000 }); say(`[${label}] ${phase}: FAILED: ${e.message}`); save();
+        }
+      }
+    }
+  } finally { sampler.stop(); save(); }
+  const remaining = [];
+  for (const m of sched.models) for (const p of m.phases) if (!st.done[`${m.label}/${p}`]) remaining.push(`${m.label}/${p}`);
+  const summary = summarise(st, { totalMin, price: o.price, gpus, nowMs: now() }) + (remaining.length ? `\nREMAINING (not done): ${remaining.join(", ")}\nTo continue in a new pod or later: node evals/collision/pod/session.mjs --schedule ${o.schedule ?? "<schedule>"} --hours <hours left> --price ${o.price} --resume   (node evals/collision/pod/replan.mjs fits what is left into the hours left)` : "\nEverything in the schedule is done.");
+  log({ event: "session-end", remaining, failed: st.failed.length, skipped: st.skipped.length, elapsedMin: elapsedMin() });
+  say(`\n${summary}\n\nNOW: copy the results back (scp -r), then STOP AND DELETE THE POD in the provider's console. A running pod costs money whether or not it is working.`);
+  return { ok: !anyFailed, state: st, summary, remaining };
+}
+
+export async function main(argv = process.argv.slice(2), io = { out: (l) => console.log(l) }) {
+  const { values: v } = parseArgs({ args: argv, options: { schedule: { type: "string" }, hours: { type: "string" }, price: { type: "string" }, resume: { type: "boolean" }, fresh: { type: "boolean" }, port: { type: "string" }, gpus: { type: "string" } } });
+  if (!v.schedule || !v.hours || !v.price) throw new Error("usage: node evals/collision/pod/session.mjs --schedule <schedule.json> --hours <n> --price <usd per GPU-hour> [--resume] [--fresh] [--gpus <n>] [--port 30000]");
+  const hours = Number(v.hours), price = Number(v.price);
+  if (!(hours > 0) || !(price >= 0)) throw new Error("--hours is above 0 and --price is 0 or more (dollars per GPU-hour)");
+  const r = await runSession({ schedule: v.schedule, hours, price, resume: v.resume, fresh: v.fresh, port: v.port ? Number(v.port) : 30000, gpus: v.gpus ? Number(v.gpus) : undefined, say: io.out });
+  return r.ok ? 0 : 1;
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = await main().catch((e) => { console.error(e.message); return 1; });

@@ -142,3 +142,13 @@ test("the failure classifier tells a parser error from memory from a load failur
   assert.equal(classifyFailure("OSError: Can't load the configuration of 'x'"), "load");
   assert.equal(classifyFailure(""), "load");
 });
+
+test("the two example schedules are valid and name only models of serving.json", async () => {
+  const { readSchedule } = await import("./session.mjs"), { dirname } = await import("node:path"), { fileURLToPath } = await import("node:url");
+  const here = dirname(fileURLToPath(import.meta.url));
+  const one = readSchedule(join(here, "schedule.example.json")), node = readSchedule(join(here, "schedule.node.example.json"));
+  assert.equal(one.gpus, 1); assert.equal(node.gpus, 8);
+  for (const m of one.models) assert.ok(recordOf(m.label).tp === 1, `${m.label} is a one-GPU model`);
+  for (const m of node.models) assert.ok(recordOf(m.label).tp >= 4, `${m.label} needs a node`);
+  assert.ok(!one.models.some((m) => m.label === "sarvam-30b"), "the model that needs a special build is not scheduled");
+});
