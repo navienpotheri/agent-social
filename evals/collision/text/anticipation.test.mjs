@@ -122,3 +122,21 @@ test("the render states its limits, and a model with too few answers is TOO FEW,
   assert.equal(res.BEL1.verdict, "TOO FEW");
   assert.match(render(res, { model: "m" }), /different task from choosing/);
 });
+
+test("a server that refuses tool blocks when no tools are defined: the history is written out as text, once, and the run goes on; run.json says so", async () => {
+  const seen = []; let refused = 0;
+  const server = createServer((req, res) => { let b = ""; req.on("data", (d) => (b += d)); req.on("end", () => {
+    const body = JSON.parse(b); seen.push(body); res.setHeader("content-type", "application/json");
+    if (JSON.stringify(body).includes('"tool_use"') || JSON.stringify(body).includes('"tool_result"')) { refused++; res.statusCode = 400; res.end(JSON.stringify({ error: { message: "tool_use blocks require tools to be defined" } })); return; }
+    res.end(JSON.stringify({ content: [{ type: "text", text: `I expect others on "${EASY}". I will offer on "${EASY}".` }], stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 } }));
+  }); });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  try {
+    const out = tmp("asp-anti-flat-"), lines = [];
+    assert.equal(await main(["--model", "m", "--url", `http://127.0.0.1:${server.address().port}`, "--samples", "6", "--price-in", "0", "--price-out", "0", "--out", out, "--parallel", "1"], { out: (l) => lines.push(l) }), 0);
+    assert.equal(refused, 1, "refused once, then the flattened form was used for every request");
+    assert.equal(JSON.parse(readFileSync(join(out, "run.json"), "utf8")).flattenedToolBlocks, true);
+    assert.match(lines.join("\n"), /written out as text/);
+    assert.equal(readFileSync(join(out, "answers.jsonl"), "utf8").trim().split("\n").length, 6);
+  } finally { server.close(); }
+});

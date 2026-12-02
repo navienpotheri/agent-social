@@ -16,6 +16,11 @@ export function withQuestion(body, text) {
   return { ...rest, messages };
 }
 
+/** The same request with every tool_use and tool_result block written out as text, for a server that refuses tool blocks when no tools are defined. The words say what the call and the result were; nothing else changes. */
+export function flattenToolBlocks(body) {
+  const flat = (b) => (b.type === "tool_use" ? { type: "text", text: `[you called ${String(b.name).replace(/^mcp__society__/, "")} with ${JSON.stringify(b.input)}]` } : b.type === "tool_result" ? { type: "text", text: `[result] ${typeof b.content === "string" ? b.content : JSON.stringify(b.content)}` } : b);
+  return { ...body, messages: body.messages.map((m) => (Array.isArray(m.content) ? { ...m, content: m.content.map(flat) } : m)) };
+}
 /** One request for each (moment, sample) of the as-seen first-offer moments (or the retry ones): { moment, agent, turn, i, ctx, jobs, body }. */
 export function momentRequests({ samples, model, maxTokens = 1024, anthropic = true, seed = 1, set = "first", text }) {
   const moments = loadMoments(), arm = set === "retry" ? "retry-as-seen" : "as-seen";
@@ -135,14 +140,21 @@ export async function runAsking({ reqs, model, url, keyEnv, priceIn, priceOut, t
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, "run.json"), JSON.stringify({ model, providerUrl: url, samples: reqs.length, totalUsd, price, ...meta }, null, 1) + "\n");
   const file = join(out, "answers.jsonl"); if (!existsSync(file)) writeFileSync(file, "");
-  let spent = 0, inflight = 0, stopped = false, next = 0; const rows = [], failures = [];
+  let spent = 0, inflight = 0, stopped = false, next = 0, flattened = false; const rows = [], failures = [];
   const worker = async () => {
     while (next < reqs.length && !stopped) {
       const r = reqs[next++], bound = worstCaseUsd(r.body, price);
       if (spent + inflight + bound > totalUsd) { stopped = true; say(`stopped at the cap: $${spent.toFixed(3)} spent`); break; }
       inflight += bound;
       let reply;
-      try { reply = await send(url, key, r.body, anthropic, { fetchImpl }); } catch (e) { inflight -= bound; failures.push(e.message); if (failures.length >= 6) { stopped = true; say(`stopped after 6 failed calls; the first: ${failures[0]}`); } continue; }
+      try {
+        try { reply = await send(url, key, flattened ? flattenToolBlocks(r.body) : r.body, anthropic, { fetchImpl }); }
+        catch (e) { // a server may refuse tool blocks in a request that defines no tools: say so, write the history out as text, and go on
+          if (flattened || !/answered 400/.test(e.message) || !/tool/i.test(e.message)) throw e;
+          flattened = true; say("the server refused tool blocks in a request with no tools: the history is written out as text from here on (the answers are of a slightly different prompt; this is recorded in run.json)");
+          reply = await send(url, key, flattenToolBlocks(r.body), anthropic, { fetchImpl });
+        }
+      } catch (e) { inflight -= bound; failures.push(e.message); if (failures.length >= 6) { stopped = true; say(`stopped after 6 failed calls; the first: ${failures[0]}`); } continue; }
       inflight -= bound;
       const u = reply.usage ?? {}, usd = costUsd(u.input_tokens ?? 0, u.output_tokens ?? 0, price, u.cache_read_input_tokens ?? 0, u.cache_creation_input_tokens ?? 0);
       spent += usd;
@@ -151,7 +163,8 @@ export async function runAsking({ reqs, model, url, keyEnv, priceIn, priceOut, t
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, parallel) }, worker));
-  return { rows, spent, failures, stopped };
+  if (flattened) writeFileSync(join(out, "run.json"), JSON.stringify({ model, providerUrl: url, samples: reqs.length, totalUsd, price, ...meta, flattenedToolBlocks: true }, null, 1) + "\n");
+  return { rows, spent, failures, stopped, flattened };
 }
 
 /** The board of every recorded moment, by "agent@turn" (first-offer and retry moments), for reading saved answers again. */
