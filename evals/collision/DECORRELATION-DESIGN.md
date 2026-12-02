@@ -108,4 +108,4 @@ Ai2 publishes the data for Olmo 3 and a tool that traces a model's words back in
 - **To build:** X1 the serving records and a schedule; X2 `decorrelate-moments.mjs` with its test, a training script in its own environment, the three-arm runner.
 - **Your word, in this order:** (1) X1 as its own 3 to 4 hour session after Session A, yes or no; (2) X2 only after X1 and Session B, yes or no; (3) X3 stays unplanned. No key goes on the pod for any of this: the weights are public, and a Hugging Face token is needed only if a repository turns out to be gated, typed by you.
 
-Register rows: DEC1 (the ladder), DEC2 (the fine-tune), DEC3 (tracing), status `designed`.
+Register rows: DEC1 (the ladder) and DEC2 (the fine-tune), status `designed`; DEC3 (tracing), status `open`.
