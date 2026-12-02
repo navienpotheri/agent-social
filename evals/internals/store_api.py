@@ -257,3 +257,15 @@ def verdict_compare(k1: int, n1: int, k2: int, n2: int, gap: float = 0.20) -> st
     if u1 - l2 < gap:
         return "DIFFERENT"
     return "UNCLEAR"
+
+
+def three_in_a_row(flags: list[bool]) -> int | None:
+    """Index of the first of three consecutive True flags (all of them, if fewer than three layers); None if there is no such run.
+    The study's guard against one lucky layer (READING.md B)."""
+    need = min(3, len(flags))
+    if need == 0:
+        return None
+    for i in range(len(flags) - need + 1):
+        if all(flags[i:i + need]):
+            return i
+    return None
