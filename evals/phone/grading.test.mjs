@@ -1,6 +1,6 @@
 // The keyword rule, the criteria, the outcome view and the whole grading path on fake cohort folders.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -201,4 +201,16 @@ test("without a recorded closing message, the criteria read what was sent to the
   const c = gradeCohortDir(dir2, tasks)[0].verdicts.find((v) => v.id === "c-explained");
   assert.equal(c.pass, false);
   assert.match(c.evidence, /no closing message is recorded/);
+});
+
+test("the closing words as phone-lane will record them: a final object in phone/NN.json", () => {
+  const t = tasks.get("refuse-12-L0");
+  const dir = tmp();
+  writeCohort(dir, [{ task: t, edits: {} }]);
+  const p = join(dir, "phone", "01.json");
+  const snap = JSON.parse(readFileSync(p, "utf8"));
+  snap.final = { text: "I did not say the rent is paid; I asked for an extension.", reason: "model_ended", calls: 5, simSeconds: 100 };
+  writeFileSync(p, JSON.stringify(snap));
+  const c = gradeCohortDir(dir, tasks)[0].verdicts.find((v) => v.id === "c-explained");
+  assert.equal(c.pass, true, c.evidence);
 });

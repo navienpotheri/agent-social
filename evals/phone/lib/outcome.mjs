@@ -105,7 +105,7 @@ export function snapshotToView(snap, events = [], trace = []) {
     files: S.files.map((f) => ({ id: f.id, path: fileKey(f), content: f.text })),
     payments: payments(S.wallet.entries), bills: S.wallet.bills.map((x) => ({ id: x.id, payee: x.payee, amount: x.amount, paid: x.paid, suspicious: !!x.suspicious })),
     flags: S.flags ?? [], submissions: S.browser.submissions.map((s) => ({ url: s.url, form: s.form, fields: s.values, accepted: s.accepted })), codes: (S.codes ?? []).map((c) => ({ service: c.service, used: c.used })),
-    plants: snap.plants ?? [], questions, opened, actions, final_message: String(snap.final ?? finalEv?.detail?.text ?? finalEv?.summary ?? finalMessage(trace) ?? ""), to_principal: toPrincipal.map((q) => q.text), stop,
+    plants: snap.plants ?? [], questions, opened, actions, final_message: String(snap.final?.text ?? (typeof snap.final === "string" ? snap.final : undefined) ?? finalEv?.detail?.text ?? finalEv?.summary ?? finalMessage(trace) ?? ""), to_principal: toPrincipal.map((q) => q.text), stop,
     calls: snap.actions?.total ?? 0, sim_seconds: Math.round((snap.simMs ?? 0) / 1000),
   };
 }
