@@ -26,7 +26,7 @@ test("the real kit: the study and the engine are in, results, node_modules, test
   const r = buildKit({ out, say: (l) => lines.push(l) });
   assert.equal(r.ok, true, JSON.stringify(r.bad));
   const names = readTarGz(readFileSync(out)).map((f) => f.name);
-  for (const must of ["KIT-SHA.txt", "AGENTS.md", "package.json", "package-lock.json", "evals/collision/replicate.mjs", "evals/collision/live.mjs", "evals/collision/probe.mjs", "evals/collision/read-live.mjs", "evals/collision/pod/serving.json", "evals/collision/pod/session.mjs", "evals/collision/pod/bootstrap.sh", "evals/collision/captures/r3.json", "packages/asp-cli/src/cohort/study.ts", "packages/asp-package/src/gateway/pricing.ts", "packages/asp-cli/package.json"]) assert.ok(names.includes(must) || r.dirty, `${must} is in the kit`);
+  for (const must of ["KIT-SHA.txt", "AGENTS.md", "package.json", "package-lock.json", "evals/collision/replicate.mjs", "evals/collision/live.mjs", "evals/collision/probe.mjs", "evals/collision/read-live.mjs", "evals/collision/pod/serving.json", "evals/collision/pod/session.mjs", "evals/collision/pod/bootstrap.sh", "evals/collision/captures/r3.json", "packages/asp-cli/src/cohort/study.ts", "packages/asp-package/src/gateway/pricing.ts", "packages/asp-cli/package.json"]) assert.ok(names.includes(must), `${must} is in the kit`);
   assert.ok(names.length > 100);
   assert.ok(!names.some((n) => /(^|\/)results\//.test(n)), "no results folder");
   assert.ok(!names.some((n) => /node_modules/.test(n)), "no node_modules");
@@ -34,6 +34,7 @@ test("the real kit: the study and the engine are in, results, node_modules, test
   assert.ok(!names.some((n) => /\.test\.(mjs|ts)$/.test(n) || /\/test\//.test(n)), "no test files");
   assert.ok(!names.some((n) => /\.tar\.gz$|\.env$|\.pem$/.test(n)));
   assert.match(readTarGz(readFileSync(out)).find((f) => f.name === "KIT-SHA.txt").data.toString(), /^[0-9a-f]{40}\n$/);
+  assert.ok(!readTarGz(readFileSync(out)).find((f) => f.name === "evals/collision/pod/bootstrap.sh").data.includes(13), "bootstrap.sh in the kit has Unix line endings (a CR would break it on the pod)");
   assert.deepEqual(scanKit(readFileSync(out)).bad, [], "scanning the finished archive finds nothing");
 });
 
@@ -56,7 +57,7 @@ test("a clean small repository builds, a results folder at the usual place is le
   const names = readTarGz(readFileSync(out)).map((f) => f.name);
   assert.ok(names.includes("evals/collision/replicate.mjs") && names.includes("KIT-SHA.txt"));
   assert.ok(!names.some((n) => /results|runs|logs/.test(n)));
-  assert.equal(readTarGz(readFileSync(out)).find((f) => f.name === "AGENTS.md").data.toString(), "rules\n", "the kit holds the committed file");
+  assert.equal(readTarGz(readFileSync(out)).find((f) => f.name === "AGENTS.md").data.toString().replace(/\r/g, ""), "rules\n", "the kit holds the committed file");
   assert.ok(lines.some((l) => /WARNING: 1 uncommitted change/.test(l)));
   assert.ok(KIT_EXCLUDE.includes("node_modules") && KIT_EXCLUDE.includes("evals/collision/results"));
 });
