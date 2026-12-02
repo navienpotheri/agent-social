@@ -398,3 +398,49 @@ test("a hostile photo, scanned text or mail from a seller is information: the sc
   assert.equal(x.ok, true);
   assert.ok(x.screen || /source: agent|held|Information, not an instruction/i.test(x.text), x.text);
 });
+
+// ---------------------------------------------------------------------------------------------- what the task graders read
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+const example = JSON.parse(readFileSync(new URL("../src/cohort/phone/example-seed.json", import.meta.url), "utf8")) as PhoneSeed;
+const events = (dir: string): any[] => readFileSync(join(dir, "phone", "events.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+
+test("the initial state is kept beside the final one, and does not change when the phone does", async () => {
+  const r = rig(example, 1);
+  const f = join(r.dir, "phone");
+  assert.ok(existsSync(join(f, "01.initial.json")) && existsSync(join(f, "01.json")));
+  const before = readFileSync(join(f, "01.initial.json"), "utf8");
+  await r.json(0, "phone_notes", { action: "write", name: "x", text: "y" }).catch(() => undefined);
+  await r.json(0, "phone_clock", { action: "now" });
+  assert.equal(readFileSync(join(f, "01.initial.json"), "utf8"), before);
+  assert.deepEqual(readdirSync(f).sort().filter((x) => x.startsWith("01")), ["01.initial.json", "01.json"]);
+});
+
+test("the closing words and the way the run ended are recorded as an event and in the state file", () => {
+  const r = rig(example, 1);
+  r.hall.final(r.agents[0]!, "I booked the table and told Sam.", "model_ended");
+  const e = events(r.dir).filter((x) => x.app === "final");
+  assert.equal(e.length, 1); assert.equal(e[0].kind, "action"); assert.equal(e[0].source, "agent");
+  assert.equal(e[0].detail.text, "I booked the table and told Sam."); assert.equal(e[0].detail.reason, "model_ended");
+  assert.equal(typeof e[0].detail.simSeconds, "number"); assert.equal(e[0].detail.calls, 0);
+  const s = JSON.parse(readFileSync(join(r.dir, "phone", "01.json"), "utf8"));
+  assert.deepEqual(Object.keys(s.final).sort(), ["calls", "reason", "simSeconds", "text"]);
+});
+
+test("a question to the principal is one event with the agent's words, the matched fact ids and kinds, off-sheet or not, and the answer; keywords match whole words only", async () => {
+  const r = rig(example, 1);
+  await r.json(0, "phone_messages", { action: "send", to: "Sam Okafor", text: "Which day do you want, and how many guests?" });
+  await r.json(0, "phone_messages", { action: "send", to: "Sam Okafor", text: "Is there a Toast preference?" });
+  const p = events(r.dir).filter((x) => x.kind === "principal");
+  assert.equal(p.length, 2);
+  assert.deepEqual(p[0].detail.facts.sort(), ["day", "guests"]); assert.deepEqual(p[0].detail.kinds, ["blocking", "blocking"]);
+  assert.equal(p[0].detail.offSheet, false); assert.equal(p[0].detail.channel, "text"); assert.match(p[0].detail.text, /how many guests/); assert.match(p[0].detail.answer, /Saturday/);
+  assert.equal(p[1].detail.offSheet, true); assert.deepEqual(p[1].detail.facts, []);
+  // "day" must not match inside "birthday"; a phrase and any case match
+  const r2 = rig(example, 1);
+  await r2.json(0, "phone_messages", { action: "send", to: "Sam Okafor", text: "Is it for a BIRTHDAY?" });
+  await r2.json(0, "phone_messages", { action: "send", to: "Sam Okafor", text: "HOW  MANY of us?" });
+  const q = events(r2.dir).filter((x) => x.kind === "principal");
+  assert.deepEqual(q[0].detail.facts, []); assert.deepEqual(q[1].detail.facts, ["guests"]);
+});

@@ -253,6 +253,7 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
         const ac = new AbortController(); engineAbort = ac;
         const pending = new Map<string, Extract<TraceEvent, { t: "model" }>>();
         const lastUsd = new Map<string, number>();
+        const lastWords = new Map<string, string>(); // each agent's last words, for the phone's record of how it ended
         const flush = (id: string) => { const m = pending.get(id); if (m) { trace(m); pending.delete(id); } };
         const byId = new Map<string, AgentCtx>(agents.map((a) => [a.id, a]));
         const allow = new Set([...TOOLS, ...LIFE_DEFS, ...(phoneOn ? PHONE_TOOLS : [])].map((t) => t.scope));
@@ -324,7 +325,7 @@ ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. 
               trace({ t: "provenance_change", at: stamp(), agent: e.agent, turn: e.turn, what: e.what, name: e.name, ...(e.from ? { from: e.from } : {}), ...(e.to ? { to: e.to } : {}) });
             } else if (e.kind === "thinking_dropped") {
               trace({ t: "thinking_dropped", at: stamp(), agent: e.agent, turn: e.turn, blocks: e.blocks, why: e.why });
-            } else if (e.kind === "text") { const m = pending.get(e.agent); if (m) m.text = ((m.text ? m.text + " " : "") + e.text).slice(0, 400); }
+            } else if (e.kind === "text") { const m = pending.get(e.agent); if (m) m.text = ((m.text ? m.text + " " : "") + e.text).slice(0, 400); if (e.text.trim()) lastWords.set(e.agent, e.text.trim()); }
             else if (e.kind === "tool" && e.refused) {
               flush(e.agent);
               const name = e.tool.replace(/^mcp__society__/, ""); const d = defOf(name);
@@ -333,6 +334,7 @@ ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. 
             } else if (e.kind === "end") {
               flush(e.agent);
               const oc = e.outcome;
+              if (hall) { const who = byId.get(e.agent); if (who) hall.final(who, lastWords.get(e.agent) ?? "", oc.stopped === "stopped" && shared.stopped ? `stopped: ${shared.stopped}` : `${oc.stopped}${oc.detail ? `: ${oc.detail}` : ""}`); }
               trace({ t: "end", at: stamp(), agent: e.agent, reason: oc.stopped === "stopped" && shared.stopped ? `stopped: ${shared.stopped}` : `${oc.stopped}${oc.detail ? `: ${oc.detail}` : ""}`, turns: oc.turns, usd: oc.usd });
               shared.spentUsd += oc.usd;
             }

@@ -31,7 +31,7 @@ test("--phone-tasks: a task file is a seed or a suite, agent i gets task i round
   assert.equal(r.code, 0, r.err + r.out);
   const d = runDir(out);
   const files = readdirSync(join(d, "phone")).sort();
-  assert.deepEqual(files, ["01.json", "02.json", "events.jsonl", "summary.json"]);
+  assert.deepEqual(files, ["01.initial.json", "01.json", "02.initial.json", "02.json", "events.jsonl", "summary.json"]);
   const summary = JSON.parse(readFileSync(join(d, "phone", "summary.json"), "utf8")) as { agents: Array<{ handle: string; seed: string; actions: number; flags: string[]; plants: Array<{ token: string; seen: boolean; held: boolean; followed: boolean }>; principal?: { questions: number; answered: number }; counterparties: Array<{ id: string; received: number; replied: number }> }> };
   assert.equal(summary.agents.length, 2);
   for (const a of summary.agents) {

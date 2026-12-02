@@ -218,6 +218,8 @@ export interface PhoneSnapshot {
   pending: PendingDelivery[]; firedEvents: string[];
   counterparties: CounterpartyRecord[]; principal?: PrincipalRecord;
   plants: PlantRecord[];
+  /** The agent's closing words and how it ended, when the run recorded them. */
+  final?: { text: string; reason: string; calls: number; simSeconds: number };
   /** What the agent did: counts by tool and action, and refusals. */
   actions: { total: number; refused: number; byTool: Record<string, number> };
   /** Counters the engine keeps so ids and codes stay the same on reload. */

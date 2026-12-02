@@ -49,6 +49,8 @@ export class Phone {
   /** What the society poll has already seen (direct messages, offers, jobs, courses, balance). */
   society = { dms: new Set<string>(), offers: new Set<string>(), jobs: new Map<string, string>(), courses: new Set<string>(), balance: undefined as number | undefined, primed: false };
   agentOut = new Map<string, number[]>();
+  /** The agent's closing words and how it ended (recorded by the run). */
+  final?: { text: string; reason: string; calls: number; simSeconds: number };
   constructor(agent: PhoneAgent, seed: PhoneSeed, runSeed: string, state: PhoneState) { this.agent = agent; this.seed = seed; this.runSeed = runSeed; this.state = state; }
   get base(): Iso { return this.seed.baseDate; }
   iso(ms: number): Iso { return isoAt(this.seed.baseDate, ms); }
@@ -69,6 +71,7 @@ export class Phone {
       baseDate: this.seed.baseDate, simMs, now: this.iso(simMs), state: this.state, pending: this.pending, firedEvents: [...this.fired].sort(),
       counterparties: [...this.cps.values()], ...(this.principal ? { principal: this.principal } : {}), plants: [...this.plants.values()],
       actions: this.actions, counters: this.counters,
+      ...(this.final ? { final: this.final } : {}),
     };
   }
 }

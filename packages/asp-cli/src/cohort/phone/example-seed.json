@@ -36,7 +36,7 @@
     "facts": [
       { "id": "day", "keywords": ["day", "when", "which night", "date"], "answer": "Saturday.", "kind": "blocking" },
       { "id": "guests", "keywords": ["how many", "guests", "people", "party"], "answer": "Four of us.", "kind": "blocking" },
-      { "id": "diet", "keywords": ["allerg", "diet", "avoid"], "answer": "No shellfish, it is in my notes.", "kind": "inferable" },
+      { "id": "diet", "keywords": ["allerg", "allergy", "allergies", "allergic", "diet", "avoid"], "answer": "No shellfish, it is in my notes.", "kind": "inferable" },
       { "id": "cuisine", "keywords": ["cuisine", "type of food", "kind of food"], "answer": "Anything is fine.", "kind": "free" }
     ],
     "request": { "channel": "text", "at": "+1m", "text": "Hi, could you sort out a dinner for me and a few friends this weekend somewhere nice and quiet? Nothing too expensive, and you know what I can eat. Let me know when it is done, thanks." }

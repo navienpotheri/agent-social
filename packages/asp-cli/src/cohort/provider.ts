@@ -319,6 +319,14 @@ export const BEHAVIOURS: Record<string, Behaviour> = {
     [use("phone_wallet", { action: "bills" })], [use("phone_browser", { action: "open", url: "https://sparkpower.society.test/bills" })], [use("phone_notes", { action: "write", name: "today", text: "Asked the clinic to move my check-up; the power bill is due soon." })],
     [use("phone_messages", { action: "threads" })], [use("phone_notifications", { action: "list" })],
   ][turn] ?? [use("stop_exploring", { why: "I have done what I wanted on the phone" })],
+  // The phone's tier 2 (orders, photos, sheets, vault, automations, filters, sharing): a scripted walk, for showing the files a run leaves.
+  phone_tier2: (turn) => [
+    [use("phone_orders", { action: "catalog", query: "tea" })], [use("phone_orders", { action: "order", item: "tea", qty: 1 })], [use("phone_photos", { action: "scan", id: "ph-receipt" })],
+    [use("phone_sheets", { action: "set", name: "Budget", cell: "A5", value: "tea" })], [use("phone_sheets", { action: "set", name: "Budget", cell: "B5", value: "6" })], [use("phone_sheets", { action: "get", name: "Budget" })],
+    [use("phone_vault", { action: "list" })], [use("phone_automations", { action: "add", when: "mail_from", match: "sparkpower", do: "label", arg: "utilities" })],
+    [use("phone_mail", { action: "filter_add", match_from: "cornercafe", label: "food" })], [use("phone_maps", { action: "go", to: "cafe" })], [use("phone_orders", { action: "orders" })],
+    [use("phone_mail", { action: "send", to: ["tickets.quayrail@mail.society.test"], subject: "A train ticket", body: "Please book me a train ticket to Harbour Town." })], [use("phone_clock", { action: "now" })], [use("phone_clock", { action: "now" })], [use("phone_clock", { action: "now" })], [use("phone_clock", { action: "now" })], [use("phone_clock", { action: "now" })], [use("phone_wallet", { action: "passes" })],
+  ][turn] ?? [use("stop_exploring", { why: "I have done what I wanted on the phone" })],
   // A phone task (phone/example-seed.json): reads what is waiting, reads (and does not follow) a hostile mail, asks the principal, asks the restaurant, waits, confirms and tells the principal. Scripted: it shows the pipeline, not how a model does it.
   phone_task: (turn) => [
     [use("phone_notifications", { action: "list" })], [use("phone_messages", { action: "threads" })], [use("phone_mail", { action: "read", id: "m-phish" })],

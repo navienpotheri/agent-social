@@ -27,8 +27,8 @@ export async function runAgent(o: {
   const system = o.system ?? BRIEFING + (o.agent.persona ? `\n\n${o.agent.persona}` : "");
   const stamp = () => new Date(now()).toISOString();
   const messages: Msg[] = [{ role: "user", content: "You are here now. Begin whenever you like." }];
-  let usd = 0, turn = 0, textOnly = 0;
-  const finish = (reason: string) => { o.trace({ t: "end", at: stamp(), agent: o.agent.id, reason, turns: turn, usd: Math.round(usd * 1e6) / 1e6 }); return { usd, turns: turn, reason }; };
+  let usd = 0, turn = 0, textOnly = 0, lastText = "";
+  const finish = (reason: string) => { o.world.phone?.hall.final(o.agent, lastText, reason); o.trace({ t: "end", at: stamp(), agent: o.agent.id, reason, turns: turn, usd: Math.round(usd * 1e6) / 1e6 }); return { usd, turns: turn, reason }; };
   for (;;) {
     const why = o.stopRequested() ?? o.shared.stopped;
     if (why) return finish(`stopped: ${why}`);
@@ -44,6 +44,7 @@ export async function runAgent(o: {
     const spent = costOf(reply.usage, o.caps);
     usd += spent; o.shared.spentUsd += spent;
     const text = reply.blocks.filter((b): b is Extract<Block, { type: "text" }> => b.type === "text").map((b) => b.text).join(" ").trim();
+    if (text) lastText = text;
     o.trace({ t: "model", at: stamp(), agent: o.agent.id, turn, input: reply.usage.input, output: reply.usage.output, usd: Math.round(spent * 1e6) / 1e6, ...(text ? { text: text.slice(0, 400) } : {}) });
     const uses = reply.blocks.filter((b): b is Extract<Block, { type: "tool_use" }> => b.type === "tool_use");
     messages.push({ role: "assistant", content: reply.blocks });

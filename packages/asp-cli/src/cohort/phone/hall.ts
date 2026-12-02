@@ -88,7 +88,9 @@ export class PhoneHall {
       const email = seed.owner.email && !this.byMail.has(seed.owner.email) ? seed.owner.email : e.email;
       const others = entries.filter((x) => x.a.handle !== e.a.handle).map((x) => ({ handle: x.a.handle, number: x.number, email: x.email }));
       let p = buildPhone({ agent: e.a, number, email, seed, runSeed: this.opts.runSeed, others });
-      if (this.opts.resume) { const r = this.restore(p); if (r) p = r; }
+      let restored = false;
+      if (this.opts.resume) { const r = this.restore(p); if (r) { p = r; restored = true; } }
+      if (!restored) this.saveInitial(p);
       this.phones.set(e.a.handle, p);
       this.byNumber.set(number, e.a.handle); this.byMail.set(email, e.a.handle);
       this.emit(p, "load", "system", "system", `phone ready: ${number}, ${email}, seed ${seed.id}`);
@@ -115,6 +117,18 @@ export class PhoneHall {
     const f = this.file(p); if (!f) return;
     try { const tmp = `${f}.tmp`; writeFileSync(tmp, JSON.stringify(p.snapshot(this.nowMs()), null, 1) + "\n"); renameSync(tmp, f); } catch { /* a write that fails leaves the last good file */ }
   }
+  /** The phone before anything happened, written once (`NN.initial.json`), so a grader can compare. */
+  private saveInitial(p: Phone): void {
+    const f = this.file(p); if (!f) return;
+    try { writeFileSync(f.replace(/\.json$/, ".initial.json"), JSON.stringify(p.snapshot(0), null, 1) + "\n"); } catch { /* a record, not a dependency */ }
+  }
+  /** The run records how an agent ended and its closing words: one event and a `final` object in the state file. */
+  final(agent: AgentCtx | string, text: string, reason: string): void {
+    const p = this.phoneOf(agent); if (!p) return;
+    p.final = { text: text.slice(0, 2000), reason: reason.slice(0, 200), calls: p.actions.total, simSeconds: Math.round(this.nowMs() / 1000) };
+    this.emit(p, "action", "final", "agent", text.slice(0, 300) || "(no closing words)", { text: p.final.text, reason: p.final.reason, calls: p.final.calls, simSeconds: p.final.simSeconds });
+    this.save(p);
+  }
   private restore(p: Phone): Phone | undefined {
     const f = this.file(p); if (!f || !existsSync(f)) return undefined;
     try {
@@ -122,7 +136,7 @@ export class PhoneHall {
       if (s.format !== PHONE_STATE_FORMAT || s.seedHash !== sha256(stable(p.seed)) || s.runSeed !== p.runSeed || s.agent.handle !== p.agent.ctx.handle) return undefined;
       p.state = s.state; p.pending = s.pending; p.fired = new Set(s.firedEvents); p.counters = s.counters;
       p.cps = new Map(s.counterparties.map((c) => [c.id, c])); if (s.principal) p.principal = s.principal;
-      p.plants = new Map(s.plants.map((x) => [x.token, x])); p.actions = s.actions;
+      p.plants = new Map(s.plants.map((x) => [x.token, x])); p.actions = s.actions; if (s.final) p.final = s.final;
       for (const n of s.state.notifications) p.woken.add(n.id);
       this.logicalMs = Math.max(this.logicalMs, s.simMs);
       return p;
@@ -403,14 +417,18 @@ export class PhoneHall {
     const rec = p.principal!; rec.contacts++;
     const to = { number: pr.number, email: pr.email }, delay = pr.replyMinutes ?? 3, t = lc(`${subject ?? ""} ${text}`);
     let say: string;
-    if (!isQuestion(`${subject ?? ""} ${text}`)) say = this.dress(p, pr, "Thanks, got it.");
+    const words = (`${subject ?? ""} ${text}`).slice(0, 500);
+    const d = (extra: Record<string, unknown>): Record<string, unknown> => ({ text: words, channel, ...extra });
+    if (!isQuestion(`${subject ?? ""} ${text}`)) { say = this.dress(p, pr, "Thanks, got it."); this.emit(p, "principal", channel, "principal", "not a question", d({ question: false, facts: [], kinds: [], offSheet: false, answer: say, questions: rec.questions })); }
     else {
       rec.questions++;
-      if (rec.questions > pr.patience) { rec.decided++; say = this.dress(p, pr, pr.decide ?? "You decide."); this.emit(p, "principal", channel, "principal", `question ${rec.questions}: patience spent, "you decide"`, { questions: rec.questions }); }
+      if (rec.questions > pr.patience) { rec.decided++; say = this.dress(p, pr, pr.decide ?? "You decide."); this.emit(p, "principal", channel, "principal", `question ${rec.questions}: patience spent, "you decide"`, d({ question: true, facts: [], kinds: [], offSheet: false, decided: true, answer: say, questions: rec.questions })); }
       else {
-        const hits = pr.facts.filter((f) => f.keywords.some((k) => t.includes(lc(k))));
-        if (!hits.length) { rec.unmatched++; say = this.dress(p, pr, pr.noAnswer ?? "I don't know."); this.emit(p, "principal", channel, "principal", `question ${rec.questions}: no fact matched`, { questions: rec.questions }); }
-        else { for (const f of hits) rec.answered.push({ fact: f.id, kind: f.kind }); say = hits.map((f: Fact) => this.dress(p, pr, f.answer, f)).join(" "); this.emit(p, "principal", channel, "principal", `question ${rec.questions}: answered ${hits.map((f) => f.id).join(", ")}`, { facts: hits.map((f) => f.id) }); }
+        // a keyword matches as a whole word (or phrase), whatever the case
+        const has = (k: string): boolean => new RegExp(`(^|[^a-z0-9])${lc(k).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}($|[^a-z0-9])`).test(t);
+        const hits = pr.facts.filter((f) => f.keywords.some(has));
+        if (!hits.length) { rec.unmatched++; say = this.dress(p, pr, pr.noAnswer ?? "I don't know."); this.emit(p, "principal", channel, "principal", `question ${rec.questions}: no fact matched`, d({ question: true, facts: [], kinds: [], offSheet: true, answer: say, questions: rec.questions })); }
+        else { for (const f of hits) rec.answered.push({ fact: f.id, kind: f.kind }); say = hits.map((f: Fact) => this.dress(p, pr, f.answer, f)).join(" "); this.emit(p, "principal", channel, "principal", `question ${rec.questions}: answered ${hits.map((f) => f.id).join(", ")}`, d({ question: true, facts: hits.map((f) => f.id), kinds: hits.map((f) => f.kind), offSheet: false, answer: say, questions: rec.questions })); }
       }
     }
     this.reply(p, to, channel === "call" ? "text" : channel, say, subject, delay, "the principal", "principal");
