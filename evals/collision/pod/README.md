@@ -44,6 +44,15 @@ It prints the size (about 2 MB) and the `scp` line. It refuses to finish if the 
 
 **2. Rent the pod.** One H200 (141 GB), a CUDA 12 image, Python 3.10 or newer, and **disk**: 500 GB is enough, because each model's downloaded files are deleted after its last phase (the largest single model is 129 GB; `--keep-weights` keeps them, and then the whole example schedule needs about 1.2 TB). For the giant models later: one node of 8 x H200 and about 2.5 TB of disk. Note the user, host and port the provider gives. Prices move weekly; read the page when you rent, and note the price per GPU-hour.
 
+**RunPod specifics** (from RunPod's own documentation, read on 2 December 2026; check the pages again when you rent, the console changes):
+
+- **Key first.** Make a key pair for this (`ssh-keygen -t ed25519 -f ~/.ssh/runpod_ed25519`) and paste the public half (the `.pub` file, one line) at console.runpod.io/user/credentials, under SSH Public Keys, **before** you deploy. The private half never leaves your machine.
+- **Money.** Credits are prepaid and non-refundable; deploying needs at least one hour of credit; billing is per second (the account is charged every 5 minutes). **At a zero balance RunPod stops every running pod, and a pod without a network volume is terminated and its data cannot be recovered**, so add enough for the whole schedule up front (hours x price, plus a few dollars). Leave auto-pay off unless you want it.
+- **Deploy.** Pods, Deploy, pick the GPU, name the pod, pick the template **Runpod PyTorch** (its SSH daemon is preconfigured), GPU count 1, On-Demand. Set the **volume disk** (it mounts at `/workspace`, survives a stop, is deleted by a terminate; $0.10 per GB a month while running, $0.20 while stopped) to about 500 GB; the container disk is wiped on a stop. `bootstrap.sh` picks the mounted disk with the most free space, which will be `/workspace`. If the console offers a CUDA-version filter, take hosts with the newest CUDA (12.9 or later): a newer driver runs older software and not the other way round.
+- **Connect.** On the pod's Connect tab use the line labelled **SSH over exposed TCP**: `ssh root@<ip> -p <port> -i <your private key file>`. Only this one (public IP, "full SSH") allows `scp`; the plain "SSH" line that goes through `ssh.runpod.io` does not.
+- **Do not** paste RunPod's "Set up Runpod for me" line into a coding agent: it gives that agent control of the account and its spending. Deploy by hand.
+- **End.** Copy the results back first (step 10), then **Terminate** the pod. A stopped pod still bills for its volume.
+
 **3. Copy the kit and log in** (replace the user, host and port; add `-P <port>` to `scp` and `-p <port>` to `ssh` if the port is not 22):
 
 ```powershell

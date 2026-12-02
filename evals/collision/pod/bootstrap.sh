@@ -98,7 +98,19 @@ say "5. vLLM"
 mkvenv() { # $1 = folder, $2 = release|nightly
   local v="$1" kind="$2"
   command -v python3 >/dev/null 2>&1 || { echo "   FAILED: python3 is not installed" >&2; exit 1; }
-  [ -f "$v/bin/activate" ] || run python3 -m venv "$v"
+  if [ ! -f "$v/bin/activate" ]; then
+    if [ "$DRY" = 1 ]; then run python3 -m venv "$v"
+    elif ! python3 -m venv "$v"; then
+      # Some pod images ship Python without its venv module (Debian and Ubuntu keep it in a separate package). A pod gives you root, so install it and try once more.
+      echo "   python3 -m venv failed: installing the venv package with apt-get, then trying once more"
+      rm -rf "$v"
+      pyv="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
+      { DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "python${pyv}-venv"; } \
+        || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv \
+        || { echo "   FAILED: python3 has no venv module and apt-get could not install one" >&2; exit 1; }
+      python3 -m venv "$v"
+    fi
+  fi
   if [ "$DRY" = 1 ]; then echo "   (dry run) would install vLLM ($kind) into $v"; return; fi
   # shellcheck disable=SC1091
   . "$v/bin/activate"
