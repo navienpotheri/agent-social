@@ -119,6 +119,7 @@ mkvenv() { # $1 = folder, $2 = release|nightly
   elif [ "$kind" = nightly ]; then python -m pip install -U --pre vllm --extra-index-url https://wheels.vllm.ai/nightly
   else python -m pip install -U vllm; fi
   python -m pip install -q -U huggingface_hub hf_transfer || true   # fast transfer; hf_xet comes with new huggingface_hub
+  python -m pip install -q -U accelerate || true   # only the capture phase needs it (evals.activations.capture loads the weights in plain Python, device_map "auto"); torch, transformers, numpy and safetensors come with vLLM
   command -v huggingface-cli >/dev/null 2>&1 || command -v hf >/dev/null 2>&1 || python -m pip install -q -U "huggingface_hub[cli]"
   deactivate
 }
@@ -171,7 +172,7 @@ info = {
     "bootstrappedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "vllm": ver("vllm"), "torch": ver("torch"), "cuda": torch_cuda, "driver": os.environ.get("POD_DRIVER") or None,
     "gpus": os.environ.get("POD_GPUS") or None, "node": os.environ["POD_NODE"], "npm": os.environ["POD_NPM"], "python": os.environ["POD_PY"],
-    "huggingface_hub": ver("huggingface_hub"), "kitSha": os.environ["POD_KIT_SHA"], "nightlyEnvironment": os.environ["POD_NIGHTLY"] == "1",
+    "huggingface_hub": ver("huggingface_hub"), "transformers": ver("transformers"), "accelerate": ver("accelerate"), "kitSha": os.environ["POD_KIT_SHA"], "nightlyEnvironment": os.environ["POD_NIGHTLY"] == "1",
 }
 path = os.path.join(os.environ["POD_LOGS_DIR"], "session.json")
 json.dump(info, open(path, "w"), indent=1); open(path, "a").write("\n")

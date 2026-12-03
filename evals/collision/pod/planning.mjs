@@ -3,10 +3,14 @@ import { DEFAULT_OPTIONS, loadFacts, plan } from "../gpu-plan.mjs";
 import { loadServing, readJsonl, recordOf } from "./lib.mjs";
 
 /** The phases in the order they run. `stop` is last and always runs. */
-export const PHASES = ["download", "serve+check", "battery", "live1", "live100", "live2", "stop"];
-/** What a phase needs to have finished first. */
-export const NEEDS = { "serve+check": "download", battery: "serve+check", live1: "serve+check", live100: "live1", live2: "live1", stop: undefined, download: undefined };
+export const PHASES = ["download", "serve+check", "battery", "live1", "live100", "live2", "capture", "stop"];
+/** The phases of a model whose schedule entry does not list any: everything except `capture`, which is opt-in (it costs GPU time of its own and is untested on a real GPU: name it in "phases"). */
+export const DEFAULT_PHASES = PHASES.filter((p) => p !== "capture");
+/** What a phase needs to have finished first. `capture` replays the prompts the agents saw in the 10-agent runs, so it needs live1 (which records them). */
+export const NEEDS = { "serve+check": "download", battery: "serve+check", live1: "serve+check", live100: "live1", live2: "live1", capture: "live1", stop: undefined, download: undefined };
 const STOP_MIN = 0.5;
+/** A guess for the capture phase (the first real capture measures it): loading the weights in plain Python, the 3-prompt smoke test, then a few hundred prompts. */
+export const captureMinutes = (rec) => Math.round(10 + rec.download.neededGB / 8);
 let factsCache;
 const factOf = (label) => (factsCache ??= Object.fromEntries(loadFacts().map((m) => [m.label, m])))[label];
 
@@ -36,7 +40,7 @@ export const LIVE100_OVERHEAD_MIN = 3;
 export function phaseMinutes(label, { measured = {}, measuredSec = {}, speedFactor = 1, gpu = "h200", serving = loadServing() } = {}) {
   const rec = recordOf(label, serving), f = factOf(label), net = DEFAULT_OPTIONS.netMBps;
   const dl = (rec.download.neededGB * 1000) / net / 60;
-  const fallback = { download: dl, "serve+check": 12 * Math.min(rec.parsers.length, 2), battery: 60, live1: 45, live100: 2 * (live100Minutes(15) + LIVE100_OVERHEAD_MIN), live2: 90, stop: STOP_MIN, source: "fixed guess (gpu-plan.mjs cannot plan this model)" };
+  const fallback = { download: dl, "serve+check": 12 * Math.min(rec.parsers.length, 2), battery: 60, live1: 45, live100: 2 * (live100Minutes(15) + LIVE100_OVERHEAD_MIN), live2: 90, capture: captureMinutes(rec), stop: STOP_MIN, source: "fixed guess (gpu-plan.mjs cannot plan this model)" };
   if (!f) return fallback;
   const base = plan([f], { ...DEFAULT_OPTIONS, gpu });
   const row = base.rows[0];
@@ -45,7 +49,7 @@ export function phaseMinutes(label, { measured = {}, measuredSec = {}, speedFact
   const m = measured[label] ?? (speedFactor !== 1 ? row.t.tpsSeq * speedFactor : undefined);
   if (m) { t = plan([f], { ...DEFAULT_OPTIONS, gpu, measured: { [label]: m } }).rows[0].t; source = measured[label] ? "measured speed" : `gpu-plan.mjs scaled by the speed factor ${speedFactor.toFixed(2)}`; }
   const sec = measuredSec[label] ?? ((t.run - 1) * 60) / 16, flag = live100Minutes(sec);
-  return { download: dl, "serve+check": (t.start + t.check) * Math.min(rec.parsers.length, 2), battery: t.battery, live1: t.live1, live100: 2 * (flag + LIVE100_OVERHEAD_MIN), live100Flag: flag, secPerCall: sec, live2: t.live2, stop: STOP_MIN, tpsSeq: t.tpsSeq, source };
+  return { download: dl, "serve+check": (t.start + t.check) * Math.min(rec.parsers.length, 2), battery: t.battery, live1: t.live1, live100: 2 * (flag + LIVE100_OVERHEAD_MIN), live100Flag: flag, secPerCall: sec, live2: t.live2, capture: captureMinutes(rec), stop: STOP_MIN, tpsSeq: t.tpsSeq, source };
 }
 
 /** measured/predicted for each measured label, and their median (1 when nothing was measured). */

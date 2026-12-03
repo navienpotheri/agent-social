@@ -13,7 +13,7 @@ const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "u
 /** A small repository with the folders the kit takes, and whatever extra files a test plants (path: text). */
 function miniRepo(extra = {}) {
   const d = tmp("asp-kit-repo-");
-  const files = { "AGENTS.md": "rules\n", "package.json": "{}\n", "package-lock.json": "{}\n", "evals/collision/replicate.mjs": "// runner\n", "evals/collision/pod/serving.json": "{}\n", "packages/a/src/x.ts": "export const x = 1;\n", "spec/s.json": "{}\n", ...extra };
+  const files = { "AGENTS.md": "rules\n", "package.json": "{}\n", "package-lock.json": "{}\n", "evals/collision/replicate.mjs": "// runner\n", "evals/collision/pod/serving.json": "{}\n", "evals/activations/__init__.py": "SCHEMA = 1\n", "packages/a/src/x.ts": "export const x = 1;\n", "spec/s.json": "{}\n", ...extra };
   for (const [p, t] of Object.entries(files)) { mkdirSync(dirname(join(d, p)), { recursive: true }); writeFileSync(join(d, p), t); }
   git(d, "init", "-q"); git(d, "config", "user.email", "t@example.com"); git(d, "config", "user.name", "t"); git(d, "config", "commit.gpgsign", "false");
   git(d, "add", "-A", "-f"); git(d, "commit", "-q", "-m", "x");
@@ -26,7 +26,8 @@ test("the real kit: the study and the engine are in, results, node_modules, test
   const r = buildKit({ out, say: (l) => lines.push(l) });
   assert.equal(r.ok, true, JSON.stringify(r.bad));
   const names = readTarGz(readFileSync(out)).map((f) => f.name);
-  for (const must of ["KIT-SHA.txt", "AGENTS.md", "package.json", "package-lock.json", "evals/collision/replicate.mjs", "evals/collision/live.mjs", "evals/collision/probe.mjs", "evals/collision/read-live.mjs", "evals/collision/pod/serving.json", "evals/collision/pod/session.mjs", "evals/collision/pod/bootstrap.sh", "evals/collision/captures/r3.json", "packages/asp-cli/src/cohort/study.ts", "packages/asp-package/src/gateway/pricing.ts", "packages/asp-cli/package.json"]) assert.ok(names.includes(must), `${must} is in the kit`);
+  for (const must of ["KIT-SHA.txt", "AGENTS.md", "package.json", "package-lock.json", "evals/collision/replicate.mjs", "evals/collision/live.mjs", "evals/collision/probe.mjs", "evals/collision/read-live.mjs", "evals/collision/pod/serving.json", "evals/collision/pod/session.mjs", "evals/collision/pod/bootstrap.sh", "evals/collision/captures/r3.json", "packages/asp-cli/src/cohort/study.ts", "packages/asp-package/src/gateway/pricing.ts", "packages/asp-cli/package.json", "evals/activations/__init__.py", "evals/activations/capture.py", "evals/activations/POD.md", "evals/collision/pod/capture.mjs"]) assert.ok(names.includes(must), `${must} is in the kit (the capture phase runs python -m evals.activations.capture from the kit's root)`);
+  assert.ok(!names.some((n) => /__pycache__|\.pyc$/.test(n)), "no Python caches");
   assert.ok(names.length > 100);
   assert.ok(!names.some((n) => /(^|\/)results\//.test(n)), "no results folder");
   assert.ok(!names.some((n) => /node_modules/.test(n)), "no node_modules");

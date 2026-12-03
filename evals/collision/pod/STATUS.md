@@ -34,6 +34,10 @@ Built and tested on a Windows laptop with no GPU. **60 tests pass** (`node --tes
 15. **Weight deletion** removes `HF_HOME/hub/models--<owner>--<name>`; tested on a stand-in cache with that layout, not on a real one. A parser plugin file kept in `work/<label>/` is not deleted (small).
 16. **smollm3-3b**: gpu-plan.mjs (`--seqs 100 --ctx 8000`) says it fits one card without 8-bit weights (`fits100: true`); the brief listed it as fp8-only. llama-3-1-8b and apertus-8b are the two fp8-only models (12 plain + 2 fp8-only = 14, the brief's total).
 
+## What is UNTESTED about the capture phase
+
+17. **The capture phase** (`runCapture` in `session.mjs`, the options in `capture.mjs`) has only run against stand-ins; the tool it calls (`evals/activations/capture.py`) has only run on tiny random models on a CPU. Guesses: the options per family are copied from section 5 of `evals/activations/POD.md`; the minutes are 10 plus the weights' size over 8 GB a minute; 150 prompts a model; a stopped vLLM frees the card at once (the phase ends the server with `stopServer`, then starts Python); `accelerate` installs into the vLLM environment without changing the versions vLLM needs; the smoke test's 0.25 limit on the exact-choice difference is POD.md's figure for bf16 and only warns. gpt-oss ships in MXFP4 and the tool loads it as bf16 (about 40 GB): if that fails the smoke test says so. **The kit did not carry `evals/activations` until this change** (found while wiring the phase, because the stand-in tests do not start Python): it does now and `kit.test.mjs` requires it.
+
 ## Not done
 
 - No per-request thinking switch in the battery; no automatic second (vendor-sampling) pass in `session.mjs` (the README gives the two commands).

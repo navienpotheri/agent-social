@@ -13,8 +13,8 @@ import { gunzipSync } from "node:zlib";
 import { parseArgs } from "node:util";
 import { REPO_DIR } from "./lib.mjs";
 
-/** What the pod needs: the study, the cohort engine and what it imports, the lockfile and the rules for agents. */
-export const KIT_PATHS = ["AGENTS.md", "package.json", "package-lock.json", "evals/collision", "packages", "spec"];
+/** What the pod needs: the study, the cohort engine and what it imports, the activation-capture tool (the session's capture phase runs `python -m evals.activations.capture` from the kit's root), the lockfile and the rules for agents. */
+export const KIT_PATHS = ["AGENTS.md", "package.json", "package-lock.json", "evals/collision", "evals/activations", "packages", "spec"];
 /** What is left out of those folders. */
 export const KIT_EXCLUDE = ["evals/collision/runs", "evals/collision/results", "evals/collision/pod/logs", "evals/collision/pod/results", "evals/collision/pod/work", "packages/asp-cli/test", "packages/asp-core/test", "packages/asp-log/test", "packages/asp-package/test", "evals/collision/pod/test", "*.test.mjs", "*.test.ts", "node_modules", "*.tar.gz", ".env", "*.pem", "*.key"];
 const FORBIDDEN_PATH = [/(^|\/)results\//, /(^|\/)node_modules\//, /(^|\/)\.env($|\.)/, /\.(pem|key|p12|pfx)$/, /(^|\/)pod\/(logs|work)\//, /\.tar\.gz$/];

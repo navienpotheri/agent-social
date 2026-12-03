@@ -4,7 +4,10 @@
 //   { "gpus": 1, "models": [ { "label": "gpt-oss-20b" }, { "label": "qwen3-6-27b", "phases": ["download", "serve+check", "battery"] } ] }
 // Phases: download (huggingface-cli, only the files needed), serve+check (serve.mjs: start vLLM, find the working parser), battery (replicate.mjs against the local server),
 //   live1 (three cohort runs of 10 agents who arrive together), live100 (two runs of 100 agents, baseline and --random-names, only when live1 was read with at least 3 offers a run and the model fits 100 agents on the card),
-//   live2 (six more runs of 10, only when live1 showed the crowd: rule L1 of REPLICATION.md), stop (ends the server this kit started, then deletes the model's downloaded files unless --keep-weights).
+//   live2 (six more runs of 10, only when live1 showed the crowd: rule L1 of REPLICATION.md),
+//   capture (stops the server, then replays the prompts the agents really saw in the first 10-agent run through the same weights loaded in plain Python, with evals/activations/capture.py, and stores the model's internal state
+//   at its choices and the exact probability of each choice in results/activations/<label>/; needs live1; "capturePrompts" in a model's entry sets how many prompts, default 150; see capture.mjs and evals/activations/POD.md),
+//   stop (ends the server this kit started, then deletes the model's downloaded files unless --keep-weights).
 // A marker is written after each phase (pod/logs/session-state.json): --resume skips finished phases. BUDGET GUARD: a phase is not started when its planned time would pass the budget minus 10 minutes;
 // it is printed as skipped and what remains is listed. Logs: pod/logs/session-log.jsonl (every phase start and end, timestamps, the MEASURED decode speed), pod/logs/gpu.csv (memory and utilisation every 30 s).
 // Nothing here reads, prints or stores a key or token. No Anthropic or DeepSeek key belongs on the pod: it runs open models only.
@@ -14,8 +17,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { COLLISION_DIR, appendLog, dirs, ensure, loadServing, nowIso, readJson, recordOf, remediesOf, servedIds, sleep, writePodModels } from "./lib.mjs";
-import { LIVE100_OVERHEAD_MIN, NEEDS, PHASES, fits, fmtMin, live100Gate, live100Minutes, loadMeasured, loadMeasuredSec, phaseMinutes, speedFactorOf } from "./planning.mjs";
+import { DEFAULT_PHASES, LIVE100_OVERHEAD_MIN, NEEDS, PHASES, fits, fmtMin, live100Gate, live100Minutes, loadMeasured, loadMeasuredSec, phaseMinutes, speedFactorOf } from "./planning.mjs";
 import { ensureServer, serveLabel, startServer, stopServer } from "./serve.mjs";
+import { VERIFY_WARN, captureArgs, maxVerifyDiff, parseGpuMemory, requestFolder, waitForGpuFree } from "./capture.mjs";
 import { lastRuns, readRun } from "../read-live.mjs";
 
 const stateFile = () => join(ensure(dirs().logs), "session-state.json");
@@ -55,9 +59,9 @@ function findOnPath(names) {
   return undefined;
 }
 const hfCli = () => { const o = process.env.POD_HF_CLI; if (o) return /\.(mjs|js)$/.test(o) ? { cmd: process.execPath, pre: [o] } : { cmd: o, pre: [] }; const f = findOnPath(["huggingface-cli", "hf"]); return f ? { cmd: f, pre: [] } : undefined; };
-const run = (cmd, args, { env, logPath } = {}) => new Promise((done) => {
+const run = (cmd, args, { env, logPath, cwd } = {}) => new Promise((done) => {
   const out = [];
-  const c = spawn(cmd, args, { env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+  const c = spawn(cmd, args, { env: { ...process.env, ...env }, ...(cwd ? { cwd } : {}), stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   const eat = (d) => { out.push(String(d)); if (logPath) appendFileSync(logPath, d); };
   c.stdout.on("data", eat); c.stderr.on("data", eat);
   c.on("error", (e) => done({ code: 1, text: e.message }));
@@ -148,6 +152,43 @@ export async function runLive100(label, runNo, { port, say, agents, minutes, ran
   if (r.code !== 0) throw new Error(`live100 run ${runNo} ended with code ${r.code}: ${r.text.trim().split("\n").slice(-3).join(" | ").slice(0, 300)} (if the cohort command does not know --max-agents, --random-names, --reply-tokens or --record-prompts, the engine lane's branch is not merged yet)`);
   return { home };
 }
+/**
+ * The capture phase (POD.md of evals/activations): the caller has stopped the server (it and this tool both want the GPU's memory). A 3-prompt smoke test checks the plumbing and the exact-choice parity,
+ * then the prompts of the label's first 10-agent run are replayed through the weights in plain Python. Its own failure is the finding: the phase fails with the last words of the log, and the weights are kept.
+ */
+export async function runCapture(label, { say, maxPrompts, serving = loadServing(), python } = {}) {
+  const rec = recordOf(label, serving), results = ensure(dirs().results), req = requestFolder(results, label);
+  if (!req) throw new Error(`no recorded prompts for ${label}: ${join(results, "live", label, "asp-home", "cohort")} holds no cohort run with agents/<id>/turns.jsonl (the 10-agent runs need --record-prompts, and live1 must have run)`);
+  const venv = venvFor(rec) ?? process.env.VIRTUAL_ENV, py = python ?? process.env.POD_PYTHON ?? (venv ? join(venv, "bin", "python") : "python3");
+  const root = join(COLLISION_DIR, "..", ".."), outDir = ensure(join(results, "activations")), out = join(outDir, label), smoke = join(outDir, `${label}-smoke`), logPath = join(outDir, `${label}.capture.log`);
+  // the server was just stopped: its memory comes back a few seconds later, and the tool needs it (a card that stays full is only warned about; the tool's own out-of-memory message is then the finding)
+  const gpu = await waitForGpuFree({ read: readGpuMemory, sleep });
+  if (!gpu.freed) say?.(`[${label}] capture: WARNING: the GPU still holds ${Math.round(gpu.usedMiB)} MiB ${Math.round(gpu.waitedS)} s after the server was stopped: if the capture runs out of memory, that is why`);
+  else if (!gpu.unknown && gpu.waitedS >= 1) say?.(`[${label}] capture: the GPU's memory was free again after ${Math.round(gpu.waitedS)} s`);
+  say?.(`[${label}] capture: smoke test (3 prompts) on the recorded prompts of ${req}`);
+  const t0 = Date.now();
+  let r = await run(py, captureArgs(label, { model: rec.hf, requests: req, out: smoke, smoke: true }), { cwd: root, logPath });
+  const tail = (x) => x.text.trim().split("\n").slice(-4).join(" | ").slice(0, 400);
+  if (r.code !== 0) throw new Error(`the capture smoke test failed (exit ${r.code}): ${tail(r)} (the full log is ${logPath}; POD.md of evals/activations says what to send back)`);
+  let verifyDiff; try { verifyDiff = maxVerifyDiff(readFileSync(join(smoke, "choices.jsonl"), "utf8")); } catch { /* no choices file */ }
+  rmSync(smoke, { recursive: true, force: true });
+  const warn = verifyDiff !== undefined && verifyDiff > VERIFY_WARN ? `the exact-choice check differs by ${verifyDiff.toFixed(3)} (more than ${VERIFY_WARN}): read the capture's numbers with that in mind` : undefined;
+  if (warn) say?.(`[${label}] capture: WARNING: ${warn}`);
+  say?.(`[${label}] capture: smoke test passed${verifyDiff !== undefined ? ` (largest logprob difference ${verifyDiff.toFixed(3)})` : ""}; replaying up to ${maxPrompts ?? "the default number of"} prompts`);
+  r = await run(py, captureArgs(label, { model: rec.hf, requests: req, out, ...(maxPrompts ? { maxPrompts } : {}) }), { cwd: root, logPath });
+  if (r.code !== 0) throw new Error(`the capture failed (exit ${r.code}): ${tail(r)} (the full log is ${logPath}; it can be restarted with the same command: it resumes)`);
+  let summary; try { summary = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8")).capture_summary; } catch { /* no manifest */ }
+  return { requests: req, out, seconds: (Date.now() - t0) / 1000, ...(gpu.unknown ? {} : { gpuWait: { freed: gpu.freed, waitedS: gpu.waitedS, usedMiB: gpu.usedMiB } }), ...(verifyDiff !== undefined ? { verifyMaxAbsLogprobDiff: verifyDiff } : {}), ...(warn ? { warning: warn } : {}), ...(summary ? { summary } : {}) };
+}
+
+/** The memory in use on each GPU, from nvidia-smi (POD_NVIDIA_SMI names a stand-in, "none" turns it off); undefined when it cannot be read. */
+const readGpuMemory = () => new Promise((done) => {
+  const bin = process.env.POD_NVIDIA_SMI ?? "nvidia-smi";
+  if (bin === "none") return done(undefined);
+  const [cmd, pre] = /\.(mjs|js)$/.test(bin) ? [process.execPath, [bin]] : [bin, []];
+  execFile(cmd, [...pre, "--query-gpu=memory.used,memory.total", "--format=csv,noheader,nounits"], { timeout: 20_000 }, (e, out) => done(e ? undefined : parseGpuMemory(out)));
+});
+
 /** The runs of a label read with read-live.mjs: [{ refused, pile, offers }]. `sub` is "live" (the 10-agent runs) or "live100". */
 export function readLiveRuns(label, n, sub = "live") {
   const home = join(dirs().results, sub, label, "asp-home");
@@ -180,10 +221,11 @@ export function readSchedule(file, serving = loadServing()) {
     recordOf(m.label, serving); // throws for an unknown label
     if (seen.has(m.label)) throw new Error(`the label ${m.label} is in the schedule twice`);
     seen.add(m.label);
-    const phases = m.phases ?? PHASES;
+    const phases = m.phases ?? DEFAULT_PHASES;
     for (const p of phases) if (!PHASES.includes(p)) throw new Error(`models[${i}] (${m.label}): "${p}" is not a phase; the phases are ${PHASES.join(", ")}`);
     if (m.agents !== undefined && !(Number.isInteger(m.agents) && m.agents >= 2 && m.agents <= 100)) throw new Error(`models[${i}] (${m.label}): "agents" is a whole number from 2 to 100 (the number of agents in the 100-agent runs)`);
-    return { label: m.label, phases: PHASES.filter((p) => phases.includes(p)), samples: m.samples, ...(m.agents !== undefined ? { agents: m.agents } : {}), ...(m.allowFp8 !== undefined ? { allowFp8: !!m.allowFp8 } : {}) };
+    if (m.capturePrompts !== undefined && !(Number.isInteger(m.capturePrompts) && m.capturePrompts >= 3 && m.capturePrompts <= 5000)) throw new Error(`models[${i}] (${m.label}): "capturePrompts" is a whole number from 3 to 5000 (the prompts the capture phase replays)`);
+    return { label: m.label, phases: PHASES.filter((p) => phases.includes(p)), samples: m.samples, ...(m.agents !== undefined ? { agents: m.agents } : {}), ...(m.allowFp8 !== undefined ? { allowFp8: !!m.allowFp8 } : {}), ...(m.capturePrompts !== undefined ? { capturePrompts: m.capturePrompts } : {}) };
   }) };
 }
 
@@ -239,6 +281,7 @@ export async function runSession(o, deps = {}) {
       return { alreadyFp8: false };
     }),
     stop: deps.stop ?? (() => stopServer()),
+    capture: deps.capture ?? ((label, m) => runCapture(label, { say, maxPrompts: m.capturePrompts, serving })),
   };
   let anyFailed = false;
   try {
@@ -298,6 +341,9 @@ export async function runSession(o, deps = {}) {
               await impl.live100(label, i, { agents, minutes: minutes100, randomNames: i === 2 }); st.done[rk] = { at: new Date(now()).toISOString(), minutes: 0 }; save();
             }
             if (gate.fp8) await impl.stop(label); // later phases restart the full-precision model from the flags found earlier
+          } else if (phase === "capture") {
+            // the server and the capture tool both want the GPU's memory: stop the server first (the stop phase after this one finds nothing to stop and then deletes the weights)
+            info = { server: await impl.stop(label) }; info = { ...info, ...(await impl.capture(label, m)) };
           } else if (phase === "stop") info = { said: await impl.stop(label) };
           const minutes = (now() - t0) / 60000;
           st.done[key] = { at: new Date(now()).toISOString(), minutes, info }; save();

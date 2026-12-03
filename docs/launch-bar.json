@@ -3,8 +3,8 @@
  "counts": {
   "must": 61,
   "withdraw": 210,
-  "after": 385,
-  "total": 656
+  "after": 386,
+  "total": 657
  },
  "mustWorkerHours": 295.2,
  "entries": [
@@ -7866,6 +7866,18 @@
    "pri": "B",
    "status": "partial",
    "gap": "The live100 phase (two markets of 100 agents on an open model, baseline and `--random-names`) and the per-model deletion of weights have never run on a real GPU. `--max-agents` and `--random-names` a…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "POD12",
+   "pri": "B",
+   "status": "partial",
+   "gap": "The pod session's capture phase has never run on a real GPU. After a model's live runs it stops the server and replays the prompts the model's agents saw through the same weights in plain Python (`ev…",
    "bucket": "after",
    "hours": 0,
    "size": "",
