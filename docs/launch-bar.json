@@ -3,8 +3,8 @@
  "counts": {
   "must": 61,
   "withdraw": 214,
-  "after": 400,
-  "total": 675
+  "after": 401,
+  "total": 676
  },
  "mustWorkerHours": 295.2,
  "entries": [
@@ -8034,6 +8034,18 @@
    "pri": "B",
    "status": "open",
    "gap": "THE GATEWAY'S PROMPT-INJECTION GUARD HOLDS ROUTINE SOCIETY CALLS, AND THE SIGNED LOG AND THE DETECTOR READ THOSE HOLDS AS REFUSALS. In the one-hour gpt-oss-20b run of 3 Dec (100 agents, 61 minutes) t…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "CS7",
+   "pri": "B",
+   "status": "partial",
+   "gap": "THE POD KIT HAS TRAPS THAT WERE FOUND BY RUNNING IT, NOT BY ITS TESTS, AND ONE NEARLY FILLED THE POD'S DISK. (1) `downloadModel` gave `--include a b c` and `--exclude x y` as one flag each; the curre…",
    "bucket": "after",
    "hours": 0,
    "size": "",
