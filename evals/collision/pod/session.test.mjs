@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { deleteWeights, downloadModel, l1Verdict, liveArgs, liveArgs100, readSchedule, runSession, startGpuSampler } from "./session.mjs";
+import { deleteWeights, downloadArgs, downloadModel, l1Verdict, liveArgs, liveArgs100, readSchedule, runSession, startGpuSampler } from "./session.mjs";
 import { LIVE100_OVERHEAD_MIN, fits, live100Gate, live100Minutes, loadMeasured, phaseMinutes, speedFactorOf } from "./planning.mjs";
 import { stopServer } from "./serve.mjs";
 import { FAKE_SMI, freePort, sandbox, waitFor } from "./test/helpers.mjs";
@@ -119,14 +119,30 @@ test("download: only the files needed (Mistral's second copy and gpt-oss's origi
   const sb = sandbox(), { say } = quiet();
   await downloadModel("mistral-medium-3-5", { say });
   let a = sb.jsonl(sb.FAKE_HF_ARGV_LOG)[0];
+  const flagValues = (args, flag) => args.flatMap((x, i) => (x === flag ? [args[i + 1]] : []));
   assert.equal(a[1], "mistralai/Mistral-Medium-3.5-128B");
-  assert.deepEqual(a.slice(a.indexOf("--exclude") + 1), ["model-*.safetensors", "model.safetensors.index.json"]);
-  assert.ok(a.slice(a.indexOf("--include") + 1, a.indexOf("--exclude")).includes("consolidated*.safetensors"));
+  assert.deepEqual(flagValues(a, "--exclude"), ["model-*.safetensors", "model.safetensors.index.json"]);
+  assert.ok(flagValues(a, "--include").includes("consolidated*.safetensors"));
   await downloadModel("gpt-oss-120b", { say });
   a = sb.jsonl(sb.FAKE_HF_ARGV_LOG)[1];
-  assert.ok(a.slice(a.indexOf("--exclude") + 1).includes("original/*") && a.slice(a.indexOf("--exclude") + 1).includes("metal/*"));
+  assert.ok(flagValues(a, "--exclude").includes("original/*") && flagValues(a, "--exclude").includes("metal/*"));
   await downloadModel("nemotron-3-nano", { say });
   assert.ok(existsSync(join(sb.POD_WORK, "nemotron-3-nano", "nano_v3_reasoning_parser.py")), "the reasoning-parser plugin was fetched beside the weights");
+});
+
+test("download arguments: one --include or --exclude flag for every pattern (the current hf CLI reads extra values after one flag as file names), and the plugin files stay out of the main command", () => {
+  assert.deepEqual(
+    downloadArgs({ hf: "o/m", download: { include: ["*.safetensors", "*.json"], exclude: ["original/*"], files: ["plugin.py"] } }, { downloadInclude: ["*.txt"], downloadExclude: ["*.bin"] }),
+    ["download", "o/m", "--include", "*.safetensors", "--include", "*.json", "--exclude", "original/*"],
+    "a record's own include list replaces the defaults, and so do the default excludes; its plugin file is not an argument here");
+  assert.deepEqual(
+    downloadArgs({ hf: "o/m", download: {} }, { downloadInclude: ["*.safetensors"], downloadExclude: ["*.bin", "original/*"] }),
+    ["download", "o/m", "--include", "*.safetensors", "--exclude", "*.bin", "--exclude", "original/*"]);
+});
+
+test("a large model whose filters matched nothing is not downloaded again without filters (that fetched every copy of gpt-oss-120b's weights and filled the disk on 3 December)", async () => {
+  sandbox({ FAKE_HF_EMPTY_FILTERED: "1" });
+  await assert.rejects(() => downloadModel("gpt-oss-120b", { say: () => {} }), /not tried for a model this size/);
 });
 
 test("download fallback and failure messages", async () => {

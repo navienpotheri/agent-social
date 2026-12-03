@@ -75,14 +75,19 @@ export function cachedWeightBytes(hf, hfHome = process.env.HF_HOME ?? join(proce
   try { if (existsSync(snaps)) walk(snaps); } catch { /* unreadable */ }
   return total;
 }
+/** The arguments of `hf download` for one model: one --include and one --exclude flag for EVERY pattern. The current hf CLI reads extra values after a single flag as file names, so the earlier form (`--include a b c --exclude x y`) matched nothing and the download fell back to the whole repository, with the original/ and metal/ copies (gpt-oss-20b took 39 GB instead of 14; an attempt on gpt-oss-120b fetched metal/model.bin, 65 GB, and filled the pod's 200 GB disk to 99% on 3 December 2026). The plugin files of a record (`download.files`) are fetched one by one afterwards and are not part of this command: given as file names they would restrict it to those files. */
+export function downloadArgs(rec, d) {
+  const include = rec.download.include ?? d.downloadInclude, exclude = [...new Set([...(rec.download.exclude ?? []), ...d.downloadExclude.filter(() => !rec.download.include)])];
+  return ["download", rec.hf, ...include.flatMap((p) => ["--include", p]), ...exclude.flatMap((p) => ["--exclude", p])];
+}
+
 /** `huggingface-cli download` of only what is needed. If the filtered download leaves no weights, it is repeated without the filters. */
 export async function downloadModel(label, { say, serving = loadServing() }) {
   const rec = recordOf(label, serving), d = serving.defaults, cli = hfCli();
   if (!cli) throw new Error("huggingface-cli (or hf) is not installed: run bootstrap.sh first");
   const hfHome = process.env.HF_HOME;
   try { const s = statfsSync(hfHome ?? "."); const freeGB = (s.bavail * s.bsize) / 1e9; if (freeGB < rec.download.neededGB * 1.1) throw new Error(`NOT ENOUGH DISK: ${rec.hf} needs about ${rec.download.neededGB} GB and ${hfHome ?? "."} has ${freeGB.toFixed(0)} GB free. Rent more disk or drop this model from the schedule`); } catch (e) { if (/NOT ENOUGH DISK/.test(e.message)) throw e; }
-  const include = rec.download.include ?? d.downloadInclude, exclude = [...new Set([...(rec.download.exclude ?? []), ...d.downloadExclude.filter(() => !rec.download.include)])];
-  const args = ["download", rec.hf, "--include", ...include, ...(rec.download.files ?? []), ...(exclude.length ? ["--exclude", ...exclude] : [])];
+  const args = downloadArgs(rec, d);
   const logPath = join(ensure(dirs().logs), `${label}.download.log`);
   say(`[${label}] downloading ${rec.hf} (about ${rec.download.neededGB} GB)`);
   let r = await run(cli.cmd, [...cli.pre, ...args], { logPath });
@@ -90,6 +95,7 @@ export async function downloadModel(label, { say, serving = loadServing() }) {
   if (r.code !== 0) throw new Error(gated(r.text) ? `${rec.hf} is GATED: accept its licence on huggingface.co with your own account and type  huggingface-cli login  yourself on the pod, then --resume. (No token was read or stored by this kit.)` : `the download failed (exit ${r.code}); last words: ${r.text.trim().split("\n").slice(-3).join(" | ").slice(0, 300)}`);
   let bytes = cachedWeightBytes(rec.hf, hfHome), repeated = false;
   if (!bytes) {
+    if (rec.download.neededGB >= 30) throw new Error(`the filtered download left no .safetensors weights for ${rec.hf}: its patterns in serving.json matched nothing. A download without filters can fetch every copy of the weights (original/, metal/: about three times the ${rec.download.neededGB} GB needed) and fill the disk, so it is not tried for a model this size. Fix the patterns`);
     say(`[${label}] the filtered download left no .safetensors weights (the file-name patterns in serving.json matched nothing): repeating it without filters`);
     r = await run(cli.cmd, [...cli.pre, "download", rec.hf], { logPath }); repeated = true;
     if (r.code !== 0) throw new Error(`the unfiltered download failed (exit ${r.code})`);
