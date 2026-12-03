@@ -143,6 +143,20 @@ def logsumexp(xs: list[float]) -> float:
 CALL_ID = "call00001"      # nine letters and digits: valid for every template we know, including Mistral's
 
 
+def template_prompt_text(rendered: Rendered) -> str:
+    """The chat template's own text for the prompt: the text a call's continuation is cut out of (by taking what the template writes after it).
+
+    When the prompt's ids came from the serving engine (`render_from_ids`), the engine may use another format than the template (gpt-oss: harmony), so the template's text is kept
+    apart in `template_text`. If the template could not render the request there is nothing to cut the call out of: refuse, rather than score a call written in a different format.
+    """
+    if rendered.source == "server":
+        if not rendered.template_text:
+            raise ValueError("the prompt's token ids came from the server and the chat template could not render the same request, so the text of a call cannot be cut out of it: "
+                             "the exact choice scorer is not available for this prompt")
+        return rendered.template_text
+    return rendered.text
+
+
 def render_call_continuation(tokenizer: Any, rendered: Rendered, tool: str, arguments: dict, cut_value: str, template_kwargs: dict | None = None) -> tuple[str, list[str]]:
     """The text the model would write to start a call of `tool` with `arguments`, cut one character after `cut_value`. Returns (text, notes)."""
     notes: list[str] = []
@@ -150,7 +164,7 @@ def render_call_continuation(tokenizer: Any, rendered: Rendered, tool: str, argu
     full = tokenizer.apply_chat_template(msgs, tools=rendered.tools or None, add_generation_prompt=False, tokenize=False, **(template_kwargs or {}))
     if not isinstance(full, str):
         full = full[0]
-    P = rendered.text
+    P = template_prompt_text(rendered)
     if full.startswith(P):
         cont = full[len(P):]
     else:

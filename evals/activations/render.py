@@ -203,6 +203,11 @@ class Rendered:
     tools: list[dict] = field(default_factory=list)
     text_sha256: str = ""
     notes: list[str] = field(default_factory=list)
+    # The model's own chat template's text for the same prompt. Empty means `text` is that text (we rendered the prompt ourselves). It is set when the ids came from the
+    # serving engine (`source == "server"`): the engine may render in another format (gpt-oss: harmony), so the text those ids spell is not what the template writes, and the
+    # exact scorer (choice.py) needs the template's own text to cut the call it appends out of the template's rendering of prompt + call.
+    template_text: str = ""
+    source: str = "template"       # "template": rendered here with the chat template; "server": the token ids are the serving engine's own (render_from_ids)
 
     @property
     def n_tokens(self) -> int:
@@ -248,6 +253,84 @@ def render_body(tokenizer: Any, body: dict, *, enable_thinking: bool | None = No
         cs["system"] = (a, a + len(st))
     spans = token_spans([tuple(o) for o in enc["offset_mapping"]], cs)
     return Rendered(ids=ids, text=text, last=len(ids) - 1, decision=len(ids) - 1, spans=spans, messages=msgs, tools=tools, text_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(), notes=notes)
+
+
+# ---------------------------------------------------------------- the serving engine's own prompt
+
+REPLACEMENT_CHAR = chr(0xFFFD)     # what decoding writes for a token that ends inside a multi-byte character
+
+
+def _decode_plain(tokenizer: Any, ids: list[int]) -> str:
+    """Decode ids to text exactly: special tokens written out, no cleanup of spaces before punctuation (the cleanup would change lengths)."""
+    return tokenizer.decode(ids, skip_special_tokens=False, clean_up_tokenization_spaces=False)
+
+
+def offsets_for_ids(tokenizer: Any, ids: list[int]) -> tuple[str, list[tuple[int, int]], str]:
+    """The text the token ids spell, and the character range of each token in it: (text, offsets, how).
+
+    `how == "retokenized"`: tokenizing the text gives back exactly these ids, so the tokenizer's own offsets are exact (the usual case).
+    `how == "token-by-token"`: it does not (a token split that the tokenizer would not make), so the offsets come from decoding the ids one at a time (a token that ends
+    inside a multi-byte character is grouped with the next ones). That is exact for byte-level tokenizers; if the pieces do not add up to the whole text it raises
+    rather than guess, because a span placed wrongly would put the attention readings on the wrong words.
+    """
+    ids = [int(i) for i in ids]
+    text = _decode_plain(tokenizer, ids)
+    if getattr(tokenizer, "is_fast", False):
+        enc = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True)
+        if list(enc["input_ids"]) == ids:
+            return text, [tuple(o) for o in enc["offset_mapping"]], "retokenized"
+    offsets: list[tuple[int, int]] = []
+    pieces: list[str] = []
+    pos, i, n = 0, 0, len(ids)
+    while i < n:
+        j = i + 1
+        piece = _decode_plain(tokenizer, ids[i:j])
+        while REPLACEMENT_CHAR in piece and j < n and j - i < 8:        # an incomplete multi-byte character: join it with the tokens that finish it
+            j += 1
+            piece = _decode_plain(tokenizer, ids[i:j])
+        for _ in range(i, j):
+            offsets.append((pos, pos + len(piece)))
+        pieces.append(piece)
+        pos += len(piece)
+        i = j
+    if "".join(pieces) != text:
+        raise ValueError("the server's token ids cannot be placed in their own text: tokenizing the text does not give the same ids, and decoding the ids one by one does not add up to the text "
+                         "(a tokenizer that drops or adds spaces per token). The named spans would be unreliable, so this prompt is refused.")
+    return text, offsets, "token-by-token"
+
+
+def render_from_ids(tokenizer: Any, body: dict, server_ids: list[int], *, enable_thinking: bool | None = None, system_join: str = "\n", id_style: str | None = None,
+                    template_kwargs: dict | None = None, arguments_as: str = "dict") -> Rendered:
+    """The prompt as the SERVING ENGINE built it: `server_ids` are the token ids the engine itself makes for this recorded request (vLLM: `POST /v1/messages/render`, the
+    same converter `/v1/messages` used when it served the request). They are used as they are; nothing is re-rendered from a template, so the prompt that is read is the
+    prompt the model was given even where the engine does not use the tokenizer's chat template (gpt-oss: harmony).
+
+    The named spans are found in the text those ids spell. The chat template's own text for the same body is kept in `template_text`: the exact choice scorer cuts the
+    text of the call it appends out of it. If the template cannot render the body, `template_text` is empty (and the scorer then refuses, rather than guess).
+    """
+    ids = [int(i) for i in server_ids]
+    if not ids:
+        raise ValueError("no token ids from the server for this request")
+    text, offsets, how = offsets_for_ids(tokenizer, ids)
+    notes: list[str] = []
+    if how != "retokenized":
+        notes.append("the server's ids do not survive decode-and-retokenize; token offsets come from decoding token by token")
+    cs = char_spans(text)
+    st = system_text(body, system_join)
+    if st and text.find(st[:200]) >= 0:
+        a = text.find(st[:200])
+        cs["system"] = (a, a + len(st))
+    spans = token_spans(offsets, cs)
+    messages = anthropic_to_chat(body, system_join=system_join, id_style=id_style or default_id_style(tokenizer), arguments_as=arguments_as)
+    tools = tool_defs(body)
+    template_text = ""
+    try:
+        template_text = render_body(tokenizer, body, enable_thinking=enable_thinking, system_join=system_join, id_style=id_style, template_kwargs=template_kwargs,
+                                    arguments_as=arguments_as).text
+    except Exception as e:  # noqa: BLE001 - the template is only needed for the exact choice scorer; say so rather than fail the whole read
+        notes.append(f"the chat template could not render this request ({type(e).__name__}: {str(e)[:160]}): the exact choice scorer cannot be used for it")
+    return Rendered(ids=ids, text=text, last=len(ids) - 1, decision=len(ids) - 1, spans=spans, messages=messages, tools=tools, text_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                    notes=notes, template_text=template_text, source="server")
 
 
 # ---------------------------------------------------------------- parity with the server's count

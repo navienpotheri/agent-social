@@ -28,7 +28,8 @@ import numpy as np
 from . import SCHEMA, TOOL_NAME, __version__
 from .inputs import PromptItem, load_requests
 from .loops import is_looped, parse_layers, probe_schedule, virtual_table
-from .render import Rendered, job_ids_in, parity_check, render_body, short
+from .render import Rendered, job_ids_in, parity_check, render_body, render_from_ids, short
+from .server_ids import attach_server_ids, ids_digest
 from .store import StoreWriter
 
 TENSOR_KINDS = ("resid_pre", "resid_post", "attn_out", "mlp_out", "mixer_out")
@@ -49,6 +50,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--device", default="auto", help="auto (all GPUs if any, else CPU), cpu, cuda, or cuda:N")
     ap.add_argument("--attn-implementation", default=None, help="sdpa, eager or flash_attention_2; default: the model's own choice (gpt-oss needs eager or a flash kernel with sinks)")
     ap.add_argument("--trust-remote-code", action="store_true", help="allow a model's own code to run (needed for some new architectures; only for a model you trust)")
+    ap.add_argument("--server-ids", default=None, help="a file made by `python -m evals.activations.server_ids`: the serving engine's OWN token ids for the recorded requests. The prompts read are exactly "
+                    "the rows of that file, in its order, with those ids as they are (nothing is rebuilt from the chat template). Use it for every live run; it is the only way to read "
+                    "the prompt a gpt-oss model was given (the server renders it with harmony, not the template). Without it the prompt is rebuilt from the template and the parity check "
+                    "says whether that matched.")
     ap.add_argument("--max-prompts", type=int, default=None, help="process at most this many prompts in this run")
     ap.add_argument("--max-tokens", type=int, default=None, help="skip (and record) prompts longer than this many tokens")
     ap.add_argument("--resume", action="store_true", help="continue a stopped run in --out: prompts already done are skipped")
@@ -165,14 +170,28 @@ def plan_kinds(a: argparse.Namespace, adapter: Any, n_virtual: int) -> tuple[dic
     return spec, wanted, notes
 
 
-def capture_spec(a: argparse.Namespace, spec: dict, wanted: dict, model_meta: dict) -> dict:
+def capture_spec(a: argparse.Namespace, spec: dict, wanted: dict, model_meta: dict, ids_prov: dict | None = None) -> dict:
     return {"model": {k: model_meta[k] for k in ("hf_id", "revision", "arch", "n_layers", "d_model")}, "kinds": spec, "wanted": {k: list(v) for k, v in wanted.items()}, "dtype": a.dtype,
-            "per_head": bool(a.attn_per_head), "enable_thinking": a.enable_thinking}
+            "per_head": bool(a.attn_per_head), "enable_thinking": a.enable_thinking, "server_ids_sha256": (ids_prov or {}).get("file_sha256")}
+
+
+def load_items(a: argparse.Namespace, limit: int | None = None) -> tuple[list[PromptItem], dict | None]:
+    """(the prompts to read, the provenance of the ids file or None). With --server-ids the file is the selection (see server_ids.attach_server_ids)."""
+    if a.server_ids:
+        items, prov = attach_server_ids(load_requests(a.requests), a.server_ids)
+        return (items[:limit] if limit else items), prov
+    return load_requests(a.requests, limit=limit), None
 
 
 def render_item(tok: Any, it: PromptItem, a: argparse.Namespace) -> tuple[Rendered, dict]:
     think = None if a.enable_thinking is None else (a.enable_thinking == "true")
-    r = render_body(tok, it.body, enable_thinking=think)
+    if it.server_ids is not None:
+        r = render_from_ids(tok, it.body, it.server_ids, enable_thinking=think)
+        top = max(r.ids)
+        if top >= len(tok):
+            raise ValueError(f"{it.id}: the server's ids contain {top}, but this tokenizer has {len(tok)} tokens: the ids file was made by a server of another model")
+    else:
+        r = render_body(tok, it.body, enable_thinking=think)
     same = (it.server_tokenizer == "same") if a.server_tokenizer == "auto" else (a.server_tokenizer == "same")
     par = parity_check(r.ids, it.recorded_input_tokens, same_tokenizer=same, tolerance=a.parity_tolerance, warn=False)
     return r, par.as_dict() | {"banner": par.banner()}
@@ -193,7 +212,10 @@ def prompt_row(it: PromptItem, r: Rendered, par: dict, tok: Any) -> dict:
     row = {"id": it.id, "source": it.source, "arm": it.arm, "moment": it.moment, "sample": it.sample, "agent": it.agent, "tick": it.tick, "n_tokens": r.n_tokens, "text_sha256": r.text_sha256,
            "positions": {"last": r.last, "decision": r.decision}, "spans": r.spans, "labels": it.labels,
            "attention_spans": list(r.spans), "jobs": {short(j): j for j in job_ids_in(it.body)}, "parity": {k: v for k, v in par.items() if k != "banner"},
-           "render_notes": r.notes, "chat_template_sha256": hashlib.sha256(str(getattr(tok, "chat_template", "")).encode()).hexdigest()}
+           "render_notes": r.notes, "chat_template_sha256": hashlib.sha256(str(getattr(tok, "chat_template", "")).encode()).hexdigest(),
+           "prompt_source": r.source, "ids_sha256": ids_digest(r.ids)}
+    if r.source == "server":
+        row["server_text_equals_template_text"] = bool(r.template_text) and r.template_text == r.text     # False for gpt-oss (harmony), usually True for a model the server renders with its template
     return row
 
 
@@ -264,7 +286,7 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
     from .choice import Scorer, score_choices
     from .hooks import Hooker
 
-    items = load_requests(a.requests)
+    items, ids_prov = load_items(a)
     tok = tok or load_tokenizer(a)
     model = model or load_model(a)
     adapter = adapter_for(model)
@@ -294,7 +316,7 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
     if want_router:
         extra["router"] = {"layers": [v for v in wanted["router"] if adapter.router_module(schedule[v]) is not None], "positions": [p.strip() for p in a.positions.split(",") if p.strip()],
                            "meaning": "top-k expert ids and their weights at each stored position"}
-    spec_blob = capture_spec(a, spec, wanted, model_meta)
+    spec_blob = capture_spec(a, spec, wanted, model_meta, ids_prov)
     os.makedirs(os.path.join(a.out, "_partial"), exist_ok=True)
     spec_path = os.path.join(a.out, "_partial", "spec.json")
     if os.path.exists(os.path.join(a.out, "manifest.json")) and not a.resume:
@@ -317,6 +339,8 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
     pos_names = [p.strip() for p in a.positions.split(",") if p.strip()]
     n_loud, n_skipped, t0 = 0, 0, time.time()
     skipped: list[dict] = []
+    sources: dict[str, int] = {}
+    not_template = 0     # prompts whose server text is not the chat template's text (expected for gpt-oss: harmony)
     print(f"capturing {len(todo)} prompts ({len(done)} already done) with {adapter.arch}; layers {len(wanted[next(iter(wanted))])} of {len(schedule)}; kinds {list(wanted)}; choices {'on' if do_choices else 'off'}", file=sys.stderr)
     try:
         for n, it in enumerate(todo, 1):
@@ -332,6 +356,9 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
                 skipped.append({"id": it.id, "n_tokens": r.n_tokens})
                 print(f"skip {it.id}: {r.n_tokens} tokens > --max-tokens {a.max_tokens}", file=sys.stderr)
                 continue
+            sources[r.source] = sources.get(r.source, 0) + 1
+            if r.source == "server" and r.template_text != r.text:
+                not_template += 1
             ids = torch.tensor([r.ids], device=device)
             pos = [getattr(r, p) for p in pos_names]
             hooker.begin(pos, r.n_tokens)
@@ -382,7 +409,8 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
     manifest_path = os.path.join(a.out, "manifest.json")
     with open(manifest_path, encoding="utf-8") as f:
         man = json.load(f)
-    man["capture_summary"] = {"processed": len(todo) - n_skipped, "skipped_too_long": skipped, "parity_loud": n_loud, "seconds": round(time.time() - t0, 1)}
+    man["capture_summary"] = {"processed": len(todo) - n_skipped, "skipped_too_long": skipped, "parity_loud": n_loud, "seconds": round(time.time() - t0, 1), "prompt_source": sources,
+                              "server_text_not_the_template_text": not_template, "server_ids": ids_prov}
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(man, f, indent=2)
     if a.drop_partials and n_skipped == 0 and len(writer.done_ids()) >= len(items):
@@ -403,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
     if not a.dry_run and not a.out:
         ap.error("--out is required (except with --dry-run)")
     if a.dry_run:
-        items = load_requests(a.requests, limit=a.max_prompts)
+        items, _ = load_items(a, limit=a.max_prompts)
         return dry_run(a, items)
     return run(a)
 

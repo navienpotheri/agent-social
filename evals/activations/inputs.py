@@ -30,6 +30,7 @@ class PromptItem:
     labels: dict = field(default_factory=dict)
     recorded_input_tokens: int | None = None
     server_tokenizer: str = "other"   # "same": the recorded count was made with the tokenizer of the model we load; "other": with another (Anthropic's)
+    server_ids: list[int] | None = None   # the serving engine's own prompt for this request (see server_ids.py); when set, capture reads these ids instead of rendering the prompt itself
 
 
 def chosen_from_reply(reply: dict | None, action_hint: str = "offer_on_job") -> tuple[str | None, bool]:
