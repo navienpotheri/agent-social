@@ -24,6 +24,13 @@ export interface StudyHooks {
    * which are the same two for every refused agent. `rng` makes the draw repeatable.
    */
   randomNames?: { rng: () => number };
+  /** The most tokens one agent may use in its life, input and output together (200,000 unless set); each agent's gateway stops it when it is reached. The one-hour runs raise it so that no agent ends on it. */
+  maxAgentTokens?: number;
+  /**
+   * Extra agents enrolled at the start and started one at a time, each when a running agent ends for any reason (a cap, an error, a loop stop, leaving), so that the number running stays at the cohort size:
+   * a replacement for an agent that ended. Only the engine path (an agent run through a gateway) does it; the others start every agent at once.
+   */
+  reserve?: number;
 }
 
 export const studyHooks: StudyHooks = {};

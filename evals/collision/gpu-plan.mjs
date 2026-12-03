@@ -23,6 +23,7 @@ export const ACTIVE_B = {
   "olmo-3-7b": 7.3, "olmo-3-1-32b": 32.2, "glm-4-7-flash": 3.0, "lfm2-5-24b": 2.3, "kimi-linear-48b": 3.0, "trinity-mini": 3.0, "exaone-4-32b": 32.0, "sarvam-30b": 4.6 /* est */, "granite-4-2-8b": 8.0,
   "llama-3-1-8b": 8.0, "apertus-8b": 8.1, "jamba2-mini": 12.0, "falcon-h1-34b": 34.0, "phi-4": 14.7, "smollm3-3b": 3.1,
   "deepseek-v4-flash": 13, "deepseek-v4-pro": 49, "ergo": 55, "mistral-medium-3-5": 127.7, "minimax-m2-7": 10, "llama-4-scout": 17,
+  "qwen3-14b": 14.8, "gemma-4-26b-a4b": 4.0 /* est: the name says A4B; 128 experts, 8 per token */,
 };
 
 const BYTES = { BF16: 2, F16: 2, F32: 2 /* served as BF16 */, F8_E4M3: 1, U8: 0.5, I8: 0.5 /* four-bit values packed two to a byte, which Hugging Face counts as two parameters */, I64: 0 };
@@ -49,6 +50,7 @@ export function kvBytes(m, n, b = 2) {
   if (lbl === "jamba2-mini") return 4 * n * per(kv, hd); // one attention layer in every 8
   if (lbl === "nemotron-3-nano") { const att = (a.hybridPattern ?? "").split("*").length - 1; return att * n * per(kv, hd); }
   if (lbl === "gemma-4-31b") return 10 * n * per(kv, 512) + 50 * Math.min(n, win ?? n) * per(kv, hd); // global layers use head size 512
+  if (lbl === "gemma-4-26b-a4b") return 5 * n * per(2, 512) + 25 * Math.min(n, win ?? n) * per(kv, hd); // 5 global layers with 2 key-value heads of size 512 (global_head_dim, num_global_key_value_heads in its config) and 25 sliding layers of window 1024
   const t = a.layerTypes;
   if (t && (t.full_attention || t.sliding_attention || t.conv || t.linear_attention)) return (t.full_attention ?? 0) * n * per(kv, hd) + (t.sliding_attention ?? 0) * Math.min(n, win ?? n) * per(kv, hd);
   return L * n * per(kv, hd);

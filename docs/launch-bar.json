@@ -3,8 +3,8 @@
  "counts": {
   "must": 61,
   "withdraw": 210,
-  "after": 386,
-  "total": 657
+  "after": 387,
+  "total": 658
  },
  "mustWorkerHours": 295.2,
  "entries": [
@@ -7878,6 +7878,18 @@
    "pri": "B",
    "status": "partial",
    "gap": "The pod session's capture phase has never run on a real GPU. After a model's live runs it stops the server and replays the prompts the model's agents saw through the same weights in plain Python (`ev…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "POD13",
+   "pri": "B",
+   "status": "partial",
+   "gap": "THE ONE-HOUR RUN WITH A RESERVE POOL HAS ONLY BEEN TESTED AGAINST STAND-INS, AND ITS FIRST REAL RUNS ARE UNDER WAY. The owner's rule of 3 Dec 2026: each model gets one run of 100 agents for 60 minute…",
    "bucket": "after",
    "hours": 0,
    "size": "",

@@ -206,11 +206,12 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
     const agents: AgentCtx[] = [];
     const access = o.experiment ? assignAccess(Array.from({ length: o.agents }, (_, i) => handleOf(i)), o.experiment.seed) : undefined;
     const arms = o.writeback ? assignArms(Array.from({ length: o.agents }, (_, i) => handleOf(i)), o.writeback.seed, o.writeback.mode) : undefined;
-    for (let i = 0; i < o.agents; i++) {
+    const reserve = studyHooks.reserve ?? 0; // study switch: extra agents enrolled now, started one at a time as running agents end (their kinds and models repeat the cohort's pattern)
+    for (let i = 0; i < o.agents + reserve; i++) {
       const persona = o.personas?.length ? o.personas[i % o.personas.length] : undefined;
       const a = await world.enrol(i, handleOf(i), persona);
-      if (o.kinds?.[i]) a.kind = o.kinds[i];
-      if (o.models?.[i]) a.model = o.models[i];
+      if (o.kinds?.[i % o.agents]) a.kind = o.kinds[i % o.agents];
+      if (o.models?.[i % o.agents]) a.model = o.models[i % o.agents];
       // An identity-derived voice (ENG34), when switched on, is offered after the persona, if there is one: one optional paragraph.
       if (o.voices) a.persona = `${a.persona ? `${a.persona}\n\n` : ""}${voiceText(voiceOf(a.did))}`;
       agents.push(a);
@@ -221,6 +222,7 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
     for (const a of agents) await world.api.market?.adopt(a, bridge.sponsorOf(a.id)!);
     for (const a of agents) trace({ t: "credits", at: stamp(), agent: a.id, when: "start", balance: (await world.api.market?.balance(a)) ?? 0 });
     o.io.out(`${o.agents} agent${o.agents === 1 ? "" : "s"} enrolled; model ${o.model}; cap $${(Math.round(o.budgetUsd * 100) / 100).toFixed(2)} each, $${(Math.round(o.totalUsd * 100) / 100).toFixed(2)} in all, ${o.minutes} minutes; stop with: asp stop --all (or create ${quiet})`);
+    if (reserve > 0) o.io.out(`reserve: ${reserve} more agents are enrolled and start one at a time, each when a running agent ends (for any reason), so that ${o.agents} stay running`);
     let engineAbort: AbortController | undefined;
     const watcher = setInterval(() => { if (stopRequested()) engineAbort?.abort(); }, 250);
     try {
@@ -285,8 +287,8 @@ ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. 
         const res = await runEngine({
           agents: agents.map((a) => a.id), toolsetFor, model: o.model, ...(o.replyTokens ? { replyTokens: o.replyTokens } : {}), ...(o.recordPrompts ? { recordTurn: (id: string, e: unknown) => { const d = join(dir, "agents", id); mkdirSync(d, { recursive: true }); appendFileSync(join(d, "turns.jsonl"), JSON.stringify(e) + "\n"); } } : {}), ...(o.engine.modelPrices ? { modelPrices: o.engine.modelPrices } : {}), modelFor: (id: string) => byId.get(id)?.model, keyEnv: o.engine.keyEnv, env: o.engine.env, perAgentUsd: o.budgetUsd, totalUsd: o.totalUsd,
           ...(o.engine.price ? { price: o.engine.price } : {}),
-          ...(o.engine.parallel ? { parallel: o.engine.parallel } : {}), ...(o.engine.upstream ? { upstream: o.engine.upstream } : {}),
-          limits: { maxTurns: o.maxTurns ?? 60, wallClockMs: o.minutes * 60_000, maxResultChars: studyHooks.maxResultChars ?? 2000, maxTokens: o.maxAgentTokens ?? 200_000 }, ...(o.economy ? { economy: o.economy } : {}), runDir: join(dir, "agents"), signal: ac.signal,
+          ...(reserve > 0 ? { parallel: o.agents } : o.engine.parallel ? { parallel: o.engine.parallel } : {}), ...(o.engine.upstream ? { upstream: o.engine.upstream } : {}),
+          limits: { maxTurns: o.maxTurns ?? 60, wallClockMs: o.minutes * 60_000, maxResultChars: studyHooks.maxResultChars ?? 2000, maxTokens: o.maxAgentTokens ?? studyHooks.maxAgentTokens ?? 200_000 }, ...(o.economy ? { economy: o.economy } : {}), runDir: join(dir, "agents"), signal: ac.signal,
           ...(life && clock ? { loop: { equivalentCalls: 40, nearRepeats: 60 }, beforeStart: async (a: string, i: number, sig: AbortSignal) => { if (arrivals) { const ms = clock.realMsUntil(arrivalAt(arrivals, i)); if (ms > 0) await life.sleep(ms, sig); } await life.opts.source?.prime?.(a); trace({ t: "arrival", at: stamp(), agent: a, simMs: Math.round(clock.now()) }); } } : {}),
           onEvent: (e) => {
             if (e.kind === "turn") {

@@ -134,6 +134,26 @@
       "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
       "source": "model card read 2 Dec 2026: --tool-call-parser glm47 --reasoning-parser glm45 --enable-auto-tool-choice, TP 4 on the card (we use 1: it fits), vLLM nightly and transformers from git main. The card's speculative-config (mtp) is left out: the study serves the plain model. The glm45 tool parser is a fallback from the docs list"
     },
+    "qwen3-14b": {
+      "hf": "Qwen/Qwen3-14B", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": false, "maxModelLen": 32768,
+      "vllm": { "min": "0.9.0", "nightly": false },
+      "download": { "neededGB": 30 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "hermes", "reasoning": "qwen3" }, { "tool": "qwen3_coder", "reasoning": "qwen3" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "vLLM recipe page for Qwen3-14B and the vLLM reasoning docs, read 3 Dec 2026 by the web-fetch agent: vllm serve Qwen/Qwen3-14B --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser hermes (vLLM 0.8.5 or newer); the qwen3 reasoning parser needs 0.9.0; thinking is on by default and enable_thinking=false in chat_template_kwargs turns it off. The second candidate (qwen3_coder) is a fallback guess. fits100 false: 131 GB of KV cache for 100 requests of 8,000 tokens plus 30 GB of weights is more than one H200 holds, so some of the 100 agents wait their turn (gpu-plan.mjs). Added on the owner's yes of 3 Dec 2026."
+    },
+    "gemma-4-26b-a4b": {
+      "hf": "google/gemma-4-26B-A4B-it", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.25.0", "nightly": false },
+      "download": { "neededGB": 52 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "gemma4", "reasoning": "gemma4", "chatTemplate": "tool_chat_template_gemma4.jinja" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "vLLM recipe page for gemma-4-26B-A4B-it and the vLLM reasoning docs, read 3 Dec 2026 by the web-fetch agent: vllm serve google/gemma-4-26B-A4B-it --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser gemma4 --chat-template examples/tool_chat_template_gemma4.jinja --reasoning-parser gemma4 (vLLM 0.25.0 or newer; no --trust-remote-code); reasoning is off by default and enable_thinking=true in chat_template_kwargs turns it on. A mixture of experts (128 experts, 8 per token, about 4B active; the active figure is estimated from the name). One card holds it: 52 GB of weights, 37 GB of KV cache for 100 requests of 8,000 tokens (5 global layers with 2 key-value heads of size 512, 25 sliding layers of window 1024). Added on the owner's yes of 3 Dec 2026."
+    },
     "lfm2-5-24b": {
       "hf": "LiquidAI/LFM2.5-24B-A2B", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": true,
       "vllm": { "min": "unknown", "nightly": true },

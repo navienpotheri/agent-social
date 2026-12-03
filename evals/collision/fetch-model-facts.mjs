@@ -23,6 +23,9 @@ export const CATALOGUE = [
   { label: "olmo-3-7b", hf: "allenai/Olmo-3-7B-Instruct", builder: "Ai2", country: "US", tier: 1, thinks: false },
   { label: "olmo-3-1-32b", hf: "allenai/Olmo-3.1-32B-Instruct", builder: "Ai2", country: "US", tier: 1, thinks: false },
   { label: "glm-4-7-flash", hf: "zai-org/GLM-4.7-Flash", builder: "Zhipu (Z.ai)", country: "CN", tier: 1, thinks: true },
+  // added on the owner's yes of 3 December 2026 (the most downloaded model on the site, and the popular MoE sibling of the Gemma 4 in the order); Hugging Face downloads over 30 days: 13.2M and 4.0M
+  { label: "qwen3-14b", hf: "Qwen/Qwen3-14B", builder: "Alibaba (Qwen)", country: "CN", tier: 1, thinks: true },
+  { label: "gemma-4-26b-a4b", hf: "google/gemma-4-26B-A4B-it", builder: "Google", country: "US", tier: 1, thinks: true },
   { label: "lfm2-5-24b", hf: "LiquidAI/LFM2.5-24B-A2B", builder: "Liquid AI", country: "US", tier: 1, thinks: false },
   { label: "kimi-linear-48b", hf: "moonshotai/Kimi-Linear-48B-A3B-Instruct", builder: "Moonshot", country: "CN", tier: 1, thinks: false },
   { label: "trinity-mini", hf: "arcee-ai/Trinity-Mini", builder: "Arcee", country: "US", tier: 1, thinks: false },

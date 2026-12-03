@@ -4,7 +4,7 @@ Built and tested on a Windows laptop with no GPU. **60 tests pass** (`node --tes
 
 ## What the tests prove
 
-- `serving.json` has a record for each of the 29 labels of `model-facts.json`, agreeing with the facts on repo id, thinking, gating, reply cap (4000 if the model thinks, else 2000), `tp` at least what `gpu-plan.mjs` says, `--max-model-len` within the model's positions, and thinking-switch names found in its chat template.
+- `serving.json` has a record for each of the 31 labels of `model-facts.json`, agreeing with the facts on repo id, thinking, gating, reply cap (4000 if the model thinks, else 2000), `tp` at least what `gpu-plan.mjs` says, `--max-model-len` within the model's positions, and thinking-switch names found in its chat template.
 - Every command carries `--generation-config vllm` unless `--vendor-sampling`; three commands are snapshot-tested (gpt-oss-20b, Gemma 4, DeepSeek-V4-Pro), with the cumulative remedies and the Docker line for Ergo.
 - `serve`, wait and `stop` touch only their own process (a bystander process survives; a port someone else answers on is refused); autodiscovery picks the second parser; an unknown parser name moves on without remedies; out of memory tries each remedy in order; early exits give the right message with the log tail.
 - `session.mjs`: `--resume` skips finished phases (and finished live runs); the budget guard skips a phase that would overrun and a later short phase still runs; rule L1 decides live2; a whole small session runs against the stand-ins and logs timestamps and a measured speed.

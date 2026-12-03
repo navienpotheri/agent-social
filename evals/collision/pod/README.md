@@ -136,7 +136,7 @@ To continue a session that stopped (a dropped shell, a crash, a pod restart) add
 
 | File | What it is |
 |---|---|
-| `serving.json` | One record per model (29 plus one extra): Hugging Face id, what to download, the `vllm serve` pieces, the ordered parser candidates, the thinking switch, the reply cap, and a `verified` block saying which lines were read on a page and which are guesses. |
+| `serving.json` | One record per model (31 plus one extra): Hugging Face id, what to download, the `vllm serve` pieces, the ordered parser candidates, the thinking switch, the reply cap, and a `verified` block saying which lines were read on a page and which are guesses. |
 | `bootstrap.sh` | Sets up a fresh pod: caches on the big disk, a virtual environment with vLLM, Node 22.18 or newer, the kit, fast downloads. Safe to run again. |
 | `make-kit.mjs` | Builds `pod-kit.tar.gz` from tracked files and scans it for results and keys. |
 | `serve.mjs` | Starts one model's server (a process it owns), waits, finds the working parser, `stop` ends only that process. |

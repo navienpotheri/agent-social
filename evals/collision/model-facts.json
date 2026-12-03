@@ -566,6 +566,118 @@
    "missing": []
   },
   {
+   "label": "qwen3-14b",
+   "hf": "Qwen/Qwen3-14B",
+   "builder": "Alibaba (Qwen)",
+   "country": "CN",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2025-04-27T03:42:45.000Z",
+   "lastModified": "2025-07-26T03:49:23.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 29.54,
+   "weightFiles": 8,
+   "paramsTotal": 14768307200,
+   "paramsByDtype": {
+    "BF16": 14768307200
+   },
+   "arch": {
+    "modelType": "qwen3",
+    "textModelType": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ],
+    "layers": 40,
+    "hidden": 5120,
+    "heads": 40,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 40960,
+    "vocab": 151936,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 4168,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/Qwen/Qwen3-14B",
+    "https://huggingface.co/Qwen/Qwen3-14B/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "gemma-4-26b-a4b",
+   "hf": "google/gemma-4-26B-A4B-it",
+   "builder": "Google",
+   "country": "US",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2026-03-11T21:25:57.000Z",
+   "lastModified": "2026-07-20T16:42:12.000Z",
+   "pipeline": "image-text-to-text",
+   "storedGB": 51.61,
+   "weightFiles": 2,
+   "paramsTotal": 25805936206,
+   "paramsByDtype": {
+    "BF16": 25805936206
+   },
+   "arch": {
+    "modelType": "gemma4",
+    "textModelType": "gemma4_text",
+    "architectures": [
+     "Gemma4ForConditionalGeneration"
+    ],
+    "layers": 30,
+    "hidden": 2816,
+    "heads": 16,
+    "kvHeads": 8,
+    "headDim": 256,
+    "layerTypes": {
+     "sliding_attention": 25,
+     "full_attention": 5
+    },
+    "slidingWindow": 1024,
+    "maxPositions": 262144,
+    "experts": 128,
+    "vocab": 262144,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 0.95,
+    "top_k": 64,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 18681,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/google/gemma-4-26B-A4B-it",
+    "https://huggingface.co/google/gemma-4-26B-A4B-it/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
    "label": "lfm2-5-24b",
    "hf": "LiquidAI/LFM2.5-24B-A2B",
    "builder": "Liquid AI",

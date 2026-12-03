@@ -15,7 +15,7 @@ const norm = (a) => a.map((x) => x.replaceAll("\\", "/").replace(/^[A-Za-z]:/, "
 test("serving.json has a record for every label of model-facts.json and no label that is not there (extras aside)", () => {
   const labels = facts.map((m) => m.label).sort();
   assert.deepEqual(Object.keys(serving.models).sort(), labels);
-  assert.equal(labels.length, 29);
+  assert.equal(labels.length, 31); // 29, and Qwen3-14B and Gemma-4-26B-A4B added on the owner's yes of 3 Dec 2026
   for (const x of Object.keys(serving.extras ?? {})) assert.ok(!byLabel[x], `${x} is an extra, so it is not in model-facts.json`);
 });
 

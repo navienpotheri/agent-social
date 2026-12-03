@@ -181,6 +181,8 @@ What this does not show: a live market, where the agents also see refusals and o
 | `--arrivals staggered:1@10` | The cohort command's own: one agent every 10 simulated minutes, which is 10 real seconds at the default clock. Without it the agents of a real-model run start at the same instant (measured: 0.00 s apart; the 0.4 s spacing of the cohort command applies only to scripted runs). |
 | `--max-agents <n>` | Lets the run have up to n agents (the cohort command stops at 50 otherwise). Needed for the 100-agent runs. |
 | `--random-names` | A refused offer is told two open solo jobs drawn at random for that agent, in the same words, instead of the first two open jobs, which are the same two for every refused agent. `--study-seed <n>` repeats the draw (default 1). |
+| `--reserve <n>` | n extra agents are enrolled at the start and started one at a time, each the moment a running agent ends (for any reason: a cap, an error, a loop stop, leaving), so that the cohort size stays running. For the one-hour runs. A reserve agent that never starts stays inactive and shows in the report with no activity; the trace's `arrival` and `end` events say who ran when. |
+| `--max-agent-tokens <n>` | Each agent's allowance of tokens, input and output together (200,000 unless set). The one-hour runs raise it (5,000,000) so that no agent ends on it; the cohort command's own `--max-turns <n>` (60 unless set) raises the turn cap the same way. |
 
 The baseline is the recorded run's command (10 agents, 3 minutes; the flags are those `replay.mjs` runs):
 
@@ -234,6 +236,15 @@ $flags = "--local --model claude-haiku-5-5 --api-key-env ANTHROPIC_API_KEY --bud
 5. 100 agents, random names: the same line with `--random-names` added.
 
 Read each with `node evals/collision/read-live.mjs --last 1`, and score the predictions in the addendum of `PREDICTIONS-100.md` whatever the outcome.
+
+### The one-hour run (the owner's rule of 3 December 2026)
+
+Each model, open or closed, gets **one run of 100 agents for 60 minutes in the society** (the same `asp society cohort --local` command), with every agent allowed to live the whole hour and a **reserve** of extra agents that start, one at a time, the moment a running agent ends for any reason, so that 100 stay running. The 5- and 8-minute runs that came before it were too short to say how the agents behave over a life; they stay in the record as the warm-up. The first reading of them (first offers at 51 to 120 seconds against 5 seconds at ten agents) is why an hour matters: the agents are not at the board at the same instant.
+
+- Open model on the rented GPU: `node evals/collision/pod/hour-run.mjs <label> [<label> ...]` (links the weights, starts the server with the flags found earlier, runs the cohort, stops the server; progress every 5 minutes as `hour-progress` events in `pod/logs/session-log.jsonl`; the run in `pod/results/live-hour/<label>/`).
+- Claude Haiku 5.5 on the owner's computer, for parity: `powershell -NoProfile -ExecutionPolicy Bypass -File .\evals\collision\run-haiku-hour.ps1` (the owner types the key at a hidden prompt; 95 USD total cap against a harness estimate of about 1 USD an agent-hour, so it may stop a few minutes early; the run in `pod/results/live-hour/claude-haiku-5-5/`).
+- The flags are the 100-agent ladder's (above) plus `--reserve 150 --max-agent-tokens 5000000 --max-turns 5000`. Read each run with `node evals/collision/hour-read.mjs <cohort-folder>` (who was running when, how agents ended, and by time bin the offers, the ones refused as taken, the pile-ups, the first offers and what was written for others) and with `read-live.mjs` (the per-run table the shorter runs use).
+- Credits are mock accounting entries, not money; the dollar figures of the Haiku run are the harness's estimates from the prices it was given, not the provider's bill.
 
 ## Limits
 
