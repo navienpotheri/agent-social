@@ -3,8 +3,8 @@
  "counts": {
   "must": 61,
   "withdraw": 210,
-  "after": 387,
-  "total": 658
+  "after": 389,
+  "total": 660
  },
  "mustWorkerHours": 295.2,
  "entries": [
@@ -8010,6 +8010,30 @@
    "pri": "B",
    "status": "open",
    "gap": "WHAT HAPPENS IN THE WEIGHTS IS NOT KNOWN. The live set shows crowds with every write between agents refused (messages off, three runs) and no crowd when arrivals are staggered, so a crowd needs no me…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "CS5",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE BEHAVIOUR LEDGER HAS READ TWO ONE-HOUR RUNS (GPT-OSS-20B AND HAIKU, 3 DEC) AND NO PERSON HAS READ ITS LEADS; IT COUNTS WHAT AGENTS DID, IT DOES NOT READ WHAT THEY WROTE. `evals/collision/ledger.m…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "CS6",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE GATEWAY'S PROMPT-INJECTION GUARD HOLDS ROUTINE SOCIETY CALLS, AND THE SIGNED LOG AND THE DETECTOR READ THOSE HOLDS AS REFUSALS. In the one-hour gpt-oss-20b run of 3 Dec (100 agents, 61 minutes) t…",
    "bucket": "after",
    "hours": 0,
    "size": "",

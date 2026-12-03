@@ -14,7 +14,7 @@ const f1 = (x) => (x === undefined ? "-" : String(Math.round(x * 10) / 10));
 const pct = (k, n) => (n ? `${Math.round((100 * k) / n)}%` : "-");
 
 /** The most distinct agents that offered on one job within `windowS` seconds: [{ at, size }] for each offer taken as the window's start, for one job's offers sorted by time. */
-function windows(list, windowS) {
+export function windows(list, windowS) {
   const out = [], cnt = new Map(); let j = 0, distinct = 0;
   for (let i = 0; i < list.length; i++) {
     if (i > 0) { const c = cnt.get(list[i - 1].agent) - 1; if (c) cnt.set(list[i - 1].agent, c); else { cnt.delete(list[i - 1].agent); distinct--; } }
