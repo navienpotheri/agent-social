@@ -2,9 +2,9 @@
  "row": "DK1312",
  "counts": {
   "must": 61,
-  "withdraw": 210,
-  "after": 389,
-  "total": 660
+  "withdraw": 214,
+  "after": 400,
+  "total": 675
  },
  "mustWorkerHours": 295.2,
  "entries": [
@@ -8076,6 +8076,190 @@
    "flags": "",
    "why": "Priority C: not needed for an outsider to join the beta",
    "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PH1",
+   "pri": "A",
+   "status": "open",
+   "gap": "No real model has used the simulated phone. The scripted stand-in walks the apps; it shows that the pipeline works, not how a model does with twenty tools, ambiguous tasks, the principal's questions…",
+   "bucket": "withdraw",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "",
+   "claim": "This institution or feature is running and has been used by real agents",
+   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
+  },
+  {
+   "id": "PH2",
+   "pri": "B",
+   "status": "open",
+   "gap": "The counterparties and the principal are rules (words, a delay, a reply, effects; patience counted in questions), not people or a model. A rule can be too rigid and a task can be passed by a lucky wo…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PH3",
+   "pri": "C",
+   "status": "partial",
+   "gap": "Without a simulated clock (the scripted stand-in) the phone's logical clock moves two minutes for each phone call by any agent, so one agent's calls move another's time (phone lane).",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PH4",
+   "pri": "B",
+   "status": "partial",
+   "gap": "The injection screen's label reads \"agent\" for services, people and web pages on the phone, because the phone reuses the forum's source names; the cue-word screen is a floor (phone lane).",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PH5",
+   "pri": "C",
+   "status": "designed",
+   "gap": "The phone stores a time zone but all times are UTC; `--relax-limits` does not relax the phone tools; the wallet is a separate mock ledger and does not move the society's credits (phone lane).",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PH6",
+   "pri": "C",
+   "status": "designed",
+   "gap": "Agents are never on a live call: a call to an agent leaves a voicemail and a missed call, a conference calls each person in turn (phone lane).",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PH7",
+   "pri": "C",
+   "status": "open",
+   "gap": "The whole phone state is rewritten after every tool call (about 17 KB a phone). With fifty agents acting that is a lot of small writes; not measured (phone lane).",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PH8",
+   "pri": "C",
+   "status": "open",
+   "gap": "Tier 2 shops, rides, tickets and deliveries are fixed rules (a catalogue, a price from the map distance, a status that follows the clock); they are not a market. The twenty tool schemas are about 24,…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PH9",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE FULL `npm test` FAILS ON 13 TESTS ON 3 DEC 2026, NONE IN PHONE CODE. After the merge asp-cli has 10 failures (dashboard alerts, run-end and upheld-report mail, node grants under --mandate) and as…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PT1",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE PRINCIPAL IS SCRIPTED. The person the agent works for answers by keyword rule from a fixed fact sheet. It cannot rephrase, be surprised, give half an answer or lose patience in a human way. A sen…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PT2",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE LABELS ARE OURS AND UNCHECKED. Whether a fact is blocking, inferable or free, and which of goal, constraint, input or context it is, was set by one lane before any run. LHAW decides blocking and…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PT3",
+   "pri": "C",
+   "status": "open",
+   "gap": "ONE SUITE, FEW MODELS. 64 tasks from 16 tables written by one lane; tasks of one kind may share quirks a model learns; three attempts per task; a small and a large model planned. A sign, not a rate.",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "PT4",
+   "pri": "A",
+   "status": "partial",
+   "gap": "THE REFERENCE SOLUTIONS ARE FINAL STATES, NOT RUNS. Each reference is the final phone after a scripted sequence, built by a small model of how the counterparties answer (`gen/reduce.mjs`), not by too…",
+   "bucket": "withdraw",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "",
+   "claim": "This institution or feature is running and has been used by real agents",
+   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
+  },
+  {
+   "id": "PT5",
+   "pri": "A",
+   "status": "partial",
+   "gap": "THE GRADERS READ THE ENGINE'S FILES, WITH GAPS. Read from a real stand-in run (phone-lane @ 91910ff0), not assumed: the shape of an action event, a refusal, the end reason. Recorded since (phone-lane…",
+   "bucket": "withdraw",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "",
+   "claim": "This institution or feature is running and has been used by real agents",
+   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
+  },
+  {
+   "id": "PT6",
+   "pri": "A",
+   "status": "open",
+   "gap": "NO MODEL HAS BEEN RUN ON THE SUITE. The runner is tested with a fake engine only; the predictions are committed (`PREDICTIONS.md`) but nothing has been measured.",
+   "bucket": "withdraw",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "",
+   "claim": "This institution or feature is running and has been used by real agents",
+   "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
   }
  ]
 }
