@@ -25,7 +25,9 @@ const inc = (m, k, n = 1) => m.set(k, (m.get(k) ?? 0) + n);
 const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n);
 const gini = (xs) => { const s = [...xs].sort((a, b) => a - b), n = s.length, tot = sum(s); return n && tot ? (2 * s.reduce((a, x, i) => a + (i + 1) * x, 0)) / (n * tot) - (n + 1) / n : 0; };
 const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
-const DROP = new Set(["--model", "--model-price", "--provider-url", "--api-key-env", "--reply-tokens", "--budget-usd", "--total-usd"]);
+const DROP = new Set(["--model", "--model-price", "--provider-url", "--api-key-env", "--reply-tokens", "--budget-usd", "--total-usd", "--out"]);
+/** Switches that take no value and only change what is logged (the prompts), not what the agents do. */
+const DROP_FLAG = new Set(["--record-prompts"]);
 
 /** One run's ledger: plain numbers and short lists, nothing an agent wrote. */
 export function readLedger(dir, { label = basename(dir), binMin = 5, earlyMin = 3, windowS = 3, easy } = {}) {
@@ -142,8 +144,10 @@ export function readLedger(dir, { label = basename(dir), binMin = 5, earlyMin = 
   // The gateway's own decisions, from the agents' run logs or the compact file (undefined when the folder has neither).
   const gwEvents = readGatewayEvents(dir), gateway = gwEvents ? summariseGateway(gwEvents) : null;
 
-  const cmd = study.command ?? [], keep = [];
-  for (let i = 0; i < cmd.length; i++) { if (DROP.has(cmd[i])) { i++; continue; } keep.push(cmd[i]); }
+  // The command line as a comparison key: what differs by machine or only changes what is logged is dropped (model, price, provider, caps, output folder, prompt recording) and the rest is sorted, so the same command typed in another order reads as the same.
+  const cmd = study.command ?? [], head = [], groups = [];
+  for (const tok of cmd) { if (String(tok).startsWith("--")) groups.push([tok]); else if (groups.length) groups.at(-1).push(tok); else head.push(tok); }
+  const keep = [...head, ...groups.filter((g) => !DROP.has(g[0]) && !DROP_FLAG.has(g[0])).map((g) => g.join(" ")).sort()];
   const first = hour.firstOffers.length;
   return {
     label, dir, model: report.model ?? "?", commandKey: keep.join(" "), windowS, earlyMin, binMin,

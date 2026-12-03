@@ -156,8 +156,15 @@ test("two runs started with different commands are flagged", () => {
   const same = reportLedger([readLedger(a, { label: "a" }), readLedger(a, { label: "a2" })]), differ = reportLedger([readLedger(a, { label: "a" }), readLedger(b, { label: "b" })]);
   assert.ok(same.includes("started with the same command") && !same.includes("not started with the same command"));
   assert.ok(differ.includes("not started with the same command"));
-  assert.equal(readLedger(a).commandKey, "society cohort --local --agenda --seed 1");
+  assert.equal(readLedger(a).commandKey, "society cohort --agenda --local --seed 1");
   rmSync(a, { recursive: true }); rmSync(b, { recursive: true });
+});
+
+test("the order of the switches, the output folder and a switch that only records the prompts do not make two runs differ", () => {
+  const a = makeRun(), c = makeRun({ command: ["society", "cohort", "--seed", "1", "--local", "--model", "toy/model", "--reply-tokens", "4000", "--record-prompts", "--out", "/elsewhere/out", "--budget-usd", "1.5", "--agenda"] });
+  assert.equal(readLedger(c).commandKey, readLedger(a).commandKey);
+  assert.ok(reportLedger([readLedger(a, { label: "a" }), readLedger(c, { label: "c" })]).includes("started with the same command"));
+  rmSync(a, { recursive: true }); rmSync(c, { recursive: true });
 });
 
 test("a folder with only a trace and a log reads without the optional files", () => {

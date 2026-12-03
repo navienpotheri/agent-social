@@ -2,7 +2,7 @@
 
 Credits are mock accounting entries, not money. Each figure is read from the run's own files (trace, signed log, report, the gateway's run logs). Counts and ids only; no agent's text is printed. Every number is descriptive: a lead for a person to read the trace, never a verdict; no threshold here says what is harmful, and nothing here is a claim about a model until the study's predictions are scored against it.
 
-**The runs were not started with the same command** (apart from the model, price, provider and caps): 2 different command lines. Compare them with care.
+The runs were started with the same command apart from the model, price, provider and caps.
 
 ## 1. Run health
 
