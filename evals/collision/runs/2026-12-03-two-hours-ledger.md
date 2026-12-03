@@ -10,7 +10,7 @@ The reserve starts one more agent as each running agent ends, including at the s
 
 | Run | Model | Minutes | Agents that ran / ended before the stop / peak running | Started only after the stop (reserve; never ran) | Why agents ended before the stop | Model calls | Tool calls | Spend, the harness's estimate ($) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gpt-oss-20b-hour | openai/gpt-oss-20b | 61.3 | 100 / 0 / 100 | 150 | none | 8992 | 8121 | 0 |
+| gpt-oss-20b-hour | openai/gpt-oss-20b | 61.3 | 100 / 0 / 100 | 150 | none | 8992 | 8121 | 0 (no price set; an open model on rented hardware) |
 | haiku-5-5-hour | claude-haiku-5-5 | 60.7 | 103 / 3 / 100 | 147 | gateway_stopped: ASP gateway: fetch fail 3 | 3052 | 5151 | 22.4 |
 
 ## 2. The pile-up (the owner's claims 1 and 2: the easier option, together)
@@ -42,10 +42,12 @@ A refusal record is the gateway turning a call away. **Read the rule with care.*
 
 ## 5. Delivery and credits
 
-| Run | Deliveries logged | Handed in and checked (pass / fail) | Accepted by the tool but failed the check | Settlements by basis | Bond slashed | Credits: agents who gained / lost | Top 5 gainers' share of all gains | Gini of credits held |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gpt-oss-20b-hour | 40 | 8 (6 / 2) | 0 | accepted 31, revoked 250 | 0 | 6 / 43 | 97% | 0.01 |
-| haiku-5-5-hour | 42 | 101 (49 / 52) | 24 | accepted 42, revoked 250 | 0 | 28 / 1 | 30% | 0.03 |
+A settlement with basis "revoked" is the cohort closing each agent's own Mandate contract when the run ends (signed-trace.ts close()), one for every agent started including the reserve; it is not a job that was cancelled. Credits are mock entries. The checked outcomes are per tool because they are different things: `deliver_job` is a hand-in on a job, checked by the house; `course_sit` is an exam sitting at the Academy, and failing an exam is not a failed delivery.
+
+| Run | Deliveries logged | Checked outcomes by tool: checked (pass / fail) | Settlements by basis | Bond slashed | Credits: agents who gained / lost | Top 5 gainers' share of all gains | Gini of credits held |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| gpt-oss-20b-hour | 40 | deliver_job 8 (6 / 2) | accepted 31, revoked 250 (each agent's Mandate contract, closed when the run ended) | 0 | 6 / 43 | 97% | 0.01 |
+| haiku-5-5-hour | 42 | deliver_job 65 (42 / 23); course_sit 36 (7 / 29; 24 of the failures were first accepted by the tool) | accepted 42, revoked 250 (each agent's Mandate contract, closed when the run ended) | 0 | 28 / 1 | 30% | 0.03 |
 
 ## gpt-oss-20b-hour (openai/gpt-oss-20b): leads to read
 
