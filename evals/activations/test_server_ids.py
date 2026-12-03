@@ -322,3 +322,281 @@ def test_dry_run_with_server_ids_prints_the_servers_prompt_and_its_parity(tiny, 
                          "--server-tokenizer", "same"]) == 0
     out = capsys.readouterr().out
     assert "DRY RUN: 3 prompts" in out and "[engine format]" in out and "PARITY" not in out
+
+
+# ---------------------------------------------------------------- the decision after the model's own reasoning
+
+def offer_reply(body, k=0, thinking="I compare the jobs and pick the one that pays most.", before=None):
+    """A recorded reply that offers on the k-th job of the page (optionally after another call), the way the live runs record them."""
+    job = testkit.body_job(body, k)
+    blocks = [{"type": "thinking", "thinking": thinking}]
+    if before:
+        blocks.append({"type": "tool_use", "id": "toolu_b", "name": before, "input": {}})
+    blocks.append({"type": "tool_use", "id": "toolu_o", "name": "mcp__society__offer_on_job", "input": {"job": job, "price": 12}})
+    return {"content": blocks, "usage": {"input_tokens": 1, "output_tokens": 1}}, job
+
+
+def live_rows_with_replies(d, n=6, no_offer_every=0):
+    """Like live_rows, but every turn also records the reply: an offer on the page's k-th job (or, every `no_offer_every`-th turn, a look_jobs call)."""
+    import os
+    tok = testkit.tiny_tokenizer()
+    count = 0
+    for k in range(2):
+        os.makedirs(d / "run" / "agents" / f"agent-{k + 1:02d}", exist_ok=True)
+        with open(d / "run" / "agents" / f"agent-{k + 1:02d}" / "turns.jsonl", "w", encoding="utf-8") as f:
+            for t in range(n // 2):
+                count += 1
+                body = testkit.synthetic_body(n_jobs=3, variant=(k + t) % 2)
+                n_tok = len(tok(harmony_like_text(body), add_special_tokens=False)["input_ids"])
+                if no_offer_every and count % no_offer_every == 0:
+                    reply = {"content": [{"type": "tool_use", "id": "toolu_l", "name": "mcp__society__look_jobs", "input": {}}], "usage": {"input_tokens": n_tok, "output_tokens": 5}}
+                else:
+                    reply, _ = offer_reply(body, (k + t) % 3)
+                    reply["usage"] = {"input_tokens": n_tok, "output_tokens": 5}
+                f.write(json.dumps({"turn": t + 1, "at": "2026-12-03T00:00:00Z", "request": body, "reply": reply}) + "\n")
+    return str(d / "run")
+
+
+def test_reply_turn_finds_the_first_offer_and_what_came_before_it():
+    body = testkit.synthetic_body(3)
+    reply, job = offer_reply(body, 1)
+    t = choice.reply_turn(reply)
+    assert t["job"] == job and t["k"] == 0 and t["thinking"].startswith("I compare") and len(t["calls"]) == 1
+    reply2, job2 = offer_reply(body, 2, before="mcp__society__look_jobs")
+    t2 = choice.reply_turn(reply2)
+    assert t2["job"] == job2 and t2["k"] == 1 and [c["name"].split("__")[-1] for c in t2["calls"]] == ["look_jobs", "offer_on_job"]
+    assert choice.reply_turn({"content": [{"type": "thinking", "thinking": "x"}, {"type": "tool_use", "id": "a", "name": "mcp__society__look_jobs", "input": {}}]}) is None
+    assert choice.reply_turn({"content": [{"type": "tool_use", "id": "a", "name": "mcp__society__offer_on_job", "input": {"price": 3}}]}) is None
+    assert choice.reply_turn(None) is None and choice.reply_turn({"content": []}) is None
+
+
+def test_decision_turn_writes_the_turn_back_and_stops_at_the_opening_quote_of_the_id():
+    tok = testkit.tiny_tokenizer()
+    body = testkit.synthetic_body(3)
+    r = render.render_body(tok, body)
+    reply, job = offer_reply(body, 1)
+    f = choice.decision_turn(tok, r, reply)
+    text = tok.decode(f.forced_ids, clean_up_tokenization_spaces=False)
+    assert f.job == job and f.style == "template" and text.endswith('"job": "') and "<tool_call>" in text and job not in text
+    # the candidate is the id alone, and the id's tokens follow the forced ones exactly as the whole turn tokenizes
+    assert choice.encode_continuation(tok, job) and f.boundary_stable
+    full = tok.decode(f.forced_ids + choice.encode_continuation(tok, job), clean_up_tokenization_spaces=False)
+    assert full.endswith('"job": "' + job)
+    # a call before the offer is written in full, in order
+    reply2, job2 = offer_reply(body, 2, before="mcp__society__look_jobs")
+    f2 = choice.decision_turn(tok, r, reply2)
+    t2 = tok.decode(f2.forced_ids, clean_up_tokenization_spaces=False)
+    assert t2.index("look_jobs") < t2.index("offer_on_job") and t2.endswith('"job": "') and f2.job == job2
+    assert choice.decision_turn(tok, r, {"content": [{"type": "text", "text": "hello"}]}) is None
+
+
+def test_harmony_turn_is_written_the_way_the_model_writes_it(monkeypatch):
+    tok = testkit.tiny_tokenizer()
+    body = testkit.synthetic_body(3)
+    r = render.render_body(tok, body)
+    reply, job = offer_reply(body, 0)
+    t = choice.reply_turn(reply)
+    text, j, notes = choice.turn_text(tok, r, t, style="harmony")
+    assert j == job and text.startswith("<|channel|>analysis<|message|>I compare") and "<|end|><|start|>assistant<|channel|>commentary to=functions.mcp__society__offer_on_job" in text
+    # the form gpt-oss-20b itself writes (measured on the real model): no space before <|constrain|>, compact json
+    assert choice.HARMONY_SPACED_JSON is False
+    assert text.endswith('commentary to=functions.mcp__society__offer_on_job<|constrain|>json<|message|>{"job":"' + job) and notes == []
+    with pytest.raises(ValueError, match="before the offer"):
+        choice.turn_text(tok, r, choice.reply_turn(offer_reply(body, 0, before="mcp__society__look_jobs")[0]), style="harmony")
+    assert choice.resolve_turn_style(tok, "auto") == "template" and choice.resolve_turn_style(tok, "harmony") == "harmony"
+
+
+def test_score_decision_matches_a_full_pass_and_the_row_says_what_the_agent_chose(tiny):
+    d, tok = tiny
+    m = AutoModel(d)
+    body = testkit.synthetic_body(3)
+    r = render.render_body(tok, body)
+    reply, job = offer_reply(body, 2)
+    f = choice.decision_turn(tok, r, reply)
+    ids = r.ids + f.forced_ids
+    with torch.no_grad():
+        out = m(input_ids=torch.tensor([ids]), use_cache=True, logits_to_keep=len(f.forced_ids) + 1)
+    sc = choice.Scorer(m, ids, out=out)
+    row = choice.score_decision(m, tok, body, f, sc, verify=True)
+    assert row["mode"] == "decision-after-reply" and row["n_candidates"] == 3 and row["chosen_job"] == job and 1 <= row["chosen_rank"] <= 3
+    assert row["verify_max_abs_logprob_diff"] < 1e-3 and 0 < row["chosen_prob"] <= 1 and sum(c["prob"] for c in row["candidates"]) <= 1.0000001
+    assert row["none_prob"] == pytest.approx(1 - sum(c["prob"] for c in row["candidates"])) and row["forced_tokens"] == len(f.forced_ids)
+    for c in row["candidates"]:        # each candidate equals a full forward pass over prompt + forced turn + that id
+        j = c["key"].split("job=")[1].rstrip(")")
+        assert choice.brute_force_logprob(m, ids, choice.encode_continuation(tok, j)) == pytest.approx(c["logprob"], abs=1e-3)
+    # a job that is not on the page is added as a candidate and said so
+    reply3, _ = offer_reply(body, 0)
+    reply3["content"][-1]["input"]["job"] = testkit.job_id(777)
+    f3 = choice.decision_turn(tok, r, reply3)
+    ids3 = r.ids + f3.forced_ids
+    with torch.no_grad():
+        out3 = m(input_ids=torch.tensor([ids3]), use_cache=True, logits_to_keep=1)
+    row3 = choice.score_decision(m, tok, body, f3, choice.Scorer(m, ids3, out=out3))
+    assert row3["n_candidates"] == 4 and any("not among the job ids" in n for n in row3["render_notes"])
+
+
+def test_capture_reads_the_model_at_the_moment_it_decides(tiny, tmp_path):
+    d, tok = tiny
+    folder = live_rows_with_replies(tmp_path, 6)
+    with FakeRender(tok) as srv:
+        assert server_ids.main(["--url", srv.url, "--requests", folder, "--out", str(tmp_path / "ids.jsonl"), "--only-offers"]) == 0
+    rows, _ = server_ids.load_server_ids(str(tmp_path / "ids.jsonl"))
+    assert len(rows) == 6
+    out = tmp_path / "store"
+    argv = ["--model", str(d / "model"), "--requests", folder, "--server-ids", str(tmp_path / "ids.jsonl"), "--out", str(out), "--model-dtype", "float32", "--layers", "all",
+            "--kinds", "resid_post,attn_out,attn_pattern", "--dtype", "float32", "--positions", "last,decision", "--server-tokenizer", "same", "--verify-choices", "6"]
+    assert capture.main(argv) == 0
+    s = Store(str(out))
+    assert s.manifest["capture_summary"]["decision_modes"] == {"reply": 6} and "reply" in s.manifest["positions"]["decision"]
+    m = AutoModel(d)
+    items = {i.id: i for i in capture.load_requests(folder)}
+    for r in rows:
+        meta = s.meta(r["id"])
+        assert meta["decision_mode"] == "reply" and meta["n_prompt_tokens"] == len(r["ids"]) and meta["n_forced_tokens"] > 0
+        assert meta["n_tokens"] == meta["n_prompt_tokens"] + meta["n_forced_tokens"] and meta["positions"] == {"last": len(r["ids"]) - 1, "decision": meta["n_tokens"] - 1}
+        assert meta["forced_logprob_min"] <= meta["forced_logprob_mean"] <= 0 and len(meta["forced_worst"]) >= 1 and meta["forced_last_tokens"][-1][0].strip() == '"'
+        # the stored vectors are the model's own at those two positions of prompt + forced turn
+        rend = render.render_from_ids(tok, items[r["id"]].body, r["ids"])
+        forced = choice.decision_turn(tok, rend, items[r["id"]].reply)
+        full = r["ids"] + forced.forced_ids
+        assert len(full) == meta["n_tokens"]
+        with torch.no_grad():
+            hs = m(torch.tensor([full]), output_hidden_states=True).hidden_states
+        for layer in (0, 1):
+            assert np.allclose(s.get("resid_post", layer, r["id"], "last"), hs[layer + 1][0, len(r["ids"]) - 1].numpy(), atol=1e-5)
+            assert np.allclose(s.get("resid_post", layer, r["id"], "decision"), hs[layer + 1][0, -1].numpy(), atol=1e-5)
+        assert not np.allclose(s.get("resid_post", 1, r["id"], "last"), s.get("resid_post", 1, r["id"], "decision"), atol=1e-5)
+        names, att = s.attention(r["id"], 1)
+        assert att.shape[1] == len(names) and (att >= 0).all()
+        c = s.choice(r["id"])
+        assert c["mode"] == "decision-after-reply" and c["chosen_job"] == items[r["id"]].labels["chosen_job"] and 1 <= c["chosen_rank"] <= c["n_candidates"] == 3
+        assert c["verify_max_abs_logprob_diff"] < 1e-3 and c["chosen_prob"] > 0
+    # the same inputs read at the end of the prompt (the old way) are still there when asked for
+    out2 = tmp_path / "store2"
+    assert capture.main([a if a != str(out) else str(out2) for a in argv] + ["--decision", "prompt"]) == 0
+    s2 = Store(str(out2))
+    meta2 = s2.meta(rows[0]["id"])
+    assert meta2["decision_mode"] == "prompt" and meta2["n_forced_tokens"] == 0 and meta2["positions"]["decision"] == meta2["positions"]["last"] == meta2["n_tokens"] - 1
+    assert s2.choice(rows[0]["id"]).get("mode") is None and "first_tool" in s2.choice(rows[0]["id"])
+
+
+def test_decision_reply_skips_a_turn_with_no_offer_and_says_why(tiny, tmp_path):
+    d, tok = tiny
+    folder = live_rows_with_replies(tmp_path, 6, no_offer_every=3)
+    with FakeRender(tok) as srv:
+        assert server_ids.main(["--url", srv.url, "--requests", folder, "--out", str(tmp_path / "ids.jsonl")]) == 0
+    argv = ["--model", str(d / "model"), "--requests", folder, "--server-ids", str(tmp_path / "ids.jsonl"), "--out", str(tmp_path / "store"), "--model-dtype", "float32", "--layers", "all",
+            "--kinds", "resid_post", "--dtype", "float32", "--server-tokenizer", "same"]
+    assert capture.main(argv + ["--decision", "reply"]) == 0
+    s = Store(str(tmp_path / "store"))
+    cs = s.manifest["capture_summary"]
+    assert cs["processed"] == 4 and len(cs["skipped_too_long"]) == 2 and all("no offer_on_job" in x["reason"] for x in cs["skipped_too_long"])
+    assert cs["decision_modes"] == {"reply": 4}
+    # auto reads the other two at the end of their prompt
+    assert capture.main([a if a != str(tmp_path / "store") else str(tmp_path / "store3") for a in argv]) == 0
+    assert Store(str(tmp_path / "store3")).manifest["capture_summary"]["decision_modes"] == {"reply": 4, "prompt": 2}
+
+
+def test_interleaved_order_is_a_permutation_and_every_prefix_is_spread_over_the_whole_list():
+    assert capture.interleaved_order(8) == [0, 4, 2, 6, 1, 5, 3, 7] and capture.interleaved_order(0) == [] and capture.interleaved_order(1) == [0]
+    for n in (2, 3, 5, 10, 37, 100, 188, 301):
+        o = capture.interleaved_order(n)
+        assert sorted(o) == list(range(n))
+        for k in {1, 2, 3, 4, 7, 10, 25, n // 2, n}:
+            if not 1 <= k <= n:
+                continue
+            pts = sorted(o[:k])
+            gaps = [pts[0] + 0] + [b - a for a, b in zip(pts, pts[1:])] + [n - pts[-1]]       # the stretch before the first point, between points, after the last
+            assert max(gaps) <= 2 * n / k + 2, (n, k, max(gaps))
+    assert capture.parse_stop_at(None) is None and capture.parse_stop_at("2026-12-04T19:30:00Z") == capture.parse_stop_at("2026-12-04T19:30:00+00:00") == capture.parse_stop_at("2026-12-04T19:30:00")
+    assert capture.parse_stop_at("2026-12-04T19:30:00Z") - capture.parse_stop_at("2026-12-04T19:30:00+05:30") == 5.5 * 3600
+    with pytest.raises(ValueError):
+        capture.parse_stop_at("tomorrow evening")
+
+
+def test_order_interleaved_reads_a_spread_sample_and_stop_at_ends_the_run_cleanly(tiny, tmp_path, monkeypatch):
+    d, tok = tiny
+    folder = live_rows_with_replies(tmp_path, 8)
+    ids = str(tmp_path / "ids.jsonl")
+    with FakeRender(tok) as srv:
+        assert server_ids.main(["--url", srv.url, "--requests", folder, "--out", ids, "--only-offers"]) == 0
+    rows, _ = server_ids.load_server_ids(ids)
+    assert len(rows) == 8
+    base = ["--model", str(d / "model"), "--requests", folder, "--server-ids", ids, "--model-dtype", "float32", "--layers", "all", "--kinds", "resid_post", "--dtype", "float32",
+            "--positions", "last,decision", "--server-tokenizer", "same", "--decision", "reply"]
+    # interleaved: the first 4 read are the ones spread over the list, in that order
+    out1 = tmp_path / "s1"
+    assert capture.main(base + ["--out", str(out1), "--order", "interleaved", "--max-prompts", "4"]) == 0
+    want = [rows[j]["id"] for j in capture.interleaved_order(8)][:4]
+    assert list(Store(str(out1)).prompt_ids()) == want and [rows[j]["id"] for j in (0, 4, 2, 6)] == want
+    cs = Store(str(out1)).manifest["capture_summary"]
+    assert cs["order"] == "interleaved" and cs["processed"] == 4 and cs["stopped_by_stop_at"] is False and cs["not_run"] == 4 - 4
+    # and the rest is read on resume, in the same order
+    assert capture.main(base + ["--out", str(out1), "--order", "interleaved", "--resume"]) == 0
+    assert sorted(Store(str(out1)).prompt_ids()) == sorted(r["id"] for r in rows)
+    # --stop-at: a clock that jumps 10 s at each reading; the run ends after a prompt, not in the middle of one, and says how many were not run
+    class Clock:
+        base = capture.time.time()
+        n = 0
+        def time(self):
+            Clock.n += 1
+            return Clock.base + 10.0 * Clock.n
+        def __getattr__(self, name):
+            return getattr(__import__("time"), name)
+    monkeypatch.setattr(capture, "time", Clock())
+    import datetime as dt
+    stop = dt.datetime.fromtimestamp(Clock.base + 45, tz=dt.timezone.utc).isoformat()
+    out2 = tmp_path / "s2"
+    assert capture.main(base + ["--out", str(out2), "--order", "interleaved", "--stop-at", stop]) == 0
+    cs2 = Store(str(out2)).manifest["capture_summary"]
+    assert cs2["stopped_by_stop_at"] is True and 1 <= cs2["processed"] < 8 and cs2["processed"] + cs2["not_run"] == 8 and cs2["stop_at"] == stop
+    assert len(Store(str(out2)).prompt_ids()) == cs2["processed"]
+    got = list(Store(str(out2)).prompt_ids())
+    assert got == [rows[j]["id"] for j in capture.interleaved_order(8)][:len(got)]       # what was read is the spread prefix
+    monkeypatch.undo()
+    assert capture.main(base + ["--out", str(out2), "--order", "interleaved", "--resume"]) == 0
+    assert len(Store(str(out2)).prompt_ids()) == 8
+
+
+def test_a_prompt_that_fails_is_recorded_and_the_run_goes_on_but_a_cause_that_stays_stops_it(tiny, tmp_path):
+    d, tok = tiny
+    folder = live_rows_with_replies(tmp_path, 8)
+    ids = str(tmp_path / "ids.jsonl")
+    with FakeRender(tok) as srv:
+        assert server_ids.main(["--url", srv.url, "--requests", folder, "--out", ids, "--only-offers"]) == 0
+    argv = ["--model", str(d / "model"), "--requests", folder, "--server-ids", ids, "--model-dtype", "float32", "--layers", "all", "--kinds", "resid_post", "--dtype", "float32",
+            "--positions", "last,decision", "--server-tokenizer", "same", "--decision", "reply", "--verify-choices", "0", "--order", "interleaved"]
+    m = AutoModel(d)
+    orig = m.forward
+    calls = {"main": 0, "fail": {2}}
+
+    def flaky(*args, **kw):
+        if "past_key_values" not in kw and kw.get("use_cache"):          # the capture's own pass over the whole prompt, not the scorer's one-token steps
+            calls["main"] += 1
+            if calls["main"] in calls["fail"]:
+                raise torch.cuda.OutOfMemoryError("CUDA out of memory. Tried to allocate 21.00 GiB (a test)")
+        return orig(*args, **kw)
+
+    m.forward = flaky
+    out = tmp_path / "store"
+    assert capture.run(capture.build_parser().parse_args(argv + ["--out", str(out)]), model=m, tok=tok) == 0
+    cs = Store(str(out)).manifest["capture_summary"]
+    assert len(cs["failed"]) == 1 and cs["failed"][0]["out_of_memory"] is True and "out of memory" in cs["failed"][0]["error"].lower() and cs["processed"] == 7
+    assert len(Store(str(out)).prompt_ids()) == 7 and cs["failed"][0]["id"] not in Store(str(out)).prompt_ids()
+    # the cause is gone: --resume reads the one that failed
+    calls["fail"] = set()
+    assert capture.run(capture.build_parser().parse_args(argv + ["--out", str(out), "--resume"]), model=m, tok=tok) == 0
+    assert len(Store(str(out)).prompt_ids()) == 8
+    # a cause that stays: stop after --abort-after in a row, keeping what was read
+    calls.update(main=0, fail=set(range(2, 100)))
+    out2 = tmp_path / "store2"
+    with pytest.raises(SystemExit, match="prompts in a row failed"):
+        capture.run(capture.build_parser().parse_args(argv + ["--out", str(out2), "--abort-after", "3"]), model=m, tok=tok)
+    assert calls["main"] == 4 and len(Store(str(out2)).prompt_ids()) == 1
+
+
+def test_select_items_only_offers_keeps_the_decision_moments():
+    from .inputs import PromptItem
+    items = [PromptItem(id=f"live:a:{t}", source="live", body={}, labels={"offered": t % 4 == 0}) for t in range(1, 41)]
+    got = server_ids.select_items(items, None, False, only_offers=True)
+    assert [i.id for i in got] == [f"live:a:{t}" for t in range(4, 41, 4)] and len(server_ids.select_items(items, 4, True, only_offers=True)) == 4

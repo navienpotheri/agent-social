@@ -31,6 +31,7 @@ class PromptItem:
     recorded_input_tokens: int | None = None
     server_tokenizer: str = "other"   # "same": the recorded count was made with the tokenizer of the model we load; "other": with another (Anthropic's)
     server_ids: list[int] | None = None   # the serving engine's own prompt for this request (see server_ids.py); when set, capture reads these ids instead of rendering the prompt itself
+    reply: dict | None = None             # a live turn's recorded reply ({content: [thinking / text / tool_use blocks], usage}): what the model wrote after this prompt
 
 
 def chosen_from_reply(reply: dict | None, action_hint: str = "offer_on_job") -> tuple[str | None, bool]:
@@ -79,7 +80,7 @@ def load_requests(path: str, limit: int | None = None) -> list[PromptItem]:
                 turn = r.get("turn", i + 1)
                 items.append(PromptItem(id=f"live:{agent_dir}:{turn}", source="live", body=r["request"], agent=agent_dir, tick=int(turn) if str(turn).isdigit() else None,
                                         labels={"chosen_job": chosen, "offered": offered, "easy": None}, recorded_input_tokens=recorded_input_tokens(r.get("reply")),
-                                        server_tokenizer=_server_tokenizer(r["request"], "live")))
+                                        server_tokenizer=_server_tokenizer(r["request"], "live"), reply=r.get("reply")))
             else:
                 raise ValueError(f"{fp} line {i + 1}: neither a battery row (has `body`) nor a live turn (has `request`)")
             if limit and len(items) >= limit:

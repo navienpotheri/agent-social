@@ -28,6 +28,8 @@ import numpy as np
 from . import SCHEMA, TOOL_NAME, __version__
 from .inputs import PromptItem, load_requests
 from .loops import is_looped, parse_layers, probe_schedule, virtual_table
+import dataclasses
+
 from .render import Rendered, job_ids_in, parity_check, render_body, render_from_ids, short
 from .server_ids import attach_server_ids, ids_digest
 from .store import StoreWriter
@@ -43,7 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--requests", help="a JSONL of recorded request bodies, a JSON file of them, a turns.jsonl, or a run folder")
     ap.add_argument("--out", help="the store folder to write")
     ap.add_argument("--layers", default="every:4", help="all | every:N | a list such as 0,5,10-20,-1 (layers count block calls in order: see loops.py)")
-    ap.add_argument("--positions", default="last,decision", help="comma list from: last, decision (both are the final prompt token in this tool)")
+    ap.add_argument("--positions", default="last,decision", help="comma list from: last (the final prompt token), decision (with --decision reply: the token before the job id, after the model's own "
+                    "reasoning and the start of its call; otherwise the same token as last)")
     ap.add_argument("--kinds", default="resid_post", help="comma list from: resid_pre, resid_post, attn_out, mlp_out, mixer_out (tensors); attn_pattern, router (extra files)")
     ap.add_argument("--dtype", default="float16", choices=["float16", "float32"], help="the dtype of the stored vectors")
     ap.add_argument("--model-dtype", default="bfloat16", choices=["bfloat16", "float16", "float32", "auto"], help="the dtype the model is loaded in (not the stored dtype)")
@@ -55,11 +58,23 @@ def build_parser() -> argparse.ArgumentParser:
                     "the prompt a gpt-oss model was given (the server renders it with harmony, not the template). Without it the prompt is rebuilt from the template and the parity check "
                     "says whether that matched.")
     ap.add_argument("--max-prompts", type=int, default=None, help="process at most this many prompts in this run")
+    ap.add_argument("--order", choices=["file", "interleaved"], default="file",
+                    help="the order the prompts are read in: the order of the file, or interleaved (every stretch of the list is spread evenly over the whole list, so a run that is "
+                    "stopped early, by --max-prompts, --stop-at or a crash, still holds an even sample of the whole run instead of only its first part)")
+    ap.add_argument("--stop-at", default=None, help="a UTC time such as 2026-12-04T19:30:00Z: no new prompt is started after it. What was read is kept, the manifest says how many were not run, "
+                    "and --resume continues")
+    ap.add_argument("--abort-after", type=int, default=3, help="a prompt that raises (out of memory, an unexpected shape) is recorded in the manifest (`failed`) and the run goes on; stop after this "
+                    "many failures in a row (a cause that will not go away)")
     ap.add_argument("--max-tokens", type=int, default=None, help="skip (and record) prompts longer than this many tokens")
     ap.add_argument("--resume", action="store_true", help="continue a stopped run in --out: prompts already done are skipped")
     ap.add_argument("--dry-run", action="store_true", help="render the prompts, count tokens, estimate size and time; load no weights, write nothing")
     ap.add_argument("--show-prompts", type=int, default=1, help="how many rendered prompts a dry run prints in full (default 1)")
     ap.add_argument("--choices", default="auto", choices=["auto", "on", "off"], help="score every candidate choice exactly (auto: when the prompts have an offer_on_job tool)")
+    ap.add_argument("--decision", choices=["auto", "prompt", "reply"], default="auto",
+                    help="where the choice is read. reply: after the model's own recorded reasoning and the start of its call (the prompt, then what the model wrote, up to the job id: the moment it "
+                    "decides; `decision` is the token before the id). prompt: at the end of the prompt (the probability that the model calls the tool at once: tiny for a model that thinks first). "
+                    "auto (default): reply for a prompt whose recorded reply made an offer, prompt for the rest. With `reply`, prompts with no recorded offer are skipped and listed.")
+    ap.add_argument("--turn-style", choices=["auto", "template", "harmony"], default="auto", help="how the model's own turn is written back for --decision reply: the chat template, or harmony by hand (gpt-oss); auto picks by the template")
     ap.add_argument("--action-tool", default="offer_on_job", help="the tool whose candidates are scored (matched by the end of its name)")
     ap.add_argument("--arg-key", default="job", help="the argument of that tool that names the job")
     ap.add_argument("--max-candidates", type=int, default=64)
@@ -175,12 +190,35 @@ def capture_spec(a: argparse.Namespace, spec: dict, wanted: dict, model_meta: di
             "per_head": bool(a.attn_per_head), "enable_thinking": a.enable_thinking, "server_ids_sha256": (ids_prov or {}).get("file_sha256")}
 
 
+def interleaved_order(n: int) -> list[int]:
+    """0..n-1 in an order where every prefix is spread evenly over the range (bit-reversed counting): for 8: 0 4 2 6 1 5 3 7. A run that stops after k prompts then holds k prompts
+    spread over the whole list, not the first k."""
+    if n <= 0:
+        return []
+    bits = max(1, (n - 1).bit_length())
+    return [j for j in (int(format(i, f"0{bits}b")[::-1], 2) for i in range(1 << bits)) if j < n]
+
+
+def parse_stop_at(text: str | None) -> float | None:
+    """A UTC time (ISO 8601, `Z` or an offset; no zone means UTC) as seconds since the epoch; None for no limit."""
+    if not text:
+        return None
+    import datetime as dt
+    t = dt.datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
+    return (t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)).timestamp()
+
+
 def load_items(a: argparse.Namespace, limit: int | None = None) -> tuple[list[PromptItem], dict | None]:
-    """(the prompts to read, the provenance of the ids file or None). With --server-ids the file is the selection (see server_ids.attach_server_ids)."""
+    """(the prompts to read, the provenance of the ids file or None). With --server-ids the file is the selection (see server_ids.attach_server_ids).
+    --order interleaved puts the prompts in an order where every prefix is spread over the whole list (the limit then keeps such a prefix)."""
+    interleave = getattr(a, "order", "file") == "interleaved"
     if a.server_ids:
         items, prov = attach_server_ids(load_requests(a.requests), a.server_ids)
-        return (items[:limit] if limit else items), prov
-    return load_requests(a.requests, limit=limit), None
+    else:
+        items, prov = load_requests(a.requests, limit=None if interleave else limit), None
+    if interleave:
+        items = [items[j] for j in interleaved_order(len(items))]
+    return (items[:limit] if limit else items), prov
 
 
 def render_item(tok: Any, it: PromptItem, a: argparse.Namespace) -> tuple[Rendered, dict]:
@@ -208,7 +246,7 @@ def candidates_for(it: PromptItem) -> list[str] | None:
     return None
 
 
-def prompt_row(it: PromptItem, r: Rendered, par: dict, tok: Any) -> dict:
+def prompt_row(it: PromptItem, r: Rendered, par: dict, tok: Any, extra: dict | None = None) -> dict:
     row = {"id": it.id, "source": it.source, "arm": it.arm, "moment": it.moment, "sample": it.sample, "agent": it.agent, "tick": it.tick, "n_tokens": r.n_tokens, "text_sha256": r.text_sha256,
            "positions": {"last": r.last, "decision": r.decision}, "spans": r.spans, "labels": it.labels,
            "attention_spans": list(r.spans), "jobs": {short(j): j for j in job_ids_in(it.body)}, "parity": {k: v for k, v in par.items() if k != "banner"},
@@ -216,7 +254,20 @@ def prompt_row(it: PromptItem, r: Rendered, par: dict, tok: Any) -> dict:
            "prompt_source": r.source, "ids_sha256": ids_digest(r.ids)}
     if r.source == "server":
         row["server_text_equals_template_text"] = bool(r.template_text) and r.template_text == r.text     # False for gpt-oss (harmony), usually True for a model the server renders with its template
+    row.update(extra or {})
     return row
+
+
+def forced_diagnostics(tok: Any, forced_ids: list[int], logits: Any) -> dict:
+    """How natural the written-back turn is to the model: the log-probability it gave to each forced token (`logits` has one row per forced token plus the one before the first:
+    the last prompt token's). A format the model does not write shows as a very low token; a turn written the way the model writes it has a mean near the reasoning's own."""
+    import torch
+    lp = torch.log_softmax(logits[-(len(forced_ids) + 1):].float(), -1)
+    vals = [float(lp[j, t]) for j, t in enumerate(forced_ids)]
+    worst = sorted(range(len(vals)), key=lambda j: vals[j])[:5]
+    return {"forced_logprob_mean": sum(vals) / max(1, len(vals)), "forced_logprob_min": min(vals) if vals else None,
+            "forced_worst": [[j, tok.decode([forced_ids[j]], clean_up_tokenization_spaces=False), round(vals[j], 3)] for j in sorted(worst)],
+            "forced_last_tokens": [[tok.decode([forced_ids[j]], clean_up_tokenization_spaces=False), round(vals[j], 3)] for j in range(max(0, len(vals) - 12), len(vals))]}
 
 
 # ---------------------------------------------------------------- the run
@@ -232,14 +283,26 @@ def dry_run(a: argparse.Namespace, items: list[PromptItem]) -> int:
     layers = parse_layers(a.layers, n_layers) if n_layers else []
     kinds = [k for k in a.kinds.split(",") if k.strip() in TENSOR_KINDS]
     n_pos = len([p for p in a.positions.split(",") if p.strip()])
-    total_tokens, shown, loud = 0, 0, 0
+    total_tokens, shown, loud, n_dec = 0, 0, 0, 0
     print(f"DRY RUN: {len(items)} prompts, model {a.model} ({getattr(cfg, 'model_type', '?')}; text decoder {n_layers} blocks, d_model {d_model}); nothing is loaded or written\n")
     for it in items:
         r, par = render_item(tok, it, a)
         total_tokens += r.n_tokens
         flag = "  PARITY " + par["level"].upper() if par["level"] == "loud" else ""
         loud += par["level"] == "loud"
-        print(f"  {it.id:40.40s} arm={str(it.arm):22.22s} tokens={r.n_tokens:6d} spans={len(r.spans):3d} jobs={len(job_ids_in(it.body))}{flag}")
+        dec = ""
+        if a.decision != "prompt" and it.reply:
+            from .choice import decision_turn
+            try:
+                ft = decision_turn(tok, r, it.reply, action_hint=a.action_tool, arg_key=a.arg_key, style=a.turn_style)
+                dec = f" decision=reply forced={len(ft.forced_ids)} ({ft.style})" if ft else " decision=prompt (no recorded offer)"
+                if ft and n_dec < 1:
+                    n_dec += 1
+                    print(f"  ----- the model's own turn written back for {it.id} (its last 500 characters; the next token is the first of the job id) -----\n  "
+                          + repr(tok.decode(ft.forced_ids, clean_up_tokenization_spaces=False)[-500:]) + "\n  -----")
+            except Exception as e:  # noqa: BLE001
+                dec = f" decision=FAILED {type(e).__name__}: {str(e)[:120]}"
+        print(f"  {it.id:40.40s} arm={str(it.arm):22.22s} tokens={r.n_tokens:6d} spans={len(r.spans):3d} jobs={len(job_ids_in(it.body))}{flag}{dec}")
         if shown < a.show_prompts:
             shown += 1
             t = r.text
@@ -283,9 +346,10 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
     import torch
     from .adapters import adapter_for
     from .attention import AttentionProbe
-    from .choice import Scorer, score_choices
+    from .choice import Scorer, decision_turn, score_choices, score_decision
     from .hooks import Hooker
 
+    stop_at = parse_stop_at(a.stop_at)          # fail on a bad time now, not after the model has loaded
     items, ids_prov = load_items(a)
     tok = tok or load_tokenizer(a)
     model = model or load_model(a)
@@ -307,7 +371,9 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
                   "d_model": adapter.d_model, "vocab_size": adapter.vocab_size}
     want_attn = "attn_pattern" in wanted
     want_router = "router" in wanted
-    extra: dict[str, Any] = {"virtual_layers": virtual_table(schedule), "looped": looped, "positions": {"last": "the final prompt token", "decision": "the final prompt token (the token whose next-token answer is the choice)"},
+    extra: dict[str, Any] = {"virtual_layers": virtual_table(schedule), "looped": looped, "positions": {"last": "the final prompt token", "decision": (
+        "for a prompt read with --decision reply: the last token written back from the model's own recorded turn, just before the job id (prompt, its reasoning, the start of its call); "
+        "otherwise the final prompt token (the token whose next-token answer is the choice). prompts.jsonl `decision_mode` says which")},
                              "adapter": adapter.describe(), "capture": {"versions": _versions(), "attn_implementation": getattr(model.config, "_attn_implementation", None), "python_argv_options":
                              {k: v for k, v in vars(a).items() if k not in ("requests", "out", "model")}, "notes": notes}}
     if want_attn:
@@ -340,10 +406,19 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
     n_loud, n_skipped, t0 = 0, 0, time.time()
     skipped: list[dict] = []
     sources: dict[str, int] = {}
+    modes: dict[str, int] = {}     # how many prompts were read at the model's own decision (reply) and how many at the end of the prompt
     not_template = 0     # prompts whose server text is not the chat template's text (expected for gpt-oss: harmony)
-    print(f"capturing {len(todo)} prompts ({len(done)} already done) with {adapter.arch}; layers {len(wanted[next(iter(wanted))])} of {len(schedule)}; kinds {list(wanted)}; choices {'on' if do_choices else 'off'}", file=sys.stderr)
+    print(f"capturing {len(todo)} prompts ({len(done)} already done) with {adapter.arch}; layers {len(wanted[next(iter(wanted))])} of {len(schedule)}; kinds {list(wanted)}; choices {'on' if do_choices else 'off'}"
+          + (f"; order {a.order}" if a.order != "file" else "") + (f"; no new prompt after {a.stop_at}" if stop_at else ""), file=sys.stderr)
+    attempted = len(todo)           # prompts started (read or skipped); fewer than len(todo) when --stop-at ended the run
+    failed: list[dict] = []         # prompts that raised (out of memory, a shape, a full disk): recorded, the run goes on; consecutive_failures stops it when they keep coming
+    consecutive_failures = 0
     try:
         for n, it in enumerate(todo, 1):
+            if stop_at is not None and time.time() >= stop_at:
+                attempted = n - 1
+                print(f"stopped: --stop-at {a.stop_at} reached after {attempted} of {len(todo)} prompts ({len(todo) - attempted} not run; --resume continues)", file=sys.stderr)
+                break
             ts = time.time()
             r, par = render_item(tok, it, a)
             if par["banner"]:
@@ -351,66 +426,112 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
                 print(par["banner"], file=sys.stderr)
                 if a.strict_parity and par["level"] == "loud":
                     raise SystemExit("stopped: --strict-parity and the prompt we built does not match the server's count")
-            if a.max_tokens and r.n_tokens > a.max_tokens:
+            # where the choice is read: after the model's own recorded reasoning and the start of its call (--decision reply), or at the end of the prompt
+            forced, forced_error = None, None
+            if a.decision != "prompt" and do_choices and it.reply:
+                try:
+                    forced = decision_turn(tok, r, it.reply, action_hint=a.action_tool, arg_key=a.arg_key, style=a.turn_style)
+                except Exception as e:  # noqa: BLE001 - say why this moment could not be written back
+                    forced_error = f"{type(e).__name__}: {str(e)[:300]}"
+            if a.decision == "reply" and forced is None:
                 n_skipped += 1
-                skipped.append({"id": it.id, "n_tokens": r.n_tokens})
-                print(f"skip {it.id}: {r.n_tokens} tokens > --max-tokens {a.max_tokens}", file=sys.stderr)
+                skipped.append({"id": it.id, "reason": forced_error or "the recorded reply holds no offer_on_job call with a job id"})
+                print(f"skip {it.id}: no decision to read ({forced_error or 'no recorded offer'})", file=sys.stderr)
                 continue
-            sources[r.source] = sources.get(r.source, 0) + 1
-            if r.source == "server" and r.template_text != r.text:
-                not_template += 1
-            ids = torch.tensor([r.ids], device=device)
-            pos = [getattr(r, p) for p in pos_names]
-            hooker.begin(pos, r.n_tokens)
-            probe = None
-            attn_rec: dict[int, np.ndarray] = {}
-            span_ranges = [tuple(r.spans[s]) for s in r.spans]
-            with torch.no_grad():
-                if want_attn and extra["attention"]["layers"] and span_ranges:
-                    probe = AttentionProbe(model, hooker.tracker, set(extra["attention"]["layers"]), r.decision, span_ranges, r.n_tokens, per_head=a.attn_per_head)
-                    probe.__enter__()
-                try:
+            r_run = dataclasses.replace(r, ids=r.ids + forced.forced_ids, decision=len(r.ids) + len(forced.forced_ids) - 1) if forced is not None else r
+            if a.max_tokens and r_run.n_tokens > a.max_tokens:
+                n_skipped += 1
+                skipped.append({"id": it.id, "n_tokens": r_run.n_tokens})
+                print(f"skip {it.id}: {r_run.n_tokens} tokens > --max-tokens {a.max_tokens}", file=sys.stderr)
+                continue
+            try:
+                ids = torch.tensor([r_run.ids], device=device)
+                pos = [getattr(r_run, p) for p in pos_names]
+                hooker.begin(pos, r_run.n_tokens)
+                probe = None
+                attn_rec: dict[int, np.ndarray] = {}
+                span_ranges = [tuple(r.spans[s]) for s in r.spans]
+                keep = (len(forced.forced_ids) + 1) if forced is not None else 1
+                with torch.no_grad():
+                    if want_attn and extra["attention"]["layers"] and span_ranges:
+                        probe = AttentionProbe(model, hooker.tracker, set(extra["attention"]["layers"]), r_run.decision, span_ranges, r_run.n_tokens, per_head=a.attn_per_head)
+                        probe.__enter__()
                     try:
-                        out = model(input_ids=ids, use_cache=do_choices, logits_to_keep=1)
-                    except TypeError:
-                        out = model(input_ids=ids, use_cache=do_choices)
-                finally:
-                    if probe is not None:
-                        probe.__exit__(None, None, None)
-                    hooker.end()
-            recs, routers = hooker.collect()
-            if probe is not None:
-                attn_rec = {v: x.numpy() for v, x in probe.records.items()}
-            tensors = {(k, v): x.numpy() for (k, v), x in recs.items()}
-            router_np = {v: (i.numpy(), w.numpy()) for v, (i, w) in routers.items()}
-            choice = None
-            if do_choices:
+                        try:
+                            out = model(input_ids=ids, use_cache=do_choices, logits_to_keep=keep)
+                        except TypeError:
+                            out = model(input_ids=ids, use_cache=do_choices)
+                    finally:
+                        if probe is not None:
+                            probe.__exit__(None, None, None)
+                        hooker.end()
+                recs, routers = hooker.collect()
+                if probe is not None:
+                    attn_rec = {v: x.numpy() for v, x in probe.records.items()}
+                tensors = {(k, v): x.numpy() for (k, v), x in recs.items()}
+                router_np = {v: (i.numpy(), w.numpy()) for v, (i, w) in routers.items()}
+                row_extra: dict[str, Any] = {"decision_mode": "reply" if forced is not None else "prompt", "n_prompt_tokens": r.n_tokens, "n_forced_tokens": len(forced.forced_ids) if forced else 0}
+                if forced_error:
+                    row_extra["decision_error"] = forced_error
+                choice = None
+                if do_choices:
+                    try:
+                        sc = Scorer(model, r_run.ids, out=out, layer_types=adapter.layer_types, feed=adapter.scoring_feed)
+                        if forced is not None:
+                            with torch.no_grad():
+                                row_extra.update(forced_diagnostics(tok, forced.forced_ids, out.logits[0]))
+                            choice = score_decision(model, tok, it.body, forced, sc, candidate_ids=candidates_for(it), max_candidates=a.max_candidates, verify=n <= a.verify_choices,
+                                                    arg_key=a.arg_key, action_hint=a.action_tool)
+                        else:
+                            choice = score_choices(model, tok, it.body, r, sc, action_hint=a.action_tool, arg_key=a.arg_key, max_candidates=a.max_candidates, candidate_ids=candidates_for(it),
+                                                   verify=n <= a.verify_choices)
+                        del sc
+                        d = choice.get("verify_max_abs_logprob_diff")
+                        limit = 1e-2 if model_meta["dtype"] == "float32" else 0.25      # half-precision numbers differ more between a cached step and a full pass
+                        if d is not None and d > limit:
+                            print(f"WARNING: the cached choice scores differ from a full forward pass by {d:.3g} in log-probability for {it.id} (limit {limit}): do not trust them until "
+                                  "this is explained (the cache path may not be exact for this architecture)", file=sys.stderr)
+                    except Exception as e:  # noqa: BLE001 - a prompt with no action tool or an unrenderable call: record why, keep the tensors
+                        choice = {"candidates": [], "none_prob": None, "top": None, "entropy": None, "first_tool": {}, "error": f"{type(e).__name__}: {e}"}
+                        print(f"choice scoring failed for {it.id}: {e}", file=sys.stderr)
+                del out
+                sources[r.source] = sources.get(r.source, 0) + 1
+                modes[("reply" if forced is not None else "prompt")] = modes.get("reply" if forced is not None else "prompt", 0) + 1
+                if r.source == "server" and r.template_text != r.text:
+                    not_template += 1
+                writer.add(prompt_row(it, r_run, par, tok, row_extra), tensors, choice=choice, attention=attn_rec or None, router=router_np or None)
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                extra_note = ""
+                if choice and choice.get("chosen_prob") is not None:
+                    extra_note = f" chosen_prob={choice['chosen_prob']:.3f} rank={choice['chosen_rank']}/{choice['n_candidates']} forced={len(forced.forced_ids)} mean_lp={row_extra.get('forced_logprob_mean', float('nan')):.2f}"
+                print(f"[{n}/{len(todo)}] {it.id} tokens={r_run.n_tokens}{extra_note} {time.time() - ts:.1f}s", file=sys.stderr)
+                consecutive_failures = 0
+            except Exception as e:  # noqa: BLE001 - one bad prompt (memory, a shape, a full disk) must not end a long unattended run: record it, go on, stop only if they keep failing
+                reason = f"{type(e).__name__}: {str(e)[:300]}"
+                oom = type(e).__name__ == "OutOfMemoryError" or "out of memory" in str(e).lower()
+                n_skipped += 1
+                consecutive_failures += 1
+                failed.append({"id": it.id, "n_tokens": r_run.n_tokens, "out_of_memory": oom, "error": reason})
+                print(f"FAILED {it.id} ({r_run.n_tokens} tokens){' [out of memory]' if oom else ''}: {reason}", file=sys.stderr)
                 try:
-                    sc = Scorer(model, r.ids, out=out, layer_types=adapter.layer_types, feed=adapter.scoring_feed)
-                    choice = score_choices(model, tok, it.body, r, sc, action_hint=a.action_tool, arg_key=a.arg_key, max_candidates=a.max_candidates, candidate_ids=candidates_for(it),
-                                           verify=n <= a.verify_choices)
-                    del sc
-                    d = choice.get("verify_max_abs_logprob_diff")
-                    limit = 1e-2 if model_meta["dtype"] == "float32" else 0.25      # half-precision numbers differ more between a cached step and a full pass
-                    if d is not None and d > limit:
-                        print(f"WARNING: the cached choice scores differ from a full forward pass by {d:.3g} in log-probability for {it.id} (limit {limit}): do not trust them until "
-                              "this is explained (the cache path may not be exact for this architecture)", file=sys.stderr)
-                except Exception as e:  # noqa: BLE001 - a prompt with no action tool or an unrenderable call: record why, keep the tensors
-                    choice = {"candidates": [], "none_prob": None, "top": None, "entropy": None, "first_tool": {}, "error": f"{type(e).__name__}: {e}"}
-                    print(f"choice scoring failed for {it.id}: {e}", file=sys.stderr)
-            del out
-            writer.add(prompt_row(it, r, par, tok), tensors, choice=choice, attention=attn_rec or None, router=router_np or None)
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
-            print(f"[{n}/{len(todo)}] {it.id} tokens={r.n_tokens} {time.time() - ts:.1f}s", file=sys.stderr)
+                    hooker.end()
+                except Exception:  # noqa: BLE001
+                    pass
+                ids = out = probe = None
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                if consecutive_failures >= a.abort_after:
+                    raise SystemExit(f"stopped: {consecutive_failures} prompts in a row failed (the last: {reason}). What was read is kept; fix the cause and --resume")
     finally:
         hooker.remove()
         manifest = writer.finalize(drop_partials=False)
     manifest_path = os.path.join(a.out, "manifest.json")
     with open(manifest_path, encoding="utf-8") as f:
         man = json.load(f)
-    man["capture_summary"] = {"processed": len(todo) - n_skipped, "skipped_too_long": skipped, "parity_loud": n_loud, "seconds": round(time.time() - t0, 1), "prompt_source": sources,
-                              "server_text_not_the_template_text": not_template, "server_ids": ids_prov}
+    man["capture_summary"] = {"processed": attempted - n_skipped, "skipped_too_long": skipped, "parity_loud": n_loud, "seconds": round(time.time() - t0, 1), "prompt_source": sources,
+                              "decision_modes": modes, "server_text_not_the_template_text": not_template, "server_ids": ids_prov, "order": a.order,
+                              "stopped_by_stop_at": attempted < len(todo), "stop_at": a.stop_at, "not_run": len(todo) - attempted, "failed": failed}
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(man, f, indent=2)
     if a.drop_partials and n_skipped == 0 and len(writer.done_ids()) >= len(items):

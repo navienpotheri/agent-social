@@ -70,8 +70,11 @@ def server_version(url: str, timeout: float = 20.0) -> str | None:
         return None
 
 
-def select_items(items: list[PromptItem], n: int | None, spread: bool) -> list[PromptItem]:
-    """At most `n` prompts: the first `n`, or `n` spread evenly over the whole list (every agent and every depth of conversation in proportion). Deterministic."""
+def select_items(items: list[PromptItem], n: int | None, spread: bool, only_offers: bool = False) -> list[PromptItem]:
+    """At most `n` prompts: the first `n`, or `n` spread evenly over the whole list (every agent and every depth of conversation in proportion). Deterministic.
+    `only_offers` keeps first the prompts whose recorded reply made an offer (the decision moments): those are the ones a decision-point capture reads."""
+    if only_offers:
+        items = [it for it in items if it.labels.get("offered")]
     if not n or n >= len(items):
         return list(items)
     if not spread:
@@ -175,10 +178,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True, help="the ids file to write (JSONL; a .meta.json is written beside it)")
     ap.add_argument("--max-prompts", type=int, default=None, help="at most this many prompts")
     ap.add_argument("--spread", action="store_true", help="with --max-prompts: spread them evenly over the whole run instead of taking the first ones")
+    ap.add_argument("--only-offers", action="store_true", help="only the prompts whose recorded reply made an offer (offer_on_job): the moments of decision")
     ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("--allow-count-mismatch", action="store_true", help="exit 0 even when a rendered prompt's token count differs from the one the real server recorded")
     a = ap.parse_args(argv)
-    items = select_items(load_requests(a.requests), a.max_prompts, a.spread)
+    items = select_items(load_requests(a.requests), a.max_prompts, a.spread, a.only_offers)
     meta = collect(a.url, items, a.out, requests_path=a.requests, timeout=a.timeout)
     print(json.dumps({k: v for k, v in meta.items() if k != "errors"}))
     if meta["errors"]:

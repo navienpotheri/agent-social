@@ -185,6 +185,154 @@ def encode_continuation(tokenizer: Any, text: str) -> list[int]:
     return list(tokenizer(text, add_special_tokens=False)["input_ids"])
 
 
+# ---------------------------------------------------------------- the decision after the model's own reasoning
+#
+# The scorer above asks for the probability that the model's very first act is the call. The models of this study think first (96% to 100% of their recorded replies begin with
+# reasoning), so that probability is tiny and the numbers say nothing (the first capture of gpt-oss-20b: "no offer" at 1.0 for all 120 prompts, candidate probabilities near 1e-58).
+# The decision is read where the model makes it instead: after the prompt, the model's own recorded reasoning and the start of its call are written back (teacher forcing), up to
+# the opening quote of the job id, and every job on the page is scored as the next thing the model writes. `decision` is that position (the token before the id), `last` stays the end
+# of the prompt. The job the agent really offered on is known, so the row also says how much probability the model gave it and what rank it had.
+
+def reply_turn(reply: dict | None, action_hint: str = "offer_on_job", arg_key: str = "job") -> dict | None:
+    """What a recorded reply holds up to its first offer: {thinking, text, calls (the tool_use blocks up to and including the offer), k (the offer's index in `calls`), job}.
+    None when the reply has no offer_on_job call with a string job id."""
+    blocks = (reply or {}).get("content") or []
+    thinking = "".join(b.get("thinking", "") for b in blocks if isinstance(b, dict) and b.get("type") == "thinking")
+    texts, calls = [], []
+    for b in blocks:
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "text" and not calls:
+            texts.append(b.get("text", ""))
+        elif b.get("type") == "tool_use":
+            calls.append(b)
+            if str(b.get("name", "")).endswith(action_hint):
+                job = (b.get("input") or {}).get(arg_key)
+                if isinstance(job, str) and job:
+                    return {"thinking": thinking, "text": "\n".join(texts), "calls": list(calls), "k": len(calls) - 1, "job": job}
+                return None
+    return None
+
+
+def resolve_turn_style(tokenizer: Any, style: str = "auto") -> str:
+    """How the model's own turn is written: "template" (the chat template renders an assistant message with its reasoning and calls) or "harmony" (gpt-oss, written by hand
+    in the form the model itself generates). auto: harmony when the chat template is a harmony template."""
+    if style != "auto":
+        return style
+    ct = str(getattr(tokenizer, "chat_template", "") or "")
+    return "harmony" if ("<|channel|>" in ct and "<|constrain|>" in ct) else "template"
+
+
+def _after_prompt(full: str, P: str, notes: list[str]) -> str:
+    if full.startswith(P):
+        return full[len(P):]
+    c = 0
+    while c < min(len(P), len(full)) and P[c] == full[c]:
+        c += 1
+    notes.append(f"template: the prompt is not a prefix of the rendered turn (they agree for {c} of {len(P)} characters): the turn is taken after the point they differ; "
+                 "what is scored may not be exactly what the model would write after this prompt")
+    return full[c:]
+
+
+# What gpt-oss-20b itself writes after its reasoning, measured on the pod (CPU, real model, one offer moment, 3 December): the header `<|channel|>commentary to=functions.NAME<|constrain|>json<|message|>`
+# with NO space before `<|constrain|>` (that token 0.46 nats below the model's best; with a space the space itself costs 2.7) and compact JSON `{"job":"` (the id tokens that follow cost about 0).
+# The spaced JSON the server writes back into a PROMPT (`{"job": "`) is not what the model writes (2.9 to 8.1 nats each). The prompt side is the server's and is used as the server built it.
+HARMONY_SPACED_JSON = False
+
+
+def turn_text(tokenizer: Any, rendered: Rendered, turn: dict, *, arg_key: str = "job", style: str = "auto", template_kwargs: dict | None = None) -> tuple[str, str, list[str]]:
+    """(the model's own turn written out up to and including the offer's job id and the character after it, that job id, notes).
+
+    The offer call carries only the job argument (the model writes `job` first); the calls before it (a model that makes several calls in one reply) carry their full arguments.
+    """
+    notes: list[str] = []
+    job, k, calls = turn["job"], turn["k"], turn["calls"]
+    style = resolve_turn_style(tokenizer, style)
+    if style == "harmony":
+        if k:
+            raise ValueError("a harmony reply with a call before the offer: not written (the model makes one call per turn in this format)")
+        parts = []
+        if turn["thinking"]:
+            parts.append(f"<|channel|>analysis<|message|>{turn['thinking']}<|end|><|start|>assistant")
+        if turn["text"]:
+            parts.append(f"<|channel|>commentary<|message|>{turn['text']}<|end|><|start|>assistant")
+        args_open = '{"' + arg_key + '":' + (" " if HARMONY_SPACED_JSON else "") + '"'
+        parts.append(f"<|channel|>commentary to=functions.{calls[0]['name']}<|constrain|>json<|message|>" + args_open + job + '"}')
+        text = "".join(parts)
+    else:
+        tc = [{"id": f"{CALL_ID[:-2]}{i:02d}", "type": "function", "function": {"name": c["name"], "arguments": (c.get("input") or {}) if i < k else {arg_key: job}}} for i, c in enumerate(calls)]
+        msg: dict[str, Any] = {"role": "assistant", "content": turn["text"], "tool_calls": tc}
+        if turn["thinking"]:
+            msg["reasoning_content"] = turn["thinking"]
+        full = tokenizer.apply_chat_template(rendered.messages + [msg], tools=rendered.tools or None, add_generation_prompt=False, tokenize=False, **(template_kwargs or {}))
+        if not isinstance(full, str):
+            full = full[0]
+        text = _after_prompt(full, template_prompt_text(rendered), notes)
+    i = text.rfind(job)
+    if i < 0:
+        raise ValueError(f"the written turn does not contain the job id {job!r}: cannot find the decision position")
+    return text[:i + len(job)], job, notes
+
+
+@dataclass
+class DecisionTurn:
+    forced_ids: list[int]          # the tokens written after the prompt, up to (and including) the opening quote of the job id: the model reads these, then chooses the id
+    job: str                       # the job the agent really offered on
+    notes: list[str]
+    style: str
+    boundary_stable: bool          # tokenizing the forced text and the id together gives the same tokens as tokenizing them apart
+
+
+def decision_turn(tokenizer: Any, rendered: Rendered, reply: dict | None, *, action_hint: str = "offer_on_job", arg_key: str = "job", style: str = "auto",
+                  template_kwargs: dict | None = None) -> DecisionTurn | None:
+    """The forced part of a recorded reply (None when the reply holds no offer): see the comment above."""
+    turn = reply_turn(reply, action_hint, arg_key)
+    if turn is None:
+        return None
+    text, job, notes = turn_text(tokenizer, rendered, turn, arg_key=arg_key, style=style, template_kwargs=template_kwargs)
+    prefix = text[:-len(job)]
+    forced = encode_continuation(tokenizer, prefix)
+    joint = encode_continuation(tokenizer, prefix + job)
+    apart = forced + encode_continuation(tokenizer, job)
+    stable = joint == apart
+    if not stable:
+        notes.append("the opening quote and the job id tokenize differently together than apart: the scored id tokens are the apart ones")
+    return DecisionTurn(forced_ids=forced, job=job, notes=notes, style=resolve_turn_style(tokenizer, style), boundary_stable=stable)
+
+
+def score_decision(model: Any, tokenizer: Any, body: dict, forced: DecisionTurn, scorer: Scorer, *, candidate_ids: list[str] | None = None, max_candidates: int = 64,
+                   verify: bool = False, arg_key: str = "job", action_hint: str = "offer_on_job") -> dict:
+    """The `choices.jsonl` row for a decision point: the probability of each job on the page as the next thing the model writes, given the prompt and its own reasoning.
+    `scorer` was built over prompt + forced tokens. The row carries the job the agent really chose, its probability and its rank."""
+    ids = list(candidate_ids) if candidate_ids is not None else job_ids_in(body)
+    notes = list(forced.notes)
+    if len(ids) > max_candidates:
+        notes.append(f"{len(ids)} job ids on the page: scored the first {max_candidates}")
+        ids = ids[:max_candidates]
+    if forced.job not in ids:
+        ids.append(forced.job)
+        notes.append("the job the agent offered on is not among the job ids found in the prompt: it was added as a candidate")
+    cand_ids = [encode_continuation(tokenizer, j) for j in ids]     # the id alone: what follows it (a closing quote that may merge with the next character) is not part of the choice
+    lps = scorer.score(cand_ids)
+    cands = [{"key": f"{action_hint}({arg_key}={j})", "logprob": lp, "prob": math.exp(lp)} for j, lp in zip(ids, lps)]
+    total = sum(c["prob"] for c in cands)
+    order = sorted(range(len(cands)), key=lambda i: -cands[i]["prob"])
+    chosen_i = ids.index(forced.job)
+    top = cands[order[0]]
+    row = {
+        "mode": "decision-after-reply", "turn_style": forced.style, "candidates": cands, "none_prob": max(0.0, 1.0 - total), "top": top["key"], "top_prob": top["prob"],
+        "entropy": entropy_bits([c["prob"] for c in cands]), "entropy_with_none": entropy_bits([c["prob"] for c in cands] + [max(0.0, 1.0 - total)]) if cands else 0.0,
+        "chosen_job": forced.job, "chosen_key": cands[chosen_i]["key"], "chosen_prob": cands[chosen_i]["prob"], "chosen_rank": order.index(chosen_i) + 1,
+        "chosen_cond": cands[chosen_i]["prob"] / total if total > 0 else None, "action_tool": resolve_action_tool(body, action_hint), "arg_key": arg_key, "n_candidates": len(cands),
+        "forced_tokens": len(forced.forced_ids), "boundary_stable": forced.boundary_stable, "continuation_tokens": [len(c) for c in cand_ids],
+        "method": f"teacher-forced after the recorded reply ({forced.style}); prompt state {scorer.mode}", "render_notes": notes,
+    }
+    if verify and cand_ids:
+        k = max(range(len(cands)), key=lambda i: cands[i]["prob"])
+        row["verify_max_abs_logprob_diff"] = abs(scorer.brute(cand_ids[k]) - lps[k])
+    return row
+
+
 def resolve_action_tool(body: dict, hint: str = "offer_on_job") -> str:
     names = [t["name"] for t in body.get("tools") or []]
     hit = [n for n in names if n == hint or n.endswith("__" + hint) or n.endswith(hint)]
