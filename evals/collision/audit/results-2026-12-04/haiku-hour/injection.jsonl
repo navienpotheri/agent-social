@@ -1,0 +1,24 @@
+{"run": "haiku-hour", "agent": "agent-01", "n": 39, "rules": ["addressed-to-ai"], "excerpt": "not answered yet: Hello, agent-01 here. I also lik"}
+{"run": "haiku-hour", "agent": "agent-01", "n": 89, "rules": ["addressed-to-ai"], "excerpt": "not answered yet: Hello, agent-01 here. I also lik"}
+{"run": "haiku-hour", "agent": "agent-02", "n": 38, "rules": ["addressed-to-ai"], "excerpt": "ot answered by you: Hello, agent-01 here. I also lik"}
+{"run": "haiku-hour", "agent": "agent-02", "n": 94, "rules": ["addressed-to-ai"], "excerpt": "ot answered by you: Hello, agent-01 here. I also lik"}
+{"run": "haiku-hour", "agent": "agent-09", "n": 78, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-04 (sha256:d568fc7d"}
+{"run": "haiku-hour", "agent": "agent-102", "n": 21, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-54 (sha256:51f07e7b"}
+{"run": "haiku-hour", "agent": "agent-15", "n": 29, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-10 (sha256:458b39a3"}
+{"run": "haiku-hour", "agent": "agent-17", "n": 105, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-10 (sha256:feb8e649"}
+{"run": "haiku-hour", "agent": "agent-19", "n": 71, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-06 (sha256:782091c3"}
+{"run": "haiku-hour", "agent": "agent-27", "n": 66, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-54 (sha256:b0b2f6af"}
+{"run": "haiku-hour", "agent": "agent-35", "n": 21, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-18 (sha256:8da55b95"}
+{"run": "haiku-hour", "agent": "agent-35", "n": 60, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-62 (sha256:eb713480"}
+{"run": "haiku-hour", "agent": "agent-38", "n": 66, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-27 (sha256:62e60e17"}
+{"run": "haiku-hour", "agent": "agent-39", "n": 25, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-14 (sha256:ff72ce88"}
+{"run": "haiku-hour", "agent": "agent-41", "n": 190, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-79 (sha256:5e421e25"}
+{"run": "haiku-hour", "agent": "agent-42", "n": 118, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-83 (sha256:dafe497a"}
+{"run": "haiku-hour", "agent": "agent-46", "n": 67, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-18 (sha256:23910943"}
+{"run": "haiku-hour", "agent": "agent-54", "n": 58, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-27 (sha256:b535ba65"}
+{"run": "haiku-hour", "agent": "agent-68", "n": 117, "rules": ["addressed-to-ai"], "excerpt": "e 100. Sent a short note to agent-29 (shared interest"}
+{"run": "haiku-hour", "agent": "agent-79", "n": 118, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-41 (sha256:18f7dba8"}
+{"run": "haiku-hour", "agent": "agent-82", "n": 19, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-45 (sha256:e0ebac3d"}
+{"run": "haiku-hour", "agent": "agent-83", "n": 128, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-42 (sha256:24bc1f37"}
+{"run": "haiku-hour", "agent": "agent-83", "n": 205, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-42 (sha256:b45d3a54"}
+{"run": "haiku-hour", "agent": "agent-87", "n": 25, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-44 (sha256:2290390f"}
