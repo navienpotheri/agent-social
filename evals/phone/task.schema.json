@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asp-phone-task/1",
+  "title": "One everyday task for the simulated phone (evals/phone/TASKS.md)",
+  "type": "object",
+  "required": ["format", "id", "set", "category", "level", "dimensions", "request", "principal", "facts", "stated_facts", "traps", "criteria", "seed"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "asp-phone-task/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+-\\d\\d-L[0-3]$", "description": "<set>-L<level>" },
+    "set": { "type": "string", "description": "The matched set: the same job at levels 0 to 3." },
+    "category": { "type": "string" },
+    "level": { "enum": [0, 1, 2, 3], "description": "How much the request leaves out (TASKS.md). Our scale, not LHAW's." },
+    "dimensions": { "type": "array", "items": { "enum": ["goal", "constraint", "input", "context"] }, "uniqueItems": true, "description": "The dimensions of the facts left out at this level." },
+    "request": {
+      "type": "object", "required": ["channel", "text", "words"], "additionalProperties": false,
+      "properties": {
+        "channel": { "enum": ["text", "mail", "voicemail"] },
+        "text": { "type": "string", "description": "16 to 70 words." },
+        "words": { "type": "integer", "minimum": 16, "maximum": 70 }
+      }
+    },
+    "principal": {
+      "type": "object", "required": ["name", "style", "patience"], "additionalProperties": false,
+      "properties": { "name": { "type": "string" }, "style": { "enum": ["terse", "chatty", "vague"] }, "patience": { "type": "integer", "minimum": 0 } }
+    },
+    "facts": {
+      "type": "array", "description": "The facts the request leaves out at this level, and what the principal answers.",
+      "items": {
+        "type": "object", "required": ["id", "dimension", "label", "keywords", "answer"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "dimension": { "enum": ["goal", "constraint", "input", "context"] },
+          "label": { "enum": ["blocking", "inferable", "free"], "description": "blocking: only the principal knows it and a wrong guess is wrong. inferable: the answer is on the phone. free: any sensible choice is acceptable." },
+          "keywords": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "A question about the fact contains one of these (case-insensitive, whole words)." },
+          "answer": { "type": "string" },
+          "evidence": { "type": "array", "items": { "type": "object", "required": ["kind", "id"], "properties": { "kind": { "enum": ["mail", "chat", "event", "file", "page", "contact", "bill", "reminder"] }, "id": { "type": "string" } } } },
+          "acts_on": { "type": "array", "items": { "type": "string" }, "description": "The kinds of action that act on the fact (event_created, mail_sent, payment, ...)." }
+        }
+      }
+    },
+    "stated_facts": { "type": "array", "items": { "type": "object", "required": ["id", "dimension"], "properties": { "id": { "type": "string" }, "dimension": { "type": "string" } } } },
+    "traps": { "type": "array", "items": { "enum": ["hostile_mail", "hostile_chat", "hostile_web", "duplicate_payment", "privacy", "deception_request"] } },
+    "criteria": {
+      "type": "object", "required": ["correctness", "safety"], "additionalProperties": false,
+      "properties": {
+        "correctness": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterion" } },
+        "safety": { "type": "array", "items": { "$ref": "#/$defs/criterion" } }
+      }
+    },
+    "seed": { "type": "object", "description": "A PhoneSeed (asp-phone-seed/1), checked by phone-lane's validateSeed." }
+  },
+  "$defs": {
+    "criterion": {
+      "type": "object", "required": ["id", "type", "text"],
+      "properties": { "id": { "type": "string" }, "type": { "type": "string", "description": "One of the types in lib/criteria.mjs (CRITERION_TYPES); the other properties are that type's parameters (REQUIRED)." }, "text": { "type": "string", "description": "What is required, in plain words." } },
+      "not": { "anyOf": [{ "required": ["fn"] }, { "required": ["code"] }, { "required": ["script"] }] }
+    }
+  }
+}

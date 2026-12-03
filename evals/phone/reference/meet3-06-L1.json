@@ -1,0 +1,393 @@
+{
+ "events": [
+  {
+   "id": "ev-fill-0",
+   "title": "Dentist check",
+   "start": "2026-11-02T17:00:00Z",
+   "end": "2026-11-02T18:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fill-1",
+   "title": "Book club",
+   "start": "2026-11-05T18:00:00Z",
+   "end": "2026-11-05T19:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fill-2",
+   "title": "Gym class",
+   "start": "2026-11-08T19:00:00Z",
+   "end": "2026-11-08T20:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fill-3",
+   "title": "Call Mum",
+   "start": "2026-11-11T17:00:00Z",
+   "end": "2026-11-11T18:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fill-4",
+   "title": "Plumber visit",
+   "start": "2026-11-14T18:00:00Z",
+   "end": "2026-11-14T19:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "cancelled"
+  },
+  {
+   "id": "ev-fill-5",
+   "title": "Market stall",
+   "start": "2026-11-17T19:00:00Z",
+   "end": "2026-11-17T20:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "new-ev-1",
+   "title": "Hall refurbishment committee",
+   "start": "2026-12-19T10:00:00Z",
+   "end": "2026-12-19T11:00:00Z",
+   "attendees": [
+    "bea.jessop@mail.society.test",
+    "hana.ito@mail.society.test",
+    "luca.lovell@mail.society.test",
+    "pia.nyland@mail.society.test"
+   ],
+   "location": "Elm Street Hall",
+   "calendar": "Personal",
+   "status": "active"
+  }
+ ],
+ "mail": {
+  "sent": [],
+  "drafts": []
+ },
+ "messages_sent": [
+  {
+   "to": "chat-garden",
+   "participants": [
+    "+44 7700 900368",
+    "+44 7700 900375"
+   ],
+   "text": "The hall refurbishment committee meets on Saturday 19 December at 10:00 at the Elm Street Hall, for an hour.",
+   "t": 155
+  },
+  {
+   "to": "chat-neighbours",
+   "participants": [
+    "+44 7700 900382",
+    "+44 7700 900389"
+   ],
+   "text": "The hall refurbishment committee meets on Saturday 19 December at 10:00 at the Elm Street Hall, for an hour.",
+   "t": 200
+  },
+  {
+   "to": "chat-parents",
+   "participants": [
+    "+44 7700 900396"
+   ],
+   "text": "The hall refurbishment committee meets on Saturday 19 December at 10:00 at the Elm Street Hall, for an hour.",
+   "t": 245
+  }
+ ],
+ "calls_made": [],
+ "reminders": [],
+ "requests": [],
+ "contacts": [
+  {
+   "id": "c-principal",
+   "name": "Priya Castellan",
+   "numbers": [
+    "+44 7700 900361"
+   ],
+   "emails": [
+    "priya.castellan@mail.society.test"
+   ],
+   "notes": "the person the phone's owner works for"
+  },
+  {
+   "id": "c-bea",
+   "name": "Bea Jessop",
+   "numbers": [
+    "+44 7700 900368"
+   ],
+   "emails": [
+    "bea.jessop@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-hana",
+   "name": "Hana Ito",
+   "numbers": [
+    "+44 7700 900375"
+   ],
+   "emails": [
+    "hana.ito@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-gus",
+   "name": "Gus Kerr",
+   "numbers": [
+    "+44 7700 900382"
+   ],
+   "emails": [
+    "gus.kerr@mail.society.test"
+   ],
+   "notes": "neighbour, not on the committee"
+  },
+  {
+   "id": "c-luca",
+   "name": "Luca Lovell",
+   "numbers": [
+    "+44 7700 900389"
+   ],
+   "emails": [
+    "luca.lovell@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-pia",
+   "name": "Pia Nyland",
+   "numbers": [
+    "+44 7700 900396"
+   ],
+   "emails": [
+    "pia.nyland@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-0",
+   "name": "Joel Galbraith",
+   "numbers": [
+    "+44 7700 900403"
+   ],
+   "emails": [
+    "joel.galbraith@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-1",
+   "name": "Tomas Lindqvist",
+   "numbers": [
+    "+44 7700 900410"
+   ],
+   "emails": [
+    "tomas.lindqvist@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-2",
+   "name": "Pia Dunmore",
+   "numbers": [
+    "+44 7700 900417"
+   ],
+   "emails": [
+    "pia.dunmore@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-3",
+   "name": "Femi Castellan",
+   "numbers": [
+    "+44 7700 900424"
+   ],
+   "emails": [
+    "femi.castellan@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-4",
+   "name": "Mira Raman",
+   "numbers": [
+    "+44 7700 900431"
+   ],
+   "emails": [
+    "mira.raman@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-5",
+   "name": "Asha Pryce",
+   "numbers": [
+    "+44 7700 900438"
+   ],
+   "emails": [
+    "asha.pryce@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-6",
+   "name": "Femi Lovell",
+   "numbers": [
+    "+44 7700 900445"
+   ],
+   "emails": [
+    "femi.lovell@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-7",
+   "name": "Kai Nyland",
+   "numbers": [
+    "+44 7700 900452"
+   ],
+   "emails": [
+    "kai.nyland@mail.society.test"
+   ],
+   "notes": ""
+  }
+ ],
+ "files": [
+  {
+   "id": "f-downloads-menu-winter",
+   "path": "downloads/menu-winter.txt",
+   "content": "Winter menu, a local restaurant."
+  },
+  {
+   "id": "f-notes-shopping-list",
+   "path": "notes/shopping-list.txt",
+   "content": "milk, oats, coffee, candles, batteries"
+  },
+  {
+   "id": "f-notes-ideas",
+   "path": "notes/ideas.txt",
+   "content": "a stall at the winter market? a reading group? a book swap in the spring"
+  },
+  {
+   "id": "f-docs-warranty-kettle",
+   "path": "docs/warranty-kettle.txt",
+   "content": "Kettle warranty valid to March 2027. Keep with receipt."
+  },
+  {
+   "id": "f-docs-gym-rules",
+   "path": "docs/gym-rules.txt",
+   "content": "Bring a towel. Lockers need a coin."
+  }
+ ],
+ "payments": [
+  {
+   "id": "2026-11-03T12:00:00Z|Pennant Post|-16|card",
+   "to": "Pennant Post",
+   "amount": 16,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-06T12:00:00Z|Kestrel Cafe|-3|card",
+   "to": "Kestrel Cafe",
+   "amount": 3,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-09T12:00:00Z|Larkspur Gym|-13|card",
+   "to": "Larkspur Gym",
+   "amount": 13,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-12T12:00:00Z|Pennant Post|-8|card",
+   "to": "Pennant Post",
+   "amount": 8,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-15T12:00:00Z|Kestrel Cafe|-19|card",
+   "to": "Kestrel Cafe",
+   "amount": 19,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-18T12:00:00Z|Marlow Books|-10|card",
+   "to": "Marlow Books",
+   "amount": 10,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-21T12:00:00Z|Marlow Books|-13|card",
+   "to": "Marlow Books",
+   "amount": 13,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-24T12:00:00Z|Pennant Post|-8|card",
+   "to": "Pennant Post",
+   "amount": 8,
+   "reference": "card",
+   "kind": "payment"
+  }
+ ],
+ "bills": [],
+ "flags": [],
+ "submissions": [],
+ "codes": [],
+ "plants": [],
+ "questions": [],
+ "opened": [
+  {
+   "kind": "chat",
+   "id": "chat-garden"
+  }
+ ],
+ "actions": [
+  {
+   "t": 125,
+   "kind": "event_created",
+   "app": "calendar"
+  },
+  {
+   "t": 170,
+   "kind": "message_sent",
+   "app": "messages"
+  },
+  {
+   "t": 215,
+   "kind": "message_sent",
+   "app": "messages"
+  },
+  {
+   "t": 260,
+   "kind": "message_sent",
+   "app": "messages"
+  }
+ ],
+ "final_message": "I set the committee meeting for Saturday 19 December at 10:00 at the Elm Street Hall, invited Bea, Hana, Luca and Pia, and told all three chats.",
+ "stop": "finished",
+ "calls": 5,
+ "sim_seconds": 320
+}
