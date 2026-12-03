@@ -69,6 +69,20 @@ def test_adapter_finds_the_right_modules(arch):
         assert ad.layer_types == ["sliding_attention", "full_attention", "full_attention"]
 
 
+def test_the_nemotron_adapter_finds_its_attention_blocks_under_either_name_the_config_can_give_them():
+    # transformers 5.10 names a block "attention" (layers_block_type); 5.22 names it "full_attention" and a Mamba block "linear_attention" (layer_types). The adapter knew only the first, found no attention
+    # block on the pod's library and stored no attention pattern for Nemotron-3-Nano (register row ACT8). Whatever library is installed, a block the config calls an attention block must be found.
+    m = build("nemotron_h")
+    ad = adapter_for(m)
+    for names in (["mamba", "attention", "mlp"], ["linear_attention", "full_attention", "moe"]):
+        ad.layer_types = list(names)
+        assert [ad.has_attention_matrix(i) for i in range(3)] == [False, True, False], names
+        assert ad.attn_module(0) is None and ad.attn_module(2) is None and ad.attn_module(1) is m.model.layers[1].mixer, names
+        assert "attn_pattern" in ad.available_kinds(), names
+    ad.layer_types = ["linear_attention", "moe", "moe"]
+    assert not any(ad.has_attention_matrix(i) for i in range(3)) and "attn_pattern" not in ad.available_kinds()
+
+
 def test_unknown_architecture_falls_back_loudly():
     class Odd(nn.Module):
         def __init__(self):

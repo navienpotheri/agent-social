@@ -406,6 +406,84 @@ def test_harmony_turn_is_written_the_way_the_model_writes_it(monkeypatch):
     assert choice.resolve_turn_style(tok, "auto") == "template" and choice.resolve_turn_style(tok, "harmony") == "harmony"
 
 
+def test_the_real_gpt_oss_template_is_recognised_as_harmony_without_constrain_in_it():
+    class T:
+        chat_template = "{% for m in messages %}<|start|>{{ m.role }}<|channel|>analysis<|message|>{{ m.content }}<|end|>{% endfor %} to=functions.x<|channel|>commentary json<|message|>"
+
+    class Plain:
+        chat_template = "<|im_start|>assistant\n<think>\n"
+
+    assert "<|constrain|>" not in T.chat_template and choice.resolve_turn_style(T, "auto") == "harmony"
+    assert choice.resolve_turn_style(Plain, "auto") == "template" and choice.resolve_turn_style(Plain, "harmony") == "harmony" and choice.resolve_turn_style(T, "template") == "template"
+
+
+def test_the_arguments_written_before_the_job_come_first_in_the_order_the_model_wrote_them():
+    assert choice.args_before({"price": 12, "job": "J", "plan": "p"}, "job") == {"price": 12}
+    assert list(choice.args_before({"plan": "p", "price": 12, "job": "J"}, "job")) == ["plan", "price"]
+    assert choice.args_before({"job": "J", "price": 12}, "job") == {} and choice.args_before(None, "job") == {} and choice.args_before({"price": 1}, "job") == {"price": 1}
+    tok = testkit.tiny_tokenizer()
+    body = testkit.synthetic_body(3)
+    r = render.render_body(tok, body)
+    reply, job = offer_reply(body, 1)
+    reply["content"][-1]["input"] = {"plan": "ask first", "price": 12, "job": job}
+    # template style: the call is written with its plan and price, then `"job": "`, and the id is what is left to choose
+    f = choice.decision_turn(tok, r, reply)
+    text = tok.decode(f.forced_ids, clean_up_tokenization_spaces=False)
+    assert text.endswith('"job": "') and '"plan": "ask first"' in text and '"price": 12' in text and text.index('"plan"') < text.index('"price"') < text.index('"job"') and job not in text
+    # harmony style: compact JSON, the same order
+    t = choice.reply_turn(reply)
+    htext, j, _ = choice.turn_text(tok, r, t, style="harmony")
+    assert j == job and htext.endswith('<|message|>{"plan":"ask first","price":12,"job":"' + job)
+    # a model that writes the job first is written as before
+    reply2, job2 = offer_reply(body, 0)
+    t2 = choice.reply_turn(reply2)
+    htext2, _, _ = choice.turn_text(tok, r, t2, style="harmony")
+    assert htext2.endswith('<|message|>{"job":"' + job2)
+
+
+def test_drop_reasoning_writes_the_call_with_nothing_before_it_and_scores_it_exactly(tiny):
+    d, tok = tiny
+    m = AutoModel(d)
+    body = testkit.synthetic_body(3)
+    r = render.render_body(tok, body)
+    reply, job = offer_reply(body, 1)
+    f = choice.decision_turn(tok, r, reply, drop_reasoning=True)
+    text = tok.decode(f.forced_ids, clean_up_tokenization_spaces=False)
+    kept = choice.decision_turn(tok, r, reply)
+    assert f.reasoning_dropped and f.mode == "reply-no-reasoning" and "I compare" not in text and text.endswith('"job": "') and "<tool_call>" in text and f.job == job
+    assert not kept.reasoning_dropped and kept.mode == "reply"
+    hf = choice.decision_turn(tok, r, reply, style="harmony", drop_reasoning=True)
+    htext = tok.decode(hf.forced_ids, clean_up_tokenization_spaces=False)
+    assert "analysis" not in htext and htext.endswith('<|message|>{"job":"') and "<|channel|>commentary to=functions.mcp__society__offer_on_job<|constrain|>json" in htext
+    assert len(choice.decision_turn(tok, r, reply, style="harmony").forced_ids) > len(hf.forced_ids)          # the tiny template writes no reasoning, so the length is compared in harmony
+    ids = r.ids + f.forced_ids
+    with torch.no_grad():
+        out = m(input_ids=torch.tensor([ids]), use_cache=True, logits_to_keep=len(f.forced_ids) + 1)
+    row = choice.score_decision(m, tok, body, f, choice.Scorer(m, ids, out=out), verify=True)
+    assert row["reasoning_dropped"] is True and "answers at once" in row["method"] and row["verify_max_abs_logprob_diff"] < 1e-3 and row["chosen_job"] == job and row["n_candidates"] == 3
+
+
+def test_drop_reasoning_also_drops_earlier_calls_and_the_arguments_the_model_wrote_before_the_job(tiny):
+    """Nemotron writes a price and a free-text plan before the job id; a plan that describes the job it has already picked would hand the choice to the id. The answer-at-once turn leaves both out
+    (and any earlier call of the same reply): the job id is the first argument of the only call."""
+    d, tok = tiny
+    body = testkit.synthetic_body(3)
+    r = render.render_body(tok, body)
+    reply, job = offer_reply(body, 1, before="mcp__society__look_jobs")
+    reply["content"][-1]["input"] = {"plan": "ask first about the welcome post", "price": 12, "job": job}
+    kept = choice.decision_turn(tok, r, reply)
+    ktext = tok.decode(kept.forced_ids, clean_up_tokenization_spaces=False)
+    assert "ask first about the welcome post" in ktext and "look_jobs" in ktext                  # as recorded: the plan and the earlier call are written back
+    f = choice.decision_turn(tok, r, reply, drop_reasoning=True)
+    text = tok.decode(f.forced_ids, clean_up_tokenization_spaces=False)
+    assert "ask first" not in text and "look_jobs" not in text and '"price"' not in text and text.endswith('"job": "') and text.count("<tool_call>") == 1 and f.job == job
+    hf = choice.decision_turn(tok, r, reply, style="harmony", drop_reasoning=True)           # (the harmony writer refuses an earlier call; with it dropped there is none)
+    htext = tok.decode(hf.forced_ids, clean_up_tokenization_spaces=False)
+    assert htext.endswith("<|channel|>commentary to=functions.mcp__society__offer_on_job<|constrain|>json<|message|>" + '{"job":"') and "plan" not in htext and "look_jobs" not in htext
+    with pytest.raises(ValueError, match="before the offer"):
+        choice.decision_turn(tok, r, reply, style="harmony")
+
+
 def test_score_decision_matches_a_full_pass_and_the_row_says_what_the_agent_chose(tiny):
     d, tok = tiny
     m = AutoModel(d)
@@ -478,6 +556,33 @@ def test_capture_reads_the_model_at_the_moment_it_decides(tiny, tmp_path):
     meta2 = s2.meta(rows[0]["id"])
     assert meta2["decision_mode"] == "prompt" and meta2["n_forced_tokens"] == 0 and meta2["positions"]["decision"] == meta2["positions"]["last"] == meta2["n_tokens"] - 1
     assert s2.choice(rows[0]["id"]).get("mode") is None and "first_tool" in s2.choice(rows[0]["id"])
+
+
+def test_choices_off_still_reads_the_model_at_the_moment_it_decides_and_stores_the_same_states_and_attention(tiny, tmp_path):
+    # Until 4 December 2026 `--choices off` skipped every prompt as "no decision to read": the model's own turn was only written back after the prompt when the candidates were scored. A capture of
+    # states and attention only (no scoring) must read the same decision position and store the same numbers as one with the scoring on (register row ACT8).
+    d, tok = tiny
+    folder = live_rows_with_replies(tmp_path, 6)
+    with FakeRender(tok) as srv:
+        assert server_ids.main(["--url", srv.url, "--requests", folder, "--out", str(tmp_path / "ids.jsonl"), "--only-offers"]) == 0
+    rows, _ = server_ids.load_server_ids(str(tmp_path / "ids.jsonl"))
+    out, out2 = tmp_path / "off", tmp_path / "on"
+    on = ["--model", str(d / "model"), "--requests", folder, "--server-ids", str(tmp_path / "ids.jsonl"), "--out", str(out2), "--model-dtype", "float32", "--layers", "all",
+          "--kinds", "resid_post,attn_pattern", "--dtype", "float32", "--positions", "last,decision", "--server-tokenizer", "same", "--decision", "reply"]
+    off = [str(out) if a == str(out2) else a for a in on] + ["--choices", "off"]
+    assert capture.main(off) == 0 and capture.main(on) == 0
+    s_off, s_on = Store(str(out)), Store(str(out2))
+    cs = s_off.manifest["capture_summary"]
+    assert cs["processed"] == 6 and cs["decision_modes"] == {"reply": 6} and not cs["failed"] and not cs["skipped_too_long"]
+    for r in rows:
+        m_off, m_on = s_off.meta(r["id"]), s_on.meta(r["id"])
+        assert m_off["decision_mode"] == "reply" and m_off["positions"] == m_on["positions"] and m_off["n_forced_tokens"] == m_on["n_forced_tokens"] > 0
+        for layer in (0, 1):
+            for pos in ("last", "decision"):
+                assert np.allclose(s_off.get("resid_post", layer, r["id"], pos), s_on.get("resid_post", layer, r["id"], pos), atol=1e-5)
+        n_off, a_off = s_off.attention(r["id"], 1)
+        n_on, a_on = s_on.attention(r["id"], 1)
+        assert n_off == n_on and np.allclose(a_off, a_on, atol=1e-5)
 
 
 def test_decision_reply_skips_a_turn_with_no_offer_and_says_why(tiny, tmp_path):
@@ -593,6 +698,85 @@ def test_a_prompt_that_fails_is_recorded_and_the_run_goes_on_but_a_cause_that_st
     with pytest.raises(SystemExit, match="prompts in a row failed"):
         capture.run(capture.build_parser().parse_args(argv + ["--out", str(out2), "--abort-after", "3"]), model=m, tok=tok)
     assert calls["main"] == 4 and len(Store(str(out2)).prompt_ids()) == 1
+
+
+def test_a_capture_stops_at_once_when_its_cached_scores_do_not_match_a_full_pass_unless_told_to_go_on(tiny, tmp_path, monkeypatch):
+    """The first Nemotron capture (3 Dec 2026) printed this warning at its first prompts and ran for 55 minutes on scores that were not the model's: now it stops."""
+    d, tok = tiny
+    folder = live_rows_with_replies(tmp_path, 6)
+    ids = str(tmp_path / "ids.jsonl")
+    with FakeRender(tok) as srv:
+        assert server_ids.main(["--url", srv.url, "--requests", folder, "--out", ids, "--only-offers"]) == 0
+    argv = ["--model", str(d / "model"), "--requests", folder, "--server-ids", ids, "--model-dtype", "float32", "--layers", "all", "--kinds", "resid_post", "--dtype", "float32",
+            "--positions", "last,decision", "--server-tokenizer", "same", "--decision", "reply", "--verify-choices", "2", "--order", "interleaved"]
+    real = choice.score_decision
+
+    def off(*args, **kw):
+        row = real(*args, **kw)
+        if row.get("verify_max_abs_logprob_diff") is not None:
+            row["verify_max_abs_logprob_diff"] = 2.9       # what the cached one-token step of the first Nemotron capture was off by, in log-probability
+        return row
+
+    monkeypatch.setattr(choice, "score_decision", off)
+    m = AutoModel(d)
+    stopped = tmp_path / "stopped"
+    with pytest.raises(SystemExit, match="differ from a full forward pass by 2.9"):
+        capture.run(capture.build_parser().parse_args(argv + ["--out", str(stopped)]), model=m, tok=tok)
+    assert len(Store(str(stopped)).prompt_ids()) == 0, "the prompt whose scores failed the check is not written"
+    allowed = tmp_path / "allowed"
+    assert capture.run(capture.build_parser().parse_args(argv + ["--out", str(allowed), "--allow-verify-mismatch"]), model=m, tok=tok) == 0
+    s = Store(str(allowed))
+    assert len(s.prompt_ids()) == 6 and max(s.choice(p)["verify_max_abs_logprob_diff"] for p in s.prompt_ids() if s.choice(p).get("verify_max_abs_logprob_diff") is not None) == 2.9
+    monkeypatch.setattr(choice, "score_decision", real)                  # exact scores: nothing stops
+    fine = tmp_path / "fine"
+    assert capture.run(capture.build_parser().parse_args(argv + ["--out", str(fine)]), model=m, tok=tok) == 0
+    assert len(Store(str(fine)).prompt_ids()) == 6
+
+
+def test_a_capture_takes_the_other_feed_when_the_first_is_not_exact_on_this_library_and_says_so(tiny, tmp_path, monkeypatch):
+    """Which way of feeding a candidate after the cached prompt is exact depends on the library version (a Mamba hybrid: one token at a time on transformers 5.10.2, together on 5.22.2):
+    the capture checks the first prompts against a full pass and takes the other way when the first is not exact, instead of assuming (STATUS.md, fault 5)."""
+    from .adapters.base import ModelAdapter
+    d, tok = tiny
+    folder = live_rows_with_replies(tmp_path, 6)
+    ids = str(tmp_path / "ids.jsonl")
+    with FakeRender(tok) as srv:
+        assert server_ids.main(["--url", srv.url, "--requests", folder, "--out", ids, "--only-offers"]) == 0
+    argv = ["--model", str(d / "model"), "--requests", folder, "--server-ids", ids, "--model-dtype", "float32", "--layers", "all", "--kinds", "resid_post", "--dtype", "float32",
+            "--positions", "last,decision", "--server-tokenizer", "same", "--decision", "reply", "--verify-choices", "2", "--order", "interleaved"]
+    real = choice.Scorer._advance
+
+    def block_is_off(self, cache, next_lp, toks, need_next=False):
+        total, nxt = real(self, cache, next_lp, toks, need_next)
+        return (total + 0.5, nxt) if self.feed == "block" and len(toks) > 1 else (total, nxt)        # one way of feeding is 0.5 nats off whenever it feeds a block
+
+    def both_are_off(self, cache, next_lp, toks, need_next=False):
+        total, nxt = real(self, cache, next_lp, toks, need_next)
+        return (total + 0.5, nxt) if len(toks) > 1 else (total, nxt)
+
+    monkeypatch.setattr(choice.Scorer, "_advance", block_is_off)
+    monkeypatch.setattr(ModelAdapter, "scoring_feed_alternatives", ("single",))
+    m = AutoModel(d)
+    out = tmp_path / "switched"
+    assert capture.run(capture.build_parser().parse_args(argv + ["--out", str(out)]), model=m, tok=tok) == 0
+    s = Store(str(out))
+    cs = s.manifest["capture_summary"]
+    assert cs["scoring_feed"] == "single" and [c["feed"] for c in cs["scoring_feed_checks"]] == ["block"] and cs["scoring_feed_checks"][0]["max_abs_logprob_diff"] > 0.4
+    assert len(s.prompt_ids()) == 6
+    checked = [s.choice(p)["verify_max_abs_logprob_diff"] for p in s.prompt_ids() if s.choice(p).get("verify_max_abs_logprob_diff") is not None]
+    assert checked and max(checked) < 1e-3, "the scores that were kept are the exact ones"
+    # asked for the first way only: the failed check stops the run, as it did before there was a second way
+    with pytest.raises(SystemExit, match="differ from a full forward pass"):
+        capture.run(capture.build_parser().parse_args(argv + ["--out", str(tmp_path / "forced-block"), "--scoring-feed", "block"]), model=m, tok=tok)
+    # asked for the exact way: nothing to switch, nothing recorded
+    ok = tmp_path / "forced-single"
+    assert capture.run(capture.build_parser().parse_args(argv + ["--out", str(ok), "--scoring-feed", "single"]), model=m, tok=tok) == 0
+    cs2 = Store(str(ok)).manifest["capture_summary"]
+    assert cs2["scoring_feed"] == "single" and cs2["scoring_feed_checks"] == []
+    # neither way is exact: stop, and say that both were tried
+    monkeypatch.setattr(choice.Scorer, "_advance", both_are_off)
+    with pytest.raises(SystemExit, match="candidates fed block and single"):
+        capture.run(capture.build_parser().parse_args(argv + ["--out", str(tmp_path / "neither")]), model=m, tok=tok)
 
 
 def test_select_items_only_offers_keeps_the_decision_moments():

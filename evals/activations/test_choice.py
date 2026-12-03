@@ -163,15 +163,34 @@ def test_a_model_taught_to_choose_gives_probabilities_that_match_sampling(setup)
         assert abs(f - p) <= 4 * math.sqrt(max(p * (1 - p), 1e-4) / N) + 0.01, f"outcome {k}: scorer says {p:.3f}, sampling says {f:.3f}"
 
 
-def test_single_token_feeding_is_exact_for_a_mamba_hybrid_where_block_feeding_is_not():
+def test_the_nemotron_adapter_scores_candidates_as_a_block_and_serves_the_model_without_the_step_size_clamp():
+    """transformers 5.22.2 builds the Mamba mixer with `time_step_limit = (time_step_min, inf)` = (0.001, inf) and applies it in the chunked path only; the model is trained and served with (0, inf)
+    (NVIDIA's code, mamba_ssm, vLLM). Read with the library's floor, the model gives the very id its agent wrote a probability that falls with the length of the prompt (evals/activations/STATUS.md)."""
+    m = build("nemotron_h")
+    mixers = [x for x in m.modules() if hasattr(x, "time_step_limit")]
+    assert mixers, "this transformers version has no step-size limit on its Mamba mixers: read the adapter's comment before trusting this test"
+    for x in mixers:
+        x.time_step_limit = (0.001, float("inf"))                    # what transformers 5.22.2 builds
+    ad = adapter_for(m)
+    assert ad.scoring_feed == "block" and ad.scoring_feed_alternatives == ("single",)       # measured on the real weights; the capture falls back to one token at a time if a library's block is not exact
+    assert all(tuple(x.time_step_limit) == (0.0, float("inf")) for x in mixers)
+    assert ad.dt_limit_was == {(0.001, float("inf")): len(mixers)}
+    assert any("step-size clamp" in n and str(len(mixers)) in n for n in ad.notes)
+    again = adapter_for(m)                                           # already what the model is served with: nothing to change, nothing to say
+    assert again.dt_limit_was == {} and not any("step-size clamp" in n for n in again.notes)
+    for x in mixers:                                                 # a library that leaves it unset (None) is left alone
+        x.time_step_limit = None
+    assert adapter_for(m).dt_limit_was == {} and all(x.time_step_limit is None for x in mixers)
+
+
+def test_for_a_mamba_hybrid_at_least_one_way_of_feeding_a_candidate_is_exact_on_this_library():
+    """Which of the two is exact depends on the transformers version (5.10.2: one token at a time; 5.22.2 on the real weights: together, and with the step-size clamp removed both). If neither is, the
+    cached scores of this library are not the model's: do not read a Nemotron capture made with it."""
     m = build("nemotron_h")
     ad = adapter_for(m)
-    assert ad.scoring_feed == "single"
     g = torch.Generator().manual_seed(2)
     prompt = torch.randint(4, VOCAB, (14,), generator=g).tolist()
     conts = conts_for()
     want = [brute_force_logprob(m, prompt, c) for c in conts]
-    got = Scorer(m, prompt, layer_types=ad.layer_types, feed="single").score(conts)
-    assert max(abs(a - b) for a, b in zip(got, want)) < 1e-4
-    block = Scorer(m, prompt, layer_types=ad.layer_types, feed="block").score(conts)
-    assert max(abs(a - b) for a, b in zip(block, want)) > 1e-3, "if this now agrees, transformers fixed the cached Mamba step: single-token feeding can be dropped"
+    worst = {f: max(abs(a - b) for a, b in zip(Scorer(m, prompt, layer_types=ad.layer_types, feed=f).score(conts), want)) for f in ("single", "block")}
+    assert min(worst.values()) < 1e-4, f"neither feed matches a full pass (largest differences {worst})"

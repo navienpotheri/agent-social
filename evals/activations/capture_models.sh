@@ -78,7 +78,7 @@ except Exception as e:
 PY
 )
   ev capture-end "$label" "\"exit\":$code,\"minutes\":$mins,\"summary\":$summary"
-  ( cd "$ACT" && tar czf "$label-decision.tgz" --exclude=_partial "$label-decision" "$label-decision.capture.log" "ids/${label}-offers.ids.jsonl" "ids/${label}-offers.ids.jsonl.meta.json" 2>/dev/null; ls -la "$label-decision.tgz" | cut -c1-120 )
+  ( cd "$ACT" && tar czf "$label-decision.tgz" --exclude=_partial "$label-decision" "$label-decision.capture.log" "ids/$(basename "$ids")" "ids/$(basename "$ids").meta.json" 2>/dev/null; ls -la "$label-decision.tgz" | cut -c1-120 )
   return $code
 }
 

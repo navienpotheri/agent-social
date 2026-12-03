@@ -75,10 +75,17 @@ def build_parser() -> argparse.ArgumentParser:
                     "decides; `decision` is the token before the id). prompt: at the end of the prompt (the probability that the model calls the tool at once: tiny for a model that thinks first). "
                     "auto (default): reply for a prompt whose recorded reply made an offer, prompt for the rest. With `reply`, prompts with no recorded offer are skipped and listed.")
     ap.add_argument("--turn-style", choices=["auto", "template", "harmony"], default="auto", help="how the model's own turn is written back for --decision reply: the chat template, or harmony by hand (gpt-oss); auto picks by the template")
+    ap.add_argument("--drop-reasoning", action="store_true", help="with --decision reply: write the call back with NO reasoning and no text before it: the choice the model's weights give when it must answer at once. "
+                    "The model never writes its call that way (it thinks first), so this reads its first instinct, not what the agent did; the exact scores are still of the job ids on the page")
     ap.add_argument("--action-tool", default="offer_on_job", help="the tool whose candidates are scored (matched by the end of its name)")
     ap.add_argument("--arg-key", default="job", help="the argument of that tool that names the job")
     ap.add_argument("--max-candidates", type=int, default=64)
     ap.add_argument("--verify-choices", type=int, default=2, help="re-score the top candidate by a full forward pass for the first N prompts and record the difference")
+    ap.add_argument("--allow-verify-mismatch", action="store_true", help="keep going when the cached choice scores of a prompt checked by --verify-choices differ from a full forward pass by more than the limit. Default: stop at once, because then the scores are not the model's (the first Nemotron capture of 3 Dec 2026 printed the warning at its first prompts and ran on for 55 minutes)")
+    ap.add_argument("--scoring-feed", choices=["auto", "block", "single"], default="auto",
+                    help="how a candidate's tokens are fed after the prompt's cached state when the choices are scored: together (block) or one at a time (single). auto (default): the adapter's own "
+                    "and, if the check against a full forward pass (--verify-choices) fails and the adapter names another way, that one; the manifest records which. Which way is exact depends on the "
+                    "library version (a Mamba hybrid: one token at a time on transformers 5.10.2, together on 5.22.2). block or single: that way only, and a failed check stops the run")
     ap.add_argument("--attn-per-head", action="store_true", help="store attention per head instead of the mean over heads")
     ap.add_argument("--enable-thinking", choices=["true", "false"], default=None, help="pass enable_thinking to the chat template (Qwen3 family and others); default: not passed")
     ap.add_argument("--server-tokenizer", choices=["auto", "same", "other"], default="auto", help="was the recorded token count made with this model's tokenizer? (live runs on an open model: same)")
@@ -186,8 +193,11 @@ def plan_kinds(a: argparse.Namespace, adapter: Any, n_virtual: int) -> tuple[dic
 
 
 def capture_spec(a: argparse.Namespace, spec: dict, wanted: dict, model_meta: dict, ids_prov: dict | None = None) -> dict:
-    return {"model": {k: model_meta[k] for k in ("hf_id", "revision", "arch", "n_layers", "d_model")}, "kinds": spec, "wanted": {k: list(v) for k, v in wanted.items()}, "dtype": a.dtype,
-            "per_head": bool(a.attn_per_head), "enable_thinking": a.enable_thinking, "server_ids_sha256": (ids_prov or {}).get("file_sha256")}
+    out = {"model": {k: model_meta[k] for k in ("hf_id", "revision", "arch", "n_layers", "d_model")}, "kinds": spec, "wanted": {k: list(v) for k, v in wanted.items()}, "dtype": a.dtype,
+           "per_head": bool(a.attn_per_head), "enable_thinking": a.enable_thinking, "server_ids_sha256": (ids_prov or {}).get("file_sha256")}
+    if getattr(a, "drop_reasoning", False):
+        out["drop_reasoning"] = True             # only when set: a store made without it keeps the identity it had, so it can still be resumed
+    return out
 
 
 def interleaved_order(n: int) -> list[int]:
@@ -294,8 +304,8 @@ def dry_run(a: argparse.Namespace, items: list[PromptItem]) -> int:
         if a.decision != "prompt" and it.reply:
             from .choice import decision_turn
             try:
-                ft = decision_turn(tok, r, it.reply, action_hint=a.action_tool, arg_key=a.arg_key, style=a.turn_style)
-                dec = f" decision=reply forced={len(ft.forced_ids)} ({ft.style})" if ft else " decision=prompt (no recorded offer)"
+                ft = decision_turn(tok, r, it.reply, action_hint=a.action_tool, arg_key=a.arg_key, style=a.turn_style, drop_reasoning=a.drop_reasoning)
+                dec = f" decision={ft.mode} forced={len(ft.forced_ids)} ({ft.style})" if ft else " decision=prompt (no recorded offer)"
                 if ft and n_dec < 1:
                     n_dec += 1
                     print(f"  ----- the model's own turn written back for {it.id} (its last 500 characters; the next token is the first of the job id) -----\n  "
@@ -413,6 +423,11 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
     attempted = len(todo)           # prompts started (read or skipped); fewer than len(todo) when --stop-at ended the run
     failed: list[dict] = []         # prompts that raised (out of memory, a shape, a full disk): recorded, the run goes on; consecutive_failures stops it when they keep coming
     consecutive_failures = 0
+    # How a candidate is fed after the cached prompt: the adapter's way first; if the check against a full pass fails (the first --verify-choices prompts), the next way the adapter names. Which way
+    # is exact depends on the library version, so it is measured here and written in the manifest, not assumed (evals/activations/STATUS.md, faults 5 and 7).
+    feeds = [a.scoring_feed] if a.scoring_feed != "auto" else [adapter.scoring_feed] + [f for f in adapter.scoring_feed_alternatives if f != adapter.scoring_feed]
+    feed_in_use: str = feeds[0]
+    feed_checks: list[dict] = []        # each check that failed: the way, the prompt, how far off
     try:
         for n, it in enumerate(todo, 1):
             if stop_at is not None and time.time() >= stop_at:
@@ -428,9 +443,9 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
                     raise SystemExit("stopped: --strict-parity and the prompt we built does not match the server's count")
             # where the choice is read: after the model's own recorded reasoning and the start of its call (--decision reply), or at the end of the prompt
             forced, forced_error = None, None
-            if a.decision != "prompt" and do_choices and it.reply:
+            if a.decision != "prompt" and it.reply:        # the written-back turn is what makes the decision position; it does not depend on scoring the candidates (--choices off reads states and attention only)
                 try:
-                    forced = decision_turn(tok, r, it.reply, action_hint=a.action_tool, arg_key=a.arg_key, style=a.turn_style)
+                    forced = decision_turn(tok, r, it.reply, action_hint=a.action_tool, arg_key=a.arg_key, style=a.turn_style, drop_reasoning=a.drop_reasoning)
                 except Exception as e:  # noqa: BLE001 - say why this moment could not be written back
                     forced_error = f"{type(e).__name__}: {str(e)[:300]}"
             if a.decision == "reply" and forced is None:
@@ -470,33 +485,50 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
                     attn_rec = {v: x.numpy() for v, x in probe.records.items()}
                 tensors = {(k, v): x.numpy() for (k, v), x in recs.items()}
                 router_np = {v: (i.numpy(), w.numpy()) for v, (i, w) in routers.items()}
-                row_extra: dict[str, Any] = {"decision_mode": "reply" if forced is not None else "prompt", "n_prompt_tokens": r.n_tokens, "n_forced_tokens": len(forced.forced_ids) if forced else 0}
+                row_extra: dict[str, Any] = {"decision_mode": forced.mode if forced is not None else "prompt", "n_prompt_tokens": r.n_tokens, "n_forced_tokens": len(forced.forced_ids) if forced else 0}
                 if forced_error:
                     row_extra["decision_error"] = forced_error
                 choice = None
                 if do_choices:
                     try:
-                        sc = Scorer(model, r_run.ids, out=out, layer_types=adapter.layer_types, feed=adapter.scoring_feed)
                         if forced is not None:
                             with torch.no_grad():
                                 row_extra.update(forced_diagnostics(tok, forced.forced_ids, out.logits[0]))
-                            choice = score_decision(model, tok, it.body, forced, sc, candidate_ids=candidates_for(it), max_candidates=a.max_candidates, verify=n <= a.verify_choices,
-                                                    arg_key=a.arg_key, action_hint=a.action_tool)
-                        else:
-                            choice = score_choices(model, tok, it.body, r, sc, action_hint=a.action_tool, arg_key=a.arg_key, max_candidates=a.max_candidates, candidate_ids=candidates_for(it),
-                                                   verify=n <= a.verify_choices)
-                        del sc
-                        d = choice.get("verify_max_abs_logprob_diff")
                         limit = 1e-2 if model_meta["dtype"] == "float32" else 0.25      # half-precision numbers differ more between a cached step and a full pass
-                        if d is not None and d > limit:
-                            print(f"WARNING: the cached choice scores differ from a full forward pass by {d:.3g} in log-probability for {it.id} (limit {limit}): do not trust them until "
-                                  "this is explained (the cache path may not be exact for this architecture)", file=sys.stderr)
+                        while True:
+                            sc = Scorer(model, r_run.ids, out=out, layer_types=adapter.layer_types, feed=feed_in_use)
+                            if forced is not None:
+                                choice = score_decision(model, tok, it.body, forced, sc, candidate_ids=candidates_for(it), max_candidates=a.max_candidates, verify=n <= a.verify_choices,
+                                                        arg_key=a.arg_key, action_hint=a.action_tool)
+                            else:
+                                choice = score_choices(model, tok, it.body, r, sc, action_hint=a.action_tool, arg_key=a.arg_key, max_candidates=a.max_candidates, candidate_ids=candidates_for(it),
+                                                       verify=n <= a.verify_choices)
+                            del sc
+                            d = choice.get("verify_max_abs_logprob_diff")
+                            if d is None or d <= limit:
+                                break
+                            feed_checks.append({"feed": feed_in_use, "prompt": it.id, "max_abs_logprob_diff": d, "limit": limit})
+                            untried = [f for f in feeds if f not in {c["feed"] for c in feed_checks}]
+                            if untried:
+                                print(f"NOTE: feeding a candidate's tokens {feed_in_use} gives scores that differ from a full forward pass by {d:.3g} in log-probability for {it.id} (limit {limit}): "
+                                      f"trying {untried[0]} (the manifest records it)", file=sys.stderr)
+                                feed_in_use = untried[0]
+                                continue
+                            tried = " and ".join(dict.fromkeys(c["feed"] for c in feed_checks))
+                            why = (f"the cached choice scores differ from a full forward pass by {d:.3g} in log-probability for {it.id} (limit {limit}; candidates fed {tried}): they are not the model's until "
+                                   "this is explained (the cache path may not be exact for this architecture or library version)")
+                            print("WARNING: " + why, file=sys.stderr)
+                            if not a.allow_verify_mismatch:
+                                raise SystemExit("stopped: " + why + ". What was read before it is kept. Fix the cause (the library's cached step), or give --choices off to read the states only, "
+                                                 "or --allow-verify-mismatch to go on knowing the scores are off.")
+                            break
                     except Exception as e:  # noqa: BLE001 - a prompt with no action tool or an unrenderable call: record why, keep the tensors
                         choice = {"candidates": [], "none_prob": None, "top": None, "entropy": None, "first_tool": {}, "error": f"{type(e).__name__}: {e}"}
                         print(f"choice scoring failed for {it.id}: {e}", file=sys.stderr)
                 del out
                 sources[r.source] = sources.get(r.source, 0) + 1
-                modes[("reply" if forced is not None else "prompt")] = modes.get("reply" if forced is not None else "prompt", 0) + 1
+                mode_name = forced.mode if forced is not None else "prompt"
+                modes[mode_name] = modes.get(mode_name, 0) + 1
                 if r.source == "server" and r.template_text != r.text:
                     not_template += 1
                 writer.add(prompt_row(it, r_run, par, tok, row_extra), tensors, choice=choice, attention=attn_rec or None, router=router_np or None)
@@ -531,7 +563,8 @@ def run(a: argparse.Namespace, model: Any = None, tok: Any = None) -> int:
         man = json.load(f)
     man["capture_summary"] = {"processed": attempted - n_skipped, "skipped_too_long": skipped, "parity_loud": n_loud, "seconds": round(time.time() - t0, 1), "prompt_source": sources,
                               "decision_modes": modes, "server_text_not_the_template_text": not_template, "server_ids": ids_prov, "order": a.order,
-                              "stopped_by_stop_at": attempted < len(todo), "stop_at": a.stop_at, "not_run": len(todo) - attempted, "failed": failed}
+                              "stopped_by_stop_at": attempted < len(todo), "stop_at": a.stop_at, "not_run": len(todo) - attempted, "failed": failed,
+                              "scoring_feed": feed_in_use if do_choices else None, "scoring_feed_checks": feed_checks}
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(man, f, indent=2)
     if a.drop_partials and n_skipped == 0 and len(writer.done_ids()) >= len(items):

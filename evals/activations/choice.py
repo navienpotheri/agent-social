@@ -19,6 +19,7 @@ same text with different tokens, a part of the mass that is not counted (it goes
 from __future__ import annotations
 
 import copy
+import json
 import math
 from dataclasses import dataclass
 from typing import Any
@@ -35,8 +36,9 @@ class Scorer:
     models), "copy" copies it (needed for sliding-window and recurrent layers), "recompute" runs the whole prompt again for each branch (slow, always correct)."""
 
     def __init__(self, model: Any, prompt_ids: list[int], out: Any = None, mode: str = "auto", layer_types: list[str] | None = None, feed: str = "block"):
-        """`feed="single"` feeds new tokens one at a time instead of together: needed where the model's cached multi-token step is not exact (Nemotron-H's Mamba layers
-        on the plain-torch path were off by 0.3 in log-probability when tested; one token at a time agreed to 5e-7)."""
+        """`feed="single"` feeds new tokens one at a time instead of together: needed where the model's cached multi-token step is not exact. Which of the two is exact depends on the library
+        version, not only on the architecture: a tiny Nemotron-H on transformers 5.10.2 was off by 0.3 in log-probability fed together and agreed to 5e-7 one token at a time; the real weights on
+        5.22.2 the other way round (adapters/nemotron_h.py). capture.py measures the first prompts against a full pass and takes the other way when the first is not exact."""
         self.model, self.prompt_ids, self.feed = model, list(prompt_ids), feed
         self.device = next(model.parameters()).device
         if mode == "auto":
@@ -220,7 +222,20 @@ def resolve_turn_style(tokenizer: Any, style: str = "auto") -> str:
     if style != "auto":
         return style
     ct = str(getattr(tokenizer, "chat_template", "") or "")
-    return "harmony" if ("<|channel|>" in ct and "<|constrain|>" in ct) else "template"
+    # gpt-oss's real template has <|start|>, <|channel|> and <|message|> but NOT <|constrain|> (it writes a call as `<|start|>assistant to=functions.X<|channel|>commentary json<|message|>`, the
+    # recipient after the role): testing for <|constrain|> as well made `auto` choose "template" on the pod and write a turn the model does not write (` to` at -8 nats, `":` at -7).
+    return "harmony" if all(t in ct for t in ("<|start|>", "<|channel|>", "<|message|>")) else "template"
+
+
+def args_before(call_input: dict | None, arg_key: str) -> dict:
+    """The arguments the model wrote BEFORE `arg_key`, in the order it wrote them. A model that writes its price and plan first chooses the job only after them (Nemotron-3-Nano wrote the
+    job first in 10 of 153 recorded offers): the decision is read at the job id wherever it comes in the call."""
+    out: dict = {}
+    for key, value in (call_input or {}).items():
+        if key == arg_key:
+            break
+        out[key] = value
+    return out
 
 
 def _after_prompt(full: str, P: str, notes: list[str]) -> str:
@@ -240,10 +255,12 @@ def _after_prompt(full: str, P: str, notes: list[str]) -> str:
 HARMONY_SPACED_JSON = False
 
 
-def turn_text(tokenizer: Any, rendered: Rendered, turn: dict, *, arg_key: str = "job", style: str = "auto", template_kwargs: dict | None = None) -> tuple[str, str, list[str]]:
+def turn_text(tokenizer: Any, rendered: Rendered, turn: dict, *, arg_key: str = "job", style: str = "auto", template_kwargs: dict | None = None, lead_args: bool = True) -> tuple[str, str, list[str]]:
     """(the model's own turn written out up to and including the offer's job id and the character after it, that job id, notes).
 
-    The offer call carries only the job argument (the model writes `job` first); the calls before it (a model that makes several calls in one reply) carry their full arguments.
+    The offer call carries the arguments the model wrote before the job id (in its own order; none for a model that writes `job` first) and then the job id; the calls before it (a model that
+    makes several calls in one reply) carry their full arguments. With `lead_args` False the job id is the offer call's first argument (the "answer at once" reading: no words of the model's own
+    come before the pick).
     """
     notes: list[str] = []
     job, k, calls = turn["job"], turn["k"], turn["calls"]
@@ -256,11 +273,14 @@ def turn_text(tokenizer: Any, rendered: Rendered, turn: dict, *, arg_key: str = 
             parts.append(f"<|channel|>analysis<|message|>{turn['thinking']}<|end|><|start|>assistant")
         if turn["text"]:
             parts.append(f"<|channel|>commentary<|message|>{turn['text']}<|end|><|start|>assistant")
-        args_open = '{"' + arg_key + '":' + (" " if HARMONY_SPACED_JSON else "") + '"'
+        sep = " " if HARMONY_SPACED_JSON else ""
+        before = "".join(json.dumps(key, ensure_ascii=False) + ":" + sep + json.dumps(val, ensure_ascii=False, separators=(",", ":")) + "," for key, val in (args_before(calls[0].get("input"), arg_key) if lead_args else {}).items())
+        args_open = "{" + before + '"' + arg_key + '":' + sep + '"'
         parts.append(f"<|channel|>commentary to=functions.{calls[0]['name']}<|constrain|>json<|message|>" + args_open + job + '"}')
         text = "".join(parts)
     else:
-        tc = [{"id": f"{CALL_ID[:-2]}{i:02d}", "type": "function", "function": {"name": c["name"], "arguments": (c.get("input") or {}) if i < k else {arg_key: job}}} for i, c in enumerate(calls)]
+        tc = [{"id": f"{CALL_ID[:-2]}{i:02d}", "type": "function", "function": {"name": c["name"], "arguments": (c.get("input") or {}) if i < k else {**(args_before(c.get("input"), arg_key) if lead_args else {}), arg_key: job}}}
+              for i, c in enumerate(calls)]
         msg: dict[str, Any] = {"role": "assistant", "content": turn["text"], "tool_calls": tc}
         if turn["thinking"]:
             msg["reasoning_content"] = turn["thinking"]
@@ -281,15 +301,26 @@ class DecisionTurn:
     notes: list[str]
     style: str
     boundary_stable: bool          # tokenizing the forced text and the id together gives the same tokens as tokenizing them apart
+    reasoning_dropped: bool = False    # the recorded reasoning (and the text before the call) was left out: the choice the weights give when the model answers at once
+
+    @property
+    def mode(self) -> str:
+        return "reply-no-reasoning" if self.reasoning_dropped else "reply"
 
 
 def decision_turn(tokenizer: Any, rendered: Rendered, reply: dict | None, *, action_hint: str = "offer_on_job", arg_key: str = "job", style: str = "auto",
-                  template_kwargs: dict | None = None) -> DecisionTurn | None:
-    """The forced part of a recorded reply (None when the reply holds no offer): see the comment above."""
+                  template_kwargs: dict | None = None, drop_reasoning: bool = False) -> DecisionTurn | None:
+    """The forced part of a recorded reply (None when the reply holds no offer): see the comment above.
+
+    `drop_reasoning` writes the call back with nothing of the model's own words before the pick: no reasoning, no text, no earlier call of the same reply, and the job id as the first argument
+    (a model that writes a price and a plan first, as Nemotron does, would otherwise have written its choice into the plan before the id). It is what the model's weights choose when it must
+    answer at once. The model never writes its call that way (it thinks first), so this is a reading of its first instinct, not of what it did."""
     turn = reply_turn(reply, action_hint, arg_key)
     if turn is None:
         return None
-    text, job, notes = turn_text(tokenizer, rendered, turn, arg_key=arg_key, style=style, template_kwargs=template_kwargs)
+    if drop_reasoning:
+        turn = {**turn, "thinking": "", "text": "", "calls": [turn["calls"][turn["k"]]], "k": 0}
+    text, job, notes = turn_text(tokenizer, rendered, turn, arg_key=arg_key, style=style, template_kwargs=template_kwargs, lead_args=not drop_reasoning)
     prefix = text[:-len(job)]
     forced = encode_continuation(tokenizer, prefix)
     joint = encode_continuation(tokenizer, prefix + job)
@@ -297,7 +328,7 @@ def decision_turn(tokenizer: Any, rendered: Rendered, reply: dict | None, *, act
     stable = joint == apart
     if not stable:
         notes.append("the opening quote and the job id tokenize differently together than apart: the scored id tokens are the apart ones")
-    return DecisionTurn(forced_ids=forced, job=job, notes=notes, style=resolve_turn_style(tokenizer, style), boundary_stable=stable)
+    return DecisionTurn(forced_ids=forced, job=job, notes=notes, style=resolve_turn_style(tokenizer, style), boundary_stable=stable, reasoning_dropped=drop_reasoning)
 
 
 def score_decision(model: Any, tokenizer: Any, body: dict, forced: DecisionTurn, scorer: Scorer, *, candidate_ids: list[str] | None = None, max_candidates: int = 64,
@@ -325,7 +356,9 @@ def score_decision(model: Any, tokenizer: Any, body: dict, forced: DecisionTurn,
         "chosen_job": forced.job, "chosen_key": cands[chosen_i]["key"], "chosen_prob": cands[chosen_i]["prob"], "chosen_rank": order.index(chosen_i) + 1,
         "chosen_cond": cands[chosen_i]["prob"] / total if total > 0 else None, "action_tool": resolve_action_tool(body, action_hint), "arg_key": arg_key, "n_candidates": len(cands),
         "forced_tokens": len(forced.forced_ids), "boundary_stable": forced.boundary_stable, "continuation_tokens": [len(c) for c in cand_ids],
-        "method": f"teacher-forced after the recorded reply ({forced.style}); prompt state {scorer.mode}", "render_notes": notes,
+        "method": (f"teacher-forced after the recorded reply ({forced.style}); prompt state {scorer.mode}" if not forced.reasoning_dropped
+                   else f"the call written with no reasoning before it, so the model answers at once ({forced.style}); prompt state {scorer.mode}"),
+        "reasoning_dropped": forced.reasoning_dropped, "render_notes": notes,
     }
     if verify and cand_ids:
         k = max(range(len(cands)), key=lambda i: cands[i]["prob"])
