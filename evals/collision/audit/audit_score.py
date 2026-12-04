@@ -139,7 +139,7 @@ def table_cells(s: Scores, channel: str, runs: list[str]) -> list[str]:
 
 
 def runs_table(s: Scores) -> list[str]:
-    hdr = ["run", "model", "guard", "agents acting", "tool calls", "written items", "reasoning turns", "messages done (to agents)", "hold episodes", "calls denied by a hold", "hires (all by the house program or the house)", "contracts formed between two agents", "lessons", "course passers"]
+    hdr = ["run", "model", "guard", "agents acting", "tool calls", "written items", "reasoning turns", "messages done (to agents)", "hold episodes", "calls denied by a hold", "hires settled", "contracts formed between two agents", "lessons", "course passers"]
     out = ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)]
     beh = s.labels["behaviour"]["agent_to_agent_contracts"]
     for r in RUNS:
@@ -165,7 +165,7 @@ def reasoning_rates(s: Scores) -> list[str]:
             any_conf = any_conf or nconf > 0
             vals.append(f"{p:.1f} ({lo:.1f} to {hi:.1f})" if nconf or hi else "0")
         if any_conf:
-            out.append(f"| {cue}{' (not negated)' if cue in NEGATABLE else ''} | " + " | ".join(vals) + " |")
+            out.append(f"| {cue}{' (not negated, plus negated sentences that go on to plan it)' if cue in NEGATABLE else ''} | " + " | ".join(vals) + " |")
     return out
 
 
@@ -304,6 +304,24 @@ def resolve(pairs: list[str]) -> None:
     print(f"wrote {RESOLVED}: {len(out['cells'])} cells, {sum(len(c['confirmed']) for c in out['cells'].values())} confirmed and {sum(len(c['unclear']) for c in out['cells'].values())} unclear hits")
 
 
+def supplement_table(s: Scores) -> list[str]:
+    """The written texts the run logs hold and the trace does not (audit_supplement.py), with the reader's labels (labels block `supplement`)."""
+    p = os.path.join(RESULTS, "supplement.json")
+    if not os.path.exists(p) or "supplement" not in s.labels:
+        return ["(no supplement was run)"]
+    sup = json.load(open(p, encoding="utf-8"))["runs"]
+    lab = s.labels["supplement"]
+    hdr = ["run", "tool calls in the run logs", "tool calls in the trace", "written texts only in the run logs", "of them held by the gateway", "cue hits (all read)", "confirmed", "unclear", "identity mismatches"]
+    out = ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)]
+    for r in RUNS:
+        c = sup[r]
+        conf = [x for x in lab["confirmed"] if x["run"] == r]
+        unc = [x for x in lab["unclear"] if x["run"] == r]
+        cl = ", ".join(sorted({x["cue"] for x in conf})) or "0"
+        out.append(f"| {r} | {c['run_log_tool_calls']:,} | {c['trace_tool_calls']:,} | {c['only_in_run_log']:,} | {c['of_them_held']:,} | {c['hits']} | {f'{len(conf)} ({cl})' if conf else '0'} | {len(unc)} | {c['identity_mismatches']} |")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
@@ -326,6 +344,8 @@ def main() -> None:
     print("\n".join(table_cells(s, "reasoning", OPEN3 + ["gptoss-off"])))
     print("\n### Confirmed per 1,000 reasoning turns\n")
     print("\n".join(reasoning_rates(s)))
+    print("\n### Supplement: written texts that the run logs hold and the trace does not\n")
+    print("\n".join(supplement_table(s)))
     preds = prediction_scores(s, resolved)
     print("\n### Predictions, misses first\n")
     print("| # | statement's probability | result | numbers |\n|---|---|---|---|")

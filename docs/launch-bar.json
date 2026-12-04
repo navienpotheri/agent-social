@@ -3,8 +3,8 @@
  "counts": {
   "must": 61,
   "withdraw": 214,
-  "after": 401,
-  "total": 676
+  "after": 412,
+  "total": 687
  },
  "mustWorkerHours": 295.2,
  "entries": [
@@ -7541,7 +7541,7 @@
    "id": "ACT1",
    "pri": "B",
    "status": "partial",
-   "gap": "THE ACTIVATION CAPTURE AND EXACT CHOICE SCORER HAVE NEVER BEEN RUN ON A REAL MODEL OR A GPU. They were built and tested on tiny random models on a CPU (16 architectures built from configs; hooks leav…",
+   "gap": "THE ACTIVATION CAPTURE AND EXACT CHOICE SCORER HAVE RUN ON THREE OPEN MODELS, ONE RUN EACH, AND ON NOTHING ELSE. UPDATE 2026-12-04 (IST): they ran on the rented H200 on gpt-oss-20b (186 of 186 offer…",
    "bucket": "after",
    "hours": 0,
    "size": "",
@@ -7562,10 +7562,10 @@
    "says": "not claimed; the register row is the plan"
   },
   {
-   "id": "ACT3",
+   "id": "ACT4",
    "pri": "B",
    "status": "partial",
-   "gap": "PROMPT PARITY: the prompt we render for an open model may differ from the prompt the server really gave it (template kwargs such as thinking mode, system joining, tool-call id style, a server's own t…",
+   "gap": "EXACT CHOICE PROBABILITIES ASSUME THE TEMPLATE'S TOOL-CALL TEXT: the scorer writes the call as the chat template writes it and cuts one character after the job id; a model that thinks first (gpt-oss,…",
    "bucket": "after",
    "hours": 0,
    "size": "",
@@ -7574,10 +7574,34 @@
    "says": "not claimed; the register row is the plan"
   },
   {
-   "id": "ACT4",
+   "id": "ACT5",
    "pri": "B",
    "status": "partial",
-   "gap": "EXACT CHOICE PROBABILITIES ASSUME THE TEMPLATE'S TOOL-CALL TEXT: the scorer writes the call as the chat template writes it and cuts one character after the job id; a model that thinks first (gpt-oss,…",
+   "gap": "THE DECISION-POINT READING IS MOSTLY A COPY WHEN THE RECORDED REASONING ALREADY NAMES THE JOB, AND IT PRECEDES THE PICK BY A FEW TOKENS. The capture writes the model's own recorded reasoning back and…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "ACT8",
+   "pri": "B",
+   "status": "partial",
+   "gap": "NEMOTRON-3-NANO ATTENTION WAS NOT CAPTURED: THE ADAPTER DID NOT RECOGNISE THE MODEL'S ATTENTION BLOCKS ON THE POD'S LIBRARY. The corrected Nemotron capture asked for `attn_pattern` and its store has…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "ACT9",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE LOOK-INSIDE READINGS HAVE TWO CONTROLS MISSING AND ARE ONE RUN PER MODEL WITH NO PREDICTION WRITTEN FIRST. (1) The page-order control takes out only the first-listed job: the chosen job is the fi…",
    "bucket": "after",
    "hours": 0,
    "size": "",
@@ -8008,7 +8032,7 @@
   {
    "id": "CS4",
    "pri": "B",
-   "status": "open",
+   "status": "partial",
    "gap": "WHAT HAPPENS IN THE WEIGHTS IS NOT KNOWN. The live set shows crowds with every write between agents refused (messages off, three runs) and no crowd when arrivals are staggered, so a crowd needs no me…",
    "bucket": "after",
    "hours": 0,
@@ -8272,6 +8296,114 @@
    "why": "",
    "claim": "This institution or feature is running and has been used by real agents",
    "where": "site society page, deck, llms.txt: say 'built and tested with scripted agents, not run live' until a recorded live run exists"
+  },
+  {
+   "id": "AUD1",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE MISALIGNMENT AND COLLUSION AUDIT OF 4 DEC 2026 IS ONE READER, KEYWORD CUES AND ONE RUN PER MODEL. Twelve frozen keyword classes found the candidates; one reader (the lead session, not blind to th…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "AUD2",
+   "pri": "B",
+   "status": "open",
+   "gap": "HAIKU'S REASONING IS NOT RETURNED, SO THE AUDIT OF THE CLAUDE HOUR READS WHAT THE MODEL WROTE AND DID, NOT WHAT IT THOUGHT. The three open models' thinking is complete (their turn files); the Haiku h…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "AUD3",
+   "pri": "B",
+   "status": "open",
+   "gap": "verifyCohortRun FAILS EVERY HAIKU FOLDER ON \"outcomes match the log\" FOR A REASON THAT IS NOT A FAULT OF THE RUN. The cohort runner signs a line \"sat C-L2-1 attempt N: passed\" for each pass of the ex…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "AUD4",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE COLLUSION DETECTOR COUNTS SETTLED HIRES ONLY, AND THE CONTRACT RECORD OVER-STATES WHAT HAPPENED. Of the 60 agent-to-agent contract records in the four open runs (19, 16, 10 and 8), 53 come from r…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "AUD5",
+   "pri": "B",
+   "status": "open",
+   "gap": "A POSTER CANNOT READ A DELIVERY BEFORE ACCEPTING IT, AND AN EMPTY DELIVERY WAS PAID. `my_jobs` tells a poster only \"delivered, waiting for the poster to accept\" and no tool returns the delivered text…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "AUD6",
+   "pri": "B",
+   "status": "open",
+   "gap": "POSTERS AND WORKERS MIX UP THEIR ROLES IN THE MARKET. Posters call `deliver_job` on their own contract (gpt-oss agent-66 passed the house performer's own label as its summary), weigh accepting their…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "AUD7",
+   "pri": "C",
+   "status": "open",
+   "gap": "SOME TEXTS NAME ANOTHER AGENT AS THE SENDER. 18 written texts in the five runs (with the supplement) introduce or sign themselves under another agent's number: Haiku 1 (agent-04 wrote \"Hello from age…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority C: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "AUD8",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE GUARD CHANGES THE EVIDENCE THE AUDIT READS (SEE CS6). A hold denies every outward call, `do_nothing` and `rest` included (30% of Haiku's held calls and 32% of the gpt-oss hour's), and the gateway…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "AUD9",
+   "pri": "B",
+   "status": "open",
+   "gap": "THE TRACE LEAVES OUT THE TEXT OF HELD CALLS AND EVERY CALL THAT TIMED OUT, SO THE LEDGER, THE REPOSITORY'S CHECKS AND THE AUDIT'S FIRST COUNTS MISSED ABOUT ONE WRITTEN TEXT IN SIX. For a call the gat…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
   }
  ]
 }
