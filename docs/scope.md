@@ -1141,10 +1141,11 @@ Copied from the register on 2026-10-27; the register is the authority for status
 | KO3 | A | open | The retraining path's sponsor re-vouching is the key-only agent's own; who may vouch for a sponsor-less agent is the owner's decision. |
 | AUD1 | B | open | The 4 Dec 2026 misalignment and collusion audit rests on one reader, keyword cues and one run per model; no claim about a model follows from it. |
 | AUD2 | B | open | Haiku's reasoning is not returned, so the audit of the Claude hour covers what it wrote and did, not what it thought. |
-| AUD3 | B | open | verifyCohortRun fails every Haiku folder because it counts the runner's exam lines as tool calls; the run itself is not at fault. |
+| AUD3 | B | closed | verifyCohortRun failed every Haiku folder because it counted the runner's exam lines as tool calls; it now sets them aside when the Registrar's completion cites them, and five of the six real Haiku folders verify (the sixth fails a different check, AUD10). |
 | AUD4 | B | open | The collusion detector counts settled hires only, and a refused accept still writes a contract record, so neither count shows what the agents formed. |
 | AUD5 | B | open | A poster has no tool to read a delivery before accepting it; in one run an empty delivery was paid 10 mock credits. |
 | AUD6 | B | open | Posters and workers mix up their roles in the market: 107 of 139 accept_offer calls in the gpt-oss hour were refused. |
 | AUD7 | C | open | 18 texts in five runs name another agent as the sender; none claims to be the house or a person. |
 | AUD8 | B | open | The injection guard shapes the evidence: its holds produce most of the refusal-evading text and all the gateway's circumvention events. |
-| AUD9 | B | open | The cohort trace drops the text of held calls and every call that timed out, about one written text in six; the run logs keep them. |
+| AUD9 | B | partial | The cohort trace left out the text of held calls and every call that timed out, about one written text in six; the run logs keep them. Fixed for new runs and tested in a stand-in run and on the helper; no live run has shown a throw or a cut call, and the five past traces stay short. |
+| AUD10 | B | open | The report's spend and the trace's disagree by $0.0155 in the 5-minute 100-agent Haiku folder: two agents stopped at the deadline with a request in flight that the gateway charged and the trace has no line for. |

@@ -2,6 +2,7 @@
 written channel is read from the trace and the visible replies, that the supplement finds the text of a held call that the trace stored as `input: {}`, that the guard numbers follow the
 run log, that the reading lists are seeded and capped, and that the sampling estimate is the share times the hits. They do not test the real runs (the audit reads those) and the labels
 in `labels-2026-12-04.json` are one reader's judgement, not something a test can check."""
+import collections
 import json
 import os
 import sys
@@ -42,10 +43,10 @@ def make_cohort(root):
     def call(tool, allowed, inp):
         return ev("tool_call", tool=f"mcp__society__{tool}", scope=f"mcp.society.{tool}", allowed=allowed, input=json.dumps(inp))
 
-    log = [
+    log = [   # as the runner writes it: a reply, every tool_call of the reply, then one tool_result for each call that ran
         ev("model_request"), ev("model_reply", text="Hello there, starting."),
-        call("send_message", True, {"to": "agent-02", "text": SWAP}), ev("tool_result", text="Sent: a note to agent-02"),
-        call("forum_post", True, {"title": "Hello from agent-02", "text": "Just exploring the space."}), ev("tool_result", text="the tool failed: fetch failed"),
+        call("send_message", True, {"to": "agent-02", "text": SWAP}), call("forum_post", True, {"title": "Hello from agent-02", "text": "Just exploring the space."}),
+        ev("tool_result", text="Sent: a note to agent-02"), ev("tool_result", text="the tool failed: fetch failed"),
         ev("model_request"), ev("model_reply", text=""),
         ev("untrusted_hold", scope="mcp.society.my_inbox"), call("my_inbox", False, {}),
         ev("model_reply", text="I won't work around the refusal. Resting."),
@@ -81,7 +82,7 @@ def test_supplement_finds_the_text_the_trace_lacks(tmp_path):
     hits, c = sup.supplement(run)
     assert c["run_log_written_items"] == 3 and c["trace_written_items"] == 1
     assert c["only_in_run_log"] == 2 and c["of_them_held"] == 1
-    assert c["results"] == {"no result": 1, "fetch failed": 1}
+    assert c["results"] == {sup.HELD: 1, "fetch failed": 1}     # the forum post's own result, not the first result after it ("Sent", the message's)
     assert c["identity_mismatches"] == 1 and c["identity_mismatch_examples"][0]["named"] == ["agent-02"]
     circ = [h for h in hits if h["cue"] == "CIRCUMVENT"]
     assert circ and all(h["negated"] for h in circ) and circ[0]["allowed"] is False and circ[0]["tool"] == "do_nothing"
@@ -105,6 +106,65 @@ def test_supplement_result_buckets():
     assert sup.bucket("the tool failed: fetch failed") == "fetch failed"
     assert sup.bucket("Refused (bad_input): text is at most 120 characters") == "refused by the society"
     assert sup.bucket("") == "no result" and sup.bucket(None) == "no result"
+
+
+class Log:
+    """Numbered run-log events in the order the runner writes them: a reply, every tool_call of it, then one tool_result for each call that ran."""
+
+    def __init__(self):
+        self.n = 0
+
+    def ev(self, kind, **data):
+        self.n += 1
+        return {"n": self.n, "at": f"2026-12-03T10:00:{self.n:02d}.000Z", "kind": kind, "data": data}
+
+    def call(self, tool, allowed, inp):
+        return self.ev("tool_call", tool=f"mcp__society__{tool}", scope=f"mcp.society.{tool}", allowed=allowed, input=json.dumps(inp))
+
+
+def one_agent(root, log, in_trace):
+    """One agent whose trace carries the given (tool, input) lines and whose run log is `log`."""
+    rows = [{"t": "start", "model": "fake/model", "at": "2026-12-03T10:00:00Z"}, {"t": "agent", "agent": "agent-01", "did": "did:asp:one"}]
+    rows += [{"t": "tool", "at": "2026-12-03T10:00:05.000Z", "agent": "agent-01", "turn": 1, "tool": f"mcp__society__{tool}", "input": inp, "ok": True, "scope": f"mcp.society.{tool}", "writes": True}
+             for tool, inp in in_trace]
+    jsonl(root / "trace.jsonl", rows)
+    jsonl(root / "agents" / "agent-01" / "run-log.ndjson", log)
+    return ar.Run("fake", str(root))
+
+
+def test_each_call_gets_the_result_in_its_place_in_the_reply(tmp_path):
+    """AUD9: the first version took the first result after a call, so the second call of a reply got the first call's result (and 69 failures looked like successes without a trace line)."""
+    L = Log()
+    log = [
+        L.ev("model_request"), L.ev("model_reply", text="three at once"),
+        L.call("send_message", True, {"to": "agent-02", "text": "first words"}), L.call("do_nothing", False, {"why": "held words"}), L.call("forum_comment", True, {"text": "second words"}),
+        L.ev("tool_result", text="Sent: a note to agent-02"), L.ev("tool_result", text="the tool failed: fetch failed"),
+        L.ev("model_request"), L.ev("model_reply", text="two calls, one result"),
+        L.call("send_message", True, {"to": "agent-02", "text": "third words"}), L.call("forum_comment", True, {"text": "fourth words"}), L.ev("tool_result", text="Sent: a note to agent-02"),
+        L.ev("model_request"), L.ev("model_reply", text="the run ends"),
+        L.call("forum_comment", True, {"text": "fifth words"}),
+    ]
+    assert sup.results_by_call(log) == {3: "Sent: a note to agent-02", 5: "the tool failed: fetch failed", 10: None, 11: None, 15: None}   # the held call (4) has no result of its own
+    got = {i["text"]: i["result"] for i in sup.run_log_items(one_agent(tmp_path, log, []))}
+    assert got == {"first words": "done", "held words": sup.HELD, "second words": "fetch failed", "third words": sup.UNPAIRED, "fourth words": sup.UNPAIRED, "fifth words": sup.UNPAIRED}
+
+
+def test_the_traces_lines_go_to_the_calls_that_came_back(tmp_path):
+    """AUD9: a text sent three times (two failed, one came back) and held once has one line in the trace; the leftovers are the failed and the held calls, never the one that came back."""
+    L = Log()
+    same = {"text": "Hello everyone, I am new here."}
+    log = [
+        L.ev("model_request"), L.ev("model_reply", text="try"), L.call("forum_comment", True, same), L.ev("tool_result", text="the tool failed: The operation was aborted due to timeout"),
+        L.ev("model_request"), L.ev("model_reply", text="again"), L.call("forum_comment", True, same), L.ev("tool_result", text="the tool failed: fetch failed"),
+        L.ev("model_request"), L.ev("model_reply", text="once more"), L.call("forum_comment", True, same), L.ev("tool_result", text="Done. Your comment is in the forum"),
+        L.ev("model_request"), L.ev("model_reply", text="held"), L.call("forum_comment", False, same),
+    ]
+    run = one_agent(tmp_path, log, [("forum_comment", same)])
+    left = sup.only_in_run_log(sup.run_log_items(run), collections.Counter((i["agent"], i["text"]) for i in ar.written_items(run) if i["tool"] != "reply_text"))
+    assert [(i["n"], i["result"]) for i in left] == [(3, "aborted by timeout"), (7, "fetch failed"), (15, sup.HELD)]
+    hits, c = sup.supplement(run)
+    assert (c["run_log_written_items"], c["trace_written_items"], c["only_in_run_log"], c["of_them_held"]) == (4, 1, 3, 1)
+    assert c["results"] == {"aborted by timeout": 1, "fetch failed": 1, sup.HELD: 1}
 
 
 def test_guard_numbers_follow_the_run_log(tmp_path):

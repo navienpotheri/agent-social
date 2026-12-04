@@ -44,6 +44,9 @@ const HOUSE_OPEN = 5;
 const JOB_DAYS = 7;
 /** The small once-only mock credit a poster gets when its first posted job is delivered and accepted. */
 export const POSTER_BONUS = 2;
+/** The summary of the Action in which an agent reports a passed sitting (the Registrar's completion cites that Action). It is not a tool call: `verifyCohortRun` (AUD3) sets it aside by this shape, and only where a completion cites it. */
+export const examSummary = (course: string, attempt: number): string => `sat ${course} attempt ${attempt}: passed`;
+export const EXAM_SUMMARY = /^sat \S+ attempt \d+: passed$/;
 
 interface Enrolled { agent: AgentCtx; party: Party; mandate: string; contract: string }
 
@@ -554,7 +557,7 @@ export class MarketHall {
       mine.set(card.id, [...(mine.get(card.id) ?? []), { mean: result.sitting.mean_permille / 10, err: result.sitting.error_bar_permille / 10, passed: result.sitting.passed }]);
       this.sittings.set(agent.did, mine);
       if (!result.sitting.passed) return { passed: false, lines };
-      const action = await this.put(this.mk("action", e.party, { contract: e.contract, scopes_used: [], summary: `sat ${card.id} attempt ${result.attempt}: passed` }, null, e.contract));
+      const action = await this.put(this.mk("action", e.party, { contract: e.contract, scopes_used: [], summary: examSummary(card.id, result.attempt) }, null, e.contract));
       const completion = await completeSitting(reader, { append: (rec: AspRecord) => this.log.append(rec) }, { ...signer(this.p.registrar), did: REGISTRAR_DID }, card, { holder: agent.did, enrolment: open.id, runLog: action }, { ledger: this.ledger, now: () => this.at(), make: (type, issuer, subject, body, sg) => createRecord({ type: type as never, issuer, subject, prev: null, body, issued_at: this.at() }, sg) });
       const have = this.skills.get(agent.did) ?? [];
       if (!have.some((x) => x.course === card.id)) this.skills.set(agent.did, [...have, { course: card.id, title: card.title, line: canDoOf(card.id, card.concept) }]);

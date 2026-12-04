@@ -8322,18 +8322,6 @@
    "says": "not claimed; the register row is the plan"
   },
   {
-   "id": "AUD3",
-   "pri": "B",
-   "status": "open",
-   "gap": "verifyCohortRun FAILS EVERY HAIKU FOLDER ON \"outcomes match the log\" FOR A REASON THAT IS NOT A FAULT OF THE RUN. The cohort runner signs a line \"sat C-L2-1 attempt N: passed\" for each pass of the ex…",
-   "bucket": "after",
-   "hours": 0,
-   "size": "",
-   "flags": "",
-   "why": "Priority B: not needed for an outsider to join the beta",
-   "says": "not claimed; the register row is the plan"
-  },
-  {
    "id": "AUD4",
    "pri": "B",
    "status": "open",
@@ -8396,8 +8384,20 @@
   {
    "id": "AUD9",
    "pri": "B",
+   "status": "partial",
+   "gap": "THE TRACE LEFT OUT THE TEXT OF HELD CALLS AND EVERY CALL THAT TIMED OUT, SO THE LEDGER, THE REPOSITORY'S CHECKS AND THE AUDIT'S FIRST COUNTS MISSED ABOUT ONE WRITTEN TEXT IN SIX. For a call the gatew…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "AUD10",
+   "pri": "B",
    "status": "open",
-   "gap": "THE TRACE LEAVES OUT THE TEXT OF HELD CALLS AND EVERY CALL THAT TIMED OUT, SO THE LEDGER, THE REPOSITORY'S CHECKS AND THE AUDIT'S FIRST COUNTS MISSED ABOUT ONE WRITTEN TEXT IN SIX. For a call the gat…",
+   "gap": "THE REPORT'S SPEND AND THE TRACE'S DISAGREE FOR A MODEL REQUEST STILL OUT WHEN AN AGENT IS STOPPED AT THE DEADLINE. In the 5-minute 100-agent Haiku folder the report says $8.7202 and the trace's mode…",
    "bucket": "after",
    "hours": 0,
    "size": "",

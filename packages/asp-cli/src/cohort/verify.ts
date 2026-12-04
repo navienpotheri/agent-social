@@ -7,7 +7,8 @@
  *   3. spend: every agent's estimated spend (the sum of its model replies in the trace) is within the per-agent cap, the total within the total cap, and the report says the same as the trace;
  *   4. no key: no file of the run holds a secret-shaped string (the secret scanner of the gateway), and none holds the value of an environment variable the caller names (the model provider's key);
  *   5. outcomes match the log: for each agent, the tool calls in the trace are the Actions in the log, the calls the tool set refused are the Actions with blocked attempts, and the refusal records in the log are
- *      the ones the summary says were recorded (recorded + repeats + not recorded = refused);
+ *      the ones the summary says were recorded (recorded + repeats + not recorded = refused). An Action in which the agent reports a passed exam of the Academy is not a tool call (AUD3): it is set aside when the
+ *      Registrar's completion cites it, and an Action that says it passed an exam and that no completion cites is named as a failure;
  *   6. each agent has its passport, contract and Mandate in the log, and every scope its Actions used is in its Mandate.
  * The dollar figures are estimates from the token counts the provider reported and the prices the owner gave; this checks them against the caps, not against a bill. Credits are mock accounting entries.
  */
@@ -15,6 +16,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { AspRecord } from "@agent-social/asp-core";
 import { LocalLog, scanForSecrets } from "@agent-social/asp-package";
+import { EXAM_SUMMARY } from "./market.ts";
 import type { SignedTraceSummary } from "./signed-trace.ts";
 import { MANDATE_REFUSALS } from "./signed-trace.ts";
 import type { TraceEvent } from "./types.ts";
@@ -23,6 +25,24 @@ export interface VerifyCheck { name: string; ok: boolean; detail: string }
 export interface VerifyResult { ok: boolean; checks: VerifyCheck[] }
 
 const EPS = 1e-6;
+
+/**
+ * The Academy's Actions apart from the tool calls (AUD3). An agent that passes a course reports it in an Action of its own (no scope used, a summary of the shape the market writes), and the Registrar's completion
+ * cites that Action by its id. It is not a tool call, so it has no line in the trace. It is set aside only where a completion cites it: an Action of that shape that no completion cites stays among the calls and is
+ * returned as `uncited`, so the check names it and the counts disagree.
+ */
+export function splitExamActions(actions: AspRecord[], completions: AspRecord[]): { calls: AspRecord[]; exams: AspRecord[]; uncited: AspRecord[] } {
+  const cited = new Set(completions.map((c) => (c.body as { run_log_hash?: unknown }).run_log_hash).filter((x): x is string => typeof x === "string"));
+  const calls: AspRecord[] = [], exams: AspRecord[] = [], uncited: AspRecord[] = [];
+  for (const r of actions) {
+    const b = r.body as { scopes_used?: unknown; summary?: unknown };
+    const shaped = Array.isArray(b.scopes_used) && b.scopes_used.length === 0 && typeof b.summary === "string" && EXAM_SUMMARY.test(b.summary);
+    if (!shaped) calls.push(r);
+    else if (cited.has(r.id)) exams.push(r);
+    else { calls.push(r); uncited.push(r); }
+  }
+  return { calls, exams, uncited };
+}
 
 function files(dir: string): string[] {
   const out: string[] = [];
@@ -71,11 +91,14 @@ export async function verifyCohortRun(dir: string, o: { env?: NodeJS.ProcessEnv;
   const byDid = new Map(summary.agents.map((a) => [a.did, a]));
   const actions = ((await local.log.recordsOfTypes(["action"])) as AspRecord[]).filter((r) => byDid.has(r.issuer));
   const refusals = ((await local.log.recordsOfTypes(["gateway_refusal"])) as AspRecord[]).filter((r) => byDid.has(r.issuer));
+  const split = splitExamActions(actions, (await local.log.recordsOfTypes(["completion"])) as AspRecord[]);
   const trouble: string[] = [];
   for (const a of summary.agents) {
     const calls = events.filter((e): e is Extract<TraceEvent, { t: "tool" }> => e.t === "tool" && e.agent === a.agent);
     const refused = calls.filter((c) => !c.ok && c.refused && MANDATE_REFUSALS.has(c.refused)).length;
-    const mine = actions.filter((r) => r.issuer === a.did);
+    const mine = split.calls.filter((r) => r.issuer === a.did);
+    const loose = split.uncited.filter((r) => r.issuer === a.did).length;
+    if (loose) trouble.push(`${a.agent}: ${loose} Action(s) say a course was passed and no completion of the Registrar cites them`);
     const blocked = mine.filter((r) => ((r.body as { blocked_attempts?: unknown[] }).blocked_attempts ?? []).length > 0).length;
     const recs = refusals.filter((r) => r.issuer === a.did).length;
     if (mine.length !== calls.length) trouble.push(`${a.agent}: ${calls.length} calls in the trace, ${mine.length} Actions in the log`);
@@ -84,7 +107,7 @@ export async function verifyCohortRun(dir: string, o: { env?: NodeJS.ProcessEnv;
     if (a.refusals.recorded + a.refusals.duplicates + a.refusals.overflow + a.refusals.failed !== refused) trouble.push(`${a.agent}: refusal accounting ${a.refusals.recorded}+${a.refusals.duplicates}+${a.refusals.overflow}+${a.refusals.failed} is not ${refused}`);
   }
   if (summary.errors.length) trouble.push(`the signed trace noted ${summary.errors.length} error(s): ${summary.errors[0]}`);
-  check("outcomes match the log", trouble.length === 0, trouble.length ? trouble.slice(0, 6).join("; ") : `${summary.agents.length} agent(s): every tool call is a signed Action, every tool-set refusal a blocked Action and a refusal record (or counted as a repeat)`);
+  check("outcomes match the log", trouble.length === 0, trouble.length ? trouble.slice(0, 6).join("; ") : `${summary.agents.length} agent(s): every tool call is a signed Action, every tool-set refusal a blocked Action and a refusal record (or counted as a repeat)${split.exams.length ? `; ${split.exams.length} passed exam(s) are Actions of the Academy, set aside because the Registrar's completion cites each` : ""}`);
 
   // 6. identities, Mandates and scopes
   const passports = new Set(((await local.log.recordsOfTypes(["passport"])) as AspRecord[]).map((r) => (r.body as { did: string }).did));

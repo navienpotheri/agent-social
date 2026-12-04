@@ -7,7 +7,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createGateway, type Gateway } from "../gateway/server.ts";
 import { RunRecorder } from "../gateway/runlog.ts";
-import { DEFAULT_LIMITS, runAgent, type Economy, type AgentLimits, type AgentOutcome, type DriverEvent, type SocietyToolSet } from "./driver.ts";
+import { DEFAULT_LIMITS, runAgent, type Economy, type AgentLimits, type AgentOutcome, type DriverEvent, type RemovedCall, type SocietyToolSet } from "./driver.ts";
 
 export interface CohortOptions {
   agents: string[];
@@ -51,6 +51,19 @@ export interface CohortOptions {
 
 const safe = (agent: string) => agent.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-80) || "agent";
 
+/**
+ * The gateway's run log, with a tap on the calls the gateway removes. The driver never sees a removed call (the gateway answers with one text for the whole reply), so its event cannot say how many calls were
+ * removed or what they carried. The gateway's run log states each one; the tap keeps them, before the log masks and cuts the text, for the runner to hand on with the driver's event (register row AUD9).
+ */
+class TappedRunLog extends RunRecorder {
+  private readonly sink: RemovedCall[];
+  constructor(path: string, sink: RemovedCall[]) { super(path); this.sink = sink; }
+  override event(kind: string, data: Record<string, unknown> = {}): void {
+    super.event(kind, data);
+    if (kind === "tool_call" && data.allowed === false) this.sink.push({ tool: String(data.tool ?? ""), scope: String(data.scope ?? ""), reason: String(data.reason ?? ""), input: typeof data.input === "string" ? data.input : "" });
+  }
+}
+
 export async function runCohort(o: CohortOptions): Promise<{ outcomes: AgentOutcome[]; usd: number; stopped: string }> {
   const key = (o.env ?? process.env)[o.keyEnv];
   if (!key) throw new Error(`the environment variable ${o.keyEnv} is not set: the cohort reads the provider key from it and from nowhere else`);
@@ -81,6 +94,8 @@ export async function runCohort(o: CohortOptions): Promise<{ outcomes: AgentOutc
         mkdirSync(dir, { recursive: true });
         const runLogPath = join(dir, "run-log.ndjson");
         const entry = { g: undefined as unknown as Gateway, url: "", runLog: runLogPath, stopped: undefined as string | undefined };
+        const removed: RemovedCall[] = []; // what the gateway has removed since the driver was last handed a reply
+        let thisReply: RemovedCall[] = []; // what it removed from the reply the driver is handling now
         const g = createGateway({
           anthropicUpstream: (o.upstream ?? "https://api.anthropic.com").replace(/\/$/, ""),
           openaiUpstream: "http://127.0.0.1:9/v1",
@@ -90,7 +105,7 @@ export async function runCohort(o: CohortOptions): Promise<{ outcomes: AgentOutc
           ...(o.modelPrices?.[o.modelFor?.(agent) ?? o.model] ? { price: o.modelPrices[o.modelFor?.(agent) ?? o.model]! } : o.price ? { price: o.price } : {}),
           tokenCap: limits.maxTokens,
           loop: { equivalentCalls: o.loop?.equivalentCalls ?? 6, nearRepeats: o.loop?.nearRepeats ?? 8 },
-          runLog: new RunRecorder(runLogPath),
+          runLog: new TappedRunLog(runLogPath, removed),
           maxStrikes: o.maxStrikes ?? 5,
           onStop: (reason) => { entry.stopped = reason; },
         });
@@ -105,7 +120,12 @@ export async function runCohort(o: CohortOptions): Promise<{ outcomes: AgentOutc
             ...(o.sleep ? { sleep: o.sleep } : {}),
             ...(o.toolTimeoutMs ? { toolTimeoutMs: o.toolTimeoutMs } : {}),
             observe: () => { const s = g.summary(); return { spendUsd: s.spendUsd, tokens: s.tokens, refused: s.blocked.reduce((n, b) => n + b.count, 0), ...(entry.stopped ? { stopped: entry.stopped } : {}), runLog: runLogPath }; },
-            onEvent: (e) => { if (e.kind !== "end") emit(e); },
+            onEvent: (e) => {
+              if (e.kind === "end") return;
+              // The gateway judged this reply before the driver was handed it, so what it removed is in `removed` by the time the driver reports the reply; a reply's removals never mix with the next one's.
+              if (e.kind === "turn") thisReply = removed.splice(0);
+              emit(e.kind === "tool" && e.refused ? { ...e, removed: thisReply.splice(0) } : e);
+            },
           });
         } finally { /* the gateway stays open until the cohort ends: its summary is read below */ }
         if (out.stopped === "stopped" && totalStopped && !o.signal.aborted) out = { ...out, stopped: "usd_cap", detail: totalStopped };

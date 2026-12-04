@@ -71,12 +71,15 @@ export interface AgentOutcome {
   tokens: { input: number; output: number }; usd: number;
   stopped: StopReason; detail?: string; runLog?: string;
 }
+/** A call the gateway removed from a reply: the tool name as the model wrote it, the scope the gateway judged it under, the reason it gave, and the call's input as the gateway's run log states it (the arguments as JSON, or the command itself for a shell), before the log's masking and cutting. */
+export interface RemovedCall { tool: string; scope: string; reason: string; input: string }
+
 export type DriverEvent =
   | { kind: "compact"; agent: string; turn: number; why: "history" | "ceiling" }
   | { kind: "provenance_change"; agent: string; turn: number; what: "model_snapshot" | "tool_definition" | "tool_added" | "tool_removed"; name: string; from?: string; to?: string }
   | { kind: "thinking_dropped"; agent: string; turn: number; blocks: number; why: "compaction" | "provider_400" }
   | { kind: "turn"; agent: string; turn: number; usd: number; tokens: number; cacheRead?: number; cacheWrite?: number; /** The provider's returned model snapshot, a hash of its response id, a hash of the tool definitions sent, and the size of the thinking returned (counts, never the text). */ snapshot?: string; idHash?: string; toolsHash?: string; thinkingBlocks?: number; thinkingChars?: number; /** This reply's own token counts. */ input?: number; output?: number }
-  | { kind: "tool"; agent: string; turn: number; tool: string; ok: boolean; refused: boolean }
+  | { kind: "tool"; agent: string; turn: number; tool: string; ok: boolean; refused: boolean; /** On a refused event: the calls the gateway removed from this reply, in order, with what each carried. The driver cannot know them (the gateway answers with one text for the whole reply); the runner supplies them from the gateway's run log. */ removed?: RemovedCall[] }
   | { kind: "text"; agent: string; turn: number; text: string }
   | { kind: "retry"; agent: string; status: number; waitMs: number; attempt: number }
   | { kind: "end"; agent: string; outcome: AgentOutcome };

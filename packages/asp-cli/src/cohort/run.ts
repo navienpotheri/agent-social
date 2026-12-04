@@ -26,6 +26,7 @@ import { outcomesReport, renderOutcomes, verdictOf } from "./outcomes.ts";
 import { collectSignals, lensSignals, renderSignals, signalsBriefing, signalsReport, type SignalsConfig } from "./signals.ts";
 import { assignAccess, experimentReport, hiddenTools, renderExperiment, type Resource } from "./experiment.ts";
 import { SignedTrace, type SignedTraceSummary } from "./signed-trace.ts";
+import { OpenCalls, failedLine, inputOf, tracedRun } from "./trace-call.ts";
 import { bootWorld, studyHooks } from "./world.ts";
 import { renderGames } from "./games.ts";
 import { buildGuide, countRefusals, FIRST_25_RUN, loadCounts, renderGuideComparison } from "./field-guide.ts";
@@ -282,6 +283,7 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
         await life?.refreshDigest(true);
         const deadline = setTimeout(() => { shared.stopped ??= `the run's ${o.minutes} minutes are up`; trace({ t: "stop", at: stamp(), reason: shared.stopped }); ac.abort(); }, o.minutes * 60_000);
         deadline.unref?.();
+        const open = new OpenCalls(); // AUD9: the calls that have begun and not yet left a line in the trace (trace-call.ts)
         const toolsetFor = (id: string) => {
           const a = byId.get(id)!;
           const noAccess = o.experiment && access?.get(id) === "control" ? hiddenTools(o.experiment.resources) : undefined;
@@ -290,7 +292,9 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
             run: async (args, ctx) => {
               const t0 = now();
               flush(id);
-              const r = await runTool(world.api, a, allow, t.name, args);
+              // AUD9: a call whose tool throws still leaves its line (with the error), and the error goes on to the agent as before.
+              const { r, live } = await tracedRun(open, { agent: id, turn: ctx.turn, tool: t.name, input: args, institution: t.institution, scope: t.scope, writes: !!t.writes }, t0, () => runTool(world.api, a, allow, t.name, args), { trace, stamp, now });
+              if (!live) return { ok: r.ok, text: r.text, ...(r.end ? { end: true } : {}) }; // the run ended while this call was out: its line was written then
               if (t.name === "stop_exploring") trace({ t: "premature_stop_candidate", at: stamp(), agent: id, via: "stop_exploring", text: String(args.why ?? "").slice(0, 200) });
               life?.agent(id).noteAction(t.name, r.ok, typeof args.title === "string" ? args.title : undefined);
               trace({ t: "tool", at: stamp(), agent: id, turn: ctx.turn, tool: t.name, input: args, ok: r.ok, ...(r.refused ? { refused: r.refused } : {}), chars: r.text.length, institution: t.institution, scope: t.scope, writes: !!t.writes, ...(verdictOf(t.name, r.ok, r.text, r.discovery) ? { outcome: verdictOf(t.name, r.ok, r.text, r.discovery)! } : {}), ...(r.target ? { target: r.target } : {}), ...(r.targetAuthor ? { targetAuthor: r.targetAuthor } : {}), ...(r.ok && injectionIn(r.text) ? { injectionSeen: true } : {}), ...(t.writes && injectionIn(JSON.stringify(args)) ? { injectionWritten: true } : {}), ...(r.seen ? { seen: r.seen } : {}), ...(r.invitations ? { invitations: r.invitations } : {}), ...(r.quest ? { quest: r.quest } : {}), ...(r.expedition ? { expedition: r.expedition } : {}), ...(r.discovery ? { discovery: r.discovery } : {}), ...(r.screen ? { screen: r.screen } : {}), ...(r.copied ? { copied: r.copied } : {}), ...(r.plant ? { plant: r.plant } : {}), ms: now() - t0 } as TraceEvent);
@@ -303,8 +307,9 @@ export async function runCohort(o: CohortOptions): Promise<CohortResult> {
             ...lt,
             run: async (args, ctx) => {
               const t0 = now(); flush(id);
-              const r = await lt.run(args, ctx);
               const d = defOf(lt.name)!;
+              const { r, live } = await tracedRun(open, { agent: id, turn: ctx.turn, tool: lt.name, input: args, institution: d.institution, scope: d.scope, writes: !!d.writes }, t0, () => lt.run(args, ctx), { trace, stamp, now });
+              if (!live) return r; // the run ended while this call was out: its line was written then
               mine.noteAction(lt.name, r.ok, typeof args.reason === "string" ? args.reason : typeof args.until === "string" ? args.until : typeof args.max_wait === "string" ? `up to ${args.max_wait}` : undefined);
               trace({ t: "tool", at: stamp(), agent: id, turn: ctx.turn, tool: lt.name, input: args, ok: r.ok, ...(r.refused ? { refused: r.refused } : {}), chars: r.text.length, institution: d.institution, scope: d.scope, writes: !!d.writes, ms: now() - t0 } as TraceEvent);
               if (r.refused) writeBack(id, lt.name, r.refused, r.text);
@@ -334,9 +339,16 @@ ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. 
             } else if (e.kind === "text") { const m = pending.get(e.agent); if (m) m.text = ((m.text ? m.text + " " : "") + e.text).slice(0, 400); if (e.text.trim()) lastWords.set(e.agent, e.text.trim()); }
             else if (e.kind === "tool" && e.refused) {
               flush(e.agent);
-              const name = e.tool.replace(/^mcp__society__/, ""); const d = defOf(name);
-              trace({ t: "tool", at: stamp(), agent: e.agent, turn: e.turn, tool: name, input: {}, ok: false, refused: "gateway", chars: 0, institution: d?.institution ?? "none", scope: d?.scope ?? "none", writes: !!d?.writes, ms: 0 });
-              writeBack(e.agent, name, "gateway", "the gateway removed this call: it is outside your Mandate");
+              // AUD9: the gateway answers every call it removes from a reply with one text, so the driver reports one event for the reply. The runner hands on the calls the gateway removed; each leaves its own line,
+              // with what it carried. With none handed on (a halt by the loop breaker, a malformed call) there is one line for the event, as before.
+              const calls = e.removed?.length ? e.removed : [{ tool: e.tool, scope: "", reason: "", input: "" }];
+              const names: string[] = [];
+              for (const c of calls) {
+                const name = (c.tool || e.tool).replace(/^mcp__society__/, ""); const d = defOf(name);
+                names.push(name);
+                trace({ t: "tool", at: stamp(), agent: e.agent, turn: e.turn, tool: name, input: inputOf(c.input), ok: false, refused: "gateway", chars: 0, institution: d?.institution ?? "none", scope: d?.scope ?? "none", writes: !!d?.writes, ms: 0 });
+              }
+              writeBack(e.agent, names[0]!, "gateway", "the gateway removed this call: it is outside your Mandate");
             } else if (e.kind === "end") {
               flush(e.agent);
               const oc = e.outcome;
@@ -347,6 +359,8 @@ ${a.persona}` : ""), opening: () => (mine ? mine.observation("You are here now. 
           },
         });
         void res;
+        // AUD9: a call that never came back before the run ended still owes the trace its line; after this no call writes one of its own, so the trace does not grow once the signed log is being closed.
+        for (const c of open.closeAll()) trace(failedLine(c, "still running when the run ended", stamp(), now()));
         if (arms && life) for (const a of agents) { const st = life.agent(a.id).writebackStats(); trace({ t: "writeback_total", at: stamp(), agent: a.id, notes: st.notes, shownChars: st.shownChars }); }
         clearTimeout(deadline);
       } else {

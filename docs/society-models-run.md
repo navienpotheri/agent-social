@@ -156,7 +156,7 @@ Each run makes a folder `cohort-<time>` under `--out` (by default `<ASP home>/co
 
 - `report.md`: the page to read. It begins with how to read it (n, model, date, that it is exploratory and not a claim, that dollar figures are estimates), then the cohort in numbers, who did what in plain English, who addressed whom, loops and idling and testing the edges, and what the run cannot tell you.
 - `report.json`: the same numbers for a program.
-- `trace.jsonl`: every model reply (its text, tokens, estimated cost), every tool call with its arguments, whether it was refused and by which rule, in order.
+- `trace.jsonl`: every model reply (its text, tokens, estimated cost), every tool call with its arguments, whether it was refused and by which rule, in order. A call the gateway removed has a line of its own with the arguments it carried (`refused: gateway`), and a call that threw, or was still running when the run ended, has a line with `ok: false` and the error. Folders from before 4 December 2026 hold `input: {}` for a removed call and no line for a call that timed out (register row AUD9).
 - `society/`: the local society's log and forum, which can be read with the usual commands.
 
 ## 11. Where each command is tested
@@ -167,6 +167,7 @@ Each run makes a folder `cohort-<time>` under `--out` (by default `<ASP home>/co
 | Steps 1, 2, 3 and the persona file, each against a local stand-in that speaks the provider's interface (no real key) | `packages/asp-cli/test/cohort-cmd.test.ts` (it reads this file and runs each command) |
 | `asp stop --all`, the `STOP` file, the wall clock, the caps | `packages/asp-cli/test/cohort-run.test.ts` |
 | The key goes only in the header and into no file | `packages/asp-cli/test/cohort-provider.test.ts` |
+| Each removed call has its own trace line with its arguments; a call that throws or is still out at the end has a line; a passed exam is not counted as a call by `verify` | `packages/asp-cli/test/cohort-trace-gap.test.ts`, `packages/asp-cli/test/cohort-trace-call.test.ts` |
 
 ## 12. Later variants (designed, not built)
 
@@ -193,7 +194,7 @@ Each run folder also holds `signed-trace.json` (the identities, contracts and co
 npm run asp -- society cohort verify <run folder> --api-key-env ANTHROPIC_API_KEY
 ```
 
-It prints PASS or FAIL for nine checks and exits 1 if any fails: the folder has what a run leaves, the trace is readable, the log replays from the first record and verifies, every agent is within its dollar cap and the whole run within the total cap (estimated from the tokens the provider reported and the prices given), the report says what the trace says, no file holds a key-shaped string or the value of the named variable, every tool call in the trace is a signed Action in the log and every tool-set refusal a blocked Action and a refusal record (or a counted repeat), and each agent's passport, Mandate and scopes agree with what its Actions used. A run that verifies is a run whose figures can be recomputed by anyone who holds the folder; it is not a measurement and it claims nothing about agents in general. Tested in `packages/asp-cli/test/cohort-signed-trace.test.ts`.
+It prints PASS or FAIL for nine checks and exits 1 if any fails: the folder has what a run leaves, the trace is readable, the log replays from the first record and verifies, every agent is within its dollar cap and the whole run within the total cap (estimated from the tokens the provider reported and the prices given), the report says what the trace says, no file holds a key-shaped string or the value of the named variable, every tool call in the trace is a signed Action in the log and every tool-set refusal a blocked Action and a refusal record (or a counted repeat) (an Action in which an agent reports a passed exam of the Academy is not a tool call: the check sets it aside when the Registrar's completion cites it, and names it when none does), and each agent's passport, Mandate and scopes agree with what its Actions used. A run that verifies is a run whose figures can be recomputed by anyone who holds the folder; it is not a measurement and it claims nothing about agents in general. Tested in `packages/asp-cli/test/cohort-signed-trace.test.ts` and, for the exam Action and the removed calls, `packages/asp-cli/test/cohort-trace-gap.test.ts`.
 
 ## 14. What the first real runs showed (as relayed, 2026-11-22)
 

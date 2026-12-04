@@ -742,13 +742,13 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | PT3 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | AUD1 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | AUD2 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
-| AUD3 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | AUD4 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | AUD5 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | AUD6 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | AUD7 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | AUD8 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
-| AUD9 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| AUD9 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| AUD10 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 <!-- END TABLES -->
 
 ## 3. Owner decisions and counsel items: one question per blocked row
