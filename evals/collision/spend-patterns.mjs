@@ -21,6 +21,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { isTakenRefusal } from "./refusal-rule.mjs";
 
 /** A USD difference above this between the report's spend for an agent and its trace model lines is an AUD10 gap. */
 export const GAP_USD = 0.0001;
@@ -213,7 +214,7 @@ export function perAgent(run) {
     if (e.ms > run.stopMs) { r.callsAfterStop++; continue; }
     r.calls++; r.chars += e.chars;
     if (e.ok) r.ok++; else if (e.refused) r.refused++;
-    if (e.tool === "offer_on_job") { r.offers++; if (e.ok) r.offersOk++; else if (e.refused === "market_refused") r.offersRefused++; }
+    if (e.tool === "offer_on_job") { r.offers++; if (e.ok) r.offersOk++; else if (isTakenRefusal(e)) r.offersRefused++; }
     if (e.ok && e.writes) r.useful++;
     if (e.outcome === "pass") r.passes++; else if (e.outcome === "fail") r.fails++;
     const k = `${e.agent}#${e.turn}`, t = byTurn.get(k) ?? byTurn.set(k, { n: 0, refused: 0 }).get(k); t.n++; if (!e.ok && e.refused) t.refused++;
@@ -392,7 +393,7 @@ export function refusals(run, rows) {
   }
   const turnsAll = sum(Object.values(classes).map((c) => c.turns)), tokensAll = sum(Object.values(classes).map((c) => c.tokens));
   // Offers, per agent in time order. A retry is an agent's next offer after one of its own was refused as taken; it follows the pointer when it goes to one of the two jobs the refusal reply names (rebuilt as null-model.mjs rebuilds them).
-  const offers = calls.filter((e) => e.tool === "offer_on_job" && e.job).map((e) => ({ agent: e.agent, job: e.job, ms: e.ms, ok: e.ok, taken: !e.ok && e.refused === "market_refused" }));
+  const offers = calls.filter((e) => e.tool === "offer_on_job" && e.job).map((e) => ({ agent: e.agent, job: e.job, ms: e.ms, ok: e.ok, taken: isTakenRefusal(e) }));
   const last = new Map(), seq = new Map();
   for (const o of offers) { o.n = (seq.get(o.agent) ?? 0) + 1; seq.set(o.agent, o.n); const p = last.get(o.agent); o.prevRefused = !!p && p.taken; if (p) p.next = o; last.set(o.agent, o); }
   const partner = new Set(run.jobs.filter((j) => j.partner).map((j) => j.id));

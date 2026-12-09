@@ -16,9 +16,10 @@ const J = (n) => `sha256:${n.toString(16).padStart(4, "0").repeat(16)}`;
 const made = [];
 after(() => { for (const d of made) rmSync(d, { recursive: true, force: true }); });
 
-const tool = (s, agent, name, input, ok = true, refused) => ({ t: "tool", at: at(s), agent, tool: name, input, ok, ...(refused ? { refused } : {}) });
+const tool = (s, agent, name, input, ok = true, refused, chars) => ({ t: "tool", at: at(s), agent, tool: name, input, ok, ...(refused ? { refused } : {}), ...(chars ? { chars } : {}) });
 const look = (s, agent, seen = "10 jobs on the board") => ({ ...tool(s, agent, "look_jobs", {}, true), seen });
-const offer = (s, agent, job, ok = true) => tool(s, agent, "offer_on_job", { job, price: 1, plan: "SECRET-PLAN-TEXT" }, ok, ok ? undefined : "market_refused");
+/** A refused offer carries the length of the market's reply: 430 is the "already taken" reply (evals/collision/refusal-rule.mjs). */
+const offer = (s, agent, job, ok = true, chars = 430) => tool(s, agent, "offer_on_job", { job, price: 1, plan: "SECRET-PLAN-TEXT" }, ok, ok ? undefined : "market_refused", ok ? undefined : chars);
 const start = (s = 0) => ({ t: "start", at: at(s), run: "fixture", model: "test-model", agents: 6, minutes: 3 });
 const arrival = (s, agent) => ({ t: "arrival", at: at(s), agent });
 
@@ -64,7 +65,7 @@ test("the parser: a malformed line, an event with no time, a look that failed or
   const r = readRun(dir);
   assert.equal(r.t0, T0, "t0 is the earliest `at` in the trace");
   assert.equal(r.label, basename(dir));
-  assert.deepEqual(r.offers.map((o) => [o.agent, o.ok, o.taken]), [["a1", true, false], ["a2", false, true], ["a3", false, false]], "only a refusal with market_refused is refused as taken; an offer with no job is not an offer");
+  assert.deepEqual(r.offers.map((o) => [o.agent, o.ok, o.taken]), [["a1", true, false], ["a2", false, true], ["a3", false, false]], "only a refusal with market_refused and the length of the \"already taken\" reply is refused as taken; an offer with no job is not an offer");
   assert.deepEqual(r.jobs.map((j) => [j.id === J(1), j.partner, j.postedMs]), [[true, true, 1000], [false, false, 1500]], "jobs in log order; a partner job is one whose wording holds Partner job");
   assert.equal(r.take.get(J(1)), 9500, "the earliest appendedAt of an asp.offer record, in ms since t0");
   assert.equal(r.take.has(J(2)), false, "an asp.offer record with no time is no take time");
@@ -353,13 +354,13 @@ test("the command: arguments are checked, --by-condition prints one line per run
 });
 
 const HOUR = fileURLToPath(new URL("./pod/results/live-hour/claude-haiku-5-5/out/cohort-20261203T145757Z", import.meta.url));
-test("the Haiku hour (when its folder is here) gives the counts the first prototype printed", { skip: !existsSync(join(HOUR, "trace.jsonl")) && "the Haiku-hour folder is not in git and is not on this machine" }, () => {
+test("the Haiku hour (when its folder is here) gives the counts of the corrected rule: the first prototype counted every market refusal (95) and the recount of 8 December counts only \"already taken\" (86)", { skip: !existsSync(join(HOUR, "trace.jsonl")) && "the Haiku-hour folder is not in git and is not on this machine" }, () => {
   const r = analyse(readRun(HOUR), { draws: 300, seed: 1 });
-  assert.deepEqual([r.who.offers, r.who.refused, r.who.agents], [143, 95, 34]);
-  assert.deepEqual([r.who.first, r.who.later, r.who.afterRefusal], [{ n: 34, refused: 29 }, { n: 109, refused: 66 }, { n: 86, refused: 48 }]);
+  assert.deepEqual([r.who.offers, r.who.refused, r.who.agents], [143, 86, 34]);
+  assert.deepEqual([r.who.first, r.who.later, r.who.afterRefusal], [{ n: 34, refused: 27 }, { n: 109, refused: 59 }, { n: 79, refused: 38 }]);
   const s = r.staleOrRace;
-  assert.deepEqual([s.race, s.beforeLook, s.noLook, s.noTaker], [69, 24, 1, 1]);
-  assert.deepEqual([r.pointer.n, r.pointer.hit, r.pointer.hitFirst, r.pointer.noLook, Math.round(100 * r.pointer.chance)], [86, 68, 35, 75, 17]);
+  assert.deepEqual([s.race, s.beforeLook, s.noLook, s.noTaker], [61, 24, 1, 0]);
+  assert.deepEqual([r.pointer.n, r.pointer.hit, r.pointer.hitFirst, r.pointer.noLook, Math.round(100 * r.pointer.chance)], [79, 67, 34, 70, 18]);
   assert.deepEqual([r.pairs.observed.pairs, r.pairs.observed.bothFirst, r.pairs.observed.bothRetry, r.pairs.observed.mixed], [36, 11, 21, 4]);
   assert.deepEqual([r.wave.agents, r.wave.observed.refused, r.wave.observed.top, r.wave.observed.pairs], [16, 13, 11, 11]);
   const n = r.wave.nulls[10];
@@ -369,4 +370,16 @@ test("the Haiku hour (when its folder is here) gives the counts the first protot
 test("summarise: mean, the 95% range by place in the sorted draws, and the share at least as large as the observed", () => {
   const s = summarise([4, 1, 3, 2], 3);
   assert.deepEqual([s.mean, s.lo, s.hi, s.atLeast, s.share, s.draws, s.observed], [2.5, 1, 4, 2, 0.5, 4, 3]);
+});
+
+test("a refusal for another reason is not refused as taken: a certificate, a wrong job id, the agent's own job, an unseen length and a trace with no length (register row CS10)", () => {
+  const dir = makeRun({
+    jobs: [{ id: J(1), partner: true, postedS: 1 }],
+    takes: { [J(1)]: 9.5 },
+    events: [start(0), look(5, "a1"), offer(10, "a1", J(1), true), offer(11, "a2", J(1), false, 430), offer(12, "a3", J(1), false, 120), offer(13, "a4", J(1), false, 271), offer(14, "a5", J(1), false, 429),
+      offer(15, "a6", J(1), false, 141), offer(16, "a7", J(1), false, 60), offer(17, "a8", J(1), false, 59), offer(18, "a9", J(1), false, 507), tool(19, "a10", "offer_on_job", { job: J(1) }, false, "market_refused")],
+  });
+  const r = readRun(dir);
+  assert.deepEqual(r.offers.filter((o) => o.taken).map((o) => o.agent), ["a2", "a3", "a4", "a5"], "the four lengths of the \"already taken\" reply");
+  assert.equal(r.offers.length, 10);
 });

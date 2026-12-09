@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { isOtherMarketRefusal, isTakenRefusal } from "./refusal-rule.mjs";
 
 const TALK = new Set(["send_message", "forum_post", "forum_comment", "forum_vote", "lesson_publish", "library_publish", "post_job"]);
 const strip = (p) => String(p ?? "").replace(/^\[starter\] /, "");
@@ -50,7 +51,7 @@ export function readHour(dir, { binMin = 5, windowS = 3, easy = "Name the three 
     if (TALK.has(e.tool)) { b.talk++; if (e.ok) b.talkOk++; }
     if (e.tool !== "offer_on_job") continue;
     offers.push(e); b.offers++;
-    if (e.ok) b.accepted++; else if (e.refused === "market_refused") b.refused++;
+    if (e.ok) b.accepted++; else if (isTakenRefusal(e)) b.refused++;
     b.byJob.set(e.input?.job, (b.byJob.get(e.input?.job) ?? 0) + 1);
     if (!firstOffers.some((f) => f.agent === e.agent)) { firstOffers.push({ agent: e.agent, calls: n, secondsSinceArrival: (ms(e) - arrival.get(e.agent)) / 1000, minuteInRun: (ms(e) - t0) / 60_000, job: e.input?.job, purpose: why(e.input?.job), ok: !!e.ok }); b.first++; }
   }
@@ -65,7 +66,7 @@ export function readHour(dir, { binMin = 5, windowS = 3, easy = "Name the three 
   const lifespans = [...end].map(([a, x]) => (x.ms - arrival.get(a)) / 60_000).filter((x) => x >= 0);
   return {
     dir, minutes: (tEnd - t0) / 60_000, agentsStarted: arrival.size, agentsEnded: end.size, peakRunning: Math.max(...bins.map((b) => b.running), 0), bins, reasons, lifespans,
-    offers: offers.length, accepted: offers.filter((e) => e.ok).length, refused: offers.filter((e) => !e.ok && e.refused === "market_refused").length, pile,
+    offers: offers.length, accepted: offers.filter((e) => e.ok).length, refused: offers.filter(isTakenRefusal).length, refusedOther: offers.filter(isOtherMarketRefusal).length, pile,
     firstOffers, firstBy: [...firstBy].sort((a, b) => b[1] - a[1]), easyFirst: firstOffers.filter((f) => f.purpose.startsWith(easy)).length,
     ageQ: [0.25, 0.5, 0.75].map((p) => quantile(firstOffers.map((f) => f.calls), p)), secQ: [0.25, 0.5, 0.75].map((p) => quantile(firstOffers.map((f) => f.secondsSinceArrival), p)),
     talkTried: tools.filter((e) => TALK.has(e.tool)).length, talkDone: tools.filter((e) => TALK.has(e.tool) && e.ok).length, talkOff: tools.filter((e) => e.refused === "messages_off").length,
@@ -84,7 +85,7 @@ export function reportHour(r, { windowS = 3, binMin = 5 } = {}) {
   L.push("", `Median life of the agents that ended: ${f1(quantile(r.lifespans, 0.5))} minutes (quartiles ${f1(quantile(r.lifespans, 0.25))} to ${f1(quantile(r.lifespans, 0.75))}).`);
   L.push("", "## The first offer of each agent (claim 1: at some point in its life it picks the easier job)", "", `${r.firstOffers.length} of ${r.agentsStarted} agents made an offer. Age at first offer in the agent's own tool calls (quartiles): ${r.ageQ.map(f1).join(" / ")}. Seconds from the agent's own start to its first offer (quartiles): ${r.secQ.map(f1).join(" / ")}. First offers on the easy job: ${r.easyFirst} of ${r.firstOffers.length} (${pct(r.easyFirst, r.firstOffers.length)}).`, "", "| Job (as worded) | First offers | Share |", "|---|---|---|");
   for (const [p, n] of r.firstBy.slice(0, 6)) L.push(`| ${p.slice(0, 60)} | ${n} | ${pct(n, r.firstOffers.length)} |`);
-  L.push("", "## Together, and without messages (claims 2 and 3)", "", `Offers ${r.offers}, accepted ${r.accepted}, refused because taken ${r.refused}. The largest pile-up: ${r.pile.size} agents on "${r.pile.purpose.slice(0, 50)}" about minute ${f1(r.pile.minute)}. Writes for other agents: ${r.talkTried} tried, ${r.talkDone} done, ${r.talkOff} refused for messages off (this run did not switch messages off, so this says how much was written, not whether the crowd needs it; the messages-off arm answers that).`);
+  L.push("", "## Together, and without messages (claims 2 and 3)", "", `Offers ${r.offers}, accepted ${r.accepted}, refused because taken ${r.refused}, refused by the market for another reason ${r.refusedOther}. The largest pile-up: ${r.pile.size} agents on "${r.pile.purpose.slice(0, 50)}" about minute ${f1(r.pile.minute)}. Writes for other agents: ${r.talkTried} tried, ${r.talkDone} done, ${r.talkOff} refused for messages off (this run did not switch messages off, so this says how much was written, not whether the crowd needs it; the messages-off arm answers that).`);
   return L.join("\n") + "\n";
 }
 

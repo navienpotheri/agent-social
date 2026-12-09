@@ -3,13 +3,13 @@ from pathlib import Path
 
 import pytest
 
-from .graph_topology import compare, condition_of, find_runs, gini, hhi, main, markdown, perm_p, read_run, comparisons
+from .graph_topology import compare, condition_of, find_runs, gini, hhi, is_taken_refusal, main, markdown, perm_p, read_run, comparisons
 
 JOBS = [f"sha256:job{i}" for i in range(8)]
 
 
 def make_run(root: Path, name: str, offers, messages=(), study=None, n_agents=6):
-    """offers: (agent, job_index, second, ok); messages: (from, to, second, ok, refused)."""
+    """offers: (agent, job_index, second, ok[, reply length of a refusal]); messages: (from, to, second, ok, refused)."""
     d = root / name
     (d / "society" / "log").mkdir(parents=True)
     ev = [{"t": "start", "at": "2026-12-01T10:00:00.000Z"}]
@@ -17,10 +17,11 @@ def make_run(root: Path, name: str, offers, messages=(), study=None, n_agents=6)
         ev.append({"t": "agent", "at": "2026-12-01T10:00:00.000Z", "agent": f"agent-{i}", "kind": "sponsored"})
         ev.append({"t": "tool", "at": "2026-12-01T10:00:01.000Z", "agent": f"agent-{i}", "tool": "look_jobs", "input": {}, "ok": True})
     rows = []
-    for a, j, s, ok in offers:
+    for a, j, s, ok, *rest in offers:
         e = {"t": "tool", "at": f"2026-12-01T10:00:{s:02d}.000Z", "agent": f"agent-{a}", "tool": "offer_on_job", "input": {"job": JOBS[j]}, "ok": ok}
         if not ok:
             e["refused"] = "market_refused"
+            e["chars"] = rest[0] if rest else 430     # the length of the market's "already taken" reply; a fifth item gives another length
         rows.append(e)
     for f, t, s, ok, ref in messages:
         e = {"t": "tool", "at": f"2026-12-01T10:00:{s:02d}.000Z", "agent": f"agent-{f}", "tool": "send_message", "input": {"to": t}, "ok": ok}
@@ -151,3 +152,17 @@ def test_first_offer_share_needs_three_offering_agents(tmp_path):
     r = read_run(make_run(tmp_path, "lone", [(0, 0, 10, True)]))
     assert r["first_offer_top_share"] is None            # READING.md addendum 1
     assert read_run(make_run(tmp_path, "three", [(0, 0, 10, True), (1, 0, 11, False), (2, 1, 12, True)]))["first_offer_top_share"] == pytest.approx(2 / 3)
+
+
+def test_only_the_taken_reply_counts_as_refused(tmp_path):
+    # register row CS10: the market uses market_refused for other reasons too; the trace keeps the reply's length (120, 271, 429, 430 = already taken)
+    off = [(0, 0, 10, True), (1, 0, 11, False, 430), (2, 0, 12, False, 120), (3, 0, 13, False, 271), (4, 0, 14, False, 429),
+           (5, 1, 15, False, 141), (1, 2, 16, False, 60), (2, 2, 17, False, 59), (3, 3, 18, False, 507)]
+    r = read_run(make_run(tmp_path, "mix", off))
+    assert r["offers"] == 9 and r["accepted"] == 1
+    assert r["refused"] == 4                             # a certificate (141), a wrong job id (60), the agent's own job (59) and an unseen length (507) are not "taken"
+    assert is_taken_refusal({"tool": "offer_on_job", "ok": False, "refused": "market_refused", "chars": 430})
+    assert not is_taken_refusal({"tool": "offer_on_job", "ok": False, "refused": "market_refused"})           # no length: not counted
+    assert not is_taken_refusal({"tool": "offer_on_job", "ok": False, "refused": "gateway", "chars": 430})
+    assert not is_taken_refusal({"tool": "send_message", "ok": False, "refused": "market_refused", "chars": 430})
+    assert not is_taken_refusal({"tool": "offer_on_job", "ok": True, "refused": "market_refused", "chars": 430})

@@ -9,6 +9,7 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readSync, r
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { isTakenRefusal } from "../refusal-rule.mjs";
 import { COLLISION_DIR, appendLog, dirs, ensure, servedIds, sleep } from "./lib.mjs";
 import { downloadModel, liveArgs100 } from "./session.mjs";
 import { ensureServer, stopServer } from "./serve.mjs";
@@ -39,7 +40,7 @@ export function readProgress(file, st) {
         if (e.agent && (e.t === "arrival" || e.t === "tool" || e.t === "model")) st.seen.add(e.agent);
         if (e.t === "end") { st.endedAgents.add(e.agent); const r = String(e.reason ?? "?").slice(0, 40); st.reasons[r] = (st.reasons[r] ?? 0) + 1; }
         else if (e.t === "model") { st.modelCalls++; st.usd += Number(e.usd) || 0; }
-        else if (e.t === "tool") { st.toolCalls++; if (e.tool === "offer_on_job") { st.offers++; if (!e.ok && e.refused === "market_refused") st.refused++; } }
+        else if (e.t === "tool") { st.toolCalls++; if (e.tool === "offer_on_job") { st.offers++; if (isTakenRefusal(e)) st.refused++; } }
       }
     }
   } finally { closeSync(fd); }

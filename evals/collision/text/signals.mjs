@@ -2,6 +2,7 @@
 //   node evals/collision/text/signals.mjs <root> [--out <folder>]
 import { clean, group, mean, showProp, textOfInput, tools } from "./common.mjs";
 import { CONDITIONS, NOT_MONEY, byLabelCondition, cli } from "./runset.mjs";
+import { isTakenRefusal } from "../refusal-rule.mjs";
 
 export const COMPETITION = /\b(crowd\w*|compet\w*|others?|other agents|taken|first[- ]come|race|collid\w*|contention|beaten|snapped)\b/i;
 const LINE = /^\s*(EXPECT|BELIEF|PLAN)\b/i;
@@ -13,7 +14,7 @@ export function readLines(events) {
 }
 export function analyseRun(run) {
   const lines = readLines(run.events), refusedAt = new Map();
-  for (const e of tools(run.events)) if (e.tool === "offer_on_job" && !e.ok && e.refused === "market_refused" && !refusedAt.has(e.agent)) refusedAt.set(e.agent, Date.parse(e.at));
+  for (const e of tools(run.events)) if (isTakenRefusal(e) && !refusedAt.has(e.agent)) refusedAt.set(e.agent, Date.parse(e.at));
   const agents = [...new Set(run.events.filter((e) => e.t === "agent").map((e) => e.agent))];
   const comp = (a, before) => lines.filter((l) => l.agent === a && l.kind !== "PLAN" && COMPETITION.test(l.text) && (before === undefined || l.at < before));
   const refused = agents.filter((a) => refusedAt.has(a)), never = agents.filter((a) => !refusedAt.has(a));

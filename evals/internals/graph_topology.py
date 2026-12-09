@@ -24,6 +24,14 @@ LIMIT = ("This reads the recorded interactions of one model's agents on one boar
          "not why. Times are to the second, as the trace records them.")
 WINDOW_S = 3
 TOGETHER = "arrive together"
+# The lengths of the "already taken" reply. The market uses market_refused for other reasons too (a certificate needed 141, a wrong job id 60, the
+# agent's own job 59); register row CS10, evals/collision/runs/2026-12-08-refusal-recount.md. JS mirror: evals/collision/refusal-rule.mjs.
+TAKEN_CHARS = frozenset({120, 271, 429, 430})
+
+
+def is_taken_refusal(e: dict) -> bool:
+    """An offer the market turned down because the job was already taken (a refusal for another reason is not counted)."""
+    return e.get("tool") == "offer_on_job" and not e.get("ok") and e.get("refused") == "market_refused" and e.get("chars") in TAKEN_CHARS
 
 
 def _ms(at: str) -> float:
@@ -90,7 +98,7 @@ def read_run(path: str | Path, window_s: float = WINDOW_S) -> dict:
     agents = sorted({e["agent"] for e in events if e.get("t") in ("agent", "tool") and e.get("agent")})
     offers = [e for e in tools if e["tool"] == "offer_on_job"]
     accepted = [e for e in offers if e.get("ok")]
-    refused = [e for e in offers if not e.get("ok") and e.get("refused") == "market_refused"]
+    refused = [e for e in offers if is_taken_refusal(e)]
 
     # age and time at first offer
     calls: Counter = Counter()
@@ -131,7 +139,7 @@ def read_run(path: str | Path, window_s: float = WINDOW_S) -> dict:
     nxt = []
     first_ref_idx: dict[str, int] = {}
     for i, e in enumerate(tools):
-        if e["tool"] == "offer_on_job" and e["agent"] not in first_ref_idx and not e.get("ok") and e.get("refused") == "market_refused":
+        if e["agent"] not in first_ref_idx and is_taken_refusal(e):
             first_ref_idx[e["agent"]] = i
     for a, i in first_ref_idx.items():
         later = [e for e in tools[i + 1:] if e["agent"] == a and e["tool"] == "offer_on_job"]

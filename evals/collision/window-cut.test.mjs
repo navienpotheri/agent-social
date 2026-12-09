@@ -23,12 +23,14 @@ test("calls without a job, calls of other tools and rows that are not tool calls
 });
 
 test("refused as taken needs the market_refused reason; other refusals are not counted as taken", () => {
-  const rows = [head, offer("a1", "J1", 10), offer("a2", "J1", 20, { ok: false, refused: "market_refused" }), offer("a3", "J2", 30, { ok: false, refused: "gateway" })];
+  const refused = (agent, s, chars) => offer(agent, "J1", s, { ok: false, refused: "market_refused", ...(chars === undefined ? {} : { chars }) });
+  const rows = [head, offer("a1", "J1", 10), refused("a2", 20, 430), offer("a3", "J2", 30, { ok: false, refused: "gateway" }),
+    refused("a4", 40, 141), refused("a5", 41, 60), refused("a6", 42, 59), refused("a7", 43, 507), refused("a8", 44)];   // a certificate, a wrong job id, the agent's own job, an unseen length, no length (register row CS10)
   const c = cutWindow(rows);
-  assert.equal(c.offers, 3);
+  assert.equal(c.offers, 8);
   assert.equal(c.accepted, 1);
-  assert.equal(c.taken, 1);
-  assert.ok(Math.abs(c.takenShare - 1 / 3) < 1e-9);
+  assert.equal(c.taken, 1, "only the reply of the length of \"already taken\" counts");
+  assert.ok(Math.abs(c.takenShare - 1 / 8) < 1e-9);
 });
 
 test("a pile-up is different agents on one job within the window; the same agent twice, or a gap longer than the window, is not one", () => {

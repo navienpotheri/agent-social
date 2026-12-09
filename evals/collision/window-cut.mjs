@@ -3,12 +3,13 @@
 // Definitions (fixed in that file, repeated here):
 //   - an offer is an offer_on_job call with a job in its input; a first offer is an agent's first such call;
 //   - times are seconds from the first row of trace.jsonl (the run's start line);
-//   - refused as taken: the call was refused with market_refused;
+//   - refused as taken: the call was refused with market_refused and the reply was the "already taken" one (120, 271, 429 or 430 characters: refusal-rule.mjs);
 //   - a pile-up is two or more different agents offering on the same job within <window> seconds of each other; its size is the number of agents.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
+import { isTakenRefusal } from "./refusal-rule.mjs";
 
 const quantile = (sorted, p) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(p * (sorted.length - 1) + 0.5))] : null);
 
@@ -19,7 +20,7 @@ export function cutWindow(rows, { minutes = 30, windowS = 3 } = {}) {
   const start = Date.parse(head.at), cutS = minutes * 60;
   const offers = rows
     .filter((e) => e && e.t === "tool" && e.tool === "offer_on_job" && e.input?.job)
-    .map((e) => ({ agent: e.agent, job: e.input.job, s: (Date.parse(e.at) - start) / 1000, ok: !!e.ok, taken: !e.ok && e.refused === "market_refused" }))
+    .map((e) => ({ agent: e.agent, job: e.input.job, s: (Date.parse(e.at) - start) / 1000, ok: !!e.ok, taken: isTakenRefusal(e) }))
     .filter((o) => Number.isFinite(o.s) && o.s <= cutS)
     .sort((a, b) => a.s - b.s);
   const first = new Map();

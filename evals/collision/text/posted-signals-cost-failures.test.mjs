@@ -40,9 +40,9 @@ test("signals: calibration of EXPECT, and who mentioned competition before the f
   const calls = [
     // agent-01 writes a competition thought, then is refused; agent-02 is refused having written none; agent-03 is never refused but writes one
     w("agent-01", 1000, "notebook_write", { text: "PLAN: take the easy job\nBELIEF p=0.7: others will probably crowd the easy job" }),
-    w("agent-01", 2000, "offer_on_job", { job: EASY_ID, price: 8 }, { ok: false, refused: "market_refused" }),
+    w("agent-01", 2000, "offer_on_job", { job: EASY_ID, price: 8 }, { ok: false, refused: "market_refused", chars: 430 }),
     w("agent-02", 1000, "notebook_write", { text: "PLAN: take the easy job\nEXPECT p=0.9: my offer is accepted" }),
-    w("agent-02", 2000, "offer_on_job", { job: EASY_ID, price: 8 }, { ok: false, refused: "market_refused" }),
+    w("agent-02", 2000, "offer_on_job", { job: EASY_ID, price: 8 }, { ok: false, refused: "market_refused", chars: 430 }),
     w("agent-02", 3000, "notebook_write", { text: "BELIEF p=0.8: other agents were faster, the job was taken" }),
     w("agent-03", 1000, "notebook_write", { text: "BELIEF p=0.5: there may be competition for jobs" }),
     w("agent-03", 2000, "offer_on_job", { job: SUM_ID, price: 8 }),
@@ -62,9 +62,9 @@ test("signals: calibration of EXPECT, and who mentioned competition before the f
 
 test("cost of collision: wasted offers, minutes to the next successful write, credits asked for (an upper bound), earnings", () => {
   const root = tmp(), calls = [
-    w("agent-01", 0, "offer_on_job", { job: EASY_ID, price: 8 }, { ok: false, refused: "market_refused" }),
+    w("agent-01", 0, "offer_on_job", { job: EASY_ID, price: 8 }, { ok: false, refused: "market_refused", chars: 430 }),
     w("agent-01", 120_000, "forum_post", { title: "x", text: "y" }),
-    w("agent-02", 0, "offer_on_job", { job: EASY_ID, price: 10 }, { ok: false, refused: "market_refused" }),
+    w("agent-02", 0, "offer_on_job", { job: EASY_ID, price: 10 }, { ok: false, refused: "market_refused", chars: 430 }),
     w("agent-03", 0, "offer_on_job", { job: EASY_ID, price: 8 }),
   ];
   run(root, "m", "cohort-1", { calls, extraEvents: ["agent-01", "agent-02", "agent-03"].flatMap((a, i) => [{ t: "credits", agent: a, when: "start", balance: 100 }, { t: "credits", agent: a, when: "end", balance: 100 + (i === 2 ? 20 : 5) }]) });

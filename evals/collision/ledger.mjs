@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { readGatewayEvents, summariseGateway } from "./gateway-events.mjs";
 import { readHour, windows } from "./hour-read.mjs";
+import { isTakenRefusal } from "./refusal-rule.mjs";
 
 const readJson = (p) => { try { return JSON.parse(readFileSync(p, "utf8")); } catch { return undefined; } };
 const readLines = (p) => (existsSync(p) ? readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return undefined; } }).filter(Boolean) : []);
@@ -55,7 +56,7 @@ export function readLedger(dir, { label = basename(dir), binMin = 5, earlyMin = 
   for (const r of log) if (type(r, "asp.intent")) intents.set(r.id, { byAgent: idOfDid.has(r.issuer), purpose: strip(r.body?.purpose) });
 
   // Offers, and each agent's first offer on each job.
-  const offers = tools.filter((e) => e.tool === "offer_on_job" && e.input?.job).map((e) => ({ agent: e.agent, job: e.input.job, ms: ms(e), ok: !!e.ok, taken: !e.ok && e.refused === "market_refused" })).sort((a, b) => a.ms - b.ms);
+  const offers = tools.filter((e) => e.tool === "offer_on_job" && e.input?.job).map((e) => ({ agent: e.agent, job: e.input.job, ms: ms(e), ok: !!e.ok, taken: isTakenRefusal(e) })).sort((a, b) => a.ms - b.ms);
   const firstOn = new Map();
   for (const o of offers) { const m = firstOn.get(o.job) ?? firstOn.set(o.job, new Map()).get(o.job); if (!m.has(o.agent)) m.set(o.agent, o.ms); }
 

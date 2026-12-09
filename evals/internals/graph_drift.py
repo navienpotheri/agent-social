@@ -15,15 +15,14 @@ from pathlib import Path
 
 from .board_view import _turns, board_in_view
 from .graph_null import _lines, board, pools
-from .graph_topology import WINDOW_S, _ms, find_runs, hhi
+from .graph_topology import TAKEN_CHARS, WINDOW_S, _ms, find_runs, hhi, is_taken_refusal
 
-TAKEN_CHARS = {120, 271, 429, 430}  # the lengths of the "already taken" replies (the refusal recount of 8 December)
 NEXT_CALLS = 10
 MEASURES = ("another_offer", "messages", "other_refused", "looked", "stopped", "next_taken")
 
 
 def taken(e: dict) -> bool:
-    return e.get("tool") == "offer_on_job" and not e.get("ok") and e.get("refused") == "market_refused" and e.get("chars") in TAKEN_CHARS
+    return is_taken_refusal(e)
 
 
 def thirds(n: int) -> list[range]:

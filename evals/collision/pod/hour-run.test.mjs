@@ -28,7 +28,7 @@ test("the progress reader counts a trace as it grows, reads only whole lines, an
   const dir = mkdtempSync(join(tmpdir(), "asp-hour-")), file = join(dir, "trace.jsonl");
   const ev = (o) => JSON.stringify(o) + "\n";
   writeFileSync(file, ev({ t: "arrival", agent: "a1" }) + ev({ t: "arrival", agent: "a2" }) + ev({ t: "model", agent: "a1", usd: 0.5 }) + ev({ t: "model", agent: "a2", usd: 0.25 })
-    + ev({ t: "tool", agent: "a1", tool: "offer_on_job", ok: true }) + ev({ t: "tool", agent: "a2", tool: "offer_on_job", ok: false, refused: "market_refused" }) + ev({ t: "tool", agent: "a2", tool: "look_jobs", ok: true })
+    + ev({ t: "tool", agent: "a1", tool: "offer_on_job", ok: true }) + ev({ t: "tool", agent: "a2", tool: "offer_on_job", ok: false, refused: "market_refused", chars: 430 }) + ev({ t: "tool", agent: "a2", tool: "look_jobs", ok: true })
     + ev({ t: "end", agent: "a1", reason: "left" }));
   const st = newProgress();
   assert.deepEqual(progressLine(readProgress(file, st)), { agentsSeen: 2, ended: 1, running: 1, endReasons: { left: 1 }, modelCalls: 2, toolCalls: 3, offers: 2, refusedTaken: 1, estimatedUsd: 0.75 });

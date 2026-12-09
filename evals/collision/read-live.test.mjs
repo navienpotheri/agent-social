@@ -54,3 +54,16 @@ test("the reader labels a run by the control switches in study.json: a shuffled 
   assert.equal(labelOf({ randomNames: true, shuffleBoard: true, randomAgenda: true, studySeed: 20261203 }), "refusals name random jobs, board order shuffled per agent, agenda names random jobs; arrive together");
   assert.equal(labelOf({ randomAgenda: true, studySeed: 20261201 }), labelOf({ randomAgenda: true, studySeed: 20261207 }), "two replicates of one arm share a label, so the reader groups them");
 });
+
+test("the reader counts as refused only the offers the market turned down because the job was taken (register row CS10)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "asp-read-rule-"));
+  const T0 = Date.parse("2026-12-03T10:00:00.000Z");
+  const at = (s) => new Date(T0 + s * 1000).toISOString();
+  const offer = (s, agent, extra = {}) => ({ t: "tool", at: at(s), agent, turn: 1, tool: "offer_on_job", input: { job: "J1" }, ok: false, ...extra });
+  const rows = [{ t: "arrival", at: at(0), agent: "a0" }, offer(5, "a0", { ok: true }),
+    offer(6, "a1", { refused: "market_refused", chars: 429 }), offer(7, "a2", { refused: "market_refused", chars: 141 }), offer(8, "a3", { refused: "market_refused", chars: 60 }),
+    offer(9, "a4", { refused: "market_refused", chars: 59 }), offer(10, "a5", { refused: "market_refused", chars: 507 }), offer(11, "a6", { refused: "market_refused" }), offer(12, "a7", { refused: "gateway" })];
+  writeFileSync(join(dir, "trace.jsonl"), rows.map((e) => JSON.stringify(e)).join("\n") + "\n");
+  const r = readRun(dir);
+  assert.deepEqual([r.offers, r.accepted, r.refused], [8, 1, 1]);
+});

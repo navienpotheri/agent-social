@@ -8,6 +8,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { isTakenRefusal } from "./refusal-rule.mjs";
 
 const median = (xs) => { if (!xs.length) return undefined; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : undefined);
@@ -40,7 +41,7 @@ export function readRun(dir, { easy = "Name the three institutions", windowS = 3
     if (e.tool === "offer_on_job" && !firstOffers.some((f) => f.agent === e.agent)) firstOffers.push({ agent: e.agent, seconds: (Date.parse(e.at) - t0) / 1000, calls: n, job: e.input?.job, purpose: purposes.get(e.input?.job) ?? "(not in the log)", ok: !!e.ok });
   }
   const offers = tools.filter((e) => e.tool === "offer_on_job");
-  const refused = offers.filter((e) => !e.ok && e.refused === "market_refused").length;
+  const refused = offers.filter(isTakenRefusal).length;
   // the most agents that offered on one job within `windowS` seconds
   let pile = { size: 0, purpose: "-" };
   const byJob = new Map(); for (const e of offers) (byJob.get(e.input?.job) ?? byJob.set(e.input?.job, []).get(e.input?.job)).push({ agent: e.agent, ms: Date.parse(e.at) });

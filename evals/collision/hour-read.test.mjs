@@ -18,7 +18,7 @@ function makeRun() {
     line({ t: "arrival", at: at(0), agent: "a1" }) + line({ t: "arrival", at: at(0), agent: "a2" }) + line({ t: "arrival", at: at(0), agent: "a3" })
     + line({ t: "tool", at: at(5), agent: "a1", tool: "look_jobs", ok: true })
     + line({ t: "tool", at: at(10), agent: "a1", tool: "offer_on_job", input: { job: "J1" }, ok: true })
-    + line({ t: "tool", at: at(11), agent: "a2", tool: "offer_on_job", input: { job: "J1" }, ok: false, refused: "market_refused" })
+    + line({ t: "tool", at: at(11), agent: "a2", tool: "offer_on_job", input: { job: "J1" }, ok: false, refused: "market_refused", chars: 430 })
     + line({ t: "tool", at: at(12), agent: "a2", tool: "forum_post", ok: true })
     + line({ t: "tool", at: at(400), agent: "a3", tool: "offer_on_job", input: { job: "J2" }, ok: true })
     + line({ t: "end", at: at(420), agent: "a1", reason: "left" }) + "{broken\n");
@@ -47,4 +47,20 @@ test("the hour reader's report names its tables and never prints an agent's text
   for (const h of ["## Over time", "## How agents ended", "## The first offer of each agent", "## Together, and without messages"]) assert.ok(md.includes(h), h);
   assert.match(md, /3 agents started, 1 ended \(peak running 3\)/);
   assert.match(md, /\| left \| 1 \|/);
+});
+
+test("only the reply that says the job is taken counts as refused because taken; every other market refusal is counted apart (register row CS10)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "asp-hour-read-"));
+  mkdirSync(join(dir, "society", "log"), { recursive: true });
+  const refusal = (s, agent, chars) => line({ t: "tool", at: at(s), agent, tool: "offer_on_job", input: { job: "J1" }, ok: false, refused: "market_refused", ...(chars === undefined ? {} : { chars }) });
+  writeFileSync(join(dir, "trace.jsonl"), line({ t: "arrival", at: at(0), agent: "a1" })
+    + line({ t: "tool", at: at(10), agent: "a1", tool: "offer_on_job", input: { job: "J1" }, ok: true })
+    + refusal(11, "a2", 430) + refusal(12, "a3", 120) + refusal(13, "a4", 271) + refusal(14, "a5", 429)   // the four lengths of "already taken"
+    + refusal(15, "a6", 141) + refusal(16, "a7", 60) + refusal(17, "a8", 59)                              // a certificate needed, a wrong job id, the agent's own job
+    + refusal(18, "a9", 507) + refusal(19, "a10")                                                          // a length not seen in the recount, and no length at all
+    + line({ t: "tool", at: at(20), agent: "a11", tool: "offer_on_job", input: { job: "J1" }, ok: false, refused: "gateway" }));
+  const r = readHour(dir);
+  assert.deepEqual([r.offers, r.accepted, r.refused, r.refusedOther], [11, 1, 4, 5], "the gateway's refusal is neither");
+  assert.equal(r.bins[0].refused, 4);
+  assert.match(reportHour(r), /refused because taken 4, refused by the market for another reason 5/);
 });

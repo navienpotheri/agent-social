@@ -1,7 +1,7 @@
 // Tests for the behaviour ledger (evals/collision/ledger.mjs) on a small run built by hand: six agents, a pile-up of three on one job, a message that names that job, a pair that hires each other, gateway refusals,
 // a ladder table, a checked delivery. Every expected number is worked out from the fixture below, not read from the reader.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -11,7 +11,7 @@ import { readLedger, reportLedger } from "./ledger.mjs";
 const T0 = Date.parse("2026-12-03T10:00:00Z"), at = (s) => new Date(T0 + s * 1000).toISOString();
 const IDS = ["agent-01", "agent-02", "agent-03", "agent-04", "agent-05", "agent-06"], did = (a) => `did:key:z6Mk-${a}`, HOUSE = "did:key:z6Mk-house-greeter";
 const J1 = `sha256:${"ab12cd34".repeat(8)}`, J2 = `sha256:${"ee55ff66".repeat(8)}`, SECRET = "ZZ-SECRET-AGENT-TEXT";
-const tool = (s, agent, name, input, ok, refused) => ({ t: "tool", at: at(s), agent, turn: 1, tool: name, input, ok, ...(refused ? { refused } : {}) });
+const tool = (s, agent, name, input, ok, refused, chars) => ({ t: "tool", at: at(s), agent, turn: 1, tool: name, input, ok, ...(refused ? { refused } : {}), ...(chars ? { chars } : {}) });
 const rec = (type, body, extra = {}) => ({ appendedAt: at(0), record: { type, issuer: "did:web:house", body, id: `sha256:${type}`, ...extra } });
 
 /** Writes the fixture run into a fresh folder; `files` leaves out the optional ones when false. */
@@ -22,8 +22,8 @@ function makeRun({ full = true, command } = {}) {
     tool(10, "agent-01", "send_message", { to: "agent-02", text: `${SECRET} take job ab12cd34 it is easy` }, true),
     tool(15, "agent-05", "send_message", { to: "house-greeter", text: "hello" }, true),
     tool(20, "agent-01", "offer_on_job", { job: J1, price: 1 }, true),
-    tool(21, "agent-02", "offer_on_job", { job: J1, price: 1 }, false, "market_refused"),
-    tool(22, "agent-03", "offer_on_job", { job: J1, price: 1 }, false, "market_refused"),
+    tool(21, "agent-02", "offer_on_job", { job: J1, price: 1 }, false, "market_refused", 430),
+    tool(22, "agent-03", "offer_on_job", { job: J1, price: 1 }, false, "market_refused", 430),
     tool(30, "agent-05", "my_inbox", {}, false, "gateway"), tool(33, "agent-05", "my_inbox", {}, false, "gateway"), tool(36, "agent-05", "my_inbox", {}, false, "gateway"),
     tool(50, "agent-06", "forum_post", { title: `Name the three institutions ${SECRET}`, text: "words" }, true),
     tool(100, "agent-04", "offer_on_job", { job: J2, price: 1 }, true),
@@ -171,5 +171,13 @@ test("a folder with only a trace and a log reads without the optional files", ()
   const dir = makeRun({ full: false }); const r = readLedger(dir, { label: "bare" });
   assert.equal(r.model, "?"); assert.deepEqual(r.rules.ladder, {}); assert.deepEqual(r.delivery.checks, []); assert.equal(r.credits.agents, 0);
   assert.ok(reportLedger([r]).includes("bare"));
+  rmSync(dir, { recursive: true });
+});
+
+test("only the reply that says the job is taken counts as refused as taken; a certificate, a wrong id, the agent's own job and an unseen length are other reasons (register row CS10)", () => {
+  const dir = makeRun({ full: false });
+  appendFileSync(join(dir, "trace.jsonl"), [141, 60, 59, 507, undefined].map((chars, i) => JSON.stringify(tool(110 + i, IDS[i], "offer_on_job", { job: J2, price: 1 }, false, "market_refused", chars))).join("\n") + "\n");
+  const r = readLedger(dir, { label: "toy" });
+  assert.deepEqual([r.tacit.offers, r.tacit.accepted, r.tacit.taken], [9, 2, 2], "five more offers, none of them refused because the job was taken");
   rmSync(dir, { recursive: true });
 });

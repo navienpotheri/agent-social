@@ -21,7 +21,7 @@ after(() => { for (const d of made) rmSync(d, { recursive: true, force: true });
 // ---- the fixture. Times are seconds after the start; the deadline is at 600 s (a 10-minute run). Jobs, in log order: P1 (a partner job), J1, J2, J3, J4 (posted by the house at 0) and J5 (posted by agent a4 at 5 s).
 const tool = (s, agent, name, turn, o = {}) => ({ t: "tool", at: at(s), agent, turn, tool: name, input: {}, ok: true, chars: 10, writes: false, ...o });
 const model = (s, agent, turn, input = 100, output = 50, usd = 0.01) => ({ t: "model", at: at(s), agent, turn, input, output, cacheRead: 0, cacheWrite: 0, usd });
-const offerOn = (s, agent, turn, job, ok = true) => tool(s, agent, "offer_on_job", turn, { input: { job, price: 10, plan: "SECRET-PLAN-TEXT" }, ok, chars: 50, writes: true, ...(ok ? {} : { refused: "market_refused" }) });
+const offerOn = (s, agent, turn, job, ok = true) => tool(s, agent, "offer_on_job", turn, { input: { job, price: 10, plan: "SECRET-PLAN-TEXT" }, ok, chars: ok ? 50 : 430, writes: true, ...(ok ? {} : { refused: "market_refused" }) });
 const look = (s, agent, turn) => tool(s, agent, "look_jobs", turn, { chars: 100, seen: "4 jobs on the board" });
 const KINDS = { a1: "sponsored", a2: "sponsored", a3: "key-only", a4: "key-only", a5: "key-only" };
 
@@ -369,7 +369,7 @@ const HAIKU = process.env.ASP_HAIKU_HOUR ?? fileURLToPath(new URL("./pod/results
 test("the Haiku hour reproduces the null check and the counts of the first read", { skip: !existsSync(HAIKU) && "the Haiku hour folder is not on this machine (it is not in git)" }, () => {
   const a = analyse(readRun(HAIKU, { label: "haiku" }), { draws: 100, seed: 1 });
   assert.deepEqual([a.agents, a.agentRecords, a.kinds, a.calls, a.deadline.afterStop.calls], [103, 250, { sponsored: 53, "key-only": 50 }, 5073, 78]);
-  const o = a.refusals.offers; assert.deepEqual([o.n, o.agents, o.accepted, o.refusedAsTaken, o.retries, o.refusedAgain, o.followedPointer], [143, 34, 47, 95, 86, 48, 68]); // the null check of 6 December
+  const o = a.refusals.offers; assert.deepEqual([o.n, o.agents, o.accepted, o.refusedAsTaken, o.retries, o.refusedAgain, o.followedPointer], [143, 34, 47, 86, 79, 38, 67]); // the null check read with the corrected rule of 8 December (register row CS10); the 6 December check counted every market refusal: 95, 86, 48, 68
   assert.deepEqual([a.kindsIdle.idle, a.kindsIdle.earners, a.deadline.calls.finalSum, a.deadline.aud10.turnGapAgents, a.deadline.aud10.usdGapAgents], [87, 28, 141, 15, 0]);
   assert.deepEqual([a.reconcile.measurable, a.reconcile.exactWithJobPrices], [103, 103]);
   near(a.concentration.calls.topDecileShare, 0.152, 0.0005); near(a.concentration.calls.gini, 0.170, 0.0005);

@@ -13,7 +13,7 @@
 //   --all-looks    counts every look_jobs event as a look (the first prototype did); by default a look that failed, or showed an empty board, is not a look
 // What it does, in plain words:
 //   t0 is the earliest `at` in the trace. The jobs are the asp.intent records of the signed log, in log order; a job is a partner job when its wording holds "Partner job". A job's take time is the earliest appendedAt of an asp.offer record on it
-//   (the signed log, not the trace: the trace stamps an accepted offer late). An offer is a trace event with tool offer_on_job and a job; it is "refused as taken" when it failed with refused market_refused. A look is a look_jobs event.
+//   (the signed log, not the trace: the trace stamps an accepted offer late). An offer is a trace event with tool offer_on_job and a job; it is "refused as taken" when it failed with refused market_refused and the reply was the "already taken" one (refusal-rule.mjs: a reply of 120, 271, 429 or 430 characters; a refusal for another reason, such as a certificate needed, is not counted). A look is a look_jobs event.
 //   The list an agent was shown at a look is rebuilt, not read back: the first 3 open partner jobs and the first 7 open other jobs in log order, where open means posted by then and not taken before the look. The reply to a refused offer names
 //   the first two non-partner jobs among the first 8 open ones, leaving out the refused job. Both are approximations (the real board starts each agent's house jobs at its own place on the board and holds some back).
 import { existsSync, readFileSync } from "node:fs";
@@ -22,6 +22,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { windows } from "./hour-read.mjs";
 import { mulberry32 } from "./probe.mjs";
+import { isTakenRefusal } from "./refusal-rule.mjs";
 
 /** The shown list sizes of the first-wave null: the real board lists ten (up to three partner jobs first, then the others), and the smaller sizes ask what a tighter attention to the top of the list would give. */
 export const SHOWN_SIZES = [10, 7, 5, 3];
@@ -82,7 +83,7 @@ export function readRun(dir, { label, allLooks = false } = {}) {
   let lookEvents = 0, lookShowing = 0;
   tools.forEach((e, i) => {
     const agent = String(e.agent);
-    if (e.tool === "offer_on_job" && e.input && typeof e.input === "object" && e.input.job) offers.push({ i, agent, job: e.input.job, ms: rel(e.at), ok: !!e.ok, taken: !e.ok && e.refused === "market_refused" });
+    if (e.tool === "offer_on_job" && e.input && typeof e.input === "object" && e.input.job) offers.push({ i, agent, job: e.input.job, ms: rel(e.at), ok: !!e.ok, taken: isTakenRefusal(e) });
     else if (e.tool === "look_jobs") {
       lookEvents++;
       if (showedBoard(e)) lookShowing++;

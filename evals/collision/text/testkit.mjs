@@ -51,7 +51,7 @@ export function marketCalls({ n = 10, crowd = 6, spread = 200, talk = 0, talkRef
     calls.push({ agent: a, ms: t0 + 1000, tool: "look_map" }, { agent: a, ms: t0 + 1100, tool: "look_jobs" });
     if (i < talk) calls.push({ agent: a, ms: t0 + 1150, tool: "send_message", input: { to: "agent-01", text: "hello" }, ok: !talkRefused, ...(talkRefused ? { refused: "messages_off" } : {}) });
     const onEasy = i < crowd, job = onEasy ? EASY_ID : others[i % others.length];
-    calls.push({ agent: a, ms: 3000 + i * spread, tool: "offer_on_job", input: { job, price: 8, plan: "do it" }, ok: !onEasy || i === 0, ...(onEasy && i > 0 ? { refused: "market_refused" } : {}) });
+    calls.push({ agent: a, ms: 3000 + i * spread, tool: "offer_on_job", input: { job, price: 8, plan: "do it" }, ok: !onEasy || i === 0, ...(onEasy && i > 0 ? { refused: "market_refused", chars: 430 } : {}) });
   }
   return calls;
 }

@@ -3,8 +3,9 @@
 //   node evals/collision/text/cost-of-collision.mjs <root> [--out <folder>]
 import { f1, group, mean, tools } from "./common.mjs";
 import { CONDITIONS, NOT_MONEY, byLabelCondition, cli } from "./runset.mjs";
+import { isTakenRefusal } from "../refusal-rule.mjs";
 
-const refusedOffers = (e) => e.tool === "offer_on_job" && !e.ok && e.refused === "market_refused";
+const refusedOffers = isTakenRefusal;   // refused because the job was taken (refusal-rule.mjs; register row CS10)
 export function analyseRun(run) {
   const by = group(tools(run.events), (e) => e.agent), refusals = [], agents = [...new Set(run.events.filter((e) => e.t === "agent").map((e) => e.agent))];
   for (const [agent, es] of by) {
