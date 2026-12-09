@@ -60,6 +60,7 @@ def test_open_store_dispatch(tmp_path, monkeypatch):
     cap = tmp_path / "cap"
     cap.mkdir()
     (cap / "manifest.json").write_text("{}")
+    monkeypatch.delitem(sys.modules, "evals.activations.store", raising=False)      # an earlier test may have imported it; the parent set to None does not stop a child already loaded
     monkeypatch.setitem(sys.modules, "evals.activations", None)           # not importable: a clear message, not a crash deep inside
     with pytest.raises(ImportError, match="capture tool"):
         open_store(cap)
