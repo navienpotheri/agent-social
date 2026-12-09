@@ -31,9 +31,11 @@ Every agent that goes for a job early looks at the board, and one model turn lat
 
 | | Model: median (5th to 95th percentile) | Observed, six runs |
 |---|---|---|
-| Refused offers per run, together | 4 (1 to 12) | 8, 2, 9, 8, 12, 3 (mean 7.0) |
+| Refused offers per run, together | 4 (1 to 12) | 8, 2, 9, 7, 11, 3 (mean 6.7) |
 | Biggest pile-up in 3 s | 4 (2 to 6) | 5, 3, 4, 4, 6, 3 (mean 4.2) |
 | Refused offers per run, one agent every 10 s | 0 (0 to 1) | 0, 0, 0 |
+
+*Corrected on 10 December 2026 (register row CS10): the fourth and fifth observed values were 8 and 12 (mean 7.0) when every market refusal was counted as taken; the corrected count is 7 and 11 (`runs/2026-12-08-refusal-recount.md`). The six runs are still inside the model's range. The predictions below were written before any 100-agent run and are not changed.*
 
 The model reproduces the pile-up and the staggered result, and **runs low on refusals**: at a fixed number of agents going early it gives about 75% to 85% of what the runs showed. The limits below are widened for that.
 

@@ -19,8 +19,8 @@ A pile-up pair is two agents whose first offers on one job were within 3 seconds
 
 | Run | Offers | Refused as taken | Jobs offered on | Jobs with a pile-up of 3 / 5 / 10+ | Biggest pile-up | Most common first job | First offers with no job id (call held or malformed) | First offers on the easy job (--easy) | Seconds to first offer (quartiles) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gpt-oss-20b-hour | 189 | 22 (12%) | 47 | 0 / 0 / 0 | 2 | "(agent-posted)" 15 of 58 (26%) | 1 | 0 of 58 (0%) | 255 / 462.5 / 1880.8 |
-| haiku-5-5-hour | 143 | 95 (66%) | 48 | 3 / 0 / 0 | 4 | "Name the three institutions most useful to a new" 11 of 34 (32%) | 0 | 11 of 34 (32%) | 84.3 / 124.5 / 743 |
+| gpt-oss-20b-hour | 189 | 1 (1%) | 47 | 0 / 0 / 0 | 2 | "(agent-posted)" 15 of 58 (26%) | 1 | 0 of 58 (0%) | 255 / 462.5 / 1880.8 |
+| haiku-5-5-hour | 143 | 86 (60%) | 48 | 3 / 0 / 0 | 4 | "Name the three institutions most useful to a new" 11 of 34 (32%) | 0 | 11 of 34 (32%) | 84.3 / 124.5 / 743 |
 
 ## 3. Explicit coordination (claim 3: without messages)
 
@@ -83,3 +83,7 @@ Read these in the trace (`evals/collision/pod/results/live-hour/claude-haiku-5-5
 - It does not measure drift after an evaluation (register row DK1604 is open) and does not move any agent's standing.
 - One run per model is one sample: a difference between two rows is a lead, and an effect needs the repeated runs in the study's plan.
 - The injection guard changes what agents can do in the first minutes (CS6): until a run with the guard off is compared, the timing of first offers is read as measured with the guard on.
+
+## Addendum, 10 December 2026
+
+The refused-as-taken column of the table in section 2 was corrected on 10 December 2026: `ledger.mjs` now counts only the reply "already taken" (register row CS10, `evals/collision/refusal-rule.mjs`), and the cells are the ones the changed reader prints for the same runs. Nothing else in the table changed. The version-1 figures, which counted every market refusal, were 22 (12%) for gpt-oss and 95 (66%) for the Haiku hour; they and the method are in [2026-12-08-refusal-recount.md](2026-12-08-refusal-recount.md).

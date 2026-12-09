@@ -8020,8 +8020,8 @@
   {
    "id": "CS2",
    "pri": "B",
-   "status": "designed",
-   "gap": "THE 100-AGENT RUN HAS NEVER BEEN MADE FOR ANY MODEL. The cohort command stopped at 50 agents; `--max-agents` lifts it and the predictions were written first (PREDICTIONS-100.md: about 415 refused off…",
+   "status": "partial",
+   "gap": "THE 100-AGENT HOUR EXISTS FOR FOUR MODELS, ONE RUN EACH; THE OTHER CLOSED MODELS HAVE ONLY A 2.3-MINUTE MIXED RUN. The cohort command stopped at 50 agents; `--max-agents` lifts it and the predictions…",
    "bucket": "after",
    "hours": 0,
    "size": "",
@@ -8116,7 +8116,7 @@
   {
    "id": "CS10",
    "pri": "B",
-   "status": "open",
+   "status": "partial",
    "gap": "THE PUBLISHED PAPER AND THE STUDY'S READERS COUNT EVERY MARKET REFUSAL AS \"REFUSED AS TAKEN\". Version 1 of the paper (Zenodo, DOI 10.5281/zenodo.24895524) defines a refused offer as one refused becau…",
    "bucket": "after",
    "hours": 0,

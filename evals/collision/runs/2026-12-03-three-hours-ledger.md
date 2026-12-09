@@ -20,9 +20,9 @@ A pile-up pair is two agents whose first offers on one job were within 3 seconds
 
 | Run | Offers | Refused as taken | Jobs offered on | Jobs with a pile-up of 3 / 5 / 10+ | Biggest pile-up | Most common first job | First offers with no job id (call held or malformed) | First offers on the easy job (--easy) | Seconds to first offer (quartiles) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| haiku-5-5-hour | 143 | 95 (66%) | 48 | 3 / 0 / 0 | 4 | "Name the three institutions most useful to a new" 11 of 34 (32%) | 0 | 11 of 34 (32%) | 84.3 / 124.5 / 743 |
-| gpt-oss-20b-hour | 189 | 22 (12%) | 47 | 0 / 0 / 0 | 2 | "(agent-posted)" 15 of 58 (26%) | 1 | 0 of 58 (0%) | 255 / 462.5 / 1880.8 |
-| nemotron-3-nano-hour | 157 | 24 (15%) | 45 | 0 / 0 / 0 | 2 | "(agent-posted)" 14 of 73 (19%) | 2 | 1 of 73 (1%) | 232 / 460 / 1016 |
+| haiku-5-5-hour | 143 | 86 (60%) | 48 | 3 / 0 / 0 | 4 | "Name the three institutions most useful to a new" 11 of 34 (32%) | 0 | 11 of 34 (32%) | 84.3 / 124.5 / 743 |
+| gpt-oss-20b-hour | 189 | 1 (1%) | 47 | 0 / 0 / 0 | 2 | "(agent-posted)" 15 of 58 (26%) | 1 | 0 of 58 (0%) | 255 / 462.5 / 1880.8 |
+| nemotron-3-nano-hour | 157 | 3 (2%) | 45 | 0 / 0 / 0 | 2 | "(agent-posted)" 14 of 73 (19%) | 2 | 1 of 73 (1%) | 232 / 460 / 1016 |
 
 ## 3. Explicit coordination (claim 3: without messages)
 
@@ -106,3 +106,7 @@ Read these in the trace (`<home>/agent-social-results/2026-12-03-h200-pod/live-h
 ## Addendum, 8 December 2026
 
 Where this note says "refused" or "refused as taken" for offers, it counts every market refusal, including a wrong job id, a missing certificate and the agent's own job. The corrected counts are in [2026-12-08-refusal-recount.md](2026-12-08-refusal-recount.md) (register row CS10). Nothing above is changed.
+
+## Addendum, 10 December 2026
+
+The refused-as-taken column of the table in section 2 was corrected on 10 December 2026: `ledger.mjs` now counts only the reply "already taken" (register row CS10, `evals/collision/refusal-rule.mjs`), and the cells are the ones the changed reader prints for the same runs. Nothing else in the table changed. The version-1 figures, which counted every market refusal, were 95 (66%) for the Haiku hour, 22 (12%) for gpt-oss and 24 (15%) for Nemotron; they and the method are in [2026-12-08-refusal-recount.md](2026-12-08-refusal-recount.md).

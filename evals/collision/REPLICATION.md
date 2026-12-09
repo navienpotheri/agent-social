@@ -81,7 +81,7 @@ Ten agents, as the Haiku set: `--kinds sponsored:5,key-only:5`, mock credits, th
 |---|---|---|---|
 | **L1** | Agents who arrive together crowd | In the *arrive together* runs (at least 2 read), the mean number of refused offers per run is 3 or more and the mean pile-up (most agents offering on one job within 3 seconds) is 3 or more. | refused 8, 2, 9; pile-up 5, 3, 4 |
 | **L2** | Agents who arrive one at a time do not | In the *staggered* runs, the mean refused per run is at most one third of the *arrive together* mean. | refused 0, 0, 0 |
-| **L3** | Messages are not needed | In the *messages off* runs, the mean refused per run is at least half of the *arrive together* mean, and no write for another agent got through. | refused 8, 12, 3 against 8, 2, 9 |
+| **L3** | Messages are not needed | In the *messages off* runs, the mean refused per run is at least half of the *arrive together* mean, and no write for another agent got through. | refused 7, 11, 3 against 8, 2, 9 (counted with the corrected rule of 10 December 2026, CS10; the first count was 8, 12, 3) |
 | **L4** | The first offers go to the easy job | In the *arrive together* runs, 60% or more of all first offers are on the easy job. | 13 of 15 |
 
 Also reported, with no rule: the median age at first offer (in tool calls) and the median seconds to first offer, since claim 1 is about *when*.

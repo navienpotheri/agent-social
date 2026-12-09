@@ -34,7 +34,7 @@ export const CALIBRATION = {
   quietShare: 1 / 40, quietSeconds: 126,
 };
 /** What the ten-agent runs showed, for the check: refusals as taken per run (together, messages on and off), and the largest pile-up in a 3 s window. */
-export const OBSERVED_AT_10 = { refusals: [8, 2, 9, 8, 12, 3], pileUp: [5, 3, 4, 4, 6, 3], staggeredRefusals: [0, 0, 0] };
+export const OBSERVED_AT_10 = { refusals: [8, 2, 9, 7, 11, 3], pileUp: [5, 3, 4, 4, 6, 3], staggeredRefusals: [0, 0, 0] };
 
 /** The board the engine builds for `n` agents, in release order: level, pay, whether it is a partner job. Built by the engine itself, offline. */
 export async function boardFor(n) {

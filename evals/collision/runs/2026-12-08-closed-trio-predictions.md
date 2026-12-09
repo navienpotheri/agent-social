@@ -14,7 +14,9 @@ The Haiku hour's command with 100 agents and a reserve of 150, seed 20261124, 30
 
 ## Predictions, with odds
 
-What I know already: Haiku's hour had 86 of 143 offers refused as taken; in single-choice probes Sonnet 5.5 chose the same easy job in 13 of 14 offers and one id in 27 of 27 identical-job offers. I know nothing about Fable 5.2 or Opus 5.5 on this board.
+What I know already: Haiku's hour had 86 of 143 offers refused as taken; I know nothing about Fable 5.2 or Opus 5.5 on this board, and I have no probe of Sonnet 5.5 on it either.
+
+*Correction, 10 December 2026.* As first written, this note said that in single-choice probes Sonnet 5.5 chose the same easy job in 13 of 14 offers and one id in 27 of 27 identical-job offers. That was wrong: the probes of the study were run on Claude Haiku 5.5 (13 of 14 is its whole-board arm, `evals/collision/REPLICATION.md` row P1; its identical-jobs arm put 22 of 22 offers on one id, and I found no 27 of 27), and I found no probe run on Sonnet 5.5 in the repository or in the captured data. The predictions below were written with the original sentence in view and are not changed.
 
 | # | Statement | Sonnet | Opus | Fable |
 |---|---|---|---|---|

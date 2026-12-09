@@ -721,7 +721,7 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | ANL5 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | ANL6 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | CS1 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
-| CS2 | B | designed | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CS2 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | CS3 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | CS4 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | CS5 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
@@ -729,7 +729,7 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | CS7 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | CS8 | B | designed | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | CS9 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
-| CS10 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
+| CS10 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | CS11 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | CS12 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | CS13 | B | partial | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |

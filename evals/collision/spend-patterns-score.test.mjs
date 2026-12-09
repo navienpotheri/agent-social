@@ -50,6 +50,16 @@ test("the committed numbers score as the note reads them: 18 true, 8 false, Brie
   assert.ok(results.every((r) => typeof r.evidence === "string" && r.evidence.length > 0));
 });
 
+test("scored with the corrected counting rule (10 December 2026, register row CS10): only SP16 flips, 17 true, 9 false, Brier 0.2131", () => {
+  const corrected = JSON.parse(readFileSync(fileURLToPath(new URL("./runs/2026-12-10-spending-patterns-corrected.json", import.meta.url)), "utf8"));
+  const before = Object.fromEntries(score(doc()).map((r) => [r.id, r.value])), results = score(corrected), after = Object.fromEntries(results.map((r) => [r.id, r.value]));
+  assert.deepEqual(Object.keys(after).filter((id) => after[id] !== before[id]), ["SP16"]); // the rule changes three statements' figures, and only the one that names the old figures changes its outcome
+  assert.equal(before.SP16, true); assert.equal(after.SP16, false); assert.equal(after.SP15, false); assert.equal(after.SP17, false);
+  assert.match(results.find((r) => r.id === "SP16").evidence, /79 \/ 38 \/ 67/); assert.match(results.find((r) => r.id === "SP15").evidence, /gpt-oss 1% of 186.*qwen 45% of 341/); assert.match(results.find((r) => r.id === "SP17").evidence, /qwen 68% of 134/);
+  near(brier(results), 5.54 / 26, 1e-9); // 5.14 plus (0.7 squared minus 0.3 squared) for SP16
+  assert.deepEqual(calibration(results).map((b) => [b.band, b.statements, b.true]), [["50 to 59%", 8, 3], ["60 to 69%", 8, 8], ["70 to 79%", 7, 3], ["80 to 100%", 3, 3]]);
+});
+
 test("the table and the command line", () => {
   const text = render(score(doc())); assert.ok(text.includes("| SP1 |") && text.includes("Brier score 0.1977") && text.includes("| Odds given |"));
   const out = []; const stdout = (s) => out.push(s);

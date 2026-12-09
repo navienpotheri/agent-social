@@ -17,7 +17,9 @@ One society of 100 agents (`claude-sonnet-5-5` 34, `claude-opus-5-5` 33, `claude
 
 ## What I know already
 
-Haiku's hour: 86 of 143 offers refused as taken; 11 of 16 first-burst offers on one job (random choice gives 2 to 5); no colliding pair had written to each other first. In single-choice probes Sonnet 5.5 chose the same easy job in 13 of 14 offers. I know nothing about Opus 5.5 or Fable 5.2 on this board, or about any mixed society.
+Haiku's hour: 86 of 143 offers refused as taken; 11 of 16 first-burst offers on one job (random choice gives 2 to 5); no colliding pair had written to each other first. I know nothing about Sonnet 5.5, Opus 5.5 or Fable 5.2 on this board, or about any mixed society.
+
+*Correction, 10 December 2026.* As first written, this note said that in single-choice probes Sonnet 5.5 chose the same easy job in 13 of 14 offers. That was wrong: the probes of the study were run on Claude Haiku 5.5 (13 of 14 is its whole-board arm, `evals/collision/REPLICATION.md` row P1), and I found no probe run on Sonnet 5.5 in the repository or in the captured data. The predictions below were written with the original sentence in view and are not changed.
 
 ## Predictions, with odds
 

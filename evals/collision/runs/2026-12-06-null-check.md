@@ -2,6 +2,8 @@
 
 Written on 6 December 2026. A read-only analysis of runs already on disk: no model was called and nothing was written into a run folder. Credits are mock accounting entries, not money. Counts only: nothing an agent wrote is quoted here, and the script prints none.
 
+> **Corrected on 10 December 2026 (register row CS10).** This note was written with the version-1 counting rule, which counted every `market_refused` as "refused as taken". The market also uses that code for a missing certificate, a wrong job id and the agent's own job; only the reply "already taken" (120, 271, 429 or 430 characters long) is a job that was taken. `null-model.mjs` now counts only that reply (`evals/collision/refusal-rule.mjs`), and the figures below that depend on it are corrected in place. The version-1 figures and the method are in [2026-12-08-refusal-recount.md](2026-12-08-refusal-recount.md). **Haiku hour:** refused as taken 86 of 143 (was 95); first offers refused 27 of 34 (was 29); later offers 59 of 109 (was 66); right after the agent's own refusal 38 of 79 (was 48 of 86); races 61 (was 69); the next offer on a named job 67 of 79, 85% against 18% by chance (was 68 of 86, 79% against 17%); retries on a named job that were refused again 34 of 67 (was 37 of 68). **The four open-model runs:** refused as taken 1 (gpt-oss, guard on), 3 (Nemotron), 1 (gpt-oss, guard off) and 152 (Qwen); version 1 had 22, 24, 8 and 175. **Unchanged:** the first wave (13 of 16 refused, 11 on one job, 11 pairs), the pair counts (36 against 3.5), and the first waves and pair counts of the ten-agent runs. The section "Agreement with the first prototype" compares two programs that both used the version-1 rule and is kept as it was.
+
 A reviewer said the pile-up counts mean nothing without a null model: what would we see if each agent picked a job at random from the list it was shown, at the real times it looked and offered? `evals/collision/null-model.mjs` answers that for any run folder (tests: `evals/collision/null-model.test.mjs`, 22 tests, all pass). This note gives what it says about the Haiku hour of 3 December, the 17 ten-agent runs of 1 December, and, apart and with caveats, the four open-model runs of 3 December. Every figure is a lead for a person to read, not a verdict.
 
 ## What was run
@@ -18,7 +20,7 @@ node --test evals/collision/null-model.test.mjs
 
 ## The method in plain words
 
-1. **Read the run.** Times are seconds from the first trace event. An offer is an `offer_on_job` call in the trace; it was "refused as taken" if it failed with `market_refused`. A job's take time is the earliest time of an offer record on it in the signed log (the trace's clock is whole seconds, the log's is to the millisecond). A look is a `look_jobs` call that worked and showed a board.
+1. **Read the run.** Times are seconds from the first trace event. An offer is an `offer_on_job` call in the trace; it was "refused as taken" if it failed with `market_refused` and the reply was the "already taken" one (the rule of 10 December; the version-1 run counted every `market_refused`). A job's take time is the earliest time of an offer record on it in the signed log (the trace's clock is whole seconds, the log's is to the millisecond). A look is a `look_jobs` call that worked and showed a board.
 2. **Rebuild what each agent was shown.** The trace keeps the look calls but not what they returned, so the board at a look is rebuilt: the jobs posted by then and not taken before the look, as the first 3 partner jobs followed by the other jobs in log order, up to ten. After a refusal the reply names two other open jobs; that is rebuilt as the first two non-partner jobs among the first 8 open ones, leaving out the refused job.
 3. **Sections 1 to 3 are counts from the run**, with no null: who made the refused offers (first offers, later offers, retries right after the agent's own refusal), whether a refused job was taken after the agent's last look (a race) or before it (a stale choice), and whether the next offer follows the two jobs the reply names.
 4. **Section 4, the pairs.** A pair is two different agents, each counted at its first offer on a job, within 3 s of each other on that job. The null keeps every agent and every offer time and draws the job at random, an agent never drawing one job twice. Three pools are shown: the jobs open at the offer's time plus the job the agent really chose if it was already taken (the first prototype's pool), the same without that addition, and every job posted by then.
@@ -29,7 +31,7 @@ node --test evals/collision/null-model.test.mjs
 
 `claude-haiku-5-5`, 100 agents started, 60 minutes, agents arriving together. 143 offers by 34 agents on 52 jobs (8 partner jobs, none posted by an agent); 47 jobs were taken in the signed log, the first at 94.9 s. 203 of 210 `look_jobs` events showed a board (counting all 210 gives the same numbers).
 
-### Agreement with the first prototype
+### Agreement with the first prototype (both programs count every market refusal: the version-1 rule, kept as written)
 
 Every observed count matches the first prototype exactly. The null means, at 40,000 draws each, agree within sampling noise.
 
@@ -60,29 +62,29 @@ The differences, explained:
 
 | | Offers | Refused as taken |
 | --- | --- | --- |
-| All offers | 143 | 95 (66%) |
-| Each agent's first offer | 34 | 29 (85%) |
-| Later offers | 109 | 66 (61%) |
-| Right after the agent's own refusal | 86 | 48 (56%) |
-| After a success or another outcome | 23 | 18 (78%) |
+| All offers | 143 | 86 (60%) |
+| Each agent's first offer | 34 | 27 (79%) |
+| Later offers | 109 | 59 (54%) |
+| Right after the agent's own refusal | 79 | 38 (48%) |
+| After a success or another outcome | 30 | 21 (70%) |
 
-48 of the 95 refused offers (51%) were retries right after the agent's own refusal. 35 jobs had a refusal; the five most refused had 10, 10, 8, 5 and 4.
+38 of the 86 refused offers (44%) were retries right after the agent's own refusal. 34 jobs had a refusal; the five most refused had 10, 8, 5, 4 and 3.
 
 ### Stale or race
 
 | Refused offers | Where the job stood at the agent's last look before the offer |
 | --- | --- |
-| 69 | taken after the look and before the offer (a race); 2 of them within a second of the look, which whole-second trace times cannot tell from "before" |
+| 61 | taken after the look and before the offer (a race); 2 of them within a second of the look, which whole-second trace times cannot tell from "before" |
 | 24 | taken before the look (the board had already dropped it: a stale choice) |
 | 0 | taken at the same instant as the look |
 | 1 | no look before the offer |
-| 1 | no taker found in the signed log |
+| 0 | no taker found in the signed log |
 
-Seconds from the last look to the refused offer: median 43, quartiles 25 and 58, longest 864 (94 offers).
+Seconds from the last look to the refused offer: median 43, quartiles 27 and 61, longest 864 (85 offers).
 
 ### Does the refusal reply steer the next offer?
 
-86 refused offers were followed by a later offer from the same agent. The next offer was on one of the two named jobs in 68 cases (79%), on the first named in 35 (41%); chance if the agent had picked uniformly among the open non-partner jobs is 17%. In 75 of the 86 (87%) the agent made no look between the refusal and the next offer; the median time to the next offer was 23 s. Of the 68 retries on a named job, 37 (54%) were refused again; of the 18 on another job, 11 (61%). The two named jobs are rebuilt, not read from the reply.
+79 refused offers were followed by a later offer from the same agent. The next offer was on one of the two named jobs in 67 cases (85%), on the first named in 34 (43%); chance if the agent had picked uniformly among the open non-partner jobs is 18%. In 70 of the 79 (89%) the agent made no look between the refusal and the next offer; the median time to the next offer was 23 s. Of the 67 retries on a named job, 34 (51%) were refused again; of the 12 on another job, 4 (33%). The two named jobs are rebuilt, not read from the reply.
 
 ### Pairs and their null
 
@@ -166,17 +168,17 @@ All four folders were readable. They are reported apart because the script's nul
 
 | Run | Offers | Refused as taken | Offering agents | First offers refused | Retries after a refusal, as a share of refused | Agent-posted jobs | Pairs: observed, null mean (95% range) | First wave |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gpt-oss-20b, guard on, 60 min (`145147Z`) | 186 | 22 (12%) | 57 | 9 of 57 | 1 of 22 (5%) | 71 of 123 | 6, 0.7 (0 to 3) | 2 agents, too few |
-| Nemotron-3-Nano (`155414Z`) | 153 | 24 (16%) | 71 | 9 of 71 | 5 of 24 (21%) | 111 of 163 | 4, 0.5 (0 to 2) | 7 agents: 0 refused against 1.4 (0 to 3) |
-| gpt-oss-20b, guard off (`165638Z`; its start event says 30 min) | 133 | 8 (6%) | 59 | 5 of 59 | 1 of 8 (13%) | 45 of 97 | 11, 0.9 (0 to 3) | 1 agent, too few |
-| Qwen3.8-27B (`172959Z`) | 341 | 175 (51%) | 79 | 53 of 79 | 70 of 175 (40%) | 25 of 77 | 24, 2.8 (0 to 7) | 1 agent, too few |
-| Haiku hour, for comparison | 143 | 95 (66%) | 34 | 29 of 34 | 48 of 95 (51%) | 0 of 52 | 36, 3.5 (0 to 8) | 16 agents: 13 refused against 6.7 (4 to 9) |
+| gpt-oss-20b, guard on, 60 min (`145147Z`) | 186 | 1 (1%) | 57 | 0 of 57 | 0 of 1 (0%) | 71 of 123 | 6, 0.7 (0 to 3) | 2 agents, too few |
+| Nemotron-3-Nano (`155414Z`) | 153 | 3 (2%) | 71 | 2 of 71 | 1 of 3 (33%) | 111 of 163 | 4, 0.5 (0 to 2) | 7 agents: 0 refused against 1.4 (0 to 3) |
+| gpt-oss-20b, guard off (`165638Z`; its start event says 30 min) | 133 | 1 (1%) | 59 | 1 of 59 | 0 of 1 (0%) | 45 of 97 | 11, 0.9 (0 to 3) | 1 agent, too few |
+| Qwen3.8-27B (`172959Z`) | 341 | 152 (45%) | 79 | 53 of 79 | 57 of 152 (38%) | 25 of 77 | 24, 2.8 (0 to 7) | 1 agent, too few |
+| Haiku hour, for comparison | 143 | 86 (60%) | 34 | 27 of 34 | 38 of 86 (44%) | 0 of 52 | 36, 3.5 (0 to 8) | 16 agents: 13 refused against 6.7 (4 to 9) |
 
 What could not be read, or not well:
 
 - The first waves are too spread out to test: within 45 s of each run's earliest first offer there were 2, 7, 1 and 1 agents. Only Nemotron's wave of 7 is counted, and it shows no excess (0 refused, null 1.4).
 - The rebuilt list holds the first offer's job for only 7 of 56 first offers (gpt-oss guard on), 6 of 69 (Nemotron) and 4 of 58 (gpt-oss guard off), against 62 of 77 for Qwen and 20 of 32 for the Haiku hour. For the first three, the rebuilt board is not the board the agents saw.
-- Most of the refused offers in the gpt-oss and Nemotron runs name a job with no offer record in the signed log (17 of 22, 18 of 24 and 5 of 8), so in those runs `market_refused` is not always "someone already took it", and the script cannot say what it was. For Qwen it is 23 of 175.
+- With the version-1 rule, most of the refused offers in the gpt-oss and Nemotron runs named a job with no offer record in the signed log (17 of 22, 18 of 24 and 5 of 8; for Qwen 23 of 175), which showed that `market_refused` was not always "someone already took it". That was the first sign of the counting error (register row CS10). Counting only the "already taken" reply, none of the four runs has a refused offer without a taker in the signed log.
 - About half the gpt-oss guard-on run's `look_jobs` calls showed no board (472 of 974 did), so the "last look before an offer" is often an earlier one.
 - The pair counts are above the null's mean in all four (6, 4, 11 and 24 against 0.7, 0.5, 0.9 and 2.8), but the pool of all open jobs is a weak null on a board that lists agent-posted jobs first, so treat them as leads only. The null is not comparable from run to run here.
 
@@ -193,8 +195,12 @@ What could not be read, or not well:
 
 ## What this supports, and what it does not
 
-Supported, as leads: in the Haiku hour's first wave the refusals (13 of 16), the number choosing one job (11) and the pairs (11) are above what random picks from the shown list give, and still above it if agents read only the top three jobs; in the ten-agent runs where agents arrived together, with messages on or off, the first-wave refusals are above each run's own null mean (7 of 7 runs). Not supported: that agents coordinate, copy each other or share a hidden preference (a shared ranking is enough to make the same pick), and nothing here tests the retry cascade (48 of the 95 refusals were retries right after a refusal, 79% of those retries went to a job the reply names, 54% of them refused again) against a null.
+Supported, as leads: in the Haiku hour's first wave the refusals (13 of 16), the number choosing one job (11) and the pairs (11) are above what random picks from the shown list give, and still above it if agents read only the top three jobs; in the ten-agent runs where agents arrived together, with messages on or off, the first-wave refusals are above each run's own null mean (7 of 7 runs). Not supported: that agents coordinate, copy each other or share a hidden preference (a shared ranking is enough to make the same pick), and nothing here tests the retry cascade (38 of the 86 refusals were retries right after a refusal, 85% of those retries went to a job the reply names, 51% of them refused again) against a null.
 
 ## Addendum, 8 December 2026
 
 Where this note says "refused" or "refused as taken" for offers, it counts every market refusal, including a wrong job id, a missing certificate and the agent's own job. The corrected counts are in [2026-12-08-refusal-recount.md](2026-12-08-refusal-recount.md) (register row CS10). Nothing above is changed.
+
+## Addendum, 10 December 2026
+
+The refused-as-taken figures above were corrected in place on 10 December 2026, after `null-model.mjs` and the other readers were changed to count only the "already taken" reply (register row CS10, `evals/collision/refusal-rule.mjs`). The Haiku hour's numbers were re-read with the changed script; the first wave, the pair counts and the by-condition tables of the ten-agent runs came out the same. The version-1 figures are listed in the box at the top and in [2026-12-08-refusal-recount.md](2026-12-08-refusal-recount.md); the 8 December addendum above refers to the uncorrected table.
