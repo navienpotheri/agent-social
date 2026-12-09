@@ -3,8 +3,8 @@
  "counts": {
   "must": 61,
   "withdraw": 214,
-  "after": 425,
-  "total": 700
+  "after": 426,
+  "total": 701
  },
  "mustWorkerHours": 295.2,
  "entries": [
@@ -8554,6 +8554,18 @@
    "pri": "B",
    "status": "open",
    "gap": "THE OPEN-MODEL HOUR RUNS HAD NO COURSES; THE HAIKU HOUR DID. The bundle sent to the pod leaves out docs/ (evals/collision/pod/make-kit.mjs, KIT_PATHS), and a missing course list gives an empty Academ…",
+   "bucket": "after",
+   "hours": 0,
+   "size": "",
+   "flags": "",
+   "why": "Priority B: not needed for an outsider to join the beta",
+   "says": "not claimed; the register row is the plan"
+  },
+  {
+   "id": "CS16",
+   "pri": "B",
+   "status": "partial",
+   "gap": "WHAT THE STORED ANSWER-AT-ONCE SCORES SAY ABOUT WHO COLLIDES HAS BEEN READ ONCE, ON THREE OPEN MODELS, AND DOES NOT SEPARATE THE MODEL FROM THE SHARED PAGE. On 10 Dec 2026 (predictions with odds writ…",
    "bucket": "after",
    "hours": 0,
    "size": "",
