@@ -10,6 +10,7 @@ import { parseKinds, type Kind } from "./kinds.ts";
 import { parseSignals } from "./signals.ts";
 import { parseResources, type Resource } from "./experiment.ts";
 import { parseModels } from "./models.ts";
+import { inTurns, studyHooks } from "./study.ts";
 import { plan, renderPlan } from "./plan.ts";
 import { readPersonas, runCohort } from "./run.ts";
 import type { Provider } from "./types.ts";
@@ -55,6 +56,7 @@ export async function cohortCmd(o: { home: string; flags: CohortFlags; io: { out
   let models: string[] | undefined;
   if (f.models) {
     try { models = parseModels(f.models); } catch (e) { throw new CohortUsage((e as Error).message); }
+    if (studyHooks.interleaveModels) models = inTurns(models); // study switch (evals/collision): one of each in turn, not in blocks
     if (kinds && kinds.length !== models.length) throw new CohortUsage(`--kinds makes ${kinds.length} agents and --models ${models.length}: they must be the same agents`);
     if (!kinds && f.agents !== undefined && Number(f.agents) !== models.length) throw new CohortUsage(`--agents ${f.agents} and --models ${f.models} disagree (the models make ${models.length} agents): give one of them`);
   }

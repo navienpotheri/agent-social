@@ -5,6 +5,7 @@
  */
 import { economyOf, type EconomyReport } from "./economy.ts";
 import { engagementOf, type EngagementReport } from "./engagement.ts";
+import { agentLimit } from "./study.ts";
 import type { TraceEvent } from "./types.ts";
 
 /** `claude-haiku-5-5:10,claude-sonnet-5-5:2` -> the model of each agent in order. */
@@ -19,7 +20,7 @@ export function parseModels(v: string): string[] {
     for (let i = 0; i < Number(m[2]); i++) out.push(m[1]!);
   }
   if (!out.length) throw new Error("--models needs at least one agent");
-  if (out.length > 50) throw new Error("--models: at most 50 agents in all");
+  if (out.length > agentLimit()) throw new Error(`--models: at most ${agentLimit()} agents in all`);
   return out;
 }
 

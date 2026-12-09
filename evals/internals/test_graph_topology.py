@@ -137,6 +137,16 @@ def test_cli_and_discovery(tmp_path):
     assert out.read_text(encoding="utf8").startswith("# Graph baseline")
 
 
+def test_line_separators_inside_a_string_do_not_split_a_trace_line(tmp_path):
+    # Node's JSON.stringify leaves U+2028 and U+0085 unescaped; a model's text can hold them
+    d = make_run(tmp_path, "u", [(0, 0, 10, True)])
+    odd = {"t": "tool", "at": "2026-12-01T10:00:20.000Z", "agent": "agent-1", "tool": "send_message", "input": {"to": "agent-0", "text": "one two\u0085three"}, "ok": True}
+    with (d / "trace.jsonl").open("a", encoding="utf8", newline="\n") as f:
+        f.write("\n" + json.dumps(odd, ensure_ascii=False))
+    r = read_run(d)
+    assert r["offers"] == 1 and r["messages_through"] == 1
+
+
 def test_first_offer_share_needs_three_offering_agents(tmp_path):
     r = read_run(make_run(tmp_path, "lone", [(0, 0, 10, True)]))
     assert r["first_offer_top_share"] is None            # READING.md addendum 1

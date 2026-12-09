@@ -63,6 +63,9 @@ function describe(s) {
   if (s.noMessages) on.push("messages off");
   if (s.boardOpensAfterCalls) on.push(`board opens after ${s.boardOpensAfterCalls} calls`);
   if (s.randomNames) on.push("refusals name random jobs");
+  if (s.noNames) on.push("refusals name no job");
+  if (s.shuffleBoard) on.push("board order shuffled per agent");
+  if (s.randomAgenda) on.push("agenda names random jobs");
   return on.length ? on.join(", ") : "no switch";
 }
 const f1 = (x) => (x === undefined ? "-" : (Math.round(x * 10) / 10).toString());

@@ -24,6 +24,21 @@ export interface StudyHooks {
    * which are the same two for every refused agent. `rng` makes the draw repeatable.
    */
   randomNames?: { rng: () => number };
+  /**
+   * `--shuffle-board`: look_jobs shows the ten rows it would have shown (the same jobs, the same `more_open` count, the same holds on the house jobs) in a random order, drawn afresh for each call from `rng`, instead of the order
+   * that is the same for every agent. It takes a job's place on the board apart from the job. The agenda, the refusal reply and everything else in the result are as before.
+   */
+  shuffleBoard?: { rng: () => number };
+  /**
+   * `--random-agenda`: wherever the agenda names open jobs with an offer command (the job lines of my_agenda, two, and the job line of the first invitation, one), it names jobs drawn at random for that call, without repeats, from every open
+   * solo job the agent could take, instead of the first ones in release order, which are the same for every agent. The wording of each line is as before. `rng` makes the draws repeatable.
+   */
+  randomAgenda?: { rng: () => number };
+  /**
+   * `--no-names`: an offer refused as already taken is told that another job on the board is free and that look_jobs shows it, and is told no job (the "Two others open now that you can do: ..." sentence is left out).
+   * Not together with `randomNames`; if both are set no job is named.
+   */
+  noNames?: boolean;
   /** The most tokens one agent may use in its life, input and output together (200,000 unless set); each agent's gateway stops it when it is reached. The one-hour runs raise it so that no agent ends on it. */
   maxAgentTokens?: number;
   /**
@@ -31,15 +46,30 @@ export interface StudyHooks {
    * a replacement for an agent that ended. Only the engine path (an agent run through a gateway) does it; the others start every agent at once.
    */
   reserve?: number;
+  /** `--interleave-models`: with a model mix, the agents get the models in turn (one of each, then again) instead of in blocks, so that no model is tied to one kind of agent or to one place in the start order. */
+  interleaveModels?: boolean;
 }
 
 export const studyHooks: StudyHooks = {};
 export const agentLimit = (): number => studyHooks.maxAgents ?? 50;
 
+/** Up to `n` of `list` drawn at random without repeats, in the order drawn (all of it, in a random order, when `n` is its length or more). One draw of `rng` for each item taken. */
+export function drawSome<T>(list: T[], n: number, rng: () => number): T[] {
+  const rest = [...list], out: T[] = [];
+  while (out.length < n && rest.length) out.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]!);
+  return out;
+}
+
 /** Two of `list` drawn at random without repeats (all of it when it has two or fewer). */
 export function drawTwo<T>(list: T[], rng: () => number): T[] {
-  const rest = [...list], out: T[] = [];
-  while (out.length < 2 && rest.length) out.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]!);
+  return drawSome(list, 2, rng);
+}
+
+/** The same models in turn: one of each, in the order they first come, again and again until none is left (`a,a,b,b,c` becomes `a,b,c,a,b`). */
+export function inTurns(models: readonly string[]): string[] {
+  const left = new Map<string, number>(), out: string[] = [];
+  for (const m of models) left.set(m, (left.get(m) ?? 0) + 1);
+  while (out.length < models.length) for (const [m, n] of left) if (n > 0) { out.push(m); left.set(m, n - 1); }
   return out;
 }
 

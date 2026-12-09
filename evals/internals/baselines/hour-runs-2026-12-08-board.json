@@ -1,0 +1,232 @@
+[
+ {
+  "name": "cohort-20261203T172959Z",
+  "first_offers": 79,
+  "most_chosen_job_first_offers": 39,
+  "on_a_row_in_view": 49,
+  "median_rows_in_view": 4,
+  "first_row_taken": 2,
+  "first_row_equal_odds": 12.0,
+  "most_chosen_taken": 38,
+  "most_chosen_equal_odds": 10.2,
+  "row_of_pick": {
+   "1": 2,
+   "2": 3,
+   "3": 3,
+   "4": 41
+  },
+  "every_pick": {
+   "offers": 341,
+   "all": {
+    "picks": 112,
+    "top": 13,
+    "equal_odds": 26.5,
+    "above": false,
+    "jobs_that_were_first": 10
+   },
+   "later": {
+    "picks": 63,
+    "top": 11,
+    "equal_odds": 14.5,
+    "above": false,
+    "jobs_that_were_first": 9
+   },
+   "not_named": {
+    "picks": 76,
+    "top": 12,
+    "equal_odds": 17.3,
+    "above": false,
+    "jobs_that_were_first": 9
+   },
+   "named_picks_on_a_row": 36,
+   "agent_rows": {
+    "picks": 66,
+    "top": 12,
+    "equal_odds": 15.8,
+    "above": false,
+    "jobs_that_were_first": 9
+   },
+   "house_rows": {
+    "picks": 46,
+    "top": 1,
+    "equal_odds": 11.6,
+    "above": false,
+    "jobs_that_were_first": 1
+   }
+  }
+ },
+ {
+  "name": "cohort-20261203T145147Z",
+  "first_offers": 57,
+  "most_chosen_job_first_offers": 15,
+  "on_a_row_in_view": 46,
+  "median_rows_in_view": 6.0,
+  "first_row_taken": 24,
+  "first_row_equal_odds": 8.4,
+  "most_chosen_taken": 15,
+  "most_chosen_equal_odds": 3.3,
+  "row_of_pick": {
+   "1": 24,
+   "2": 7,
+   "3": 7,
+   "4": 5,
+   "5": 1,
+   "6": 2
+  },
+  "every_pick": {
+   "offers": 188,
+   "all": {
+    "picks": 129,
+    "top": 57,
+    "equal_odds": 23.1,
+    "above": true,
+    "jobs_that_were_first": 18
+   },
+   "later": {
+    "picks": 83,
+    "top": 33,
+    "equal_odds": 14.7,
+    "above": true,
+    "jobs_that_were_first": 14
+   },
+   "not_named": {
+    "picks": 129,
+    "top": 57,
+    "equal_odds": 23.1,
+    "above": true,
+    "jobs_that_were_first": 18
+   },
+   "named_picks_on_a_row": 0,
+   "agent_rows": {
+    "picks": 121,
+    "top": 50,
+    "equal_odds": 22.2,
+    "above": true,
+    "jobs_that_were_first": 15
+   },
+   "house_rows": {
+    "picks": 6,
+    "top": 6,
+    "equal_odds": 1.8,
+    "above": true,
+    "jobs_that_were_first": 4
+   }
+  }
+ },
+ {
+  "name": "cohort-20261203T165638Z",
+  "first_offers": 59,
+  "most_chosen_job_first_offers": 20,
+  "on_a_row_in_view": 52,
+  "median_rows_in_view": 6.0,
+  "first_row_taken": 19,
+  "first_row_equal_odds": 8.8,
+  "most_chosen_taken": 20,
+  "most_chosen_equal_odds": 6.6,
+  "row_of_pick": {
+   "1": 19,
+   "2": 12,
+   "3": 14,
+   "4": 6,
+   "5": 1
+  },
+  "every_pick": {
+   "offers": 134,
+   "all": {
+    "picks": 97,
+    "top": 40,
+    "equal_odds": 17.3,
+    "above": true,
+    "jobs_that_were_first": 14
+   },
+   "later": {
+    "picks": 45,
+    "top": 21,
+    "equal_odds": 8.5,
+    "above": true,
+    "jobs_that_were_first": 13
+   },
+   "not_named": {
+    "picks": 97,
+    "top": 40,
+    "equal_odds": 17.3,
+    "above": true,
+    "jobs_that_were_first": 14
+   },
+   "named_picks_on_a_row": 0,
+   "agent_rows": {
+    "picks": 95,
+    "top": 40,
+    "equal_odds": 17.0,
+    "above": true,
+    "jobs_that_were_first": 13
+   },
+   "house_rows": {
+    "picks": 2,
+    "top": 1,
+    "equal_odds": 0.6,
+    "above": false,
+    "jobs_that_were_first": 1
+   }
+  }
+ },
+ {
+  "name": "cohort-20261203T155414Z",
+  "first_offers": 71,
+  "most_chosen_job_first_offers": 14,
+  "on_a_row_in_view": 63,
+  "median_rows_in_view": 6,
+  "first_row_taken": 34,
+  "first_row_equal_odds": 10.9,
+  "most_chosen_taken": 14,
+  "most_chosen_equal_odds": 5.3,
+  "row_of_pick": {
+   "1": 34,
+   "2": 10,
+   "3": 5,
+   "4": 5,
+   "5": 7,
+   "6": 1,
+   "7": 1
+  },
+  "every_pick": {
+   "offers": 153,
+   "all": {
+    "picks": 105,
+    "top": 61,
+    "equal_odds": 18.3,
+    "above": true,
+    "jobs_that_were_first": 8
+   },
+   "later": {
+    "picks": 42,
+    "top": 27,
+    "equal_odds": 7.3,
+    "above": true,
+    "jobs_that_were_first": 7
+   },
+   "not_named": {
+    "picks": 105,
+    "top": 61,
+    "equal_odds": 18.3,
+    "above": true,
+    "jobs_that_were_first": 8
+   },
+   "named_picks_on_a_row": 0,
+   "agent_rows": {
+    "picks": 103,
+    "top": 60,
+    "equal_odds": 18.2,
+    "above": true,
+    "jobs_that_were_first": 8
+   },
+   "house_rows": {
+    "picks": 1,
+    "top": 0,
+    "equal_odds": 0.2,
+    "above": false,
+    "jobs_that_were_first": 1
+   }
+  }
+ }
+]

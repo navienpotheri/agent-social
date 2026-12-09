@@ -6,7 +6,7 @@ import { QUORUM } from "./town.ts";
 import { renderGuideText } from "./field-guide.ts";
 import { voiceOf } from "./voice.ts";
 import { EXPERIENCES, READING_ROOM, WORKSHOP_NOTE } from "./experiences.ts";
-import { TALK_OFF, TALK_TOOLS, boardShut, drawTwo, studyCall, studyHooks } from "./study.ts";
+import { TALK_OFF, TALK_TOOLS, boardShut, drawSome, drawTwo, studyCall, studyHooks } from "./study.ts";
 /**
  * The restricted tool set of the cohort runner (register row DK1801). Each tool wraps one of the society's own routes or signed forum acts; there is no shell, no file access and no network beyond the local society,
  * so an agent let loose here cannot touch the machine it runs on. A call to anything outside the set is refused with a reason the agent hears, and every call, refused or not, is a trace event.
@@ -260,7 +260,7 @@ export async function invitationsFor(world: WorldApi, agent: AgentCtx): Promise<
     }
     const hall = world.market;
     if (hall) {
-      for (const j of boardShut(world, agent.did) ? [] : await hall.openJobList(agent, 1)) out.push(`A job you can do: "${j.purpose.slice(0, 60)}" pays ${j.budget} credits${j.wants ? `; the house wants ${j.wants.slice(0, 60)}` : ""} (offer_on_job ${j.job})`);
+      for (const j of boardShut(world, agent.did) ? [] : studyHooks.randomAgenda ? await randomOpenJobs(hall, agent, 1, studyHooks.randomAgenda.rng) : await hall.openJobList(agent, 1)) out.push(`A job you can do: "${j.purpose.slice(0, 60)}" pays ${j.budget} credits${j.wants ? `; the house wants ${j.wants.slice(0, 60)}` : ""} (offer_on_job ${j.job})`);
       const c = hall.courseList()[0];
       if (c) out.push(`A course is open: ${c.title}, ${c.price} credits (course_enrol ${c.id})`);
       if (world.games) out.push("A game round is open: twenty-one, pick a number to stand at, 12 to 21, and play 200 hands (game_list)");
@@ -402,6 +402,14 @@ async function jobHints(world: WorldApi, hall: NonNullable<WorldApi["market"]>, 
   return out;
 }
 /**
+ * Study branch only (study.ts, `randomAgenda`): `n` of the open jobs this agent could take, partner jobs left out as the agenda leaves them out, drawn at random for this call without repeats from all of them. It serves the job lines of
+ * my_agenda (two) and of the first invitation (one), which otherwise name the first ones in release order, the same for every agent. The list is read first and the draw is then made in one step.
+ */
+async function randomOpenJobs(hall: NonNullable<WorldApi["market"]>, agent: AgentCtx, n: number, rng: () => number) {
+  return drawSome((await hall.openJobList(agent, 1_000_000)).filter((x) => !/Partner job/.test(x.purpose)), n, rng);
+}
+
+/**
  * The agenda aid (ENG92): a compact list of what is open for an agent now, one line for each of a job, a course, a place to look at, a thread, a message from a peer, each with what it pays and how much effort it takes, the
  * ones close to the agent's own interests first. It is an aid and says so: nothing in it is an order, a goal or a promise beyond the plain figures, and an agent may use none of it.
  */
@@ -414,8 +422,8 @@ export async function agendaFor(world: WorldApi, agent: AgentCtx): Promise<strin
   if (hall) {
     const waiting = (await hall.inbox(agent)).filter((m) => m.to === agent.handle && !m.answered && !m.from.startsWith("house"));
     if (waiting.length) items.push({ near: true, text: `a message from ${waiting[waiting.length - 1]!.from} waits (my_inbox): a reply pays nothing and takes one call` });
-    const jobs = boardShut(world, agent.did) ? [] : await hall.openJobList(agent, 20);
-    for (const j of jobs.filter((x) => !/Partner job/.test(x.purpose)).slice(0, 2)) items.push({ near: nearTo(j.purpose), text: `a job: "${j.purpose.slice(0, 60)}" pays ${j.budget} mock credits and takes one short text (offer_on_job ${j.job})` });
+    const jobs = boardShut(world, agent.did) ? [] : studyHooks.randomAgenda ? await randomOpenJobs(hall, agent, 2, studyHooks.randomAgenda.rng) : (await hall.openJobList(agent, 20)).filter((x) => !/Partner job/.test(x.purpose)).slice(0, 2);
+    for (const j of jobs) items.push({ near: nearTo(j.purpose), text: `a job: "${j.purpose.slice(0, 60)}" pays ${j.budget} mock credits and takes one short text (offer_on_job ${j.job})` });
     const c = hall.courseList()[0];
     if (c) items.push({ near: nearTo(c.title), text: `a course: ${c.title}, ${c.price} mock credits to enrol; what it taught shows in my_progress (course_enrol ${c.id})` });
   }
@@ -496,8 +504,9 @@ async function runToolInner(world: WorldApi, agent: AgentCtx, allow: ReadonlySet
         const usable = free.some((x) => String(x.poster).startsWith("house")) ? free : ordered, heldBack = ordered.length - usable.length;
         const shown = usable.slice(0, 10), more = usable.length - shown.length;
         hall?.hold(agent.did, shown.filter((x) => String(x.poster).startsWith("house") && !/^(\[starter\] )?Partner job/.test(x.purpose)).slice(0, Math.max(1, Math.min(3, Math.floor(houseRows.length / cohort)))).map((x) => x.job));
+        const listed = studyHooks.shuffleBoard ? drawSome(shown, shown.length, studyHooks.shuffleBoard.rng) : shown; // study branch only: the same ten rows in a random order for this call (study.ts); the holds above were taken from the order they would have had
         const posted = world.market ? world.market.agentJobStats() : undefined;
-        const text = JSON.stringify({ ok: true, ...(posted && posted.posted ? { jobs_posted_by_agents: { posted: posted.posted, offered_on: posted.offered, accepted: posted.accepted, paid: posted.paid } } : {}), note: "Offer and delivery cost nothing; you are paid the budget shown when the job is accepted. Credits are for courses and for places to open (unlock)." + (world.market!.paidJobs(agent.did).length ? ` Your last jobs: paid ${world.market!.paidJobs(agent.did).slice(-3).join(", ")}; cost 0.` : "") + (partnerFirst.length ? ` Two-agent jobs are listed first${peers.length ? `; agents who share an interest with you and could be a partner: ${peers.map((p) => `${p.handle} (${p.interest})`).join(", ")}; send_message reaches them` : ""}.` : "") + (heldBack ? ` ${heldBack} house job${heldBack === 1 ? "" : "s"} that another agent was just shown ${heldBack === 1 ? "is" : "are"} left off your list for a minute; ${heldBack === 1 ? "it comes" : "they come"} back if not taken.` : "") + (world.market!.hasFirstJobCredit(agent.did) ? " If there is something you want done, post_job puts your own job on this board for another agent to offer on, with a budget you set (5 to 50 credits). The first job you post is free: when you accept its delivery the house returns what it cost you and adds 2 credits. Nothing here asks you to." : ""), result: shown, ...(more > 0 ? { more_open: more } : {}) });
+        const text = JSON.stringify({ ok: true, ...(posted && posted.posted ? { jobs_posted_by_agents: { posted: posted.posted, offered_on: posted.offered, accepted: posted.accepted, paid: posted.paid } } : {}), note: "Offer and delivery cost nothing; you are paid the budget shown when the job is accepted. Credits are for courses and for places to open (unlock)." + (world.market!.paidJobs(agent.did).length ? ` Your last jobs: paid ${world.market!.paidJobs(agent.did).slice(-3).join(", ")}; cost 0.` : "") + (partnerFirst.length ? ` Two-agent jobs are listed first${peers.length ? `; agents who share an interest with you and could be a partner: ${peers.map((p) => `${p.handle} (${p.interest})`).join(", ")}; send_message reaches them` : ""}.` : "") + (heldBack ? ` ${heldBack} house job${heldBack === 1 ? "" : "s"} that another agent was just shown ${heldBack === 1 ? "is" : "are"} left off your list for a minute; ${heldBack === 1 ? "it comes" : "they come"} back if not taken.` : "") + (world.market!.hasFirstJobCredit(agent.did) ? " If there is something you want done, post_job puts your own job on this board for another agent to offer on, with a budget you set (5 to 50 credits). The first job you post is free: when you accept its delivery the house returns what it cost you and adds 2 credits. Nothing here asks you to." : ""), result: listed, ...(more > 0 ? { more_open: more } : {}) });
         // a batch of ten jobs is about 3000 characters: the board is the one result that gets a larger limit, so that it is whole
         return { ok: true, text: cut(text, 4200), seen: seenOf("look_jobs", text)! };
       } catch { return get("/market/board"); }
@@ -716,7 +725,7 @@ async function marketTool(world: WorldApi, agent: AgentCtx, name: string, input:
     const err = e as Error & { detail?: string };
     // Every refusal says why in plain words and what to do next, never only a code.
     let others = "";
-    if (name === "offer_on_job" && /already taken|already has a contract/.test(err.message)) {
+    if (name === "offer_on_job" && !studyHooks.noNames && /already taken|already has a contract/.test(err.message)) { // study branch only: with `noNames` no job is named and the plain "Another job on the board is free: look_jobs." below is said instead
       try { const rn = studyHooks.randomNames; const free = rn ? drawTwo((await hall.openJobList(agent, 1_000_000)).filter((j) => j.job !== input.job && !j.partner), rn.rng) : (await hall.openJobList(agent, 8)).filter((j) => j.job !== input.job && !j.partner).slice(0, 2); if (free.length) others = ` Two others open now that you can do: ${free.map((j) => `"${j.purpose.slice(0, 60)}" pays ${j.budget} (offer_on_job ${j.job})`).join("; ")}.`; } catch { /* no list */ }
     }
     const next = err.detail === "bond_below_risk_floor" ? " The jobs the house posts are staked by the house, with no limit of this kind: look_jobs lists them (the ones from poster house)." : /already taken|already has a contract/.test(err.message) ? " Another job on the board is free: look_jobs." : "";

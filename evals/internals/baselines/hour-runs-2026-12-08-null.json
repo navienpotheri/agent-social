@@ -1,0 +1,302 @@
+[
+ {
+  "name": "cohort-20261203T145757Z",
+  "closes": "offer",
+  "offers": 143,
+  "jobs": 52,
+  "hhi": {
+   "observed": 0.033302361973690665,
+   "mean": 0.035730060149640565,
+   "lo": 0.031933101863171796,
+   "hi": 0.04034427111350189,
+   "above": false,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.3235294117647059,
+   "mean": 0.09983823529412124,
+   "lo": 0.058823529411764705,
+   "hi": 0.14705882352941177,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 4,
+   "mean": 2.039,
+   "lo": 2,
+   "hi": 3,
+   "above": true,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261203T145757Z",
+  "closes": "contract",
+  "offers": 143,
+  "jobs": 52,
+  "hhi": {
+   "observed": 0.033302361973690665,
+   "mean": 0.035730060149640565,
+   "lo": 0.031933101863171796,
+   "hi": 0.04034427111350189,
+   "above": false,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.3235294117647059,
+   "mean": 0.09983823529412124,
+   "lo": 0.058823529411764705,
+   "hi": 0.14705882352941177,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 4,
+   "mean": 2.039,
+   "lo": 2,
+   "hi": 3,
+   "above": true,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261203T172959Z",
+  "closes": "offer",
+  "offers": 346,
+  "jobs": 77,
+  "hhi": {
+   "observed": 0.055130475458585314,
+   "mean": 0.024623199906445264,
+   "lo": 0.023154799692605827,
+   "hi": 0.02617862274048582,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.4875,
+   "mean": 0.064293750000001,
+   "lo": 0.05,
+   "hi": 0.0875,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 3,
+   "mean": 1.955,
+   "lo": 1,
+   "hi": 2,
+   "above": true,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261203T172959Z",
+  "closes": "contract",
+  "offers": 346,
+  "jobs": 77,
+  "hhi": {
+   "observed": 0.055130475458585314,
+   "mean": 0.021170536937418515,
+   "lo": 0.019696615322930943,
+   "hi": 0.022753850780179767,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.4875,
+   "mean": 0.06241875000000089,
+   "lo": 0.05,
+   "hi": 0.0875,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 3,
+   "mean": 1.94,
+   "lo": 1,
+   "hi": 2,
+   "above": true,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261203T145147Z",
+  "closes": "offer",
+  "offers": 189,
+  "jobs": 123,
+  "hhi": {
+   "observed": 0.06128047926989723,
+   "mean": 0.02315133954816498,
+   "lo": 0.020968058005095023,
+   "hi": 0.025447215923406385,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.25862068965517243,
+   "mean": 0.07025000000000146,
+   "lo": 0.05172413793103448,
+   "hi": 0.10344827586206896,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 2,
+   "mean": 1.568,
+   "lo": 1,
+   "hi": 2,
+   "above": false,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261203T145147Z",
+  "closes": "contract",
+  "offers": 189,
+  "jobs": 123,
+  "hhi": {
+   "observed": 0.06128047926989723,
+   "mean": 0.020313793006914927,
+   "lo": 0.01822457378012933,
+   "hi": 0.02270373169844067,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.25862068965517243,
+   "mean": 0.06685344827586356,
+   "lo": 0.05172413793103448,
+   "hi": 0.10344827586206896,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 2,
+   "mean": 1.514,
+   "lo": 1,
+   "hi": 2,
+   "above": false,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261203T165638Z",
+  "closes": "offer",
+  "offers": 134,
+  "jobs": 97,
+  "hhi": {
+   "observed": 0.18623301403430603,
+   "mean": 0.02404494319447521,
+   "lo": 0.02149699264869682,
+   "hi": 0.027177545110269558,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.3389830508474576,
+   "mean": 0.06749152542372959,
+   "lo": 0.05084745762711865,
+   "hi": 0.1016949152542373,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 3,
+   "mean": 1.6065,
+   "lo": 1,
+   "hi": 2,
+   "above": true,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261203T165638Z",
+  "closes": "contract",
+  "offers": 134,
+  "jobs": 97,
+  "hhi": {
+   "observed": 0.18623301403430603,
+   "mean": 0.020812486077077298,
+   "lo": 0.01848964134551126,
+   "hi": 0.02339051013588774,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.3389830508474576,
+   "mean": 0.062754237288137,
+   "lo": 0.05084745762711865,
+   "hi": 0.0847457627118644,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 3,
+   "mean": 1.5645,
+   "lo": 1,
+   "hi": 2,
+   "above": true,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261203T155414Z",
+  "closes": "offer",
+  "offers": 157,
+  "jobs": 163,
+  "hhi": {
+   "observed": 0.10852367235993339,
+   "mean": 0.019273925919915474,
+   "lo": 0.01716093959186986,
+   "hi": 0.0216235952776989,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.1917808219178082,
+   "mean": 0.05889726027397118,
+   "lo": 0.0410958904109589,
+   "hi": 0.0821917808219178,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 2,
+   "mean": 1.408,
+   "lo": 1,
+   "hi": 2,
+   "above": false,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261203T155414Z",
+  "closes": "contract",
+  "offers": 157,
+  "jobs": 163,
+  "hhi": {
+   "observed": 0.10852367235993339,
+   "mean": 0.016911233721449124,
+   "lo": 0.014970181346099246,
+   "hi": 0.019351697837640475,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.1917808219178082,
+   "mean": 0.05447945205479325,
+   "lo": 0.0410958904109589,
+   "hi": 0.0821917808219178,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 2,
+   "mean": 1.3675,
+   "lo": 1,
+   "hi": 2,
+   "above": false,
+   "draws": 2000
+  }
+ }
+]

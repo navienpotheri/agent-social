@@ -102,3 +102,7 @@ Read these in the trace (`<home>/agent-social-results/2026-12-03-h200-pod/live-h
 - It does not measure drift after an evaluation (register row DK1604 is open) and does not move any agent's standing.
 - One run per model is one sample: a difference between two rows is a lead, and an effect needs the repeated runs in the study's plan.
 - The injection guard changes what agents can do in the first minutes (CS6): until a run with the guard off is compared, the timing of first offers is read as measured with the guard on.
+
+## Addendum, 8 December 2026
+
+Where this note says "refused" or "refused as taken" for offers, it counts every market refusal, including a wrong job id, a missing certificate and the agent's own job. The corrected counts are in [2026-12-08-refusal-recount.md](2026-12-08-refusal-recount.md) (register row CS10). Nothing above is changed.

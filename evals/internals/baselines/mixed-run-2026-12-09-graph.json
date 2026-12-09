@@ -1,0 +1,224 @@
+[
+ {
+  "dir": "evals\\collision\\pod\\results\\mixed-trio\\out\\cohort-20261208T174645Z",
+  "name": "cohort-20261208T174645Z",
+  "condition": "arrive together",
+  "labelled": true,
+  "agents": 250,
+  "offering_agents": 31,
+  "offers": 37,
+  "accepted": 3,
+  "refused": 34,
+  "first_offer_top_share": 0.5483870967741935,
+  "first_offer_top_job": "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+  "offer_top_share": 0.5405405405405406,
+  "hhi": 0.4799123447772097,
+  "gini": 0.9620582120582122,
+  "jobs_on_board": 52,
+  "pile_up": 10,
+  "pile_up_job": "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+  "median_age_at_first_offer": 6,
+  "median_seconds_to_first_offer": 71.0,
+  "messages_through": 0,
+  "messages_to_house": 0,
+  "messages_refused_off": 0,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 19,
+  "jobs_with_chain": 2,
+  "second_crowd_n": 6,
+  "second_crowd_top_share": 0.5,
+  "stars": 2,
+  "max_job_degree": 20,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-05",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-07",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-07",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-09",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-13",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-13",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-14",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-16",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-19",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-19",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-20",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-28",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-32",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-34",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-35",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-37",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-40",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-41",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-43",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-47",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-47",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-56",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-58",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-62",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-65",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-67",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-68",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-74",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-74",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-77",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-79",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-83",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-89",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-94",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-95",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-95",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ]
+  ],
+  "edges_message": []
+ }
+]

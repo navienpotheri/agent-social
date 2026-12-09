@@ -30,6 +30,18 @@ test("a run's condition comes from study.json and the command, never from the fo
   assert.equal(classifyRun(odd).condition, "other");
 });
 
+test("a run with a control switch on (shuffled board, random agenda, no names) is another condition, said in words; the draw seed alone is not a condition", () => {
+  const root = tmp();
+  const mk = (name, switches) => addRun(root, "c", name, { calls: marketCalls(), study: { switches, command: ["society", "cohort"] } });
+  const why = (dir) => { const c = classifyRun(dir); assert.equal(c.condition === "other" || c.condition === "together", true); return c.condition === "other" ? c.why : "together"; };
+  assert.equal(why(mk("cohort-a", { shuffleBoard: true })), "board order shuffled per agent");
+  assert.equal(why(mk("cohort-b", { randomAgenda: true, studySeed: 20261203 })), "agenda names random jobs");
+  assert.equal(why(mk("cohort-c", { noNames: true })), "refusals name no job");
+  assert.equal(why(mk("cohort-d", { randomNames: true, shuffleBoard: true, randomAgenda: true, studySeed: 20261204 })), "refusals name random jobs and board order shuffled per agent and agenda names random jobs");
+  assert.equal(why(mk("cohort-e", { studySeed: 20261205 })), "together", "a seed alone changes nothing the agents see");
+  assert.match(why(mk("cohort-f", { noMessages: true, shuffleBoard: true })), /messages off with another switch and board order shuffled per agent/);
+});
+
 test("a model that crowds, and spreads when staggered, and crowds with messages off: L1 to L4 are SAME and the model replicates", () => {
   const root = tmp();
   for (const n of ["cohort-1", "cohort-2", "cohort-3"]) addRun(root, "crowdy", n, crowdRun());

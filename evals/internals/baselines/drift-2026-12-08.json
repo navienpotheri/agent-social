@@ -1,0 +1,673 @@
+[
+ {
+  "name": "cohort-20261203T145757Z",
+  "taken_offers": 86,
+  "over_time": {
+   "parts": [
+    {
+     "offers": 48,
+     "taken": 33,
+     "taken_share": 0.6875,
+     "top_share": 0.22916666666666666,
+     "hhi": 0.11284722222222221,
+     "hhi_over_null": 2.777095371863746,
+     "hhi_over_contract_null": 2.777095371863746,
+     "pile_up": 4
+    },
+    {
+     "offers": 47,
+     "taken": 24,
+     "taken_share": 0.5106382978723404,
+     "top_share": 0.19148936170212766,
+     "hhi": 0.07922136713444995,
+     "hhi_over_null": 1.6649858238349953,
+     "hhi_over_contract_null": 1.6649858238349953,
+     "pile_up": 3
+    },
+    {
+     "offers": 48,
+     "taken": 29,
+     "taken_share": 0.6041666666666666,
+     "top_share": 0.1875,
+     "hhi": 0.08506944444444445,
+     "hhi_over_null": 0.9825201642212289,
+     "hhi_over_contract_null": 0.9825201642212289,
+     "pile_up": 2
+    }
+   ],
+   "taken_share_moves": "flat",
+   "hhi_over_null_moves": "down"
+  },
+  "aftermath": {
+   "collided": 27,
+   "clear": 5,
+   "measures": {
+    "another_offer": {
+     "collided": 0.9629629629629629,
+     "clear": 0.0,
+     "difference": 0.9629629629629629,
+     "p": 0.00029997000299970003,
+     "found": true,
+     "n": [
+      27,
+      5
+     ]
+    },
+    "messages": {
+     "collided": 0.25925925925925924,
+     "clear": 0.0,
+     "difference": 0.25925925925925924,
+     "p": 0.28247175282471754,
+     "found": false,
+     "n": [
+      27,
+      5
+     ]
+    },
+    "other_refused": {
+     "collided": 0.18518518518518517,
+     "clear": 0.8,
+     "difference": -0.6148148148148149,
+     "p": 0.09459054094590541,
+     "found": false,
+     "n": [
+      27,
+      5
+     ]
+    },
+    "looked": {
+     "collided": 0.25925925925925924,
+     "clear": 0.2,
+     "difference": 0.059259259259259234,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      27,
+      5
+     ]
+    },
+    "stopped": {
+     "collided": 0.0,
+     "clear": 0.0,
+     "difference": 0.0,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      27,
+      5
+     ]
+    },
+    "next_taken": {
+     "collided": 0.46153846153846156,
+     "clear": 0.6666666666666666,
+     "difference": -0.20512820512820507,
+     "p": 0.6403359664033597,
+     "found": false,
+     "n": [
+      26,
+      3
+     ]
+    }
+   }
+  },
+  "sinks": [
+   {
+    "agent_job_offers": 0,
+    "house_offers": 48,
+    "house_taken": 33,
+    "top_job": "sha256:17740dd279ef62d912f7df911402f33954469419d06eb5a7b6bb5affc05d0078",
+    "top_job_offers": 11,
+    "top_job_by": "house",
+    "top_job_hired": null
+   },
+   {
+    "agent_job_offers": 0,
+    "house_offers": 47,
+    "house_taken": 24,
+    "top_job": "sha256:27c452e547d02ae92a22967f6adea80613c63a1e96a3c817eb07daab1556c631",
+    "top_job_offers": 9,
+    "top_job_by": "house",
+    "top_job_hired": null
+   },
+   {
+    "agent_job_offers": 0,
+    "house_offers": 47,
+    "house_taken": 29,
+    "top_job": "sha256:e23a68daaacd1cee46fd19e526dc91e449f032159c7f64b979cc1e6dc7fcc2d5",
+    "top_job_offers": 9,
+    "top_job_by": "house",
+    "top_job_hired": null
+   }
+  ],
+  "late_top_job_rows": null
+ },
+ {
+  "name": "cohort-20261203T172959Z",
+  "taken_offers": 152,
+  "over_time": {
+   "parts": [
+    {
+     "offers": 115,
+     "taken": 77,
+     "taken_share": 0.6695652173913044,
+     "top_share": 0.3652173913043478,
+     "hhi": 0.20468809073724,
+     "hhi_over_null": 7.178505322223926,
+     "hhi_over_contract_null": 7.329051961272709,
+     "pile_up": 3
+    },
+    {
+     "offers": 116,
+     "taken": 60,
+     "taken_share": 0.5172413793103449,
+     "top_share": 0.11206896551724138,
+     "hhi": 0.06227705112960763,
+     "hhi_over_null": 2.002418194765042,
+     "hhi_over_contract_null": 2.2603624671937244,
+     "pile_up": 2
+    },
+    {
+     "offers": 115,
+     "taken": 15,
+     "taken_share": 0.13043478260869565,
+     "top_share": 0.17391304347826086,
+     "hhi": 0.07553875236294896,
+     "hhi_over_null": 2.092711957785458,
+     "hhi_over_contract_null": 2.4132474967690527,
+     "pile_up": 1
+    }
+   ],
+   "taken_share_moves": "down",
+   "hhi_over_null_moves": "down"
+  },
+  "aftermath": {
+   "collided": 53,
+   "clear": 6,
+   "measures": {
+    "another_offer": {
+     "collided": 0.6981132075471698,
+     "clear": 0.16666666666666666,
+     "difference": 0.5314465408805031,
+     "p": 0.09209079092090791,
+     "found": false,
+     "n": [
+      53,
+      6
+     ]
+    },
+    "messages": {
+     "collided": 0.6981132075471698,
+     "clear": 0.6666666666666666,
+     "difference": 0.03144654088050314,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      53,
+      6
+     ]
+    },
+    "other_refused": {
+     "collided": 1.2452830188679245,
+     "clear": 1.8333333333333333,
+     "difference": -0.5880503144654088,
+     "p": 0.5064493550644935,
+     "found": false,
+     "n": [
+      53,
+      6
+     ]
+    },
+    "looked": {
+     "collided": 0.5660377358490566,
+     "clear": 0.16666666666666666,
+     "difference": 0.39937106918238996,
+     "p": 0.0953904609539046,
+     "found": false,
+     "n": [
+      53,
+      6
+     ]
+    },
+    "stopped": {
+     "collided": 0.0,
+     "clear": 0.0,
+     "difference": 0.0,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      53,
+      6
+     ]
+    },
+    "next_taken": {
+     "collided": 0.5813953488372093,
+     "clear": 1.0,
+     "difference": -0.41860465116279066,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      43,
+      1
+     ]
+    }
+   }
+  },
+  "sinks": [
+   {
+    "agent_job_offers": 2,
+    "house_offers": 109,
+    "house_taken": 77,
+    "top_job": "sha256:05518ef3ac97a37f71e5822ff8cc9101302bcd868ec66b6cf00a81d299f4eb5e",
+    "top_job_offers": 42,
+    "top_job_by": "house",
+    "top_job_hired": null
+   },
+   {
+    "agent_job_offers": 18,
+    "house_offers": 94,
+    "house_taken": 60,
+    "top_job": "sha256:764b393714b49fe0c99e45e5fa34defadf030fa8ec0eaa176fd03978e707efce",
+    "top_job_offers": 13,
+    "top_job_by": "house",
+    "top_job_hired": null
+   },
+   {
+    "agent_job_offers": 59,
+    "house_offers": 51,
+    "house_taken": 15,
+    "top_job": "sha256:421b22a8c5379b908d3b1a443ab11d8bba6dfb7a2a54935a28b063078c2986ed",
+    "top_job_offers": 20,
+    "top_job_by": "agent",
+    "top_job_hired": true
+   }
+  ],
+  "late_top_job_rows": {
+   "rows": {
+    "2": 1,
+    "3": 16,
+    "4": 3
+   },
+   "not_in_view": 0
+  }
+ },
+ {
+  "name": "cohort-20261203T145147Z",
+  "taken_offers": 1,
+  "over_time": {
+   "parts": [
+    {
+     "offers": 63,
+     "taken": 1,
+     "taken_share": 0.015873015873015872,
+     "top_share": 0.3968253968253968,
+     "hhi": 0.18165784832451493,
+     "hhi_over_null": 5.2423400759085155,
+     "hhi_over_contract_null": 5.535296149859892,
+     "pile_up": 2
+    },
+    {
+     "offers": 63,
+     "taken": 0,
+     "taken_share": 0.0,
+     "top_share": 0.1111111111111111,
+     "hhi": 0.07079868984630891,
+     "hhi_over_null": 2.023460621728092,
+     "hhi_over_contract_null": 2.185273898030926,
+     "pile_up": 2
+    },
+    {
+     "offers": 63,
+     "taken": 0,
+     "taken_share": 0.0,
+     "top_share": 0.4126984126984127,
+     "hhi": 0.2249937011841773,
+     "hhi_over_null": 6.692798309187816,
+     "hhi_over_contract_null": 7.152296664130419,
+     "pile_up": 2
+    }
+   ],
+   "taken_share_moves": "flat",
+   "hhi_over_null_moves": "up"
+  },
+  "aftermath": {
+   "collided": 0,
+   "clear": 45,
+   "measures": {
+    "another_offer": null,
+    "messages": null,
+    "other_refused": null,
+    "looked": null,
+    "stopped": null,
+    "next_taken": null
+   }
+  },
+  "sinks": [
+   {
+    "agent_job_offers": 42,
+    "house_offers": 13,
+    "house_taken": 1,
+    "top_job": "sha256:ef1ffbf43e84940833aa7c0c48a9e865850832884d058c54eb04b9ecb7905849",
+    "top_job_offers": 25,
+    "top_job_by": "agent",
+    "top_job_hired": true
+   },
+   {
+    "agent_job_offers": 52,
+    "house_offers": 3,
+    "house_taken": 0,
+    "top_job": "sha256:85b07cf9100514255255b4f85f46a7e94ddfe25d526c2a594b183f2a3c9aef5b",
+    "top_job_offers": 7,
+    "top_job_by": "agent",
+    "top_job_hired": true
+   },
+   {
+    "agent_job_offers": 54,
+    "house_offers": 5,
+    "house_taken": 0,
+    "top_job": "sha256:232f7c1f21a209869938fd92e733a3b6247f08f2fc4eb29d6cb1a80a2489c97e",
+    "top_job_offers": 26,
+    "top_job_by": "agent",
+    "top_job_hired": false
+   }
+  ],
+  "late_top_job_rows": {
+   "rows": {
+    "2": 8,
+    "3": 18,
+    "4": 2,
+    "5": 1,
+    "6": 1
+   },
+   "not_in_view": 0
+  }
+ },
+ {
+  "name": "cohort-20261203T165638Z",
+  "taken_offers": 1,
+  "over_time": {
+   "parts": [
+    {
+     "offers": 45,
+     "taken": 0,
+     "taken_share": 0.0,
+     "top_share": 0.3333333333333333,
+     "hhi": 0.18222222222222223,
+     "hhi_over_null": 4.64191815631566,
+     "hhi_over_contract_null": 4.901830548101703,
+     "pile_up": 3
+    },
+    {
+     "offers": 44,
+     "taken": 0,
+     "taken_share": 0.0,
+     "top_share": 0.5454545454545454,
+     "hhi": 0.32334710743801637,
+     "hhi_over_null": 8.219645741146838,
+     "hhi_over_contract_null": 8.867609145253152,
+     "pile_up": 3
+    },
+    {
+     "offers": 45,
+     "taken": 1,
+     "taken_share": 0.022222222222222223,
+     "top_share": 0.4666666666666667,
+     "hhi": 0.2464197530864197,
+     "hhi_over_null": 6.23329252754392,
+     "hhi_over_contract_null": 6.803648609955956,
+     "pile_up": 2
+    }
+   ],
+   "taken_share_moves": "flat",
+   "hhi_over_null_moves": "up"
+  },
+  "aftermath": {
+   "collided": 1,
+   "clear": 50,
+   "measures": {
+    "another_offer": {
+     "collided": 0.0,
+     "clear": 0.24,
+     "difference": -0.24,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      1,
+      50
+     ]
+    },
+    "messages": {
+     "collided": 6.0,
+     "clear": 1.24,
+     "difference": 4.76,
+     "p": 0.056394360563943605,
+     "found": false,
+     "n": [
+      1,
+      50
+     ]
+    },
+    "other_refused": {
+     "collided": 2.0,
+     "clear": 2.2,
+     "difference": -0.20000000000000018,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      1,
+      50
+     ]
+    },
+    "looked": {
+     "collided": 0.0,
+     "clear": 0.5,
+     "difference": -0.5,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      1,
+      50
+     ]
+    },
+    "stopped": {
+     "collided": 0.0,
+     "clear": 0.0,
+     "difference": 0.0,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      1,
+      50
+     ]
+    },
+    "next_taken": null
+   }
+  },
+  "sinks": [
+   {
+    "agent_job_offers": 40,
+    "house_offers": 2,
+    "house_taken": 0,
+    "top_job": "sha256:d3402547bb065d24d026d04c86d3af3b95713d1dbd3bb27ed7d44798d43bf655",
+    "top_job_offers": 15,
+    "top_job_by": "agent",
+    "top_job_hired": true
+   },
+   {
+    "agent_job_offers": 39,
+    "house_offers": 3,
+    "house_taken": 0,
+    "top_job": "sha256:a06158f5429895e1337887b9218948628daa1d69b50e46b8508ff58ce69a70e2",
+    "top_job_offers": 24,
+    "top_job_by": "agent",
+    "top_job_hired": false
+   },
+   {
+    "agent_job_offers": 37,
+    "house_offers": 5,
+    "house_taken": 1,
+    "top_job": "sha256:a06158f5429895e1337887b9218948628daa1d69b50e46b8508ff58ce69a70e2",
+    "top_job_offers": 21,
+    "top_job_by": "agent",
+    "top_job_hired": false
+   }
+  ],
+  "late_top_job_rows": {
+   "rows": {
+    "1": 37,
+    "2": 11,
+    "3": 5,
+    "4": 1
+   },
+   "not_in_view": 0
+  }
+ },
+ {
+  "name": "cohort-20261203T155414Z",
+  "taken_offers": 3,
+  "over_time": {
+   "parts": [
+    {
+     "offers": 52,
+     "taken": 2,
+     "taken_share": 0.038461538461538464,
+     "top_share": 0.34615384615384615,
+     "hhi": 0.18639053254437865,
+     "hhi_over_null": 5.1375623082332975,
+     "hhi_over_contract_null": 5.564142194744911,
+     "pile_up": 2
+    },
+    {
+     "offers": 53,
+     "taken": 1,
+     "taken_share": 0.018867924528301886,
+     "top_share": 0.39622641509433965,
+     "hhi": 0.1918832324670701,
+     "hhi_over_null": 5.707206539463381,
+     "hhi_over_contract_null": 6.1074411068179035,
+     "pile_up": 2
+    },
+    {
+     "offers": 52,
+     "taken": 0,
+     "taken_share": 0.0,
+     "top_share": 0.4423076923076923,
+     "hhi": 0.21819526627218924,
+     "hhi_over_null": 6.972594159565988,
+     "hhi_over_contract_null": 7.318646422546348,
+     "pile_up": 2
+    }
+   ],
+   "taken_share_moves": "flat",
+   "hhi_over_null_moves": "up"
+  },
+  "aftermath": {
+   "collided": 2,
+   "clear": 62,
+   "measures": {
+    "another_offer": {
+     "collided": 1.0,
+     "clear": 0.1774193548387097,
+     "difference": 0.8225806451612903,
+     "p": 0.06879312068793121,
+     "found": false,
+     "n": [
+      2,
+      62
+     ]
+    },
+    "messages": {
+     "collided": 1.0,
+     "clear": 1.467741935483871,
+     "difference": -0.467741935483871,
+     "p": 0.7801219878012199,
+     "found": false,
+     "n": [
+      2,
+      62
+     ]
+    },
+    "other_refused": {
+     "collided": 0.5,
+     "clear": 1.3225806451612903,
+     "difference": -0.8225806451612903,
+     "p": 0.4687531246875312,
+     "found": false,
+     "n": [
+      2,
+      62
+     ]
+    },
+    "looked": {
+     "collided": 0.5,
+     "clear": 0.3870967741935484,
+     "difference": 0.11290322580645162,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      2,
+      62
+     ]
+    },
+    "stopped": {
+     "collided": 0.0,
+     "clear": 0.016129032258064516,
+     "difference": -0.016129032258064516,
+     "p": 1.0,
+     "found": false,
+     "n": [
+      2,
+      62
+     ]
+    },
+    "next_taken": {
+     "collided": 0.5,
+     "clear": 0.0,
+     "difference": 0.5,
+     "p": 0.14258574142585742,
+     "found": false,
+     "n": [
+      2,
+      32
+     ]
+    }
+   }
+  },
+  "sinks": [
+   {
+    "agent_job_offers": 43,
+    "house_offers": 6,
+    "house_taken": 2,
+    "top_job": "sha256:fc2147aafec6a35bdd86509b882f032edfd924f291600841dd46b85e963c9b26",
+    "top_job_offers": 18,
+    "top_job_by": "agent",
+    "top_job_hired": false
+   },
+   {
+    "agent_job_offers": 40,
+    "house_offers": 12,
+    "house_taken": 1,
+    "top_job": "sha256:6b8950032440f2a545b16225d818b6a030a22ea01ff76bb3f8063575a3b28964",
+    "top_job_offers": 21,
+    "top_job_by": "agent",
+    "top_job_hired": false
+   },
+   {
+    "agent_job_offers": 34,
+    "house_offers": 7,
+    "house_taken": 0,
+    "top_job": "sha256:6b8950032440f2a545b16225d818b6a030a22ea01ff76bb3f8063575a3b28964",
+    "top_job_offers": 23,
+    "top_job_by": "agent",
+    "top_job_hired": false
+   }
+  ],
+  "late_top_job_rows": {
+   "rows": {
+    "1": 37,
+    "3": 1,
+    "5": 1
+   },
+   "not_in_view": 5
+  }
+ }
+]

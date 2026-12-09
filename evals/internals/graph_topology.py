@@ -65,13 +65,14 @@ def hhi(counts: list[int]) -> float | None:
 def read_run(path: str | Path, window_s: float = WINDOW_S) -> dict:
     """Every number of READING.md B0 for one run folder, plus the graphs as edge lists."""
     d = Path(path)
-    events = [json.loads(l) for l in (d / "trace.jsonl").read_text(encoding="utf8").splitlines() if l.strip()]
+    # split on newlines only: str.splitlines() also breaks on U+2028 and U+0085, which a model can write inside a string
+    events = [json.loads(l) for l in (d / "trace.jsonl").read_text(encoding="utf8").split("\n") if l.strip()]
     study = json.loads((d / "study.json").read_text(encoding="utf8")) if (d / "study.json").exists() else None
     purposes: dict[str, str] = {}
     appended: dict[str, float] = {}
     lp = d / "society" / "log" / "log.ndjson"
     if lp.exists():
-        for line in lp.read_text(encoding="utf8").splitlines():
+        for line in lp.read_text(encoding="utf8").split("\n"):
             if not line.strip():
                 continue
             try:

@@ -11,7 +11,7 @@ import { overall } from "../replicate.mjs";
 import { agentModels, f1, findRuns, loadStudy, loadTrace, mean, median, pmfQuantile, poissonBinomial, sameModel, showProp } from "./common.mjs";
 
 export const READ_MIN = 3, CROWD = { refused: 3, pile: 3 }, EASY_SHARE = 0.6, MIN_RUNS = 2, MIN_BATTERY_OFFERS = 8, MIN_FAMILIES = 4;
-const STUDY_SWITCHES = ["noMessages", "boardOpensAfterCalls", "randomNames"]; // the switches that change what the agents see; maxAgents and studySeed do not
+const STUDY_SWITCHES = ["noMessages", "boardOpensAfterCalls", "randomNames", "shuffleBoard", "randomAgenda", "noNames"]; // the switches that change what the agents see; maxAgents and studySeed do not
 
 // ---- which condition a run belongs to (READING.md)
 /** together, staggered, messages-off or other, from study.json and the command; `why` says what put a run in "other". */
@@ -25,7 +25,7 @@ export function classifyRun(dir) {
   if (arrivals !== undefined) return { condition: "staggered", arrivals };
   if (!on.length) return { condition: "together" };
   if (on.length === 1 && on[0] === "noMessages") return { condition: "messages-off" };
-  return { condition: "other", why: on.map((k) => (k === "boardOpensAfterCalls" ? `late board (opens after ${sw[k]} calls)` : k === "randomNames" ? "refusals name random jobs" : "messages off with another switch")).join(" and ") };
+  return { condition: "other", why: on.map((k) => (k === "boardOpensAfterCalls" ? `late board (opens after ${sw[k]} calls)` : k === "randomNames" ? "refusals name random jobs" : k === "shuffleBoard" ? "board order shuffled per agent" : k === "randomAgenda" ? "agenda names random jobs" : k === "noNames" ? "refusals name no job" : "messages off with another switch")).join(" and ") };
 }
 
 /** A run read with readRun, with its condition, whether it counts as read, and the model of each agent. */

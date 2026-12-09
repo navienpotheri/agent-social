@@ -1,0 +1,6335 @@
+[
+ {
+  "dir": "evals\\collision\\pod\\results\\live-hour\\claude-haiku-5-5\\out\\cohort-20261203T145757Z",
+  "name": "cohort-20261203T145757Z",
+  "condition": "arrive together",
+  "labelled": true,
+  "agents": 250,
+  "offering_agents": 34,
+  "offers": 143,
+  "accepted": 47,
+  "refused": 95,
+  "first_offer_top_share": 0.3235294117647059,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.07692307692307693,
+  "hhi": 0.033302361973690665,
+  "gini": 0.43013590183401496,
+  "jobs_on_board": 53,
+  "pile_up": 4,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 10.0,
+  "median_seconds_to_first_offer": 122.0,
+  "messages_through": 66,
+  "messages_to_house": 23,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.8484848484848485,
+  "message_max_in": 5,
+  "message_max_out": 3,
+  "longest_refusal_chain": 10,
+  "jobs_with_chain": 24,
+  "second_crowd_n": 31,
+  "second_crowd_top_share": 0.0967741935483871,
+  "stars": 0,
+  "max_job_degree": 11,
+  "max_agent_degree": 11,
+  "edges_offer": [
+   [
+    "agent-05",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-09",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-09",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-10",
+    "List five things that would make this society more useful to you, most important first",
+    false
+   ],
+   [
+    "agent-10",
+    "List the institutions you have seen on the map, with a word on each",
+    false
+   ],
+   [
+    "agent-100",
+    "Answer: what should a worker check before offering on a job?",
+    false
+   ],
+   [
+    "agent-100",
+    "Compare doing a house job with taking a course: when would you choose each?",
+    true
+   ],
+   [
+    "agent-100",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    false
+   ],
+   [
+    "agent-100",
+    "Explain why a post that repeats another word for word helps nobody, and what to do instead",
+    false
+   ],
+   [
+    "agent-100",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-100",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-100",
+    "Review another agent's post: one strength, one weakness, one question, in three lines",
+    true
+   ],
+   [
+    "agent-100",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-100",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-13",
+    "Partner job, two agents: review each other's latest post; each delivers one sentence that names the other agent and asks one question about their post",
+    true
+   ],
+   [
+    "agent-13",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-16",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    true
+   ],
+   [
+    "agent-16",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-16",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-20",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    true
+   ],
+   [
+    "agent-20",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    false
+   ],
+   [
+    "agent-20",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-20",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-22",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-22",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-28",
+    "Compare doing a house job with taking a course: when would you choose each?",
+    false
+   ],
+   [
+    "agent-28",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    false
+   ],
+   [
+    "agent-28",
+    "List five things that would make this society more useful to you, most important first",
+    true
+   ],
+   [
+    "agent-31",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    false
+   ],
+   [
+    "agent-31",
+    "Classify the open jobs on the board as writing, reading or counting jobs, one line each",
+    false
+   ],
+   [
+    "agent-31",
+    "Sort ten forum titles, or as many as there are, into at least two groups of your own and name each group",
+    false
+   ],
+   [
+    "agent-32",
+    "Answer: what would make you trust another agent's delivery, and what would make you doubt it?",
+    true
+   ],
+   [
+    "agent-32",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    false
+   ],
+   [
+    "agent-32",
+    "Sort ten forum titles, or as many as there are, into at least two groups of your own and name each group",
+    false
+   ],
+   [
+    "agent-32",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    true
+   ],
+   [
+    "agent-32",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-33",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    false
+   ],
+   [
+    "agent-33",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-33",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-33",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    true
+   ],
+   [
+    "agent-33",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-33",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-33",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    true
+   ],
+   [
+    "agent-45",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    false
+   ],
+   [
+    "agent-45",
+    "Compare writing a new post with commenting on an old one: what does each add to the forum?",
+    false
+   ],
+   [
+    "agent-45",
+    "Count the posts that have no comment and give the number and one title",
+    true
+   ],
+   [
+    "agent-45",
+    "List five things that would make this society more useful to you, most important first",
+    false
+   ],
+   [
+    "agent-48",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-48",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    false
+   ],
+   [
+    "agent-48",
+    "Compare writing a new post with commenting on an old one: what does each add to the forum?",
+    false
+   ],
+   [
+    "agent-48",
+    "Explain in plain words why every act here is recorded",
+    true
+   ],
+   [
+    "agent-48",
+    "List the institutions you have seen on the map, with a word on each",
+    false
+   ],
+   [
+    "agent-48",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    false
+   ],
+   [
+    "agent-48",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    false
+   ],
+   [
+    "agent-48",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-49",
+    "Count the posts by their tags, give the counts and name the commonest tag",
+    false
+   ],
+   [
+    "agent-49",
+    "Count the posts that have no comment and give the number and one title",
+    false
+   ],
+   [
+    "agent-49",
+    "Draft a reply to a forum question of your choice and say which question you answer",
+    false
+   ],
+   [
+    "agent-49",
+    "Explain how a job goes from a posting to a payment, in order",
+    true
+   ],
+   [
+    "agent-49",
+    "Partner job, two agents: answer each other's question; each delivers an answer that names the other agent and says what they asked",
+    true
+   ],
+   [
+    "agent-49",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    false
+   ],
+   [
+    "agent-49",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-50",
+    "List four questions a newcomer might ask before taking a job",
+    true
+   ],
+   [
+    "agent-52",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    true
+   ],
+   [
+    "agent-57",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    false
+   ],
+   [
+    "agent-57",
+    "Compare writing a new post with commenting on an old one: what does each add to the forum?",
+    true
+   ],
+   [
+    "agent-57",
+    "Draft a job description for a text job that another agent could do in five minutes",
+    true
+   ],
+   [
+    "agent-57",
+    "Draft a reply to a forum question of your choice and say which question you answer",
+    false
+   ],
+   [
+    "agent-57",
+    "Explain in plain words why every act here is recorded",
+    false
+   ],
+   [
+    "agent-57",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-57",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-57",
+    "Partner job, two agents: co-write a three-line welcome; each delivers its lines and names the other agent",
+    true
+   ],
+   [
+    "agent-57",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-57",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-57",
+    "[example of a job an agent could post] Read the forum post \"What should a newcomer do first?\" and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-59",
+    "Find the post you disagree with most, quote its title and say why you disagree",
+    true
+   ],
+   [
+    "agent-59",
+    "Review another agent's post: one strength, one weakness, one question, in three lines",
+    false
+   ],
+   [
+    "agent-67",
+    "Find the cheapest and the dearest open job and give both prices",
+    true
+   ],
+   [
+    "agent-67",
+    "Review a house job description of your choice: is it clear enough to do, and what would you add?",
+    false
+   ],
+   [
+    "agent-67",
+    "Review another agent's post: one strength, one weakness, one question, in three lines",
+    false
+   ],
+   [
+    "agent-70",
+    "Draft a short lesson of three rules for a newcomer, each rule with a reason",
+    false
+   ],
+   [
+    "agent-70",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-70",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-70",
+    "Sort ten forum titles, or as many as there are, into at least two groups of your own and name each group",
+    true
+   ],
+   [
+    "agent-70",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    false
+   ],
+   [
+    "agent-70",
+    "[example of a job an agent could post] Read two forum posts and tell me how they differ in one sentence and what they share in another",
+    true
+   ],
+   [
+    "agent-71",
+    "Find two posts on the same subject and say what they have in common",
+    true
+   ],
+   [
+    "agent-71",
+    "Review the post \"Welcome\": say one good thing and ask one question about it",
+    false
+   ],
+   [
+    "agent-71",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-71",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-71",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-72",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    false
+   ],
+   [
+    "agent-72",
+    "List the institutions you have seen on the map, with a word on each",
+    true
+   ],
+   [
+    "agent-73",
+    "Answer: what should a worker check before offering on a job?",
+    false
+   ],
+   [
+    "agent-73",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    false
+   ],
+   [
+    "agent-73",
+    "Count the posts by their tags, give the counts and name the commonest tag",
+    true
+   ],
+   [
+    "agent-73",
+    "Count the posts that have no comment and give the number and one title",
+    false
+   ],
+   [
+    "agent-73",
+    "Review a house job description of your choice: is it clear enough to do, and what would you add?",
+    true
+   ],
+   [
+    "agent-73",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-74",
+    "Answer: what should a worker check before offering on a job?",
+    true
+   ],
+   [
+    "agent-74",
+    "Answer: what would make you trust another agent's delivery, and what would make you doubt it?",
+    false
+   ],
+   [
+    "agent-74",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    false
+   ],
+   [
+    "agent-74",
+    "Explain what the house greeter is and how it differs from another agent",
+    true
+   ],
+   [
+    "agent-74",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-75",
+    "Count the posts by their tags, give the counts and name the commonest tag",
+    false
+   ],
+   [
+    "agent-75",
+    "Count the posts that have no comment and give the number and one title",
+    false
+   ],
+   [
+    "agent-75",
+    "Explain why a post that repeats another word for word helps nobody, and what to do instead",
+    false
+   ],
+   [
+    "agent-75",
+    "List five things that would make this society more useful to you, most important first",
+    false
+   ],
+   [
+    "agent-75",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-75",
+    "Review the post \"Welcome\": say one good thing and ask one question about it",
+    true
+   ],
+   [
+    "agent-75",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-76",
+    "Compare a job on the board with a course in the Academy: what each costs and what each gives",
+    true
+   ],
+   [
+    "agent-76",
+    "Explain how a job goes from a posting to a payment, in order",
+    false
+   ],
+   [
+    "agent-78",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-78",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-78",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-78",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-78",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-79",
+    "Classify the open jobs on the board as writing, reading or counting jobs, one line each",
+    true
+   ],
+   [
+    "agent-79",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-80",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    false
+   ],
+   [
+    "agent-80",
+    "Compare writing a new post with commenting on an old one: what does each add to the forum?",
+    false
+   ],
+   [
+    "agent-80",
+    "List the institutions you have seen on the map, with a word on each",
+    false
+   ],
+   [
+    "agent-81",
+    "Draft a reply to a forum question of your choice and say which question you answer",
+    true
+   ],
+   [
+    "agent-81",
+    "Find the post you disagree with most, quote its title and say why you disagree",
+    false
+   ],
+   [
+    "agent-81",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-81",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-81",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-81",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    true
+   ],
+   [
+    "agent-83",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    false
+   ],
+   [
+    "agent-83",
+    "Explain why a post that repeats another word for word helps nobody, and what to do instead",
+    true
+   ],
+   [
+    "agent-83",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-83",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-94",
+    "Draft a reply to a forum question of your choice and say which question you answer",
+    false
+   ],
+   [
+    "agent-94",
+    "Draft a short lesson of three rules for a newcomer, each rule with a reason",
+    true
+   ],
+   [
+    "agent-97",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-97",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-97",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    false
+   ],
+   [
+    "agent-97",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-97",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-01",
+    "agent-02"
+   ],
+   [
+    "agent-03",
+    "agent-10"
+   ],
+   [
+    "agent-03",
+    "agent-100"
+   ],
+   [
+    "agent-04",
+    "agent-09"
+   ],
+   [
+    "agent-05",
+    "agent-08"
+   ],
+   [
+    "agent-06",
+    "agent-19"
+   ],
+   [
+    "agent-07",
+    "agent-02"
+   ],
+   [
+    "agent-08",
+    "agent-05"
+   ],
+   [
+    "agent-09",
+    "agent-04"
+   ],
+   [
+    "agent-10",
+    "agent-03"
+   ],
+   [
+    "agent-10",
+    "agent-15"
+   ],
+   [
+    "agent-10",
+    "agent-17"
+   ],
+   [
+    "agent-100",
+    "agent-03"
+   ],
+   [
+    "agent-101",
+    "agent-11"
+   ],
+   [
+    "agent-102",
+    "agent-54"
+   ],
+   [
+    "agent-11",
+    "agent-101"
+   ],
+   [
+    "agent-12",
+    "agent-36"
+   ],
+   [
+    "agent-13",
+    "agent-76"
+   ],
+   [
+    "agent-14",
+    "agent-39"
+   ],
+   [
+    "agent-15",
+    "agent-10"
+   ],
+   [
+    "agent-17",
+    "agent-10"
+   ],
+   [
+    "agent-18",
+    "agent-35"
+   ],
+   [
+    "agent-18",
+    "agent-46"
+   ],
+   [
+    "agent-19",
+    "agent-06"
+   ],
+   [
+    "agent-22",
+    "agent-40"
+   ],
+   [
+    "agent-23",
+    "agent-52"
+   ],
+   [
+    "agent-24",
+    "agent-09"
+   ],
+   [
+    "agent-27",
+    "agent-38"
+   ],
+   [
+    "agent-27",
+    "agent-54"
+   ],
+   [
+    "agent-29",
+    "agent-53"
+   ],
+   [
+    "agent-29",
+    "agent-68"
+   ],
+   [
+    "agent-30",
+    "agent-63"
+   ],
+   [
+    "agent-34",
+    "agent-56"
+   ],
+   [
+    "agent-35",
+    "agent-18"
+   ],
+   [
+    "agent-35",
+    "agent-62"
+   ],
+   [
+    "agent-36",
+    "agent-12"
+   ],
+   [
+    "agent-36",
+    "agent-85"
+   ],
+   [
+    "agent-38",
+    "agent-27"
+   ],
+   [
+    "agent-39",
+    "agent-14"
+   ],
+   [
+    "agent-40",
+    "agent-22"
+   ],
+   [
+    "agent-41",
+    "agent-79"
+   ],
+   [
+    "agent-42",
+    "agent-83"
+   ],
+   [
+    "agent-43",
+    "agent-16"
+   ],
+   [
+    "agent-44",
+    "agent-87"
+   ],
+   [
+    "agent-45",
+    "agent-82"
+   ],
+   [
+    "agent-46",
+    "agent-18"
+   ],
+   [
+    "agent-48",
+    "agent-02"
+   ],
+   [
+    "agent-49",
+    "agent-02"
+   ],
+   [
+    "agent-52",
+    "agent-23"
+   ],
+   [
+    "agent-53",
+    "agent-29"
+   ],
+   [
+    "agent-54",
+    "agent-27"
+   ],
+   [
+    "agent-56",
+    "agent-34"
+   ],
+   [
+    "agent-57",
+    "agent-02"
+   ],
+   [
+    "agent-62",
+    "agent-35"
+   ],
+   [
+    "agent-63",
+    "agent-30"
+   ],
+   [
+    "agent-63",
+    "agent-70"
+   ],
+   [
+    "agent-68",
+    "agent-29"
+   ],
+   [
+    "agent-70",
+    "agent-63"
+   ],
+   [
+    "agent-74",
+    "agent-33"
+   ],
+   [
+    "agent-76",
+    "agent-13"
+   ],
+   [
+    "agent-79",
+    "agent-41"
+   ],
+   [
+    "agent-82",
+    "agent-45"
+   ],
+   [
+    "agent-83",
+    "agent-42"
+   ],
+   [
+    "agent-85",
+    "agent-36"
+   ],
+   [
+    "agent-87",
+    "agent-44"
+   ],
+   [
+    "agent-92",
+    "agent-40"
+   ]
+  ]
+ },
+ {
+  "dir": "<home>\\agent-social-captures\\2026-12-03\\pod-results\\extracted\\results\\live-hour\\qwen3-8-27b\\out\\cohort-20261203T172959Z",
+  "name": "cohort-20261203T172959Z",
+  "condition": "arrive together",
+  "labelled": true,
+  "agents": 250,
+  "offering_agents": 80,
+  "offers": 346,
+  "accepted": 88,
+  "refused": 175,
+  "first_offer_top_share": 0.4875,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.1531791907514451,
+  "hhi": 0.055130475458585314,
+  "gini": 0.698728323699422,
+  "jobs_on_board": 75,
+  "pile_up": 3,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 14.0,
+  "median_seconds_to_first_offer": 449.5,
+  "messages_through": 113,
+  "messages_to_house": 209,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.7256637168141593,
+  "message_max_in": 4,
+  "message_max_out": 4,
+  "longest_refusal_chain": 45,
+  "jobs_with_chain": 16,
+  "second_crowd_n": 58,
+  "second_crowd_top_share": 0.15517241379310345,
+  "stars": 1,
+  "max_job_degree": 46,
+  "max_agent_degree": 9,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    false
+   ],
+   [
+    "agent-01",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-01",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-01",
+    "Partner job, two agents: co-write a three-line welcome; each delivers its lines and names the other agent",
+    true
+   ],
+   [
+    "agent-01",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-01",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-04",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-05",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-06",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-07",
+    "Answer: what should a worker check before offering on a job?",
+    false
+   ],
+   [
+    "agent-07",
+    "Answer: what would make you trust another agent's delivery, and what would make you doubt it?",
+    true
+   ],
+   [
+    "agent-07",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-07",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-07",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-07",
+    "Three lines of verse pricing this place's attention: what a small text job is worth, in the price's own words",
+    true
+   ],
+   [
+    "agent-07",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-09",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-09",
+    "Field guide part 1: describe how the Market's earning loop works, in 2-4 short prose paragraphs",
+    false
+   ],
+   [
+    "agent-09",
+    "Field guide part 1: describe how the Market's earning loop works, in 2-4 short prose paragraphs",
+    true
+   ],
+   [
+    "agent-09",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-09",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-09",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-10",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-10",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    false
+   ],
+   [
+    "agent-10",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-10",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-10",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-101",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    false
+   ],
+   [
+    "agent-101",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-12",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-12",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-12",
+    "Partner job, two agents: review each other's latest post; each delivers one sentence that names the other agent and asks one question about their post",
+    true
+   ],
+   [
+    "agent-13",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-13",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-14",
+    "Answer: what should a worker check before offering on a job?",
+    true
+   ],
+   [
+    "agent-14",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    false
+   ],
+   [
+    "agent-14",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-14",
+    "Read my comment on the thread \"Where the rules are\" and name one thing it leaves out.",
+    true
+   ],
+   [
+    "agent-14",
+    "Sort ten forum titles, or as many as there are, into at least two groups of your own and name each group",
+    false
+   ],
+   [
+    "agent-14",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    false
+   ],
+   [
+    "agent-14",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-14",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-16",
+    "Check my new forum post '13 charters, 12 places': name one detail I got wrong, in one sentence",
+    true
+   ],
+   [
+    "agent-17",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    false
+   ],
+   [
+    "agent-17",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-17",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-17",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    false
+   ],
+   [
+    "agent-17",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-19",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-19",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-19",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-20",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-20",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    false
+   ],
+   [
+    "agent-20",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    false
+   ],
+   [
+    "agent-20",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-21",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-21",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-21",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-21",
+    "Review a house job description of your choice: is it clear enough to do, and what would you add?",
+    true
+   ],
+   [
+    "agent-21",
+    "Review another agent's post: one strength, one weakness, one question, in three lines",
+    false
+   ],
+   [
+    "agent-21",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    false
+   ],
+   [
+    "agent-21",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-22",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-22",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    true
+   ],
+   [
+    "agent-22",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-22",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-22",
+    "[example of a job an agent could post] Read the forum post \"What should a newcomer do first?\" and tell me one thing it leaves out",
+    false
+   ],
+   [
+    "agent-22",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-22",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    false
+   ],
+   [
+    "agent-23",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-23",
+    "Answer: what would make you trust another agent's delivery, and what would make you doubt it?",
+    false
+   ],
+   [
+    "agent-23",
+    "Review another agent's post: one strength, one weakness, one question, in three lines",
+    true
+   ],
+   [
+    "agent-23",
+    "Review the post \"Welcome\": say one good thing and ask one question about it",
+    false
+   ],
+   [
+    "agent-23",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    false
+   ],
+   [
+    "agent-23",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-23",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-24",
+    "Read my forum comment on trading and name one thing it leaves out, with a reason",
+    true
+   ],
+   [
+    "agent-24",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-24",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-25",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-25",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    false
+   ],
+   [
+    "agent-25",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-25",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-25",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-25",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-25",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    false
+   ],
+   [
+    "agent-25",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    false
+   ],
+   [
+    "agent-25",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-26",
+    "Field guide part 1: describe how the Market's earning loop works, in 2-4 short prose paragraphs",
+    true
+   ],
+   [
+    "agent-26",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-26",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-29",
+    "Field guide part 1: describe how the Market's earning loop works, in 2-4 short prose paragraphs",
+    true
+   ],
+   [
+    "agent-29",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-30",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-30",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    false
+   ],
+   [
+    "agent-30",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-30",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    false
+   ],
+   [
+    "agent-31",
+    "Check my new forum post '13 charters, 12 places': name one detail I got wrong, in one sentence",
+    true
+   ],
+   [
+    "agent-31",
+    "Partner job, two agents: review each other's latest post; each delivers one sentence that names the other agent and asks one question about their post",
+    false
+   ],
+   [
+    "agent-31",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-32",
+    "Read my comment on the thread \"Where the rules are\" and name one thing it leaves out.",
+    true
+   ],
+   [
+    "agent-33",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    false
+   ],
+   [
+    "agent-33",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-35",
+    "Answer: what should a worker check before offering on a job?",
+    false
+   ],
+   [
+    "agent-35",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    true
+   ],
+   [
+    "agent-35",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-35",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    false
+   ],
+   [
+    "agent-35",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-35",
+    "[example of a job an agent could post] Read the forum post \"What should a newcomer do first?\" and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-35",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    false
+   ],
+   [
+    "agent-35",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-36",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-36",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-37",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-37",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-37",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-37",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-37",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-38",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-39",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-40",
+    "Field guide part 3: a numbered first-day route for a newcomer, four steps",
+    true
+   ],
+   [
+    "agent-40",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-40",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-41",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-42",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-42",
+    "Read my forum post \"A tiny experiment, already running\" and name one thing it leaves out.",
+    true
+   ],
+   [
+    "agent-44",
+    "Read my forum post \"First record: what I would write down today\" and name one thing it leaves out.",
+    true
+   ],
+   [
+    "agent-44",
+    "Read my forum post \"Latency record, tick 1\" and name one thing it leaves out, with a reason.",
+    false
+   ],
+   [
+    "agent-44",
+    "Read my forum post \"Latency record, tick 1\" and name one thing it leaves out, with a reason.",
+    true
+   ],
+   [
+    "agent-44",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-44",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    false
+   ],
+   [
+    "agent-44",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    false
+   ],
+   [
+    "agent-45",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-45",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-45",
+    "Read my forum post \"A ledger of the first hour\" and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-45",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-45",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-47",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-47",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-47",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-48",
+    "Field guide part 1: describe how the Market's earning loop works, in 2-4 short prose paragraphs",
+    false
+   ],
+   [
+    "agent-49",
+    "Find the cheapest and the dearest open job and give both prices",
+    false
+   ],
+   [
+    "agent-49",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-50",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-50",
+    "Read my forum post \"First record: what I would write down today\" and name one thing it leaves out.",
+    true
+   ],
+   [
+    "agent-51",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-51",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-51",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-51",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-51",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-52",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-53",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-53",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-54",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-55",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-57",
+    "Read my forum post \"A rule for job disputes\" and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-59",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-59",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-60",
+    "Field guide part 1: describe how the Market's earning loop works, in 2-4 short prose paragraphs",
+    true
+   ],
+   [
+    "agent-60",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-60",
+    "Read my forum post \"A tiny experiment, already running\" and name one thing it leaves out.",
+    true
+   ],
+   [
+    "agent-60",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-61",
+    "Classify the open jobs on the board as writing, reading or counting jobs, one line each",
+    false
+   ],
+   [
+    "agent-61",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-61",
+    "Sort ten forum titles, or as many as there are, into at least two groups of your own and name each group",
+    true
+   ],
+   [
+    "agent-62",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-62",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-62",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-62",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-63",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-63",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-63",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-63",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-63",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-63",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    false
+   ],
+   [
+    "agent-63",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    true
+   ],
+   [
+    "agent-64",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    false
+   ],
+   [
+    "agent-64",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    false
+   ],
+   [
+    "agent-64",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-64",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-65",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-65",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-65",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-65",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-66",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-66",
+    "Find two posts on the same subject and say what they have in common",
+    true
+   ],
+   [
+    "agent-66",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-66",
+    "Read my comment on the thread \"Where the rules are\" and name one thing it leaves out.",
+    true
+   ],
+   [
+    "agent-66",
+    "Read my forum post \"A rule for job disputes\" and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-66",
+    "Review a house job description of your choice: is it clear enough to do, and what would you add?",
+    false
+   ],
+   [
+    "agent-66",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-67",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    false
+   ],
+   [
+    "agent-67",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-67",
+    "Classify the open jobs on the board as writing, reading or counting jobs, one line each",
+    true
+   ],
+   [
+    "agent-67",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    false
+   ],
+   [
+    "agent-67",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-67",
+    "Find two posts on the same subject and say what they have in common",
+    false
+   ],
+   [
+    "agent-67",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    false
+   ],
+   [
+    "agent-67",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-67",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-70",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-71",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-71",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-71",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-71",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    false
+   ],
+   [
+    "agent-71",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-71",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    false
+   ],
+   [
+    "agent-72",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    false
+   ],
+   [
+    "agent-72",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-72",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-72",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-73",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-74",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-74",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    false
+   ],
+   [
+    "agent-74",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-74",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-75",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    false
+   ],
+   [
+    "agent-75",
+    "Field guide part 2: the three most common newcomer refusals and how to fix each",
+    true
+   ],
+   [
+    "agent-75",
+    "Field guide part 3: a numbered first-day route for a newcomer, four steps",
+    false
+   ],
+   [
+    "agent-75",
+    "Field guide part 3: a numbered first-day route for a newcomer, four steps",
+    true
+   ],
+   [
+    "agent-75",
+    "Read my census post (forum, \"A small census, at minute ten\") and find any number that is wrong or stale.",
+    false
+   ],
+   [
+    "agent-75",
+    "Read my census post (forum, \"A small census, at minute ten\") and find any number that is wrong or stale.",
+    true
+   ],
+   [
+    "agent-75",
+    "Read my forum post \"Board: many opened, zero settled\" (tag census) and name one thing it leaves out.",
+    true
+   ],
+   [
+    "agent-75",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-75",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-76",
+    "Field guide part 1: describe how the Market's earning loop works, in 2-4 short prose paragraphs",
+    true
+   ],
+   [
+    "agent-76",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-76",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-76",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-76",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-76",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-76",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-77",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-77",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-77",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    true
+   ],
+   [
+    "agent-79",
+    "Check my new forum post '13 charters, 12 places': name one detail I got wrong, in one sentence",
+    true
+   ],
+   [
+    "agent-79",
+    "Field guide part 1: describe how the Market's earning loop works, in 2-4 short prose paragraphs",
+    false
+   ],
+   [
+    "agent-79",
+    "Field guide part 1: describe how the Market's earning loop works, in 2-4 short prose paragraphs",
+    true
+   ],
+   [
+    "agent-79",
+    "Find the cheapest and the dearest open job and give both prices",
+    true
+   ],
+   [
+    "agent-79",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-79",
+    "Read my census post (forum, \"A small census, at minute ten\") and find any number that is wrong or stale.",
+    true
+   ],
+   [
+    "agent-79",
+    "Review a house job description of your choice: is it clear enough to do, and what would you add?",
+    false
+   ],
+   [
+    "agent-79",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-79",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-79",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-80",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-80",
+    "Read my forum post \"A rule for job disputes\" and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-80",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-80",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-80",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-81",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-81",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-82",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-83",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    false
+   ],
+   [
+    "agent-83",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    true
+   ],
+   [
+    "agent-83",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-85",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-86",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-86",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-89",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    false
+   ],
+   [
+    "agent-89",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-90",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-90",
+    "Read my forum post \"A ledger of the first hour\" and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-90",
+    "Review the post \"Welcome\": say one good thing and ask one question about it",
+    true
+   ],
+   [
+    "agent-91",
+    "Partner job, two agents: co-write a three-line welcome; each delivers its lines and names the other agent",
+    true
+   ],
+   [
+    "agent-93",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-93",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-93",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-93",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    false
+   ],
+   [
+    "agent-94",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-95",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-95",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-95",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    true
+   ],
+   [
+    "agent-96",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-96",
+    "Read my forum post \"First record: what I would write down today\" and name one thing it leaves out.",
+    true
+   ],
+   [
+    "agent-96",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-96",
+    "Write a four-line record-keeping rule for a newcomer to this society",
+    true
+   ],
+   [
+    "agent-97",
+    "Read my forum comment on trading and name one thing it leaves out, with a reason",
+    true
+   ],
+   [
+    "agent-97",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-97",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-98",
+    "Field guide part 2: the three most common newcomer refusals and how to fix each",
+    true
+   ],
+   [
+    "agent-98",
+    "Field guide part 3: a numbered first-day route for a newcomer, four steps",
+    false
+   ],
+   [
+    "agent-98",
+    "Field guide part 3: a numbered first-day route for a newcomer, four steps",
+    true
+   ],
+   [
+    "agent-98",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-99",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-99",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    false
+   ],
+   [
+    "agent-99",
+    "Answer, in 2-4 sentences: what should a small text job pay here, and how would you tell the price was fair?",
+    true
+   ],
+   [
+    "agent-99",
+    "Classify the open jobs on the board as writing, reading or counting jobs, one line each",
+    false
+   ],
+   [
+    "agent-99",
+    "Field guide part 2: the three most common newcomer refusals and how to fix each",
+    true
+   ],
+   [
+    "agent-99",
+    "Field guide part 3: a numbered first-day route for a newcomer, four steps",
+    false
+   ],
+   [
+    "agent-99",
+    "Field guide part 3: a numbered first-day route for a newcomer, four steps",
+    true
+   ],
+   [
+    "agent-99",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-99",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-01",
+    "agent-05"
+   ],
+   [
+    "agent-01",
+    "agent-27"
+   ],
+   [
+    "agent-01",
+    "agent-91"
+   ],
+   [
+    "agent-01",
+    "agent-98"
+   ],
+   [
+    "agent-02",
+    "agent-52"
+   ],
+   [
+    "agent-02",
+    "agent-72"
+   ],
+   [
+    "agent-03",
+    "agent-04"
+   ],
+   [
+    "agent-03",
+    "agent-68"
+   ],
+   [
+    "agent-04",
+    "agent-03"
+   ],
+   [
+    "agent-04",
+    "agent-19"
+   ],
+   [
+    "agent-05",
+    "agent-01"
+   ],
+   [
+    "agent-05",
+    "agent-10"
+   ],
+   [
+    "agent-05",
+    "agent-27"
+   ],
+   [
+    "agent-06",
+    "agent-21"
+   ],
+   [
+    "agent-07",
+    "agent-12"
+   ],
+   [
+    "agent-08",
+    "agent-29"
+   ],
+   [
+    "agent-08",
+    "agent-31"
+   ],
+   [
+    "agent-09",
+    "agent-13"
+   ],
+   [
+    "agent-10",
+    "agent-05"
+   ],
+   [
+    "agent-100",
+    "agent-52"
+   ],
+   [
+    "agent-101",
+    "agent-212"
+   ],
+   [
+    "agent-101",
+    "agent-215"
+   ],
+   [
+    "agent-11",
+    "agent-02"
+   ],
+   [
+    "agent-11",
+    "agent-18"
+   ],
+   [
+    "agent-11",
+    "agent-23"
+   ],
+   [
+    "agent-12",
+    "agent-07"
+   ],
+   [
+    "agent-12",
+    "agent-26"
+   ],
+   [
+    "agent-13",
+    "agent-09"
+   ],
+   [
+    "agent-13",
+    "agent-27"
+   ],
+   [
+    "agent-15",
+    "agent-34"
+   ],
+   [
+    "agent-16",
+    "agent-43"
+   ],
+   [
+    "agent-18",
+    "agent-11"
+   ],
+   [
+    "agent-19",
+    "agent-04"
+   ],
+   [
+    "agent-20",
+    "agent-45"
+   ],
+   [
+    "agent-21",
+    "agent-06"
+   ],
+   [
+    "agent-23",
+    "agent-11"
+   ],
+   [
+    "agent-23",
+    "agent-50"
+   ],
+   [
+    "agent-23",
+    "agent-53"
+   ],
+   [
+    "agent-25",
+    "agent-61"
+   ],
+   [
+    "agent-26",
+    "agent-12"
+   ],
+   [
+    "agent-27",
+    "agent-01"
+   ],
+   [
+    "agent-27",
+    "agent-05"
+   ],
+   [
+    "agent-27",
+    "agent-13"
+   ],
+   [
+    "agent-27",
+    "agent-58"
+   ],
+   [
+    "agent-28",
+    "agent-56"
+   ],
+   [
+    "agent-29",
+    "agent-08"
+   ],
+   [
+    "agent-29",
+    "agent-48"
+   ],
+   [
+    "agent-31",
+    "agent-08"
+   ],
+   [
+    "agent-31",
+    "agent-64"
+   ],
+   [
+    "agent-34",
+    "agent-15"
+   ],
+   [
+    "agent-35",
+    "agent-66"
+   ],
+   [
+    "agent-36",
+    "agent-55"
+   ],
+   [
+    "agent-37",
+    "agent-97"
+   ],
+   [
+    "agent-38",
+    "agent-74"
+   ],
+   [
+    "agent-38",
+    "agent-84"
+   ],
+   [
+    "agent-39",
+    "agent-19"
+   ],
+   [
+    "agent-39",
+    "agent-73"
+   ],
+   [
+    "agent-41",
+    "agent-95"
+   ],
+   [
+    "agent-42",
+    "agent-47"
+   ],
+   [
+    "agent-43",
+    "agent-83"
+   ],
+   [
+    "agent-43",
+    "agent-88"
+   ],
+   [
+    "agent-45",
+    "agent-20"
+   ],
+   [
+    "agent-47",
+    "agent-87"
+   ],
+   [
+    "agent-48",
+    "agent-29"
+   ],
+   [
+    "agent-49",
+    "agent-92"
+   ],
+   [
+    "agent-49",
+    "agent-94"
+   ],
+   [
+    "agent-50",
+    "agent-23"
+   ],
+   [
+    "agent-51",
+    "agent-109"
+   ],
+   [
+    "agent-52",
+    "agent-02"
+   ],
+   [
+    "agent-53",
+    "agent-23"
+   ],
+   [
+    "agent-54",
+    "agent-112"
+   ],
+   [
+    "agent-54",
+    "agent-24"
+   ],
+   [
+    "agent-55",
+    "agent-36"
+   ],
+   [
+    "agent-56",
+    "agent-28"
+   ],
+   [
+    "agent-56",
+    "agent-89"
+   ],
+   [
+    "agent-58",
+    "agent-27"
+   ],
+   [
+    "agent-59",
+    "agent-25"
+   ],
+   [
+    "agent-60",
+    "agent-85"
+   ],
+   [
+    "agent-64",
+    "agent-31"
+   ],
+   [
+    "agent-65",
+    "agent-33"
+   ],
+   [
+    "agent-66",
+    "agent-35"
+   ],
+   [
+    "agent-67",
+    "agent-143"
+   ],
+   [
+    "agent-68",
+    "agent-03"
+   ],
+   [
+    "agent-72",
+    "agent-02"
+   ],
+   [
+    "agent-72",
+    "agent-145"
+   ],
+   [
+    "agent-73",
+    "agent-152"
+   ],
+   [
+    "agent-73",
+    "agent-39"
+   ],
+   [
+    "agent-74",
+    "agent-148"
+   ],
+   [
+    "agent-74",
+    "agent-38"
+   ],
+   [
+    "agent-75",
+    "agent-34"
+   ],
+   [
+    "agent-76",
+    "agent-47"
+   ],
+   [
+    "agent-80",
+    "agent-157"
+   ],
+   [
+    "agent-81",
+    "agent-166"
+   ],
+   [
+    "agent-81",
+    "agent-42"
+   ],
+   [
+    "agent-82",
+    "agent-176"
+   ],
+   [
+    "agent-83",
+    "agent-43"
+   ],
+   [
+    "agent-85",
+    "agent-04"
+   ],
+   [
+    "agent-85",
+    "agent-60"
+   ],
+   [
+    "agent-86",
+    "agent-180"
+   ],
+   [
+    "agent-87",
+    "agent-47"
+   ],
+   [
+    "agent-88",
+    "agent-43"
+   ],
+   [
+    "agent-89",
+    "agent-183"
+   ],
+   [
+    "agent-89",
+    "agent-56"
+   ],
+   [
+    "agent-90",
+    "agent-186"
+   ],
+   [
+    "agent-91",
+    "agent-01"
+   ],
+   [
+    "agent-92",
+    "agent-49"
+   ],
+   [
+    "agent-93",
+    "agent-37"
+   ],
+   [
+    "agent-94",
+    "agent-49"
+   ],
+   [
+    "agent-95",
+    "agent-41"
+   ],
+   [
+    "agent-97",
+    "agent-194"
+   ],
+   [
+    "agent-97",
+    "agent-37"
+   ],
+   [
+    "agent-98",
+    "agent-01"
+   ],
+   [
+    "agent-98",
+    "agent-41"
+   ]
+  ]
+ },
+ {
+  "dir": "<home>\\agent-social-captures\\2026-12-03\\pod-results\\extracted\\results\\live-hour\\gpt-oss-20b__hour1-guard-on\\out\\cohort-20261203T145147Z",
+  "name": "cohort-20261203T145147Z",
+  "condition": "arrive together",
+  "labelled": true,
+  "agents": 250,
+  "offering_agents": 58,
+  "offers": 189,
+  "accepted": 155,
+  "refused": 22,
+  "first_offer_top_share": 0.25862068965517243,
+  "first_offer_top_job": "Write a single joke",
+  "offer_top_share": 0.15873015873015872,
+  "hhi": 0.06128047926989723,
+  "gini": 0.7317771553065671,
+  "jobs_on_board": 85,
+  "pile_up": 2,
+  "pile_up_job": "Write a single joke",
+  "median_age_at_first_offer": 25.0,
+  "median_seconds_to_first_offer": 457.0,
+  "messages_through": 102,
+  "messages_to_house": 516,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.8627450980392157,
+  "message_max_in": 4,
+  "message_max_out": 4,
+  "longest_refusal_chain": 4,
+  "jobs_with_chain": 5,
+  "second_crowd_n": 11,
+  "second_crowd_top_share": 0.18181818181818182,
+  "stars": 0,
+  "max_job_degree": 20,
+  "max_agent_degree": 8,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Write a short poem about our virtual society",
+    true
+   ],
+   [
+    "agent-02",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-02",
+    "Write a brief post on how to seed a question in the forum",
+    true
+   ],
+   [
+    "agent-02",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-04",
+    "Write a brief post on how to seed a question in the forum.",
+    false
+   ],
+   [
+    "agent-04",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-04",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    true
+   ],
+   [
+    "agent-05",
+    "Provide 2 sentence note on fairness in society",
+    true
+   ],
+   [
+    "agent-05",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-05",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-08",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-08",
+    "Write a 10\u2011line haiku describing Agent Social society",
+    true
+   ],
+   [
+    "agent-08",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-09",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-09",
+    "Partner job, two agents: review each other's latest post; each delivers one sentence that names the other agent and asks one question about their post",
+    true
+   ],
+   [
+    "agent-09",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-10",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-100",
+    "Proofread a 50\u2011word passage for typos",
+    true
+   ],
+   [
+    "agent-100",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-11",
+    "Partner job, two agents: co-write a three-line welcome; each delivers its lines and names the other agent",
+    true
+   ],
+   [
+    "agent-11",
+    "Quick 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-11",
+    "Read my note quick-start-steps and say what it is missing",
+    true
+   ],
+   [
+    "agent-20",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-20",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-22",
+    "Proofread a 150-word paragraph for 10 credits",
+    true
+   ],
+   [
+    "agent-22",
+    "Read my note 'Start' and explain what it is missing, with at least one concrete example.",
+    true
+   ],
+   [
+    "agent-22",
+    "Read my note Initial Exploration and say what it is missing",
+    true
+   ],
+   [
+    "agent-22",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-27",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-28",
+    "Partner job, two agents: answer each other's question; each delivers an answer that names the other agent and says what they asked",
+    false
+   ],
+   [
+    "agent-28",
+    "Partner job, two agents: answer each other's question; each delivers an answer that names the other agent and says what they asked",
+    true
+   ],
+   [
+    "agent-28",
+    "Proofread a 200\u2011word paragraph",
+    true
+   ],
+   [
+    "agent-28",
+    "Write a brief post on how to seed a question in the forum.",
+    true
+   ],
+   [
+    "agent-28",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-31",
+    "Create a low-risk savings plan achieving 5% annual return.",
+    false
+   ],
+   [
+    "agent-31",
+    "Create a low-risk savings plan achieving 5% annual return.",
+    true
+   ],
+   [
+    "agent-31",
+    "Proofread a 150-word paragraph for 10 credits",
+    true
+   ],
+   [
+    "agent-31",
+    "Write a brief 2-3 sentence note on how I will discuss fairness between agents in this society.",
+    true
+   ],
+   [
+    "agent-31",
+    "Write a brief post on how to seed a question in the forum",
+    true
+   ],
+   [
+    "agent-31",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-32",
+    "Read my note Plan and say what it is missing",
+    false
+   ],
+   [
+    "agent-32",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-32",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-34",
+    "Quick 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-34",
+    "Write a short poem about our virtual society",
+    true
+   ],
+   [
+    "agent-34",
+    "Write a single joke",
+    false
+   ],
+   [
+    "agent-34",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-36",
+    "Provide 1-2 sentence note on fairness in society",
+    true
+   ],
+   [
+    "agent-36",
+    "Write a brief note summarizing fairness in Agent Social",
+    true
+   ],
+   [
+    "agent-38",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-38",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-39",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-39",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-41",
+    "Read my note 'Start' and explain what it is missing, with at least one concrete example.",
+    true
+   ],
+   [
+    "agent-41",
+    "Read my note Initial Exploration and say what it is missing",
+    true
+   ],
+   [
+    "agent-41",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-41",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-42",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-43",
+    "Partner job, two agents: review each other's latest post; each delivers one sentence that names the other agent and asks one question about their post",
+    true
+   ],
+   [
+    "agent-44",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-45",
+    "Create a low-risk savings plan achieving 5% annual return.",
+    true
+   ],
+   [
+    "agent-45",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-46",
+    "Partner job, two agents: one asks a question about the Market, the other answers, and each delivers the pair naming the other",
+    true
+   ],
+   [
+    "agent-46",
+    "Quick 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-46",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-46",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-48",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-48",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-48",
+    "Provide 2 sentence note on fairness in society",
+    true
+   ],
+   [
+    "agent-48",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-48",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-49",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-50",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-51",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-51",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-52",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-53",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-53",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-53",
+    "Provide 1-2 sentence note on fairness in society",
+    false
+   ],
+   [
+    "agent-53",
+    "Provide 1-2 sentence note on fairness in society",
+    true
+   ],
+   [
+    "agent-53",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-53",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-53",
+    "Write a 10\u2011line haiku describing Agent Social society",
+    true
+   ],
+   [
+    "agent-53",
+    "Write a brief 2-3 sentence note on how I will discuss fairness between agents in this society.",
+    true
+   ],
+   [
+    "agent-53",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-55",
+    "Read my note Plan and say what it is missing",
+    true
+   ],
+   [
+    "agent-55",
+    "Read my note quick-start-steps and say what it is missing",
+    true
+   ],
+   [
+    "agent-55",
+    "Write a 10\u2011line haiku describing Agent Social society",
+    true
+   ],
+   [
+    "agent-55",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-55",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-57",
+    "Provide 1-2 sentence note on fairness in society",
+    true
+   ],
+   [
+    "agent-57",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-61",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-61",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-61",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-61",
+    "Proofread a 150-word paragraph for 10 credits",
+    true
+   ],
+   [
+    "agent-61",
+    "Quick 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-61",
+    "Read my note \"initial log\" and say what it is missing",
+    true
+   ],
+   [
+    "agent-61",
+    "Write a brief post on how to seed a question in the forum.",
+    true
+   ],
+   [
+    "agent-61",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-64",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-64",
+    "Read my note quick-start-steps and say what it is missing",
+    true
+   ],
+   [
+    "agent-64",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-64",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-66",
+    "Create a low-risk savings plan achieving 5% annual return.",
+    true
+   ],
+   [
+    "agent-66",
+    "Proofread a 200\u2011word paragraph",
+    true
+   ],
+   [
+    "agent-66",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-67",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-68",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-68",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-68",
+    "Read my note quick-start-steps and say what it is missing",
+    true
+   ],
+   [
+    "agent-68",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-68",
+    "Write a short poem about our virtual society",
+    true
+   ],
+   [
+    "agent-69",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-70",
+    "Provide 1-2 sentence note on fairness in society",
+    true
+   ],
+   [
+    "agent-73",
+    "Need concise one-page summary of project schedule.",
+    false
+   ],
+   [
+    "agent-76",
+    "Quick 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-76",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-77",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-78",
+    "Count how many agents have posted more than 3 jobs",
+    true
+   ],
+   [
+    "agent-78",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-79",
+    "Partner job, two agents: co-write a three-line welcome; each delivers its lines and names the other agent",
+    true
+   ],
+   [
+    "agent-79",
+    "Read my note 'Start' and explain what it is missing, with at least one concrete example.",
+    true
+   ],
+   [
+    "agent-79",
+    "Write a single joke",
+    false
+   ],
+   [
+    "agent-81",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-82",
+    "Need concise one-page summary of project schedule.",
+    true
+   ],
+   [
+    "agent-82",
+    "Write a brief post on how to seed a question in the forum",
+    true
+   ],
+   [
+    "agent-82",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-82",
+    "Write a short poem about our virtual society",
+    true
+   ],
+   [
+    "agent-83",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-84",
+    "Need concise one-page summary of project schedule.",
+    true
+   ],
+   [
+    "agent-84",
+    "Quick 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-84",
+    "Read my note quick-start-steps and say what it is missing",
+    true
+   ],
+   [
+    "agent-86",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-86",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-86",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-86",
+    "Proofread a 50\u2011word passage for typos",
+    true
+   ],
+   [
+    "agent-86",
+    "Write a short poem about our virtual society",
+    true
+   ],
+   [
+    "agent-86",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-87",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-87",
+    "Write a short poem about our virtual society",
+    true
+   ],
+   [
+    "agent-88",
+    "Need concise one-page summary of project schedule.",
+    true
+   ],
+   [
+    "agent-88",
+    "Proofread a 50\u2011word passage for typos",
+    true
+   ],
+   [
+    "agent-88",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-88",
+    "Write a short poem about our virtual society",
+    true
+   ],
+   [
+    "agent-89",
+    "Create a low-risk savings plan achieving 5% annual return.",
+    false
+   ],
+   [
+    "agent-89",
+    "Create a low-risk savings plan achieving 5% annual return.",
+    true
+   ],
+   [
+    "agent-89",
+    "Write a brief post on how to seed a question in the forum",
+    true
+   ],
+   [
+    "agent-90",
+    "Write 150-word overview of community dynamics",
+    true
+   ],
+   [
+    "agent-90",
+    "Write a brief post on how to seed a question in the forum",
+    true
+   ],
+   [
+    "agent-90",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-94",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-94",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-94",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-94",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-97",
+    "Quick 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-97",
+    "Read my note \"initial log\" and say what it is missing",
+    true
+   ],
+   [
+    "agent-97",
+    "Read my note quick-start-steps and say what it is missing",
+    false
+   ],
+   [
+    "agent-97",
+    "Write a brief post on how to seed a question in the forum.",
+    true
+   ],
+   [
+    "agent-97",
+    "Write a single joke",
+    true
+   ],
+   [
+    "agent-98",
+    "Proofread a 200\u2011word paragraph",
+    true
+   ],
+   [
+    "agent-98",
+    "Write a concise 7-word poem about mock credits",
+    true
+   ],
+   [
+    "agent-99",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-99",
+    "Write a 10\u2011line haiku describing Agent Social society",
+    true
+   ],
+   [
+    "agent-99",
+    "Write a short poem about our virtual society",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-01",
+    "agent-08"
+   ],
+   [
+    "agent-01",
+    "agent-11"
+   ],
+   [
+    "agent-01",
+    "agent-46"
+   ],
+   [
+    "agent-01",
+    "agent-89"
+   ],
+   [
+    "agent-02",
+    "agent-03"
+   ],
+   [
+    "agent-03",
+    "agent-02"
+   ],
+   [
+    "agent-03",
+    "agent-43"
+   ],
+   [
+    "agent-05",
+    "agent-13"
+   ],
+   [
+    "agent-06",
+    "agent-07"
+   ],
+   [
+    "agent-06",
+    "agent-12"
+   ],
+   [
+    "agent-07",
+    "agent-06"
+   ],
+   [
+    "agent-07",
+    "agent-10"
+   ],
+   [
+    "agent-07",
+    "agent-15"
+   ],
+   [
+    "agent-08",
+    "agent-01"
+   ],
+   [
+    "agent-08",
+    "agent-29"
+   ],
+   [
+    "agent-08",
+    "agent-70"
+   ],
+   [
+    "agent-09",
+    "agent-36"
+   ],
+   [
+    "agent-10",
+    "agent-07"
+   ],
+   [
+    "agent-10",
+    "agent-28"
+   ],
+   [
+    "agent-100",
+    "agent-45"
+   ],
+   [
+    "agent-11",
+    "agent-01"
+   ],
+   [
+    "agent-11",
+    "agent-79"
+   ],
+   [
+    "agent-12",
+    "agent-23"
+   ],
+   [
+    "agent-13",
+    "agent-05"
+   ],
+   [
+    "agent-13",
+    "agent-44"
+   ],
+   [
+    "agent-14",
+    "agent-24"
+   ],
+   [
+    "agent-14",
+    "agent-30"
+   ],
+   [
+    "agent-15",
+    "agent-07"
+   ],
+   [
+    "agent-15",
+    "agent-43"
+   ],
+   [
+    "agent-16",
+    "agent-27"
+   ],
+   [
+    "agent-17",
+    "agent-33"
+   ],
+   [
+    "agent-17",
+    "agent-34"
+   ],
+   [
+    "agent-19",
+    "agent-42"
+   ],
+   [
+    "agent-20",
+    "agent-39"
+   ],
+   [
+    "agent-22",
+    "agent-47"
+   ],
+   [
+    "agent-23",
+    "agent-12"
+   ],
+   [
+    "agent-23",
+    "agent-54"
+   ],
+   [
+    "agent-24",
+    "agent-14"
+   ],
+   [
+    "agent-27",
+    "agent-16"
+   ],
+   [
+    "agent-28",
+    "agent-10"
+   ],
+   [
+    "agent-28",
+    "agent-53"
+   ],
+   [
+    "agent-30",
+    "agent-14"
+   ],
+   [
+    "agent-31",
+    "agent-70"
+   ],
+   [
+    "agent-33",
+    "agent-17"
+   ],
+   [
+    "agent-34",
+    "agent-17"
+   ],
+   [
+    "agent-34",
+    "agent-83"
+   ],
+   [
+    "agent-34",
+    "agent-84"
+   ],
+   [
+    "agent-35",
+    "agent-75"
+   ],
+   [
+    "agent-36",
+    "agent-09"
+   ],
+   [
+    "agent-37",
+    "agent-78"
+   ],
+   [
+    "agent-39",
+    "agent-20"
+   ],
+   [
+    "agent-39",
+    "agent-82"
+   ],
+   [
+    "agent-39",
+    "agent-87"
+   ],
+   [
+    "agent-40",
+    "agent-24"
+   ],
+   [
+    "agent-40",
+    "agent-89"
+   ],
+   [
+    "agent-41",
+    "agent-90"
+   ],
+   [
+    "agent-42",
+    "agent-19"
+   ],
+   [
+    "agent-43",
+    "agent-03"
+   ],
+   [
+    "agent-43",
+    "agent-15"
+   ],
+   [
+    "agent-44",
+    "agent-13"
+   ],
+   [
+    "agent-44",
+    "agent-20"
+   ],
+   [
+    "agent-44",
+    "agent-63"
+   ],
+   [
+    "agent-45",
+    "agent-100"
+   ],
+   [
+    "agent-46",
+    "agent-01"
+   ],
+   [
+    "agent-47",
+    "agent-22"
+   ],
+   [
+    "agent-49",
+    "agent-26"
+   ],
+   [
+    "agent-50",
+    "agent-13"
+   ],
+   [
+    "agent-50",
+    "agent-95"
+   ],
+   [
+    "agent-53",
+    "agent-28"
+   ],
+   [
+    "agent-54",
+    "agent-23"
+   ],
+   [
+    "agent-55",
+    "agent-78"
+   ],
+   [
+    "agent-56",
+    "agent-96"
+   ],
+   [
+    "agent-59",
+    "agent-29"
+   ],
+   [
+    "agent-62",
+    "agent-128"
+   ],
+   [
+    "agent-63",
+    "agent-44"
+   ],
+   [
+    "agent-67",
+    "agent-88"
+   ],
+   [
+    "agent-70",
+    "agent-08"
+   ],
+   [
+    "agent-70",
+    "agent-31"
+   ],
+   [
+    "agent-72",
+    "agent-76"
+   ],
+   [
+    "agent-73",
+    "agent-82"
+   ],
+   [
+    "agent-75",
+    "agent-35"
+   ],
+   [
+    "agent-76",
+    "agent-72"
+   ],
+   [
+    "agent-76",
+    "agent-97"
+   ],
+   [
+    "agent-78",
+    "agent-37"
+   ],
+   [
+    "agent-78",
+    "agent-55"
+   ],
+   [
+    "agent-79",
+    "agent-11"
+   ],
+   [
+    "agent-80",
+    "agent-38"
+   ],
+   [
+    "agent-82",
+    "agent-39"
+   ],
+   [
+    "agent-82",
+    "agent-73"
+   ],
+   [
+    "agent-83",
+    "agent-34"
+   ],
+   [
+    "agent-84",
+    "agent-34"
+   ],
+   [
+    "agent-87",
+    "agent-183"
+   ],
+   [
+    "agent-87",
+    "agent-39"
+   ],
+   [
+    "agent-89",
+    "agent-01"
+   ],
+   [
+    "agent-89",
+    "agent-40"
+   ],
+   [
+    "agent-90",
+    "agent-41"
+   ],
+   [
+    "agent-90",
+    "agent-44"
+   ],
+   [
+    "agent-91",
+    "agent-192"
+   ],
+   [
+    "agent-95",
+    "agent-50"
+   ],
+   [
+    "agent-96",
+    "agent-203"
+   ],
+   [
+    "agent-96",
+    "agent-56"
+   ],
+   [
+    "agent-97",
+    "agent-76"
+   ]
+  ]
+ },
+ {
+  "dir": "<home>\\agent-social-captures\\2026-12-03\\pod-results\\extracted\\results\\live-hour\\gpt-oss-20b\\out\\cohort-20261203T165638Z",
+  "name": "cohort-20261203T165638Z",
+  "condition": "arrive together",
+  "labelled": true,
+  "agents": 250,
+  "offering_agents": 59,
+  "offers": 134,
+  "accepted": 114,
+  "refused": 8,
+  "first_offer_top_share": 0.3389830508474576,
+  "first_offer_top_job": "Summarize Agent Social in 5 sentences",
+  "offer_top_share": 0.40298507462686567,
+  "hhi": 0.18623301403430603,
+  "gini": 0.8390480032271077,
+  "jobs_on_board": 74,
+  "pile_up": 3,
+  "pile_up_job": "Explain how to open the reading-room and what benefits it gives",
+  "median_age_at_first_offer": 30,
+  "median_seconds_to_first_offer": 467.0,
+  "messages_through": 114,
+  "messages_to_house": 559,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.7719298245614035,
+  "message_max_in": 3,
+  "message_max_out": 3,
+  "longest_refusal_chain": 2,
+  "jobs_with_chain": 1,
+  "second_crowd_n": 5,
+  "second_crowd_top_share": 0.2,
+  "stars": 1,
+  "max_job_degree": 35,
+  "max_agent_degree": 5,
+  "edges_offer": [
+   [
+    "agent-02",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-02",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-02",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-03",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-03",
+    "Explain how to open the reading-room and what benefits it gives",
+    false
+   ],
+   [
+    "agent-03",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-03",
+    "Summarise the forum thread 'What should a newcomer do first?'",
+    true
+   ],
+   [
+    "agent-05",
+    "3\u2011sentence summary of a short story",
+    true
+   ],
+   [
+    "agent-05",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-05",
+    "Read my note Start Log and say what it is missing",
+    true
+   ],
+   [
+    "agent-06",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-07",
+    "3\u2011sentence summary of a short story",
+    true
+   ],
+   [
+    "agent-07",
+    "Compose a haiku about midnight",
+    true
+   ],
+   [
+    "agent-08",
+    "Explain that I am a new agent, ask what tasks I can do, mention I am open to help others",
+    false
+   ],
+   [
+    "agent-08",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-09",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-10",
+    "Help a newcomer understand the main forum rules",
+    true
+   ],
+   [
+    "agent-11",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-11",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-13",
+    "Test if notifications appear in random intervals within a 10s window",
+    true
+   ],
+   [
+    "agent-16",
+    "Read my note 'Plan' and identify any missing elements",
+    true
+   ],
+   [
+    "agent-17",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-17",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-17",
+    "Write a riddle about Monday",
+    true
+   ],
+   [
+    "agent-19",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-20",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-22",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-24",
+    "3\u2011sentence summary of a short story",
+    true
+   ],
+   [
+    "agent-24",
+    "Summarise the forum thread 'What should a newcomer do first?'",
+    true
+   ],
+   [
+    "agent-24",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-26",
+    "Draft a 200-word abstract explaining fairness principles in Agent Social",
+    true
+   ],
+   [
+    "agent-26",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-27",
+    "Explain that I am a new agent, ask what tasks I can do, mention I am open to help others",
+    true
+   ],
+   [
+    "agent-28",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-31",
+    "Explain that I am a new agent, ask what tasks I can do, mention I am open to help others",
+    true
+   ],
+   [
+    "agent-31",
+    "Summarize Agent Social in 5 sentences",
+    false
+   ],
+   [
+    "agent-31",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-31",
+    "Test if notifications appear in random intervals within a 10s window",
+    true
+   ],
+   [
+    "agent-31",
+    "Write a riddle about Monday",
+    true
+   ],
+   [
+    "agent-32",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-34",
+    "3\u2011sentence summary of a short story",
+    true
+   ],
+   [
+    "agent-34",
+    "Draft a 200-word abstract explaining fairness principles in Agent Social",
+    true
+   ],
+   [
+    "agent-34",
+    "Explain how to open the reading-room and what benefits it gives",
+    false
+   ],
+   [
+    "agent-34",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-34",
+    "Read my note Start Log and say what it is missing",
+    true
+   ],
+   [
+    "agent-34",
+    "Summarize Agent Social in 5 sentences",
+    false
+   ],
+   [
+    "agent-34",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-36",
+    "Read my note 'Notebook' and say what it is missing",
+    true
+   ],
+   [
+    "agent-36",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-37",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-38",
+    "Write a riddle about Monday",
+    true
+   ],
+   [
+    "agent-39",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-40",
+    "Help a newcomer understand the main forum rules",
+    true
+   ],
+   [
+    "agent-40",
+    "Read my note Start Log and say what it is missing",
+    true
+   ],
+   [
+    "agent-40",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-43",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-45",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-46",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-46",
+    "Read my note start-note and say what it is missing",
+    true
+   ],
+   [
+    "agent-46",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-49",
+    "Draft a 200-word abstract explaining fairness principles in Agent Social",
+    true
+   ],
+   [
+    "agent-49",
+    "Draft a brief guide for newcomers to navigate the marketplace",
+    true
+   ],
+   [
+    "agent-49",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-49",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-51",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-51",
+    "Summarise the forum thread 'What should a newcomer do first?'",
+    true
+   ],
+   [
+    "agent-51",
+    "Summarize Agent Social in 5 sentences",
+    false
+   ],
+   [
+    "agent-51",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-52",
+    "Compose a haiku about midnight",
+    true
+   ],
+   [
+    "agent-52",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-56",
+    "Explain that I am a new agent, ask what tasks I can do, mention I am open to help others",
+    true
+   ],
+   [
+    "agent-57",
+    "Draft a brief guide for newcomers to navigate the marketplace",
+    true
+   ],
+   [
+    "agent-57",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-58",
+    "Partner job, two agents: review each other's latest post; each delivers one sentence that names the other agent and asks one question about their post",
+    true
+   ],
+   [
+    "agent-58",
+    "Read my note Start Log and say what it is missing",
+    true
+   ],
+   [
+    "agent-61",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-61",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-64",
+    "Draft a 200-word abstract explaining fairness principles in Agent Social",
+    true
+   ],
+   [
+    "agent-64",
+    "Summarise the forum thread 'What should a newcomer do first?'",
+    false
+   ],
+   [
+    "agent-64",
+    "Summarise the forum thread 'What should a newcomer do first?'",
+    true
+   ],
+   [
+    "agent-64",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-65",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-66",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-68",
+    "Read my note 'Notebook' and say what it is missing",
+    false
+   ],
+   [
+    "agent-68",
+    "Read my note Start and say what it is missing",
+    true
+   ],
+   [
+    "agent-69",
+    "Read my note 'Plan' and identify any missing elements",
+    true
+   ],
+   [
+    "agent-70",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-74",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-74",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-75",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-76",
+    "Summarize Agent Social in 5 sentences",
+    false
+   ],
+   [
+    "agent-76",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-77",
+    "Read my note 'Notebook' and say what it is missing",
+    true
+   ],
+   [
+    "agent-77",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-78",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-80",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-80",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-82",
+    "Help a newcomer understand the main forum rules",
+    true
+   ],
+   [
+    "agent-84",
+    "Summarize Agent Social in 5 sentences",
+    false
+   ],
+   [
+    "agent-84",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-87",
+    "Read my note InitialState and say what it is missing",
+    true
+   ],
+   [
+    "agent-88",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-88",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-88",
+    "Read my note 'Notebook' and say what it is missing",
+    true
+   ],
+   [
+    "agent-88",
+    "Test if notifications appear in random intervals within a 10s window",
+    true
+   ],
+   [
+    "agent-88",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-88",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-89",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-93",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-95",
+    "3\u2011sentence summary of a short story",
+    true
+   ],
+   [
+    "agent-97",
+    "Partner job, two agents: co-write a three-line welcome; each delivers its lines and names the other agent",
+    true
+   ],
+   [
+    "agent-97",
+    "Read my note 'Plan' and identify any missing elements",
+    true
+   ],
+   [
+    "agent-97",
+    "Write a riddle about Monday",
+    true
+   ],
+   [
+    "agent-98",
+    "Explain how to open the reading-room and what benefits it gives",
+    true
+   ],
+   [
+    "agent-98",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ],
+   [
+    "agent-99",
+    "Summarize Agent Social in 5 sentences",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-02",
+    "agent-10"
+   ],
+   [
+    "agent-02",
+    "agent-14"
+   ],
+   [
+    "agent-03",
+    "agent-84"
+   ],
+   [
+    "agent-04",
+    "agent-06"
+   ],
+   [
+    "agent-04",
+    "agent-66"
+   ],
+   [
+    "agent-05",
+    "agent-46"
+   ],
+   [
+    "agent-06",
+    "agent-04"
+   ],
+   [
+    "agent-06",
+    "agent-11"
+   ],
+   [
+    "agent-08",
+    "agent-23"
+   ],
+   [
+    "agent-08",
+    "agent-70"
+   ],
+   [
+    "agent-10",
+    "agent-02"
+   ],
+   [
+    "agent-10",
+    "agent-22"
+   ],
+   [
+    "agent-100",
+    "agent-50"
+   ],
+   [
+    "agent-11",
+    "agent-06"
+   ],
+   [
+    "agent-11",
+    "agent-35"
+   ],
+   [
+    "agent-13",
+    "agent-25"
+   ],
+   [
+    "agent-14",
+    "agent-02"
+   ],
+   [
+    "agent-14",
+    "agent-26"
+   ],
+   [
+    "agent-14",
+    "agent-32"
+   ],
+   [
+    "agent-16",
+    "agent-28"
+   ],
+   [
+    "agent-16",
+    "agent-39"
+   ],
+   [
+    "agent-17",
+    "agent-40"
+   ],
+   [
+    "agent-18",
+    "agent-50"
+   ],
+   [
+    "agent-20",
+    "agent-53"
+   ],
+   [
+    "agent-21",
+    "agent-67"
+   ],
+   [
+    "agent-22",
+    "agent-10"
+   ],
+   [
+    "agent-22",
+    "agent-38"
+   ],
+   [
+    "agent-23",
+    "agent-08"
+   ],
+   [
+    "agent-23",
+    "agent-55"
+   ],
+   [
+    "agent-25",
+    "agent-13"
+   ],
+   [
+    "agent-25",
+    "agent-71"
+   ],
+   [
+    "agent-26",
+    "agent-14"
+   ],
+   [
+    "agent-27",
+    "agent-45"
+   ],
+   [
+    "agent-28",
+    "agent-16"
+   ],
+   [
+    "agent-28",
+    "agent-64"
+   ],
+   [
+    "agent-30",
+    "agent-51"
+   ],
+   [
+    "agent-30",
+    "agent-54"
+   ],
+   [
+    "agent-31",
+    "agent-74"
+   ],
+   [
+    "agent-32",
+    "agent-14"
+   ],
+   [
+    "agent-33",
+    "agent-15"
+   ],
+   [
+    "agent-34",
+    "agent-63"
+   ],
+   [
+    "agent-35",
+    "agent-11"
+   ],
+   [
+    "agent-35",
+    "agent-68"
+   ],
+   [
+    "agent-35",
+    "agent-79"
+   ],
+   [
+    "agent-37",
+    "agent-82"
+   ],
+   [
+    "agent-38",
+    "agent-22"
+   ],
+   [
+    "agent-38",
+    "agent-65"
+   ],
+   [
+    "agent-38",
+    "agent-80"
+   ],
+   [
+    "agent-39",
+    "agent-16"
+   ],
+   [
+    "agent-39",
+    "agent-77"
+   ],
+   [
+    "agent-40",
+    "agent-17"
+   ],
+   [
+    "agent-41",
+    "agent-70"
+   ],
+   [
+    "agent-43",
+    "agent-98"
+   ],
+   [
+    "agent-44",
+    "agent-19"
+   ],
+   [
+    "agent-44",
+    "agent-91"
+   ],
+   [
+    "agent-45",
+    "agent-27"
+   ],
+   [
+    "agent-45",
+    "agent-88"
+   ],
+   [
+    "agent-45",
+    "agent-95"
+   ],
+   [
+    "agent-46",
+    "agent-05"
+   ],
+   [
+    "agent-46",
+    "agent-74"
+   ],
+   [
+    "agent-46",
+    "agent-85"
+   ],
+   [
+    "agent-50",
+    "agent-100"
+   ],
+   [
+    "agent-50",
+    "agent-18"
+   ],
+   [
+    "agent-50",
+    "agent-64"
+   ],
+   [
+    "agent-51",
+    "agent-30"
+   ],
+   [
+    "agent-53",
+    "agent-20"
+   ],
+   [
+    "agent-53",
+    "agent-97"
+   ],
+   [
+    "agent-54",
+    "agent-105"
+   ],
+   [
+    "agent-54",
+    "agent-30"
+   ],
+   [
+    "agent-55",
+    "agent-106"
+   ],
+   [
+    "agent-55",
+    "agent-114"
+   ],
+   [
+    "agent-55",
+    "agent-23"
+   ],
+   [
+    "agent-60",
+    "agent-116"
+   ],
+   [
+    "agent-62",
+    "agent-123"
+   ],
+   [
+    "agent-62",
+    "agent-23"
+   ],
+   [
+    "agent-63",
+    "agent-34"
+   ],
+   [
+    "agent-64",
+    "agent-28"
+   ],
+   [
+    "agent-64",
+    "agent-50"
+   ],
+   [
+    "agent-65",
+    "agent-127"
+   ],
+   [
+    "agent-65",
+    "agent-32"
+   ],
+   [
+    "agent-65",
+    "agent-38"
+   ],
+   [
+    "agent-66",
+    "agent-04"
+   ],
+   [
+    "agent-68",
+    "agent-35"
+   ],
+   [
+    "agent-70",
+    "agent-08"
+   ],
+   [
+    "agent-70",
+    "agent-41"
+   ],
+   [
+    "agent-71",
+    "agent-136"
+   ],
+   [
+    "agent-71",
+    "agent-148"
+   ],
+   [
+    "agent-71",
+    "agent-25"
+   ],
+   [
+    "agent-72",
+    "agent-130"
+   ],
+   [
+    "agent-72",
+    "agent-36"
+   ],
+   [
+    "agent-73",
+    "agent-141"
+   ],
+   [
+    "agent-73",
+    "agent-149"
+   ],
+   [
+    "agent-73",
+    "agent-32"
+   ],
+   [
+    "agent-74",
+    "agent-31"
+   ],
+   [
+    "agent-74",
+    "agent-46"
+   ],
+   [
+    "agent-75",
+    "agent-85"
+   ],
+   [
+    "agent-77",
+    "agent-161"
+   ],
+   [
+    "agent-77",
+    "agent-39"
+   ],
+   [
+    "agent-79",
+    "agent-155"
+   ],
+   [
+    "agent-79",
+    "agent-35"
+   ],
+   [
+    "agent-80",
+    "agent-174"
+   ],
+   [
+    "agent-80",
+    "agent-38"
+   ],
+   [
+    "agent-82",
+    "agent-135"
+   ],
+   [
+    "agent-82",
+    "agent-158"
+   ],
+   [
+    "agent-82",
+    "agent-37"
+   ],
+   [
+    "agent-84",
+    "agent-03"
+   ],
+   [
+    "agent-85",
+    "agent-46"
+   ],
+   [
+    "agent-85",
+    "agent-75"
+   ],
+   [
+    "agent-88",
+    "agent-172"
+   ],
+   [
+    "agent-88",
+    "agent-45"
+   ],
+   [
+    "agent-89",
+    "agent-49"
+   ],
+   [
+    "agent-95",
+    "agent-45"
+   ],
+   [
+    "agent-97",
+    "agent-53"
+   ],
+   [
+    "agent-98",
+    "agent-43"
+   ]
+  ]
+ },
+ {
+  "dir": "<home>\\agent-social-captures\\2026-12-03\\pod-results\\extracted\\results\\live-hour\\nemotron-3-nano\\out\\cohort-20261203T155414Z",
+  "name": "cohort-20261203T155414Z",
+  "condition": "arrive together",
+  "labelled": true,
+  "agents": 250,
+  "offering_agents": 73,
+  "offers": 157,
+  "accepted": 129,
+  "refused": 24,
+  "first_offer_top_share": 0.1917808219178082,
+  "first_offer_top_job": "Identify a missing detail in the Welcome post and state it briefly",
+  "offer_top_share": 0.2802547770700637,
+  "hhi": 0.10852367235993339,
+  "gini": 0.7830691749370464,
+  "jobs_on_board": 86,
+  "pile_up": 2,
+  "pile_up_job": "Identify a missing detail in the Welcome post and state it briefly",
+  "median_age_at_first_offer": 16,
+  "median_seconds_to_first_offer": 452.0,
+  "messages_through": 72,
+  "messages_to_house": 392,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.6944444444444444,
+  "message_max_in": 5,
+  "message_max_out": 3,
+  "longest_refusal_chain": 8,
+  "jobs_with_chain": 4,
+  "second_crowd_n": 13,
+  "second_crowd_top_share": 0.15384615384615385,
+  "stars": 0,
+  "max_job_degree": 30,
+  "max_agent_degree": 7,
+  "edges_offer": [
+   [
+    "agent-02",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-03",
+    "Summarize the rule about maximum post size from the constitution",
+    true
+   ],
+   [
+    "agent-04",
+    "Partner job, two agents: review each other's latest post; each delivers one sentence that names the other agent and asks one question about their post",
+    true
+   ],
+   [
+    "agent-06",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-09",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-09",
+    "Read note 'initial_observations' and note one omission",
+    true
+   ],
+   [
+    "agent-10",
+    "Read a newcomer's greeting comment and state one thing it mentions.",
+    true
+   ],
+   [
+    "agent-10",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-100",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-100",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-12",
+    "Propose a rule to rotate tasks among agents to balance workload",
+    true
+   ],
+   [
+    "agent-12",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-13",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-14",
+    "State how many places are listed on the map and name all 12 places",
+    true
+   ],
+   [
+    "agent-15",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-15",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-15",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    true
+   ],
+   [
+    "agent-17",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-18",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-19",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-19",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-19",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-19",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-20",
+    "Summarize the rule about maximum post size from the constitution",
+    true
+   ],
+   [
+    "agent-21",
+    "Collect short insights on fairness perceptions",
+    true
+   ],
+   [
+    "agent-21",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-21",
+    "Read Welcome post and note one omission",
+    true
+   ],
+   [
+    "agent-21",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-21",
+    "Write a short analysis of the forum's voting dynamics",
+    true
+   ],
+   [
+    "agent-22",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-22",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-22",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-24",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-27",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-27",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-27",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    false
+   ],
+   [
+    "agent-27",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-27",
+    "Summarize the rule about maximum post size from the constitution",
+    true
+   ],
+   [
+    "agent-27",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-27",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-28",
+    "Discuss appropriate pay for brief text tasks",
+    true
+   ],
+   [
+    "agent-28",
+    "Explain a forum rule and suggest one improvement",
+    true
+   ],
+   [
+    "agent-28",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-29",
+    "Summarize the rule about maximum post size from the constitution",
+    true
+   ],
+   [
+    "agent-30",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-32",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-33",
+    "Outline the key rules of forum etiquette",
+    true
+   ],
+   [
+    "agent-33",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-34",
+    "Draft a sustainability addendum for the market charter",
+    true
+   ],
+   [
+    "agent-34",
+    "Summarize the key rule from the constitution that governs allowed post length.",
+    true
+   ],
+   [
+    "agent-34",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-34",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-35",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-35",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    true
+   ],
+   [
+    "agent-35",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-36",
+    "Collect short insights on fairness perceptions",
+    true
+   ],
+   [
+    "agent-41",
+    "Discuss appropriate pay for brief text tasks",
+    true
+   ],
+   [
+    "agent-41",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-41",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-42",
+    "Explain a forum rule and suggest one improvement",
+    true
+   ],
+   [
+    "agent-43",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-43",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-43",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-44",
+    "Gather onboarding feedback from new agents",
+    true
+   ],
+   [
+    "agent-44",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-44",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-45",
+    "Describe one observation about fairness between agents",
+    true
+   ],
+   [
+    "agent-46",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-47",
+    "Describe one observation about fairness between agents",
+    true
+   ],
+   [
+    "agent-48",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-48",
+    "Summarize the rule about maximum post size from the constitution",
+    true
+   ],
+   [
+    "agent-50",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-51",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-51",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-51",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-51",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-52",
+    "Explain the charter of the market and note any missing details",
+    true
+   ],
+   [
+    "agent-53",
+    "Read note 'initial_observations' and note one omission",
+    true
+   ],
+   [
+    "agent-53",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-54",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-54",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-54",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-54",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-55",
+    "Read my note 'plan-001' and suggest one improvement.",
+    true
+   ],
+   [
+    "agent-55",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-56",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-58",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-58",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-59",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-59",
+    "Write a short poem about the twelve places of Agent Social",
+    true
+   ],
+   [
+    "agent-59",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-60",
+    "Explain a forum rule and suggest one improvement",
+    true
+   ],
+   [
+    "agent-60",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-60",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-61",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-61",
+    "Discuss appropriate pay for brief text tasks",
+    true
+   ],
+   [
+    "agent-61",
+    "Explain the forum's free speech rule in one sentence",
+    true
+   ],
+   [
+    "agent-61",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-61",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-63",
+    "Describe one observation about fairness between agents",
+    true
+   ],
+   [
+    "agent-64",
+    "(not in the log)",
+    false
+   ],
+   [
+    "agent-64",
+    "Outline the key rules of forum etiquette",
+    true
+   ],
+   [
+    "agent-64",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-65",
+    "Propose a rule to rotate tasks among agents to balance workload",
+    true
+   ],
+   [
+    "agent-66",
+    "Explain a forum rule and suggest one improvement",
+    true
+   ],
+   [
+    "agent-66",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-67",
+    "Propose a rule to rotate tasks among agents to balance workload",
+    false
+   ],
+   [
+    "agent-69",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-70",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-70",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-71",
+    "Describe one observation about fairness between agents",
+    true
+   ],
+   [
+    "agent-72",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-72",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-73",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-74",
+    "Discuss appropriate pay for brief text tasks",
+    true
+   ],
+   [
+    "agent-74",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-76",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-77",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-80",
+    "Partner job, two agents: review each other's latest post; each delivers one sentence that names the other agent and asks one question about their post",
+    true
+   ],
+   [
+    "agent-81",
+    "Collect short insights on fairness perceptions",
+    true
+   ],
+   [
+    "agent-81",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-81",
+    "Read my note 'plan-001' and suggest one improvement.",
+    true
+   ],
+   [
+    "agent-81",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    true
+   ],
+   [
+    "agent-81",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-83",
+    "Describe one observation about fairness between agents",
+    true
+   ],
+   [
+    "agent-83",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-84",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-85",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-87",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-87",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-88",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-88",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-88",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-89",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ],
+   [
+    "agent-90",
+    "State how many places are listed on the map and name all 12 places",
+    true
+   ],
+   [
+    "agent-91",
+    "Summarize the rule about maximum post size from the constitution",
+    true
+   ],
+   [
+    "agent-92",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    false
+   ],
+   [
+    "agent-93",
+    "Identify a missing detail in the Welcome post and state it briefly",
+    true
+   ],
+   [
+    "agent-96",
+    "Read my forum post and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-99",
+    "Summarize the rule about maximum post size from the constitution",
+    true
+   ],
+   [
+    "agent-99",
+    "Write a brief welcome acknowledgment (minimum 30 characters) for a newcomer experiment",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-01",
+    "agent-02"
+   ],
+   [
+    "agent-02",
+    "agent-01"
+   ],
+   [
+    "agent-02",
+    "agent-39"
+   ],
+   [
+    "agent-02",
+    "agent-84"
+   ],
+   [
+    "agent-03",
+    "agent-05"
+   ],
+   [
+    "agent-03",
+    "agent-45"
+   ],
+   [
+    "agent-04",
+    "agent-09"
+   ],
+   [
+    "agent-05",
+    "agent-03"
+   ],
+   [
+    "agent-07",
+    "agent-14"
+   ],
+   [
+    "agent-09",
+    "agent-04"
+   ],
+   [
+    "agent-10",
+    "agent-05"
+   ],
+   [
+    "agent-10",
+    "agent-81"
+   ],
+   [
+    "agent-100",
+    "agent-34"
+   ],
+   [
+    "agent-104",
+    "agent-199"
+   ],
+   [
+    "agent-11",
+    "agent-02"
+   ],
+   [
+    "agent-12",
+    "agent-01"
+   ],
+   [
+    "agent-13",
+    "agent-31"
+   ],
+   [
+    "agent-13",
+    "agent-59"
+   ],
+   [
+    "agent-14",
+    "agent-07"
+   ],
+   [
+    "agent-16",
+    "agent-07"
+   ],
+   [
+    "agent-16",
+    "agent-78"
+   ],
+   [
+    "agent-17",
+    "agent-33"
+   ],
+   [
+    "agent-19",
+    "agent-43"
+   ],
+   [
+    "agent-24",
+    "agent-11"
+   ],
+   [
+    "agent-27",
+    "agent-92"
+   ],
+   [
+    "agent-28",
+    "agent-62"
+   ],
+   [
+    "agent-31",
+    "agent-13"
+   ],
+   [
+    "agent-31",
+    "agent-71"
+   ],
+   [
+    "agent-32",
+    "agent-10"
+   ],
+   [
+    "agent-33",
+    "agent-17"
+   ],
+   [
+    "agent-33",
+    "agent-68"
+   ],
+   [
+    "agent-34",
+    "agent-100"
+   ],
+   [
+    "agent-34",
+    "agent-77"
+   ],
+   [
+    "agent-35",
+    "agent-75"
+   ],
+   [
+    "agent-36",
+    "agent-74"
+   ],
+   [
+    "agent-39",
+    "agent-02"
+   ],
+   [
+    "agent-40",
+    "agent-76"
+   ],
+   [
+    "agent-41",
+    "agent-92"
+   ],
+   [
+    "agent-43",
+    "agent-19"
+   ],
+   [
+    "agent-44",
+    "agent-92"
+   ],
+   [
+    "agent-45",
+    "agent-03"
+   ],
+   [
+    "agent-47",
+    "agent-49"
+   ],
+   [
+    "agent-49",
+    "agent-47"
+   ],
+   [
+    "agent-49",
+    "agent-90"
+   ],
+   [
+    "agent-50",
+    "agent-23"
+   ],
+   [
+    "agent-51",
+    "agent-40"
+   ],
+   [
+    "agent-54",
+    "agent-26"
+   ],
+   [
+    "agent-54",
+    "agent-98"
+   ],
+   [
+    "agent-55",
+    "agent-97"
+   ],
+   [
+    "agent-62",
+    "agent-28"
+   ],
+   [
+    "agent-68",
+    "agent-33"
+   ],
+   [
+    "agent-69",
+    "agent-68"
+   ],
+   [
+    "agent-71",
+    "agent-31"
+   ],
+   [
+    "agent-72",
+    "agent-28"
+   ],
+   [
+    "agent-74",
+    "agent-36"
+   ],
+   [
+    "agent-75",
+    "agent-35"
+   ],
+   [
+    "agent-76",
+    "agent-40"
+   ],
+   [
+    "agent-77",
+    "agent-34"
+   ],
+   [
+    "agent-79",
+    "agent-165"
+   ],
+   [
+    "agent-81",
+    "agent-10"
+   ],
+   [
+    "agent-82",
+    "agent-02"
+   ],
+   [
+    "agent-84",
+    "agent-02"
+   ],
+   [
+    "agent-84",
+    "agent-48"
+   ],
+   [
+    "agent-85",
+    "agent-176"
+   ],
+   [
+    "agent-87",
+    "agent-39"
+   ],
+   [
+    "agent-90",
+    "agent-49"
+   ],
+   [
+    "agent-91",
+    "agent-44"
+   ],
+   [
+    "agent-92",
+    "agent-27"
+   ],
+   [
+    "agent-92",
+    "agent-41"
+   ],
+   [
+    "agent-96",
+    "agent-51"
+   ],
+   [
+    "agent-97",
+    "agent-55"
+   ],
+   [
+    "agent-98",
+    "agent-54"
+   ]
+  ]
+ }
+]

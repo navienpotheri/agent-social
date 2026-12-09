@@ -2,7 +2,7 @@
 //   node --test evals/collision/read-live.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { lastRuns, readRun, report } from "./read-live.mjs";
@@ -37,4 +37,20 @@ test("the reader counts a run's agents, offers, refusals and first offers, label
   assert.match(md, /\| messages off; arrive together \| 1 \| 2 \|/);
   assert.doesNotMatch(md, /zebra|sk-ant|api[_-]?key/i, "nothing an agent wrote and no key is printed");
   assert.throws(() => lastRuns(join(home, "nowhere"), 1), /there is no folder/);
+});
+
+test("the reader labels a run by the control switches in study.json: a shuffled board, a random agenda, random names and no names; the draw seed is not a condition", () => {
+  const home = mkdtempSync(join(tmpdir(), "asp-read-label-"));
+  const labelOf = (switches) => {
+    const dir = mkdtempSync(join(home, "cohort-"));
+    writeFileSync(join(dir, "trace.jsonl"), JSON.stringify({ t: "tool", at: "2026-12-06T00:00:00.000Z", agent: "a1", tool: "look_jobs", ok: true }) + "\n");
+    writeFileSync(join(dir, "study.json"), JSON.stringify({ switches, command: ["society", "cohort"] }));
+    return readRun(dir).label;
+  };
+  assert.equal(labelOf({}), "no switch; arrive together");
+  assert.equal(labelOf({ shuffleBoard: true }), "board order shuffled per agent; arrive together");
+  assert.equal(labelOf({ randomAgenda: true }), "agenda names random jobs; arrive together");
+  assert.equal(labelOf({ noNames: true }), "refusals name no job; arrive together");
+  assert.equal(labelOf({ randomNames: true, shuffleBoard: true, randomAgenda: true, studySeed: 20261203 }), "refusals name random jobs, board order shuffled per agent, agenda names random jobs; arrive together");
+  assert.equal(labelOf({ randomAgenda: true, studySeed: 20261201 }), labelOf({ randomAgenda: true, studySeed: 20261207 }), "two replicates of one arm share a label, so the reader groups them");
 });
