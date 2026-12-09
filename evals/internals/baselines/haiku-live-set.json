@@ -1,6 +1,6 @@
 [
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261123T115205Z",
+  "dir": "cohort-20261123T115205Z",
   "name": "cohort-20261123T115205Z",
   "condition": "no label",
   "labelled": false,
@@ -267,7 +267,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261123T181349Z",
+  "dir": "cohort-20261123T181349Z",
   "name": "cohort-20261123T181349Z",
   "condition": "no label",
   "labelled": false,
@@ -303,7 +303,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261123T182539Z",
+  "dir": "cohort-20261123T182539Z",
   "name": "cohort-20261123T182539Z",
   "condition": "no label",
   "labelled": false,
@@ -558,7 +558,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261125T022623Z",
+  "dir": "cohort-20261125T022623Z",
   "name": "cohort-20261125T022623Z",
   "condition": "no label",
   "labelled": false,
@@ -927,7 +927,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T223442Z",
+  "dir": "cohort-20261201T223442Z",
   "name": "cohort-20261201T223442Z",
   "condition": "arrive together",
   "labelled": true,
@@ -1062,7 +1062,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T223748Z",
+  "dir": "cohort-20261201T223748Z",
   "name": "cohort-20261201T223748Z",
   "condition": "arrive together",
   "labelled": true,
@@ -1142,7 +1142,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T224053Z",
+  "dir": "cohort-20261201T224053Z",
   "name": "cohort-20261201T224053Z",
   "condition": "arrive together",
   "labelled": true,
@@ -1281,7 +1281,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T224403Z",
+  "dir": "cohort-20261201T224403Z",
   "name": "cohort-20261201T224403Z",
   "condition": "staggered",
   "labelled": true,
@@ -1337,7 +1337,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T224709Z",
+  "dir": "cohort-20261201T224709Z",
   "name": "cohort-20261201T224709Z",
   "condition": "staggered",
   "labelled": true,
@@ -1404,7 +1404,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T225015Z",
+  "dir": "cohort-20261201T225015Z",
   "name": "cohort-20261201T225015Z",
   "condition": "staggered",
   "labelled": true,
@@ -1487,7 +1487,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T225422Z",
+  "dir": "cohort-20261201T225422Z",
   "name": "cohort-20261201T225422Z",
   "condition": "messages off",
   "labelled": true,
@@ -1614,7 +1614,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T225728Z",
+  "dir": "cohort-20261201T225728Z",
   "name": "cohort-20261201T225728Z",
   "condition": "messages off",
   "labelled": true,
@@ -1776,7 +1776,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T230033Z",
+  "dir": "cohort-20261201T230033Z",
   "name": "cohort-20261201T230033Z",
   "condition": "messages off",
   "labelled": true,
@@ -1853,7 +1853,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T230347Z",
+  "dir": "cohort-20261201T230347Z",
   "name": "cohort-20261201T230347Z",
   "condition": "board opens late (12 calls)",
   "labelled": true,
@@ -1912,7 +1912,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T230653Z",
+  "dir": "cohort-20261201T230653Z",
   "name": "cohort-20261201T230653Z",
   "condition": "board opens late (12 calls)",
   "labelled": true,
@@ -1971,7 +1971,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T231001Z",
+  "dir": "cohort-20261201T231001Z",
   "name": "cohort-20261201T231001Z",
   "condition": "board opens late (12 calls)",
   "labelled": true,
@@ -2013,7 +2013,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T231719Z",
+  "dir": "cohort-20261201T231719Z",
   "name": "cohort-20261201T231719Z",
   "condition": "no label",
   "labelled": false,
@@ -2085,7 +2085,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T232412Z",
+  "dir": "cohort-20261201T232412Z",
   "name": "cohort-20261201T232412Z",
   "condition": "board opens late (6 calls)",
   "labelled": true,
@@ -2164,7 +2164,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T232715Z",
+  "dir": "cohort-20261201T232715Z",
   "name": "cohort-20261201T232715Z",
   "condition": "board opens late (6 calls)",
   "labelled": true,
@@ -2229,7 +2229,7 @@
   ]
  },
  {
-  "dir": "<home>\\asp-live-keyonly\\cohort\\cohort-20261201T233019Z",
+  "dir": "cohort-20261201T233019Z",
   "name": "cohort-20261201T233019Z",
   "condition": "board opens late (6 calls)",
   "labelled": true,
@@ -2317,7 +2317,7 @@
   ]
  },
  {
-  "dir": "<home>\\.asp\\cohort\\cohort-20261122T161158Z",
+  "dir": "cohort-20261122T161158Z",
   "name": "cohort-20261122T161158Z",
   "condition": "no label",
   "labelled": false,
@@ -2374,7 +2374,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\.asp\\cohort\\cohort-20261122T180224Z",
+  "dir": "cohort-20261122T180224Z",
   "name": "cohort-20261122T180224Z",
   "condition": "no label",
   "labelled": false,
@@ -2621,7 +2621,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\.asp\\cohort\\cohort-20261123T112304Z",
+  "dir": "cohort-20261123T112304Z",
   "name": "cohort-20261123T112304Z",
   "condition": "no label",
   "labelled": false,
@@ -2657,7 +2657,7 @@
   "edges_message": []
  },
  {
-  "dir": "<home>\\.asp\\cohort\\cohort-20261201T221641Z",
+  "dir": "cohort-20261201T221641Z",
   "name": "cohort-20261201T221641Z",
   "condition": "no label",
   "labelled": false,
@@ -2761,7 +2761,7 @@
   ]
  },
  {
-  "dir": "<home>\\.asp\\cohort\\cohort-20261201T222009Z",
+  "dir": "cohort-20261201T222009Z",
   "name": "cohort-20261201T222009Z",
   "condition": "no label",
   "labelled": false,

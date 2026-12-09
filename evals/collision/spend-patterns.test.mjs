@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
 import { analyse, capUse, concentration, concentrationOf, deadline, endCategory, escrow, flags, gini, idleByKind, mulberry32, parseRunArg, perAgent, persistence, poisson, postHoc, quantile, ranks, readRun, reconcile, refusals, renderCompare, renderRun, rhoWithNull, robustZ, runCli, seedFor, shuffled, spearman, spendVsOutcome, timeProfile, topCount, topShare, windowTest } from "./spend-patterns.mjs";
 
@@ -364,7 +365,7 @@ test("the command line: usage, a labelled run, text and JSON output, a file with
 
 // ---- the Haiku hour, when it is on this machine
 
-const HAIKU = process.env.ASP_HAIKU_HOUR ?? "<repo>/evals/collision/pod/results/live-hour/claude-haiku-5-5/out/cohort-20261203T145757Z";
+const HAIKU = process.env.ASP_HAIKU_HOUR ?? fileURLToPath(new URL("./pod/results/live-hour/claude-haiku-5-5/out/cohort-20261203T145757Z", import.meta.url));
 test("the Haiku hour reproduces the null check and the counts of the first read", { skip: !existsSync(HAIKU) && "the Haiku hour folder is not on this machine (it is not in git)" }, () => {
   const a = analyse(readRun(HAIKU, { label: "haiku" }), { draws: 100, seed: 1 });
   assert.deepEqual([a.agents, a.agentRecords, a.kinds, a.calls, a.deadline.afterStop.calls], [103, 250, { sponsored: 53, "key-only": 50 }, 5073, 78]);

@@ -1,6 +1,6 @@
 # Intake of the owner's screenshot folder (the last scrape)
 
-The owner's folder `C:\Users\Navie\OneDrive\Desktop\D by dt\agent social` holds the screenshots (papers, posts, diagrams, ideas) to be read part by part for additions to the society and the protocol. The images are private: never copy or commit them, and never send them anywhere.
+The owner's folder `<home>\OneDrive\Desktop\<folder>` holds the screenshots (papers, posts, diagrams, ideas) to be read part by part for additions to the society and the protocol. The images are private: never copy or commit them, and never send them anywhere.
 
 Status of the folders (update this table when a batch is merged):
 

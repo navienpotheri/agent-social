@@ -14483,7 +14483,7 @@
         "name": "runtime:codex:openai/gpt-oss-120b",
         "command": [
           "{node}",
-          "C:\\Users\\Navie\\agent-social\\.claude\\worktrees\\mystifying-sinoussi-fe1ea3\\packages\\asp-cli\\src\\codex-runtime.mjs",
+          "<repo>\\packages\\asp-cli\\src\\codex-runtime.mjs",
           "{project}",
           "openai/gpt-oss-120b",
           "{prompt}"

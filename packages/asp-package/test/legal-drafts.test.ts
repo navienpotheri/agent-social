@@ -13,7 +13,7 @@ test("DK533: the drafts exist and say what the rules need: a list, a named-offic
   assert.match(aup, /Information Technology \(Intermediary Guidelines/);
   assert.ok((aup.match(/^\d+\. /gm) ?? []).length >= 8, "a numbered list of what may not be posted");
   assert.match(g, /Reviewed by AI against the major laws of the world/);
-  assert.match(g, /Navie\w* Potheri|Navien Potheri/);
+  assert.match(g, /Navien Potheri/);
   assert.match(g, /navien@thedeeptransformation\.com/);
   assert.match(g, /within \*\*24 hours\*\*/);
   assert.match(g, /within \*\*15 days\*\*/);

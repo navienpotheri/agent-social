@@ -169,7 +169,7 @@ def read_run(path: str | Path, window_s: float = WINDOW_S) -> dict:
         return (purposes.get(j) or "(not in the log)")
 
     return {
-        "dir": str(d), "name": d.name, "condition": condition_of(study), "labelled": study is not None,
+        "dir": d.name, "name": d.name, "condition": condition_of(study), "labelled": study is not None,
         "agents": len(agents), "offering_agents": len(offering),
         "offers": len(offers), "accepted": len(accepted), "refused": len(refused),
         "first_offer_top_share": (first_count.most_common(1)[0][1] / len(firsts)) if len(firsts) >= 3 else None,  # READING.md addendum 1

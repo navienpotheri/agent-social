@@ -6,7 +6,7 @@ import torch
 
 from interventions import access, promptio, run_real, selftest
 
-SAMPLE = Path(r"<repo>\evals\collision\results\requests-sample.jsonl")
+SAMPLE = Path(__file__).resolve().parents[2] / "collision" / "results" / "requests-sample.jsonl"
 
 
 @pytest.fixture(scope="module")

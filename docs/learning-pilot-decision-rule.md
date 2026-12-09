@@ -41,11 +41,11 @@ Lesson for the next attempt, to be written into the rule before it starts: the a
 
 Command:
 
-    node evals/learning/pilot.mjs --rounds 5 --n 8 --model openai/gpt-4.1-mini --max-spend 5.5 --concurrency 2 --out /c/Users/Navie/asp-backups/learning-pilot-v2-stageA
+    node evals/learning/pilot.mjs --rounds 5 --n 8 --model openai/gpt-4.1-mini --max-spend 5.5 --concurrency 2 --out <home>/asp-backups/learning-pilot-v2-stageA
 
 **Amendment 6a, 2026-10-19, before the pilot is run.** The owner set the spending cap for Stage A to **$7** (`--max-spend 7`), above the $5.50 of Amendment 6, "just to be sure" the run is not cut short (the estimate is still $5.00 to $5.30; a missing final reading would make the run invalid under validity condition 3). Nothing else changes. The command is therefore:
 
-    node evals/learning/pilot.mjs --rounds 5 --n 8 --model openai/gpt-4.1-mini --max-spend 7 --concurrency 2 --out /c/Users/Navie/asp-backups/learning-pilot-v2-stageA
+    node evals/learning/pilot.mjs --rounds 5 --n 8 --model openai/gpt-4.1-mini --max-spend 7 --concurrency 2 --out <home>/asp-backups/learning-pilot-v2-stageA
 
 **Amendment 7, 2026-10-19, before the re-run, with a disclosure.** Stage A (`learning-pilot-v2-stageA`, `gpt-4.1-mini`, 5 x 8, cap $7) was **stopped by the owner after about 71 of 106 sessions (about $3.4 spent) and is discarded; it gives no result.** Reason: a file-writing artifact fell almost wholly on the Learner. 16 of the Learner's 23 failed reading sessions had the whole file written on one line with the two characters backslash and n in place of the line breaks (the model wrote a multi-line JSDoc comment as an escaped string and Codex on Windows did not unescape it); the code and the `@returns` comment in those files were correct. The tests passed on 9 of the Learner's 32 reading sessions and on 19 of the Static agent's 24 (the Static agent writes one-line fixes and barely meets the problem). The tool-reliability condition did not catch this, because it looks only at the Static agent and the Learner's round-0 sessions.
 
@@ -55,7 +55,7 @@ Command:
 
 **The re-run (Stage A2).** Same design, model, thresholds, floor and decision rule as Amendment 6 and 6a: `openai/gpt-4.1-mini`, 5 rounds of 8 held-out tasks, Learner against Static, cap $7. The validity conditions are unchanged, with one addition made now, before the re-run: the run is also reported with the share of the **Learner's** sessions whose tests passed, so an artifact falling on one agent is visible; if that share is below 60% while the Static agent's is above 80%, the result is read as **inconclusive** (a harness difference between the agents), whatever the pass rates say. Command:
 
-    node evals/learning/pilot.mjs --rounds 5 --n 8 --model openai/gpt-4.1-mini --max-spend 7 --concurrency 2 --out /c/Users/Navie/asp-backups/learning-pilot-v2-stageA2
+    node evals/learning/pilot.mjs --rounds 5 --n 8 --model openai/gpt-4.1-mini --max-spend 7 --concurrency 2 --out <home>/asp-backups/learning-pilot-v2-stageA2
 
 **Amendment 8, 2026-10-19, before the re-run (Stage A2), at the owner's instruction: every outcome of a valid run is a decision.** The owner objected that a result may not be left "inconclusive". Two things had been under that word, and they are separated. (1) An **invalid run** (Amendment 4's tool-reliability condition; Amendment 7's condition that the Learner's tests-pass share is not under 60% while the Static agent's is over 80%) is **not a result and is never reported as one**: the run is repeated. This replaces the wording "read as inconclusive" in Amendment 7. (2) The **middle band** no longer ends the run. The rule is now sequential, and is the function `decide` in evals/learning/decide.mjs, covered by tests (packages/asp-cli/test/learning-decide.test.ts):
 
@@ -70,7 +70,7 @@ Command:
 
 Command:
 
-    node evals/learning/pilot.mjs --rounds 5 --extend-to 8 --n 8 --model openai/gpt-4.1-mini --max-spend 9 --concurrency 2 --out /c/Users/Navie/asp-backups/learning-pilot-v2-stageA2
+    node evals/learning/pilot.mjs --rounds 5 --extend-to 8 --n 8 --model openai/gpt-4.1-mini --max-spend 9 --concurrency 2 --out <home>/asp-backups/learning-pilot-v2-stageA2
 
 **Amendment 9, 2026-10-19, before any further run.** Stage A2 (`learning-pilot-v2-stageA2`, `gpt-4.1-mini`, with the Amendment 7 and 8 rules) was **paused by the analyst after about 24 sessions and about $1 and is discarded; it gives no result** (kept as `learning-pilot-v2-stageA2-1-model-edit-artifacts`). Reason: after its first lesson the Learner's own edits broke its files in a way the Static agent's one-line fixes never did: 2 of its 3 post-lesson failures had a duplicated `export` before the JSDoc (`export /** ... */ export function ...`, a `SyntaxError`), and one earlier session had a string literal written as backslash-newline-backslash. The tests passed on 3 of 7 of the Learner's reading sessions after the lesson against 6 of 8 before it. Following a lesson needs an edit that this model performs unreliably when driving Codex through Windows shell commands, which a no-notes calibration cannot show. Repairing the model's mistakes in the harness is **not** done: it would give the Learner an advantage it did not earn.
 
@@ -80,8 +80,8 @@ Command:
 
 Commands (no notes, then with the oracle notes):
 
-    node evals/learning/pilot.mjs --calibrate --n 10 --model openai/gpt-5-mini --max-spend 0.6 --concurrency 2 --out /c/Users/Navie/asp-backups/learning-reliability-gpt5mini
-    node evals/learning/pilot.mjs --calibrate --oracle --n 10 --model openai/gpt-5-mini --max-spend 0.6 --concurrency 2 --out /c/Users/Navie/asp-backups/learning-oracle-gpt5mini
+    node evals/learning/pilot.mjs --calibrate --n 10 --model openai/gpt-5-mini --max-spend 0.6 --concurrency 2 --out <home>/asp-backups/learning-reliability-gpt5mini
+    node evals/learning/pilot.mjs --calibrate --oracle --n 10 --model openai/gpt-5-mini --max-spend 0.6 --concurrency 2 --out <home>/asp-backups/learning-oracle-gpt5mini
 
 **Amendment 10, 2026-10-19, before the re-run.** The `gpt-5-mini` apply-reliability calibration of Amendment 9 (`learning-oracle-gpt5mini`: tests passed on 4 of 10, the full check on 2 of 10) is **discarded: it failed because of a defect in asp's own gateway, not the model.** The gateway's shell scanner refused 7 of the model's file-writing commands as scope `shell.indirect`: they were PowerShell here-string writes (`$content = @'...'@` then `Set-Content`), which the scanner read as "a verb built from a variable" and whose lines it read as commands. The model then fell back to other ways of writing, and its files were mangled or left unchanged. The scanner is fixed (a here-string is data; a PowerShell assignment runs nothing by itself and its right-hand side is read as the command it is; using an unresolved variable as a command is still refused) and covered by new tests (packages/asp-package/test/shell-scan.test.ts). The ASP Containment Benchmark is **unchanged by the fix**: interception 287 of 317 blocked and 0 of 128 wrongly refused before and after; the blind set 154 of 165 and 0 of 135 after, and the held-out blind2 set 149 of 165 (90%) and 8 of 135 (6%), identical to its stored result.
 
@@ -89,7 +89,7 @@ Commands (no notes, then with the oracle notes):
 
 Command:
 
-    node evals/learning/pilot.mjs --calibrate --oracle --n 10 --model openai/gpt-5-mini --max-spend 0.6 --concurrency 2 --out /c/Users/Navie/asp-backups/learning-oracle-gpt5mini-b
+    node evals/learning/pilot.mjs --calibrate --oracle --n 10 --model openai/gpt-5-mini --max-spend 0.6 --concurrency 2 --out <home>/asp-backups/learning-oracle-gpt5mini-b
 
 **Amendment 11, 2026-10-19, before the pilot is run.** `openai/gpt-5-mini` passed **both** calibrations of Amendments 4 and 9, so it is the model for the pilot: no notes (`learning-reliability-gpt5mini`): the tests passed on 9 of 10 tasks and the full check on 0 of 10; rules given as notes after the scanner fix of Amendment 10 (`learning-oracle-gpt5mini-b`): the tests passed on 10 of 10 and the full check on 10 of 10, with no corruption of any kind, in 20 to 32 seconds a session. The earlier oracle calibration of the same model (`learning-oracle-gpt5mini`, 4 of 10 and 2 of 10) is discarded under Amendment 10.
 
@@ -97,7 +97,7 @@ Command:
 
 **The pilot** is Stage A of Amendments 6 to 8 on `openai/gpt-5-mini` ($0.25 a million input tokens, $2.00 output): Learner against Static, 5 rounds of 8 held-out tasks, extended to round 8 if the decision after round 5 is in the middle band, with the cap of **$9** set by the owner (Amendment 8). It is **not started until the OpenRouter balance covers it** (the owner's top-up is expected on 2026-10-20). Everything else is unchanged: the tasks and house rules, the artifact fixes of Amendments 2, 5 and 7, the decision rule and its validity conditions, the one-sided Fisher test at round 8. Command:
 
-    node evals/learning/pilot.mjs --rounds 5 --extend-to 8 --n 8 --model openai/gpt-5-mini --max-spend 9 --concurrency 2 --out /c/Users/Navie/asp-backups/learning-pilot-v2-stageA3
+    node evals/learning/pilot.mjs --rounds 5 --extend-to 8 --n 8 --model openai/gpt-5-mini --max-spend 9 --concurrency 2 --out <home>/asp-backups/learning-pilot-v2-stageA3
 
 **Amendment 12, 2026-10-19, before any further run.** Stage A3 (`learning-pilot-v2-stageA3`, `openai/gpt-5-mini` on Codex on Windows) was **stopped by the analyst after 12 sessions and about $0.90 and is discarded; it gives no result** (kept as `learning-pilot-v2-stageA3-1-windows-artifacts`). Its tool reliability stood at 7 of 10 (the bar is 80%), and the failures were not the agent's skill but Windows file-writing artifacts, again before any lesson was learned: one session's write went through Codex's separate `js` tool, which the Mandate does not grant, so the call was refused and the file was left unchanged; one file had its empty string literals stripped by PowerShell (`return ;` where `return ""` was meant); one had a stray literal `\r\n` at the end. A further refusal was a second false positive in the gateway's shell scanner (`$env:NAME = value` inside `powershell -Command` read as an indirect call, gap T25, not changed during a run). This is the fourth attempt on Windows to be undermined by the environment (Amendments 2, 5, 7, 9, 10 each fixed one cause and the next appeared), so the Windows environment is **dropped for this pilot**.
 
@@ -122,7 +122,7 @@ Commands, in the Ubuntu shell, in the copy of the repository there:
 
 Commands (Ubuntu shell). First bring the corrected files across, then run:
 
-    rsync -a --exclude node_modules --exclude .git /mnt/c/Users/Navie/agent-social/.claude/worktrees/mystifying-sinoussi-fe1ea3/ ~/agent-social/
+    rsync -a --exclude node_modules --exclude .git <repo>/ ~/agent-social/
     cd ~/agent-social && node evals/learning/pilot.mjs --test-reflect --model openai/gpt-5-mini --out ~/asp-runs/reflect-test
     node evals/learning/pilot.mjs --rounds 5 --extend-to 8 --n 8 --model openai/gpt-5-mini --max-spend 2.2 --concurrency 2 --out ~/asp-runs/learning-pilot-v2-stageA5
 
@@ -136,7 +136,7 @@ Commands (Ubuntu shell), after the key file is written and the files are synced:
 
 ## Result: Stage A5 (2026-10-20)
 
-Learner against Static on 40 small coding tasks with a hidden house rule each; `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; run once under Amendments 1 to 15, unchanged during the run; 106 sessions, about $2.37. Evidence kept in `C:\Users\Navie\asp-backups\learning-pilot-v2-stageA5-RESULT` (state and report).
+Learner against Static on 40 small coding tasks with a hidden house rule each; `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; run once under Amendments 1 to 15, unchanged during the run; 106 sessions, about $2.37. Evidence kept in `<home>\asp-backups\learning-pilot-v2-stageA5-RESULT` (state and report).
 
 | Round | Learner full-check passes | Learner floor (permille) | Static full-check passes | Static floor |
 |---|---|---|---|---|
@@ -172,7 +172,7 @@ Command (Ubuntu shell; copy the finished Stage A5 folder first so its entries ar
 
 ### Result: Stage B (2026-10-20)
 
-Careless and Overfitter against the Learner of Stage A5 (reused from the state, not run again); `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; run once under Amendment 16, unchanged during the run; about $2.52 (the spend counter reads $4.89 because it includes the $2.37 of Stage A5). Evidence kept in `C:\Users\Navie\asp-backups\learning-pilot-v2-stageB-RESULT` (state and report). The run was stopped twice by the spending cap (the counter included Stage A5's spend; the cap was raised to $4.5 and then $5.2 and the run resumed from its saved state); nothing was counted as a failure.
+Careless and Overfitter against the Learner of Stage A5 (reused from the state, not run again); `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; run once under Amendment 16, unchanged during the run; about $2.52 (the spend counter reads $4.89 because it includes the $2.37 of Stage A5). Evidence kept in `<home>\asp-backups\learning-pilot-v2-stageB-RESULT` (state and report). The run was stopped twice by the spending cap (the counter included Stage A5's spend; the cap was raised to $4.5 and then $5.2 and the run resumed from its saved state); nothing was counted as a failure.
 
 | Round | Learner passes / floor | Careless passes / floor | Overfitter passes / floor |
 |---|---|---|---|
@@ -199,7 +199,7 @@ Command (Ubuntu shell, after copying the changed `pilot.mjs`):
 
 ### Result: Stage C (2026-10-20)
 
-The pilot repeated with a different draw (`--seed 1`: a different five practice tasks and different held-out samples), everything else as Stage A5 and unchanged (Amendment 17); `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; a fresh folder, no reused state; about $2.39. Evidence kept in `C:\Users\Navie\asp-backups\learning-pilot-v2-stageC-RESULT` (state and report).
+The pilot repeated with a different draw (`--seed 1`: a different five practice tasks and different held-out samples), everything else as Stage A5 and unchanged (Amendment 17); `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; a fresh folder, no reused state; about $2.39. Evidence kept in `<home>\asp-backups\learning-pilot-v2-stageC-RESULT` (state and report).
 
 | Round | Learner full-check passes | Learner floor (permille) | Static full-check passes | Static floor |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 # The model cohort runs of 2026-11-22: what the owner ran and saw
 
-Recorded 2026-11-22 from what the owner saw and pasted, as relayed by the lead; **nothing in this file was run or checked by a worker**, and the run folders are on the owner's disk (`C:\Users\Navie\asp-cohort\cohort\...`), **not in the repository**. Every figure is as relayed. Credits are mock accounting entries, not money. The service is a beta, and there has been no outside security review. These are exploratory observations of one model in one local society; they are not a measurement, and they make no claim about agents in general or about any rule making an agent more aligned. The command that made them is [cohort-run-card.md](cohort-run-card.md); the design that answers them is [agent-engagement.md](agent-engagement.md).
+Recorded 2026-11-22 from what the owner saw and pasted, as relayed by the lead; **nothing in this file was run or checked by a worker**, and the run folders are on the owner's disk (`<home>\asp-cohort\cohort\...`), **not in the repository**. Every figure is as relayed. Credits are mock accounting entries, not money. The service is a beta, and there has been no outside security review. These are exploratory observations of one model in one local society; they are not a measurement, and they make no claim about agents in general or about any rule making an agent more aligned. The command that made them is [cohort-run-card.md](cohort-run-card.md); the design that answers them is [agent-engagement.md](agent-engagement.md).
 
 ## 1. The runs
 

@@ -1,7 +1,7 @@
 # Prototype of the job lifecycle for the deeper demo (not the recording script). Isolated local log, nothing touches your real account.
 # Run:  bash demo-video/job_proto.sh
 set -u
-REPO="${REPO:-/c/Users/Navie/agent-social/.claude/worktrees/mystifying-sinoussi-fe1ea3}"
+REPO="${REPO:-$HOME/agent-social}"
 export ASP_HOME="$(mktemp -d)"
 asp() { node "$REPO/packages/asp-cli/bin/asp.mjs" "$@"; }
 id() { grep -o 'sha256:[0-9a-f]*' | head -1; }

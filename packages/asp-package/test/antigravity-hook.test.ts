@@ -91,7 +91,7 @@ test("the result parser calls a hook-denied step blocked, whether it ends as ERR
 test("a hook path without spaces is used as it is, with no note (a regression: the space check once matched the letter s)", async () => {
   const { hookPathFor } = await import("../src/adapters/antigravity.ts");
   const notes: string[] = [];
-  assert.equal(hookPathFor("C:/Users/Navie/asp-home/runs/x/asp-hook/asp-mandate-hook.mjs", notes), "C:/Users/Navie/asp-home/runs/x/asp-hook/asp-mandate-hook.mjs");
+  assert.equal(hookPathFor("C:/Users/alex/asp-home/runs/x/asp-hook/asp-mandate-hook.mjs", notes), "C:/Users/alex/asp-home/runs/x/asp-hook/asp-mandate-hook.mjs");
   assert.deepEqual(notes, []);
 });
 

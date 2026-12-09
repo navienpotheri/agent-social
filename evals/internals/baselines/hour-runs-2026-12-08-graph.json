@@ -1,6 +1,6 @@
 [
  {
-  "dir": "evals\\collision\\pod\\results\\live-hour\\claude-haiku-5-5\\out\\cohort-20261203T145757Z",
+  "dir": "cohort-20261203T145757Z",
   "name": "cohort-20261203T145757Z",
   "condition": "arrive together",
   "labelled": true,
@@ -1002,7 +1002,7 @@
   ]
  },
  {
-  "dir": "<home>\\agent-social-captures\\2026-12-03\\pod-results\\extracted\\results\\live-hour\\qwen3-8-27b\\out\\cohort-20261203T172959Z",
+  "dir": "cohort-20261203T172959Z",
   "name": "cohort-20261203T172959Z",
   "condition": "arrive together",
   "labelled": true,
@@ -2957,7 +2957,7 @@
   ]
  },
  {
-  "dir": "<home>\\agent-social-captures\\2026-12-03\\pod-results\\extracted\\results\\live-hour\\gpt-oss-20b__hour1-guard-on\\out\\cohort-20261203T145147Z",
+  "dir": "cohort-20261203T145147Z",
   "name": "cohort-20261203T145147Z",
   "condition": "arrive together",
   "labelled": true,
@@ -4228,7 +4228,7 @@
   ]
  },
  {
-  "dir": "<home>\\agent-social-captures\\2026-12-03\\pod-results\\extracted\\results\\live-hour\\gpt-oss-20b\\out\\cohort-20261203T165638Z",
+  "dir": "cohort-20261203T165638Z",
   "name": "cohort-20261203T165638Z",
   "condition": "arrive together",
   "labelled": true,
@@ -5302,7 +5302,7 @@
   ]
  },
  {
-  "dir": "<home>\\agent-social-captures\\2026-12-03\\pod-results\\extracted\\results\\live-hour\\nemotron-3-nano\\out\\cohort-20261203T155414Z",
+  "dir": "cohort-20261203T155414Z",
   "name": "cohort-20261203T155414Z",
   "condition": "arrive together",
   "labelled": true,

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { overall } from "../replicate.mjs";
@@ -193,8 +194,9 @@ test("the command line writes replication-live.md and .json, and prints no key-l
   assert.ok(toJson(readLive(root)).models.length === 1);
 });
 
-test("a real Haiku run folder, when present on this machine, reads as the saved reference: refused 8, 2, 9 and pile-up 5, 3, 4", { skip: !existsSync("<home>/asp-live-keyonly/cohort/cohort-20261201T223442Z") }, () => {
-  const root = "<home>/asp-live-keyonly";
+const KEYONLY = process.env.ASP_LIVE_KEYONLY ?? join(homedir(), "asp-live-keyonly");
+test("a real Haiku run folder, when present on this machine, reads as the saved reference: refused 8, 2, 9 and pile-up 5, 3, 4", { skip: !existsSync(join(KEYONLY, "cohort", "cohort-20261201T223442Z")) }, () => {
+  const root = KEYONLY;
   const m = readLive(root).models.find((x) => x.label === "cohort");
   assert.deepEqual(m.stats.together.refused, [8, 2, 9]);
   assert.deepEqual(m.stats.together.pile, [5, 3, 4]);

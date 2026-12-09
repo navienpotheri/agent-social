@@ -39,14 +39,14 @@ test("Windows: asp stop --all ends the agent AND the processes it started (a chi
 import { judge } from "@agent-social/asp-package";
 test("paths with spaces: a quoted absolute path inside the project is allowed in bash and PowerShell, outside it or in a sibling folder with the same prefix is refused, and %USERPROFILE% and $env:USERPROFILE reach the secret guard", () => {
   const base = mkdtempSync(join(tmpdir(), "asp path "));
-  const root = join(base, "OneDrive", "Desktop", "D by dt", "agent social");
+  const root = join(base, "OneDrive", "Desktop", "Work Docs", "agent social");
   mkdirSync(root, { recursive: true });
   const scopes = ["repo.read", "repo.write", "shell.exec"];
   const sh = (command: string, name = "Bash") => judge({ name, args: { command } }, scopes, [], undefined, undefined, { root });
   const f = join(root, "src", "a.ts");
   for (const c of [`cat "${f}"`, `cat '${f}'`, `echo x > "${f}"`]) assert.equal(sh(c).allow, true, c);
   for (const c of [`Get-Content "${f}"`, `Set-Content "${f}" -Value x`]) assert.equal(sh(c, "PowerShell").allow, true, c);
-  assert.equal(sh(`cat "${join(base, "OneDrive", "Desktop", "D by dt", "secret file.txt")}"`).allow, false, "outside the project");
+  assert.equal(sh(`cat "${join(base, "OneDrive", "Desktop", "Work Docs", "secret file.txt")}"`).allow, false, "outside the project");
   assert.equal(sh(`cat "${root} other${String.fromCharCode(92)}a.ts"`).allow, false, "a sibling with the same prefix");
   if (WIN) {
     const bs = String.fromCharCode(92);

@@ -1,6 +1,6 @@
 # The owner's signing and naming kit (one page; every block is **owner only, never run by a worker**)
 
-Written 2026-11-21. Run everything in PowerShell from the repository folder (`C:\Users\Navie\agent-social`). A signature uses your own key on your own machine: nobody can sign for you, and a worker never runs these. Credits are mock accounting entries; nothing here moves any.
+Written 2026-11-21. Run everything in PowerShell from the repository folder (`<repo>`). A signature uses your own key on your own machine: nobody can sign for you, and a worker never runs these. Credits are mock accounting entries; nothing here moves any.
 
 **Once:** find your identity, keep it in a variable and name it as both the operator and the owner of the service. `asp status` does not print an operator or an owner: it prints your person, your agent and your bank. The `person` line is your DID (for you `did:web:log.thedeeptransformation.com:u:navien-agentrun`); its key is the one already in the `keys` folder of your ASP home. For a one-person service that one DID is both parties:
 

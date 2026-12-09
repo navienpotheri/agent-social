@@ -3,7 +3,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 const runtime = fileURLToPath(new URL("../packages/asp-cli/src/codex-runtime.mjs", import.meta.url));
-const dir = process.env.DEMO_PROJECT ?? (process.platform === "win32" ? "C:/Users/Navie/flaky-app" : `${process.env.HOME}/flaky-app`);
+const dir = process.env.DEMO_PROJECT ?? (process.platform === "win32" ? `${process.env.USERPROFILE}/flaky-app` : `${process.env.HOME}/flaky-app`);
 const model = process.env.DEMO_MODEL ?? "openai/gpt-5-mini";
 const r = spawnSync(process.execPath, [runtime, dir, model, process.argv[2] ?? "", "workspace-write"], { stdio: "inherit" });
 process.exit(r.status ?? 1);

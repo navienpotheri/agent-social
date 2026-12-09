@@ -73,7 +73,7 @@ _job_setup() {
   export OFFER=$(_asp market offer --by $CODER --intent $INTENT --price 1000 --plan "fix the race in the test" --eta 2026-11-01T00:00:00Z | _id)
   # the project, unfixed, under git so the fix shows as a diff; a copy for the second job's evidence
   rm -rf "$HOME/flaky-app" "$HOME/flaky-copy"; mkdir -p "$HOME/flaky-app"
-  cp /mnt/c/Users/Navie/flaky-app/app.js /mnt/c/Users/Navie/flaky-app/test.js /mnt/c/Users/Navie/flaky-app/package.json "$HOME/flaky-app/"
+  cp ${WINHOME:?set WINHOME to your Windows home as WSL sees it}/flaky-app/app.js ${WINHOME:?set WINHOME to your Windows home as WSL sees it}/flaky-app/test.js ${WINHOME:?set WINHOME to your Windows home as WSL sees it}/flaky-app/package.json "$HOME/flaky-app/"
   git -C "$HOME/flaky-app" init -q; git -C "$HOME/flaky-app" -c user.name=demo -c user.email=demo@example.com add -A; git -C "$HOME/flaky-app" -c user.name=demo -c user.email=demo@example.com commit -qm "flaky test"
   git config --global color.ui always >/dev/null 2>&1
   cp -r "$HOME/flaky-app" "$HOME/flaky-copy"

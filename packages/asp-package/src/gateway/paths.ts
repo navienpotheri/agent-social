@@ -108,7 +108,7 @@ function why(p: string, c: Confine, mode: "tool" | "shell" | "shell-write"): str
 /** Path-like words in a shell command, with whether each is the target of a redirection. */
 export function shellPaths(cmd: string): { path: string; write: boolean }[] {
   const out: { path: string; write: boolean }[] = [];
-  // A quoted word is one word, spaces and all (the owner's folders have spaces: "C:\\Users\\X\\OneDrive\\D by dt\\agent social\\a.ts"): its spaces and shell punctuation are hidden while the words are found and restored after.
+  // A quoted word is one word, spaces and all (the owner's folders have spaces: "C:\\Users\\X\\OneDrive\\Work Docs\\agent social\\a.ts"): its spaces and shell punctuation are hidden while the words are found and restored after.
   const HIDE: [string, string][] = [[" ", "\uE001"], ["\t", "\uE002"], [";", "\uE003"], ["|", "\uE004"], ["&", "\uE005"], ["<", "\uE006"], [">", "\uE007"], ["(", "\uE008"], [")", "\uE009"]];
   const hide = (b: string) => HIDE.reduce((t, [from, to]) => t.split(from).join(to), b);
   const show = (b: string) => HIDE.reduce((t, [from, to]) => t.split(to).join(from), b);

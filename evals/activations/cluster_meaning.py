@@ -20,7 +20,7 @@ from evals.internals.store_api import three_in_a_row
 
 from .store import Store
 
-CAPTURES = r"<home>\agent-social-captures\2026-12-03"
+CAPTURES = os.environ.get("ASP_CAPTURES", os.path.join(os.path.expanduser("~"), "agent-social-captures", "2026-12-03"))
 MODELS = {  # (the main store, the answer-at-once store)
     "gpt-oss": (("gpt-oss-20b", "gpt-oss-20b-decision"), ("gpt-oss-20b-noreasoning", "gpt-oss-20b-noreasoning-decision")),
     "nemotron": (("nemotron-3-nano-block", "nemotron-3-nano-block-decision"), ("nemotron-3-nano-noreasoning", "nemotron-3-nano-noreasoning-decision")),

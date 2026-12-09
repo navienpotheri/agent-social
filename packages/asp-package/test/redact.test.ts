@@ -34,7 +34,7 @@ test("ordinary commands, paths and plain hashes are left alone", () => {
   const plain = [
     "git push origin main", "npm test", "echo hello > out.txt", "ls -la /usr/local/bin", "rm -rf build/",
     "git checkout 3f786850e387550fdab836ed7e6dc881de23001b", `cat sha256:${"ab".repeat(32)}`,
-    "python scripts/very_long_but_plain_snake_case_script_name_without_digits.py", "cd C:/Users/Navie/AppData/Local/Temp/project-folder/src",
+    "python scripts/very_long_but_plain_snake_case_script_name_without_digits.py", "cd C:/Users/alex/AppData/Local/Temp/project-folder/src",
     "echo token", "grep -r password docs/",
   ];
   for (const cmd of plain) assert.deepEqual(redactSecrets(cmd), { text: cmd, redacted: 0 }, cmd);
