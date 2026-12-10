@@ -86,7 +86,8 @@ test("the report counts the Bank's lines, draws, returns, defaults and debt, the
   assert.equal(flows.treasury.budgets.count, 2);
   assert.equal(flows.treasury.payments.amount, 500);
   // since: a period after everything counts nothing of the records, though the balances are still read
-  const later = await kit.log.creditFlows(iso(Date.parse(kit.now()) + DAY));
+  // the log stamps each record with the wall clock when it is appended, so "after everything" is a day after the wall clock, not after the fixture's clock
+  const later = await kit.log.creditFlows(iso(Date.now() + DAY));
   assert.equal(later.bank.linesOpened.count, 0);
   assert.equal(later.deposits.made.count, 0);
   assert.equal(later.bank.reserve, flows.bank.reserve, "the reserve is a balance now, not a count of the period");

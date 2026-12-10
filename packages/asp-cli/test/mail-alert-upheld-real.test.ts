@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { main, type Io } from "../src/cli.ts";
 import { makeFixture, type Fixture } from "./fixture.ts";
+const DEADLINE = new Date(Date.now() + 7 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z"); // a week ahead of the clock the test runs on; a fixed date lapses and the Mandate then expires under the test
 
 const ALICE = "did:web:example.com:users:alice";
 const CODER = "did:web:example.com:agents:coder";
@@ -26,7 +27,7 @@ async function world() {
   await ok(f, ["credits", "grant", "--to", ALICE, "--amount", "1000"]);
   await ok(f, ["credits", "grant", "--to", CODER, "--amount", "200"]);
   await ok(f, ["credits", "grant", "--to", WATCHER, "--amount", "100"]);
-  const intent = /^intent (\S+)/.exec((await ok(f, ["market", "intent", "--by", ALICE, "--purpose", "Fix the flaky test", "--budget", "1000", "--deadline", "2026-12-01T00:00:00Z"])).out)![1];
+  const intent = /^intent (\S+)/.exec((await ok(f, ["market", "intent", "--by", ALICE, "--purpose", "Fix the flaky test", "--budget", "1000", "--deadline", DEADLINE])).out)![1];
   const offer = /^offer (\S+)/.exec((await ok(f, ["market", "offer", "--by", CODER, "--intent", intent, "--price", "1000", "--plan", "fix", "--eta", "2026-11-01T00:00:00Z"])).out)![1];
   const contract = /^contract (\S+):/.exec((await ok(f, ["market", "contract", "--principal", ALICE, "--bank", BANK, "--intent", intent, "--offer", offer])).out)![1];
   await ok(f, ["market", "bond", "--contract", contract, "--backer", CODER, "--amount", "200", "--escrow-payer", ALICE, "--escrow-amount", "1000"]);

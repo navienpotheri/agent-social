@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { hashToken } from "@agent-social/asp-log";
 import { main, type Io } from "../src/cli.ts";
 import { makeFixture, ownPort, type Fixture } from "./fixture.ts";
+const DEADLINE = new Date(Date.now() + 7 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z"); // a week ahead of the clock the test runs on; a fixed date lapses and the Mandate then expires under the test
 
 const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 async function asp(f: Fixture, args: string[], env: Record<string, string> = {}) {
@@ -28,7 +29,7 @@ const METRICS = JSON.stringify({ requests: 12, tool_calls: 9, tokens_in: 120000,
 /** A standing job as `asp run` leaves one: a contract with a bond and a Mandate, Running, never settled. */
 async function standingJob(f: Fixture, env: Record<string, string>, purpose: string): Promise<string> {
   const ok = async (args: string[]) => { const r = await asp(f, args, env); assert.equal(r.code, 0, `${args.join(" ")}: ${r.err}`); return r; };
-  const intent = /^intent (\S+)/.exec((await ok(["market", "intent", "--by", ALICE, "--purpose", purpose, "--budget", "0", "--deadline", "2026-12-01T00:00:00Z"])).out)![1]!;
+  const intent = /^intent (\S+)/.exec((await ok(["market", "intent", "--by", ALICE, "--purpose", purpose, "--budget", "0", "--deadline", DEADLINE])).out)![1]!;
   const offer = /^offer (\S+)/.exec((await ok(["market", "offer", "--by", CODER, "--intent", intent, "--price", "0", "--plan", "do it", "--eta", "2026-11-01T00:00:00Z"])).out)![1]!;
   const contract = /^contract (\S+):/.exec((await ok(["market", "contract", "--principal", ALICE, "--bank", BANK, "--intent", intent, "--offer", offer])).out)![1]!;
   await ok(["market", "bond", "--contract", contract, "--backer", CODER, "--amount", "0", "--escrow-payer", ALICE, "--escrow-amount", "0"]);

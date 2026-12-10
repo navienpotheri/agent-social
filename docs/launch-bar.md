@@ -5,11 +5,11 @@ Drafted 2026-11-21 by the launch-bar worker from `claude/open-forum` at `22bb971
 ## 1. One page for the owner
 
 <!-- BEGIN SUMMARY -->
-**The date 25 to 26 November cannot hold.** 701 register rows are not closed (343 at priority A, 285 at B, 73 at C). Sorted:
+**The date 25 to 26 November cannot hold.** 700 register rows are not closed (343 at priority A, 284 at B, 73 at C). Sorted:
 
 - **Must close before launch: 61 rows, 295 worker-hours.** 11 need your decision, 13 a live run, 2 an outside party and 18 an action only you can take (GitHub settings, the deployed start line, a Mac).
 - **Withdraw the claim until done: 214 rows.** The site, README, llms.txt, deck and ads must not say what the row says is not true yet. Most are the society's institutions and the deck's roadmap, which exist as built and tested with scripted agents, not run live with real agents.
-- **After launch: 426 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
+- **After launch: 425 rows.** Priority B and C work, and a few priority A rows that are polish, research programmes or your own decisions. The right-hand column of bucket 3 says what the beta says meanwhile.
 
 Three honest dates, at about 10 productive build-hours a day for one worker (an assumption; more workers shorten it, and none of this counts a decision or a live run arriving late):
 
@@ -43,8 +43,8 @@ A row can move: DK65 (capacity) is in bucket 1 with a load test; if the test is 
 |---|---|
 | Must close before launch | 61 (295.2 worker-hours; 11 need an owner decision, 13 a live run, 2 an outside party, 18 an owner action) |
 | Withdraw the claim until done | 214 |
-| After launch | 426 |
-| Total not closed | 701 |
+| After launch | 425 |
+| Total not closed | 700 |
 
 ### Bucket 1: must close before launch (closable by one worker in one session first: no flag; then rows that need a decision, a live run, an outside party or an owner action; smallest first within each)
 
@@ -743,7 +743,6 @@ Flags: D owner decision, L live run, X outside party, O owner action.
 | PH6 | C | designed | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | PH7 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | PH8 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |
-| PH9 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | PT1 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | PT2 | B | open | Priority B: not needed for an outsider to join the beta | not claimed; the register row is the plan |
 | PT3 | C | open | Priority C: not needed for an outsider to join the beta | not claimed; the register row is the plan |

@@ -5,7 +5,7 @@
  */
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { credit, jump, kit, keysOf, mk, operator, party, refusedBy, type Party } from "./society-kit.ts";
+import { credit, jump, kit, keysOf, mk, nowIso, operator, party, refusedBy, type Party } from "./society-kit.ts";
 
 const FLEET = "did:web:example.com:orgs:acme:fleets:tree";
 const BASE = {
@@ -226,13 +226,14 @@ describe("a budget at a node", () => {
     const mandate = await w.openMandate(a);
     const contract = ((await w.log.get(mandate))!.record.body as { contract: string }).contract;
     const act = (n: number) => mk("action", a, { contract, scopes_used: [], summary: `run ${n}`, metrics: { tokens_in: 200, tokens_out: 120 } }, null, { subject: contract });
+    // usage is read for the month of the time asked for; the Actions are stamped by the fixture's clock (November 2026), so the tree is read at that clock, not the wall clock
     await w.log.append(act(1));
-    let eng = (await w.log.fleetTree(FLEET))!.nodes.find((n) => n.node === "eng")!;
+    let eng = (await w.log.fleetTree(FLEET, nowIso()))!.nodes.find((n) => n.node === "eng")!;
     assert.deepEqual(eng.usage.tokens, { used: 320, budget: 500, over: false });
     await w.log.append(act(2));
-    eng = (await w.log.fleetTree(FLEET))!.nodes.find((n) => n.node === "eng")!;
+    eng = (await w.log.fleetTree(FLEET, nowIso()))!.nodes.find((n) => n.node === "eng")!;
     assert.deepEqual(eng.usage.tokens, { used: 640, budget: 500, over: true }, "reported over the budget; the gateway is where it is enforced");
-    assert.equal((await w.log.fleetTree(FLEET))!.nodes.find((n) => n.node === "root")!.usage.tokens.used, 640);
+    assert.equal((await w.log.fleetTree(FLEET, nowIso()))!.nodes.find((n) => n.node === "root")!.usage.tokens.used, 640);
   });
 });
 

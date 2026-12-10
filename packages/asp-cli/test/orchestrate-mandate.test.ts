@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main, type Io } from "../src/cli.ts";
 import { makeFixture, type Fixture } from "./fixture.ts";
+const DEADLINE = new Date(Date.now() + 7 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z"); // a week ahead of the clock the test runs on; a fixed date lapses and the Mandate then expires under the test
 
 // gap T22: a node grant that cites no Mandate is bounded only by the log's flat 24-hour cap, not by
 // a Mandate's nodes.max_parallel or expiry. asp orchestrate --mandate <id> closes that for the one
@@ -37,7 +38,7 @@ async function setup() {
 async function mandateFor(f: Fixture, performer: string, nodeMaxParallel: number): Promise<string> {
   await asp(f, ["credits", "grant", "--to", ALICE, "--amount", "1000"]);
   await asp(f, ["credits", "grant", "--to", performer, "--amount", "200"]);
-  const intentId = /^intent (\S+)/.exec((await asp(f, ["market", "intent", "--by", ALICE, "--purpose", "Fix it", "--budget", "1000", "--deadline", "2026-12-01T00:00:00Z"])).out)![1];
+  const intentId = /^intent (\S+)/.exec((await asp(f, ["market", "intent", "--by", ALICE, "--purpose", "Fix it", "--budget", "1000", "--deadline", DEADLINE])).out)![1];
   const offerId = /^offer (\S+)/.exec((await asp(f, ["market", "offer", "--by", performer, "--intent", intentId, "--price", "1000", "--plan", "fix", "--eta", "2026-11-01T00:00:00Z"])).out)![1];
   const contractId = /^contract (\S+):/.exec((await asp(f, ["market", "contract", "--principal", ALICE, "--bank", BANK, "--intent", intentId, "--offer", offerId])).out)![1];
   assert.equal((await asp(f, ["market", "bond", "--contract", contractId, "--backer", performer, "--amount", "200", "--escrow-payer", ALICE, "--escrow-amount", "1000"])).code, 0);
