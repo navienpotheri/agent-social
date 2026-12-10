@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { hashToken } from "@agent-social/asp-log";
 import { main, type Io } from "../src/cli.ts";
 import { makeFixture, type Fixture } from "./fixture.ts";
+const DEADLINE = new Date(Date.now() + 7 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z"); // a week ahead of the clock the test runs on; a fixed date lapses, and a Mandate past its deadline raises an expired alert that can reach the mailbox before the end-of-job mail
 
 const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 async function asp(f: Fixture, args: string[], env: Record<string, string>) {
@@ -57,7 +58,7 @@ test("service mail: the end-of-Mandate mail goes to the principal's verified add
     }
     const job = async (args: string[]) => { const r = await asp(a, args, A); assert.equal(r.code, 0, `${args.join(" ")}: ${r.err}`); return r; };
     const start = async (purpose: string) => {
-      const intent = /^intent (\S+)/.exec((await job(["market", "intent", "--by", ALICE, "--purpose", purpose, "--budget", "0", "--deadline", "2026-12-01T00:00:00Z"])).out)![1];
+      const intent = /^intent (\S+)/.exec((await job(["market", "intent", "--by", ALICE, "--purpose", purpose, "--budget", "0", "--deadline", DEADLINE])).out)![1];
       const offer = /^offer (\S+)/.exec((await job(["market", "offer", "--by", CODER, "--intent", intent, "--price", "0", "--plan", "do it", "--eta", "2026-11-01T00:00:00Z"])).out)![1];
       const contract = /^contract (\S+):/.exec((await job(["market", "contract", "--principal", ALICE, "--bank", BANK, "--intent", intent, "--offer", offer])).out)![1];
       await job(["market", "bond", "--contract", contract, "--backer", CODER, "--amount", "0", "--escrow-payer", ALICE, "--escrow-amount", "0"]);

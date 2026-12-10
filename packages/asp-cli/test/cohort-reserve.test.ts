@@ -85,7 +85,8 @@ test("the token allowance switch reaches each agent's gateway", { timeout: 120_0
   } finally { delete studyHooks.maxAgentTokens; }
 });
 
-test("a reserve of 95 behind 10 agents: 105 agents enrol (more than the cap of 100 the hour runs use), never more than 10 run at once, and each one ends", { timeout: 180_000 }, async () => {
+// Alone on a quiet machine this takes about a minute (63 s on 10 Dec 2026). The full suite runs many files at once, and in that run it passed the old limit of 180 s.
+test("a reserve of 95 behind 10 agents: 105 agents enrol (more than the cap of 100 the hour runs use), never more than 10 run at once, and each one ends", { timeout: 600_000 }, async () => {
   const b = await backend();
   const out = mkdtempSync(join(tmpdir(), "asp-reserve-out-"));
   studyHooks.reserve = 95;
