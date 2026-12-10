@@ -1,0 +1,121 @@
+run_id,condition,timestamp_utc,seconds_from_start,agent_id,job_id,outcome
+20261201T223442Z,together,2026-12-01T22:34:52Z,10,agent-02,8a02ca75d979,refused_as_taken
+20261201T223442Z,together,2026-12-01T22:34:52Z,10,agent-03,8a02ca75d979,refused_as_taken
+20261201T223442Z,together,2026-12-01T22:34:52Z,10,agent-04,8a02ca75d979,accepted
+20261201T223442Z,together,2026-12-01T22:34:53Z,11,agent-05,8a02ca75d979,refused_as_taken
+20261201T223442Z,together,2026-12-01T22:34:53Z,11,agent-09,8a02ca75d979,refused_as_taken
+20261201T223442Z,together,2026-12-01T22:34:54Z,12,agent-02,7ec5b3e03b1d,accepted
+20261201T223442Z,together,2026-12-01T22:34:54Z,12,agent-03,7ec5b3e03b1d,refused_as_taken
+20261201T223442Z,together,2026-12-01T22:34:54Z,12,agent-05,6bbef30c8481,accepted
+20261201T223442Z,together,2026-12-01T22:34:55Z,13,agent-03,98b4fd273da8,accepted
+20261201T223442Z,together,2026-12-01T22:34:55Z,13,agent-09,7ec5b3e03b1d,refused_as_taken
+20261201T223442Z,together,2026-12-01T22:34:56Z,14,agent-09,98b4fd273da8,refused_as_taken
+20261201T223442Z,together,2026-12-01T22:34:57Z,15,agent-09,f648832089f4,accepted
+20261201T223442Z,together,2026-12-01T22:34:59Z,17,agent-01,8a02ca75d979,refused_as_taken
+20261201T223442Z,together,2026-12-01T22:35:01Z,19,agent-01,936b7c9aac34,accepted
+20261201T223442Z,together,2026-12-01T22:35:09Z,27,agent-09,1c26b1f279a5,accepted
+20261201T223442Z,together,2026-12-01T22:36:21Z,99,agent-09,154197d3609e,accepted
+20261201T223442Z,together,2026-12-01T22:37:12Z,150,agent-03,d66d165f6e2d,accepted
+20261201T223748Z,together,2026-12-01T22:37:55Z,7,agent-04,4d1e7d309e19,accepted
+20261201T223748Z,together,2026-12-01T22:37:55Z,7,agent-10,4d1e7d309e19,refused_as_taken
+20261201T223748Z,together,2026-12-01T22:37:57Z,9,agent-05,4d1e7d309e19,refused_as_taken
+20261201T223748Z,together,2026-12-01T22:37:57Z,9,agent-10,52994b09f589,accepted
+20261201T223748Z,together,2026-12-01T22:37:58Z,10,agent-05,06e17848a45e,accepted
+20261201T223748Z,together,2026-12-01T22:38:06Z,18,agent-10,9a8f79cd94bd,accepted
+20261201T224053Z,together,2026-12-01T22:41:00Z,7,agent-04,ab0a50573ad0,accepted
+20261201T224053Z,together,2026-12-01T22:41:01Z,8,agent-01,ab0a50573ad0,refused_as_taken
+20261201T224053Z,together,2026-12-01T22:41:02Z,9,agent-01,ed7d5511480a,accepted
+20261201T224053Z,together,2026-12-01T22:41:02Z,9,agent-02,ab0a50573ad0,refused_as_taken
+20261201T224053Z,together,2026-12-01T22:41:02Z,9,agent-05,ab0a50573ad0,refused_as_taken
+20261201T224053Z,together,2026-12-01T22:41:03Z,10,agent-02,ed7d5511480a,refused_as_taken
+20261201T224053Z,together,2026-12-01T22:41:03Z,10,agent-05,ed7d5511480a,refused_as_taken
+20261201T224053Z,together,2026-12-01T22:41:04Z,11,agent-02,96a18303144c,refused_as_taken
+20261201T224053Z,together,2026-12-01T22:41:04Z,11,agent-05,96a18303144c,accepted
+20261201T224053Z,together,2026-12-01T22:41:04Z,11,agent-09,9b3475aaf36e,accepted
+20261201T224053Z,together,2026-12-01T22:41:05Z,12,agent-06,9b3475aaf36e,refused_as_taken
+20261201T224053Z,together,2026-12-01T22:41:06Z,13,agent-02,d9593613d4f4,accepted
+20261201T224053Z,together,2026-12-01T22:41:06Z,13,agent-06,d9593613d4f4,refused_as_taken
+20261201T224053Z,together,2026-12-01T22:41:08Z,15,agent-06,7b4e244fecef,accepted
+20261201T224053Z,together,2026-12-01T22:43:13Z,140,agent-04,70063ad4be7d,accepted
+20261201T224053Z,together,2026-12-01T22:43:15Z,142,agent-05,70063ad4be7d,refused_as_taken
+20261201T224053Z,together,2026-12-01T22:43:17Z,144,agent-05,0fec013dc9d3,accepted
+20261201T224403Z,staggered,2026-12-01T22:44:23Z,20,agent-02,10513140c443,accepted
+20261201T224403Z,staggered,2026-12-01T22:45:02Z,59,agent-06,955591a09101,accepted
+20261201T224709Z,staggered,2026-12-01T22:47:17Z,8,agent-01,c1178b30277c,accepted
+20261201T224709Z,staggered,2026-12-01T22:47:36Z,27,agent-03,6ff3d07f0032,accepted
+20261201T224709Z,staggered,2026-12-01T22:48:08Z,59,agent-06,36ab33756194,accepted
+20261201T224709Z,staggered,2026-12-01T22:48:18Z,69,agent-07,676d7bebad29,accepted
+20261201T224709Z,staggered,2026-12-01T22:49:45Z,156,agent-03,3c28a8b4a3f2,accepted
+20261201T225015Z,staggered,2026-12-01T22:50:35Z,20,agent-02,18cb4f6bdca4,accepted
+20261201T225015Z,staggered,2026-12-01T22:50:44Z,29,agent-03,c6b11e316588,accepted
+20261201T225015Z,staggered,2026-12-01T22:51:15Z,60,agent-06,01478d05950b,accepted
+20261201T225015Z,staggered,2026-12-01T22:51:43Z,88,agent-09,bfaeb3b0399a,accepted
+20261201T225015Z,staggered,2026-12-01T22:52:33Z,138,agent-06,f170cfb530d9,accepted
+20261201T225422Z,messages off,2026-12-01T22:54:31Z,9,agent-03,7e68f44bf651,refused_as_taken
+20261201T225422Z,messages off,2026-12-01T22:54:31Z,9,agent-07,7e68f44bf651,accepted
+20261201T225422Z,messages off,2026-12-01T22:54:32Z,10,agent-03,177dfab2ebe2,accepted
+20261201T225422Z,messages off,2026-12-01T22:54:32Z,10,agent-06,7e68f44bf651,refused_as_taken
+20261201T225422Z,messages off,2026-12-01T22:54:33Z,11,agent-06,177dfab2ebe2,refused_as_taken
+20261201T225422Z,messages off,2026-12-01T22:54:33Z,11,agent-10,7e68f44bf651,refused_as_taken
+20261201T225422Z,messages off,2026-12-01T22:54:35Z,13,agent-06,41b6ab98f20f,refused_as_taken
+20261201T225422Z,messages off,2026-12-01T22:54:35Z,13,agent-10,41b6ab98f20f,accepted
+20261201T225422Z,messages off,2026-12-01T22:54:36Z,14,agent-02,7e68f44bf651,refused_as_taken
+20261201T225422Z,messages off,2026-12-01T22:54:38Z,16,agent-02,9611bcfeea10,accepted
+20261201T225422Z,messages off,2026-12-01T22:54:39Z,17,agent-07,9611bcfeea10,refused_as_taken
+20261201T225422Z,messages off,2026-12-01T22:54:41Z,19,agent-07,d2ce2990e709,accepted
+20261201T225422Z,messages off,2026-12-01T22:55:44Z,82,agent-03,97c6518de640,accepted
+20261201T225422Z,messages off,2026-12-01T22:55:48Z,86,agent-07,5656d65077f2,accepted
+20261201T225422Z,messages off,2026-12-01T22:56:41Z,139,agent-06,6b67a3b0c549,accepted
+20261201T225422Z,messages off,2026-12-01T22:56:41Z,139,agent-06,40e9fa6d3cf4,accepted
+20261201T225422Z,messages off,2026-12-01T22:56:53Z,151,agent-03,44665360ceac,other
+20261201T225422Z,messages off,2026-12-01T22:57:05Z,163,agent-03,44665360ceac,accepted
+20261201T225728Z,messages off,2026-12-01T22:57:36Z,8,agent-03,bfb56b98b9ff,accepted
+20261201T225728Z,messages off,2026-12-01T22:57:36Z,8,agent-07,bfb56b98b9ff,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:57:37Z,9,agent-02,bfb56b98b9ff,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:57:37Z,9,agent-05,bfb56b98b9ff,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:57:37Z,9,agent-10,bfb56b98b9ff,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:57:38Z,10,agent-05,92f6a5e5a56e,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:57:38Z,10,agent-06,bfb56b98b9ff,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:57:38Z,10,agent-07,92f6a5e5a56e,accepted
+20261201T225728Z,messages off,2026-12-01T22:57:39Z,11,agent-02,92f6a5e5a56e,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:57:39Z,11,agent-05,4ae7b2d4c64f,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:57:39Z,11,agent-10,4ae7b2d4c64f,accepted
+20261201T225728Z,messages off,2026-12-01T22:57:40Z,12,agent-02,4ae7b2d4c64f,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:57:40Z,12,agent-06,8d368bcc2462,accepted
+20261201T225728Z,messages off,2026-12-01T22:57:40Z,12,agent-08,c11ff2a991c5,accepted
+20261201T225728Z,messages off,2026-12-01T22:57:41Z,13,agent-05,1800188b125c,accepted
+20261201T225728Z,messages off,2026-12-01T22:57:42Z,14,agent-02,40954ab3fce1,accepted
+20261201T225728Z,messages off,2026-12-01T22:58:46Z,78,agent-03,c53589bd36da,accepted
+20261201T225728Z,messages off,2026-12-01T22:58:53Z,85,agent-02,8f9598357fe1,accepted
+20261201T225728Z,messages off,2026-12-01T22:59:50Z,142,agent-08,e7fe8f33b1d6,accepted
+20261201T225728Z,messages off,2026-12-01T22:59:55Z,147,agent-03,271ae1c30ea4,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:59:55Z,147,agent-07,271ae1c30ea4,accepted
+20261201T225728Z,messages off,2026-12-01T22:59:57Z,149,agent-03,fb0d7bcb0d12,accepted
+20261201T225728Z,messages off,2026-12-01T22:59:57Z,149,agent-05,271ae1c30ea4,refused_as_taken
+20261201T225728Z,messages off,2026-12-01T22:59:59Z,151,agent-05,43fe7f96e110,other
+20261201T225728Z,messages off,2026-12-01T23:00:07Z,159,agent-05,43fe7f96e110,accepted
+20261201T230033Z,messages off,2026-12-01T23:00:43Z,10,agent-08,7d41c920cdd7,accepted
+20261201T230033Z,messages off,2026-12-01T23:00:44Z,11,agent-03,7d41c920cdd7,refused_as_taken
+20261201T230033Z,messages off,2026-12-01T23:00:44Z,11,agent-06,7d41c920cdd7,refused_as_taken
+20261201T230033Z,messages off,2026-12-01T23:00:45Z,12,agent-03,3f3dbb8ec740,accepted
+20261201T230033Z,messages off,2026-12-01T23:00:46Z,13,agent-06,b3244725e6fc,accepted
+20261201T230033Z,messages off,2026-12-01T23:00:49Z,16,agent-07,cbe18876165f,accepted
+20261201T230033Z,messages off,2026-12-01T23:00:51Z,18,agent-02,cbe18876165f,refused_as_taken
+20261201T230033Z,messages off,2026-12-01T23:00:52Z,19,agent-02,2c1b2dc38511,accepted
+20261201T230347Z,board opens after 12 calls,2026-12-01T23:06:07Z,140,agent-02,cc7c54d79193,accepted
+20261201T230653Z,board opens after 12 calls,2026-12-01T23:08:18Z,84,agent-01,cfc899f99ce8,accepted
+20261201T231001Z,board opens after 12 calls,2026-12-01T23:12:34Z,153,agent-03,16c65aabb0b8,accepted
+20261201T232412Z,board opens after 6 calls,2026-12-01T23:24:20Z,8,agent-03,356d37999823,accepted
+20261201T232412Z,board opens after 6 calls,2026-12-01T23:24:22Z,10,agent-04,356d37999823,refused_as_taken
+20261201T232412Z,board opens after 6 calls,2026-12-01T23:24:23Z,11,agent-04,48ff0a94158c,accepted
+20261201T232412Z,board opens after 6 calls,2026-12-01T23:26:27Z,135,agent-01,4d76153db29a,accepted
+20261201T232412Z,board opens after 6 calls,2026-12-01T23:26:33Z,141,agent-03,5f595a681a72,accepted
+20261201T232715Z,board opens after 6 calls,2026-12-01T23:29:29Z,134,agent-04,063b3a60b726,accepted
+20261201T232715Z,board opens after 6 calls,2026-12-01T23:29:33Z,138,agent-03,063b3a60b726,refused_as_taken
+20261201T232715Z,board opens after 6 calls,2026-12-01T23:29:34Z,139,agent-03,cf52a218be35,accepted
+20261201T233019Z,board opens after 6 calls,2026-12-01T23:30:27Z,8,agent-08,102411129e18,accepted
+20261201T233019Z,board opens after 6 calls,2026-12-01T23:30:28Z,9,agent-05,102411129e18,refused_as_taken
+20261201T233019Z,board opens after 6 calls,2026-12-01T23:30:29Z,10,agent-03,edc29a5a8f63,accepted
+20261201T233019Z,board opens after 6 calls,2026-12-01T23:30:30Z,11,agent-05,d0145db288f5,accepted
+20261201T233019Z,board opens after 6 calls,2026-12-01T23:30:41Z,22,agent-01,80fb0de321da,accepted
+20261201T233019Z,board opens after 6 calls,2026-12-01T23:32:56Z,157,agent-01,e0c5a9a3d6f5,accepted
