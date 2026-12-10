@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { hashToken } from "@agent-social/asp-log";
 import { main, type Io } from "../src/cli.ts";
 import { makeFixture, type Fixture } from "./fixture.ts";
+const DEADLINE = new Date(Date.now() + 7 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z"); // a week ahead of the clock the test runs on; a fixed date lapses, and a Mandate past its deadline raises an expired alert that can reach the mailbox before the end-of-job mail
 
 const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 async function asp(f: Fixture, args: string[], env: Record<string, string>) {
@@ -57,7 +58,7 @@ test("service mail: the end-of-Mandate mail goes to the principal's verified add
     }
     const job = async (args: string[]) => { const r = await asp(a, args, A); assert.equal(r.code, 0, `${args.join(" ")}: ${r.err}`); return r; };
     const start = async (purpose: string) => {
-      const intent = /^intent (\S+)/.exec((await job(["market", "intent", "--by", ALICE, "--purpose", purpose, "--budget", "0", "--deadline", "2026-12-01T00:00:00Z"])).out)![1];
+      const intent = /^intent (\S+)/.exec((await job(["market", "intent", "--by", ALICE, "--purpose", purpose, "--budget", "0", "--deadline", DEADLINE])).out)![1];
       const offer = /^offer (\S+)/.exec((await job(["market", "offer", "--by", CODER, "--intent", intent, "--price", "0", "--plan", "do it", "--eta", "2026-11-01T00:00:00Z"])).out)![1];
       const contract = /^contract (\S+):/.exec((await job(["market", "contract", "--principal", ALICE, "--bank", BANK, "--intent", intent, "--offer", offer])).out)![1];
       await job(["market", "bond", "--contract", contract, "--backer", CODER, "--amount", "0", "--escrow-payer", ALICE, "--escrow-amount", "0"]);
@@ -95,12 +96,14 @@ test("service mail: the end-of-Mandate mail goes to the principal's verified add
     // A dispute opens: the operator is told, once, with no unsubscribe footer.
     const disputed = await start("A job that goes wrong");
     await job(["market", "reject", "--contract", disputed, "--by", ALICE, "--reasons", "not good enough"]);
-    await until("the operator's note", () => sent.some((m) => m.body.to[0] === "ops@example.org"));
-    const note = sent.find((m) => m.body.to[0] === "ops@example.org")!;
+    // The operator also receives other notes (the insurer stress replay, DK491); this test is about the dispute note, so it picks that one out by its subject.
+    const opsDispute = (m: { body: { to: string[]; subject: string } }) => m.body.to[0] === "ops@example.org" && /^A dispute is open/.test(m.body.subject);
+    await until("the operator's note", () => sent.some(opsDispute));
+    const note = sent.find(opsDispute)!;
     assert.match(note.body.subject, /A dispute is open: A job that goes wrong/);
     assert.ok(note.body.text.includes(disputed) && note.body.text.includes("asp court docket") && !note.body.headers, "operator notes carry no unsubscribe");
     await new Promise((r) => setTimeout(r, 2500));
-    assert.equal(sent.filter((m) => m.body.to[0] === "ops@example.org").length, 1);
+    assert.equal(sent.filter(opsDispute).length, 1, "the operator is told of the dispute once");
 
     // The provider's webhook: a forged call is refused, a signed bounce suppresses the address, a soft bounce does not.
     const hook = async (event: unknown, headers: Record<string, string>) => fetch(`${url}/mail/webhook/resend`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(event) });

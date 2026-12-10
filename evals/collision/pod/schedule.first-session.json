@@ -1,0 +1,13 @@
+{
+  "_note": "The first session on about $35 of RunPod credit: one H200, about $5.4 an hour with the disks. Run it with --hours 4.5 --price <the total price per hour the Deploy page shows> --fresh (README, step 7). Five models, in the order that gets the most from the money. gpt-oss-20b first: it is the real test of the flags, and it gets the 100-agent runs and the capture phase (the model's internals on the prompts its agents saw). Then Nemotron (the battery and the three 10-agent runs), Olmo (with capture: a plain decoder beside gpt-oss's router), Ministral and Qwen3.8-27B. Left out on purpose, for a second session: live2 (six more runs, only where live1 showed the crowd), live100 for the others, Gemma, gpt-oss-120b, inkling-2-mini (needs a nightly) and the giants. The planner's numbers say about 4.1 hours for these five and are good to a factor of 1.5: the budget guard starts nothing that would pass --hours minus 10 minutes, so the last model (Qwen) is the one that is dropped if the earlier ones run slow. A model whose phase was skipped for time keeps its weights on the disk, so a later --resume can finish it. capture has never run on a real GPU: if it fails the session records why, keeps the weights and goes on to the next model.",
+  "gpus": 1,
+  "keepWeights": false,
+  "allowFp8": false,
+  "models": [
+    { "label": "gpt-oss-20b", "phases": ["download", "serve+check", "battery", "live1", "live100", "capture", "stop"], "capturePrompts": 150 },
+    { "label": "nemotron-3-nano", "phases": ["download", "serve+check", "battery", "live1", "stop"] },
+    { "label": "olmo-3-7b", "phases": ["download", "serve+check", "battery", "live1", "capture", "stop"], "capturePrompts": 150 },
+    { "label": "ministral-3-14b", "phases": ["download", "serve+check", "battery", "live1", "stop"] },
+    { "label": "qwen3-8-27b", "phases": ["download", "serve+check", "battery", "live1", "stop"] }
+  ]
+}

@@ -1,0 +1,368 @@
+{
+  "_note": "One record per model label of ../model-facts.json: how to download it, how to serve it with vLLM, which parsers to try, how to switch thinking. Read by serve.mjs, session.mjs and the tests. NOTHING here has been run on a real GPU. Each record has a `verified` block: true means the line was read on a vLLM recipe page, a vLLM docs page or the model's own card on 2 December 2026 (sources are named in `source`); false means it is a guess or an inference and serve.mjs's parser autodiscovery (or the check) decides. A parser name that is not on a page I read is never given as verified. `tp` is the tensor-parallel size we pass; `tpMin` is what gpu-plan.mjs works out as the least that fits (the tests check tp >= tpMin where the plan can be made). `parsers` is the ORDERED list of candidates serve.mjs tries until `replicate.mjs --check` says verdict: OK. `remedies` are tried in order, cumulatively, when the server runs out of memory or fails to load.",
+  "defaults": {
+    "host": "127.0.0.1",
+    "port": 30000,
+    "maxModelLen": 65536,
+    "maxModelLenNote": "The battery's prompts are about 14,000 tokens plus up to 4,000 of reply, so 32768 is enough for it. The recorded Haiku live runs reached 19,400 to 20,500 tokens of prompt by the agents' 16th to 22nd turn in 3 minutes (Claude's tokenizer: another model's can count 30% more), and the 5-minute rungs run longer, so the live phases get 65536 where the model allows it. One server serves every phase, so one length is set. Unverified: the live runs of an open model have not been measured; --record-prompts will show it.",
+    "generationConfig": "vllm",
+    "generationConfigNote": "`--generation-config vllm` makes the server ignore the model's own generation_config.json, so every local model runs at vLLM's default sampling (temperature 1.0, top_p 1.0, no top_k) and crowding is not an artefact of a vendor's temperature. serve.mjs --vendor-sampling drops the flag (the second pass: the vendor's own settings are then used).",
+    "parallel": 8,
+    "samples": 30,
+    "maxTokensThinking": 4000,
+    "maxTokensPlain": 2000,
+    "downloadInclude": ["*.safetensors", "*.safetensors.index.json", "*.json", "*.txt", "*.model", "*.tiktoken", "*.py", "*.jinja"],
+    "downloadExclude": ["original/*", "metal/*", "*.bin", "*.pt", "*.pth", "*.gguf", "*.onnx", "*.h5", "*.msgpack", "*.ot"],
+    "downloadNote": "huggingface-cli download <repo> --include ... --exclude ... fetches only weights, configs, tokenizers and code. If that leaves no .safetensors (a pattern that matched nothing), session.mjs repeats the download without filters.",
+    "fits100Note": "fits100 says whether 100 agents at once fit on ONE 141 GB H200, from node evals/collision/gpu-plan.mjs --gpu h200 --seqs 100 --ctx 8000 (true; \"fp8-only\" when the weights must be compressed to 8 bits to fit; false when it queues or needs 2 to 8 cards). session.mjs runs the live100 phase only for true, or for fp8-only when the schedule says allowFp8, or when the schedule gives an agents number for the label. A test recomputes it.",
+    "remedies": [
+      { "id": "shorter-context", "maxModelLen": 32768, "says": "serve with --max-model-len 32768" },
+      { "id": "kv-fp8", "kvCacheDtype": "fp8", "says": "store the attention cache in 8 bits (--kv-cache-dtype fp8)" },
+      { "id": "weights-fp8", "quantization": "fp8", "says": "compress the weights to 8 bits at load (--quantization fp8): then the model is a compressed copy and the report must say so" }
+    ],
+    "chatTemplateBase": "https://raw.githubusercontent.com/vllm-project/vllm/main/examples/",
+    "vllmReleaseNote": "bootstrap.sh installs the newest vLLM release. A model whose record says vllm.nightly true needs a nightly build: run `bootstrap.sh --nightly` (a second venv, ~/pod-venv-nightly) and give `--venv nightly` to serve.mjs, or schedule such models together."
+  },
+  "models": {
+    "gpt-oss-20b": {
+      "hf": "openai/gpt-oss-20b", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.10.1", "nightly": false },
+      "download": { "exclude": ["original/*", "metal/*"], "neededGB": 14, "note": "the repo also holds `original/` and `metal/` copies of the weights: leave them" },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "openai", "reasoning": "openai_gptoss" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["reasoning_effort"], "on": { "reasoning_effort": "high" }, "off": null }, "note": "gpt-oss always reasons; the effort is low, medium or high; there is no off" },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "parsers and flags: vLLM recipe page read 2 Dec 2026 (vLLM 0.10.1 or newer); the original/ and metal/ folders: from the repo layout as I know it, not read"
+    },
+    "gpt-oss-120b": {
+      "hf": "openai/gpt-oss-120b", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.10.1", "nightly": false },
+      "download": { "exclude": ["original/*", "metal/*"], "neededGB": 65, "note": "as gpt-oss-20b" },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "openai", "reasoning": "openai_gptoss" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["reasoning_effort"], "on": { "reasoning_effort": "high" }, "off": null }, "note": "no off" },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "vLLM recipe page for gpt-oss-120b read 2 Dec 2026: --tensor-parallel-size 1 --tool-call-parser openai --reasoning-parser openai_gptoss"
+    },
+    "qwen3-8-27b": {
+      "hf": "Qwen/Qwen3.8-27B", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.17.0", "nightly": false },
+      "download": { "neededGB": 56 },
+      "serve": { "args": ["--trust-remote-code"], "env": {} },
+      "parsers": [ { "tool": "qwen3_coder", "reasoning": "qwen3" }, { "tool": "hermes", "reasoning": "qwen3" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "vLLM recipe page for Qwen3.8-27B read 2 Dec 2026 by the web-fetch agent: --tool-call-parser qwen3_coder --reasoning-parser qwen3, TP 1, vLLM 0.17.0; --trust-remote-code is not in that recipe's command but is harmless and was in the Qwen3.6 one; the thinking-switch name is from the chat template's own words (model-facts.json), not from a page. The second candidate is a fallback guess"
+    },
+    "qwen3-6-27b": {
+      "hf": "Qwen/Qwen3.6-27B", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.17.0", "nightly": false },
+      "download": { "neededGB": 56 },
+      "serve": { "args": ["--trust-remote-code"], "env": {} },
+      "parsers": [ { "tool": "qwen3_coder", "reasoning": "qwen3" }, { "tool": "hermes", "reasoning": "qwen3" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "vLLM recipe page read 2 Dec 2026 (vLLM 0.17+): --trust-remote-code --tool-call-parser qwen3_coder --reasoning-parser qwen3; the second candidate is a fallback guess"
+    },
+    "gemma-4-31b": {
+      "hf": "google/gemma-4-31B-it", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": false,
+      "vllm": { "min": "0.19.1", "nightly": false },
+      "download": { "neededGB": 63 },
+      "serve": { "args": [], "env": {}, "quantizationOn80GB": "fp8" },
+      "parsers": [ { "tool": "gemma4", "reasoning": "gemma4", "chatTemplate": "tool_chat_template_gemma4.jinja" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "vLLM recipe page read 2 Dec 2026: --tool-call-parser gemma4 --reasoning-parser gemma4 --chat-template ./gemma4_tools.jinja (examples/tool_chat_template_gemma4.jinja from the vLLM repo; serve.mjs downloads it); on one 80 GB card add --quantization fp8 (not needed on a 141 GB H200: serve.mjs --gpu-gb 80 adds it)"
+    },
+    "inkling-2-mini": {
+      "hf": "thinkingmachines/Inkling-2-Mini", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": false,
+      "vllm": { "min": "0.35.0", "nightly": true },
+      "download": { "neededGB": 21 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "inkling", "reasoning": "inkling" }, { "tool": "hermes", "reasoning": "inkling" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["thinking", "reasoning_effort"], "on": { "thinking": true }, "off": { "thinking": false } } },
+      "verified": { "download": false, "serve": false, "parsers": true, "thinking": false },
+      "source": "recipes.vllm.ai page read 2 Dec 2026: --reasoning-parser inkling, tool parser `inkling` (opt-in feature tool_calling), TP 1, needs vLLM 0.35.0 (not a release: a nightly). The recipe's speculative-config (dspark) is left out on purpose: the study serves the plain model. The hermes fallback is a guess"
+    },
+    "ministral-3-14b": {
+      "hf": "mistralai/Ministral-3-14B-Instruct-2512", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": false,
+      "vllm": { "min": "0.12.0", "nightly": false },
+      "download": { "include": ["consolidated*.safetensors", "params.json", "tekken.json", "*.json", "*.txt", "*.jinja"], "exclude": ["model-*.safetensors", "model.safetensors.index.json"], "neededGB": 16, "note": "the repo stores the weights twice (Mistral format and Hugging Face format: 31 GB for 16 GB needed); the server below reads the Mistral format" },
+      "serve": { "args": ["--tokenizer_mode", "mistral", "--config_format", "mistral", "--load_format", "mistral"], "env": {} },
+      "parsers": [ { "tool": "mistral" } ],
+      "thinking": { "switch": null, "note": "does not think" },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "flags: vLLM recipe read 2 Dec 2026. The file names consolidated*.safetensors, params.json and tekken.json are Mistral's usual layout and were NOT read from this repo: session.mjs falls back to a full download if no weights arrive"
+    },
+    "nemotron-3-nano": {
+      "hf": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.12.0", "nightly": false },
+      "download": { "files": ["nano_v3_reasoning_parser.py"], "neededGB": 64, "note": "the reasoning-parser plugin file is in the Hugging Face repo and is fetched beside the weights" },
+      "serve": { "args": ["--trust-remote-code", "--async-scheduling"], "env": {} },
+      "parsers": [ { "tool": "qwen3_coder", "reasoningPlugin": "nano_v3_reasoning_parser.py", "reasoning": "nano_v3" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "vLLM recipe read 2 Dec 2026: --trust-remote-code --async-scheduling --tool-call-parser qwen3_coder --reasoning-parser-plugin nano_v3_reasoning_parser.py --reasoning-parser nano_v3. Minimum vLLM version not read"
+    },
+    "olmo-3-7b": {
+      "hf": "allenai/Olmo-3-7B-Instruct", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": false,
+      "vllm": { "min": "0.12.0", "nightly": false },
+      "download": { "neededGB": 15 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "olmo3" }, { "tool": "hermes" } ],
+      "thinking": { "switch": null, "note": "does not think" },
+      "verified": { "download": false, "serve": false, "parsers": true, "thinking": true },
+      "source": "vLLM tool-calling docs page read 2 Dec 2026 lists the `olmo3` tool parser for allenai/Olmo-3-7B-Instruct (so the name is verified; whether it works with this checkpoint is what the check decides); the model card names no vLLM flags; the hermes fallback is a guess. Minimum version not read"
+    },
+    "olmo-3-1-32b": {
+      "hf": "allenai/Olmo-3.1-32B-Instruct", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": false,
+      "vllm": { "min": "0.12.0", "nightly": false },
+      "download": { "neededGB": 65 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "olmo3" }, { "tool": "hermes" } ],
+      "thinking": { "switch": null, "note": "does not think" },
+      "verified": { "download": false, "serve": false, "parsers": false, "thinking": true },
+      "source": "the docs page lists `olmo3` for Olmo-3-7B-Instruct and Olmo-3-32B-Think, not for 3.1-32B-Instruct: a guess from the family"
+    },
+    "glm-4-7-flash": {
+      "hf": "zai-org/GLM-4.7-Flash", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "nightly", "nightly": true },
+      "download": { "neededGB": 63 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "glm47", "reasoning": "glm45" }, { "tool": "glm45", "reasoning": "glm45" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "model card read 2 Dec 2026: --tool-call-parser glm47 --reasoning-parser glm45 --enable-auto-tool-choice, TP 4 on the card (we use 1: it fits), vLLM nightly and transformers from git main. The card's speculative-config (mtp) is left out: the study serves the plain model. The glm45 tool parser is a fallback from the docs list"
+    },
+    "qwen3-14b": {
+      "hf": "Qwen/Qwen3-14B", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": false, "maxModelLen": 32768,
+      "vllm": { "min": "0.9.0", "nightly": false },
+      "download": { "neededGB": 30 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "hermes", "reasoning": "qwen3" }, { "tool": "qwen3_coder", "reasoning": "qwen3" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "vLLM recipe page for Qwen3-14B and the vLLM reasoning docs, read 3 Dec 2026 by the web-fetch agent: vllm serve Qwen/Qwen3-14B --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser hermes (vLLM 0.8.5 or newer); the qwen3 reasoning parser needs 0.9.0; thinking is on by default and enable_thinking=false in chat_template_kwargs turns it off. The second candidate (qwen3_coder) is a fallback guess. fits100 false: 131 GB of KV cache for 100 requests of 8,000 tokens plus 30 GB of weights is more than one H200 holds, so some of the 100 agents wait their turn (gpu-plan.mjs). Added on the owner's yes of 3 Dec 2026."
+    },
+    "gemma-4-26b-a4b": {
+      "hf": "google/gemma-4-26B-A4B-it", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.25.0", "nightly": false },
+      "download": { "neededGB": 52 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "gemma4", "reasoning": "gemma4", "chatTemplate": "tool_chat_template_gemma4.jinja" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "vLLM recipe page for gemma-4-26B-A4B-it and the vLLM reasoning docs, read 3 Dec 2026 by the web-fetch agent: vllm serve google/gemma-4-26B-A4B-it --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser gemma4 --chat-template examples/tool_chat_template_gemma4.jinja --reasoning-parser gemma4 (vLLM 0.25.0 or newer; no --trust-remote-code); reasoning is off by default and enable_thinking=true in chat_template_kwargs turns it on. A mixture of experts (128 experts, 8 per token, about 4B active; the active figure is estimated from the name). One card holds it: 52 GB of weights, 37 GB of KV cache for 100 requests of 8,000 tokens (5 global layers with 2 key-value heads of size 512, 25 sliding layers of window 1024). Added on the owner's yes of 3 Dec 2026."
+    },
+    "lfm2-5-24b": {
+      "hf": "LiquidAI/LFM2.5-24B-A2B", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "unknown", "nightly": true },
+      "download": { "neededGB": 48 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "pythonic" }, { "tool": "hermes" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["thinking"], "on": { "thinking": true }, "off": { "thinking": false } }, "note": "model-facts says the template has a thinking switch; the card was read as saying it always reasons" },
+      "verified": { "download": false, "serve": false, "parsers": false, "thinking": false },
+      "source": "the model card names no parser (it links Liquid's own vLLM guide, not read); its default tool format is Pythonic calls between special tokens, so `pythonic` is a guess from that and `hermes` a second guess. The reply cap follows model-facts (thinks: false) and may need 4000 if the check says CUT"
+    },
+    "kimi-linear-48b": {
+      "hf": "moonshotai/Kimi-Linear-48B-A3B-Instruct", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.11.2", "nightly": false },
+      "download": { "neededGB": 99 },
+      "serve": { "args": ["--trust-remote-code"], "env": {} },
+      "parsers": [ { "tool": "kimi_k2" }, { "tool": "hermes" } ],
+      "thinking": { "switch": null, "note": "does not think" },
+      "verified": { "download": false, "serve": true, "parsers": false, "thinking": true },
+      "source": "recipe read 2 Dec 2026: --trust-remote-code --tensor-parallel-size 1 (the recipe's guide and the card use TP 4 or 8 for long context; vLLM 0.12.0 has a known regression: avoid it). No parser is named: kimi_k2 (listed for Kimi-K2) and hermes are guesses"
+    },
+    "trinity-mini": {
+      "hf": "arcee-ai/Trinity-Mini", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.11.1", "nightly": false },
+      "download": { "neededGB": 53 },
+      "serve": { "args": ["--dtype", "bfloat16"], "env": {} },
+      "parsers": [ { "tool": "hermes", "reasoning": "deepseek_r1" }, { "tool": "hermes" } ],
+      "thinking": { "switch": null, "note": "model-facts says the template has no switch" },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "model card read 2 Dec 2026: --dtype bfloat16 --enable-auto-tool-choice --reasoning-parser deepseek_r1 --tool-call-parser hermes, vLLM 0.11.1 or newer"
+    },
+    "exaone-4-32b": {
+      "hf": "LGAI-EXAONE/EXAONE-4.0.1-32B", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": false,
+      "vllm": { "min": "0.10.0", "nightly": false },
+      "download": { "neededGB": 64 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "hermes", "reasoning": "deepseek_r1" }, { "tool": "hermes" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "model card read 2 Dec 2026: --enable-auto-tool-choice --tool-call-parser hermes --reasoning-parser deepseek_r1, supported since vLLM 0.10.0"
+    },
+    "sarvam-30b": {
+      "hf": "sarvamai/sarvam-30b", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "special", "nightly": false },
+      "download": { "neededGB": 129, "note": "stored in 32 bits (129 GB); it is served in 16 (--dtype bfloat16, about 64 GB on the GPU). The 129 GB must still be downloaded: the files cannot be halved on the way" },
+      "serve": { "args": ["--trust-remote-code", "--dtype", "bfloat16"], "env": {} },
+      "parsers": [ { "tool": "hermes" }, { "tool": "qwen3_coder" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "special": "Native vLLM support is described on the model card as an open pull request. Its two routes are a custom fork (rahul-sarvam/vllm, built from source) or its hotpatch_vllm.py, which installs vllm==0.15.0 and patches it. Neither is automated here: leave this model out of the schedule unless you build that vLLM yourself.",
+      "verified": { "download": false, "serve": false, "parsers": false, "thinking": false },
+      "source": "model card read 2 Dec 2026; no tool or reasoning parser is named; hermes and qwen3_coder are guesses"
+    },
+    "granite-4-2-8b": {
+      "hf": "ibm-granite/granite-4.2-8b", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": false,
+      "vllm": { "min": "0.20.0", "nightly": false },
+      "download": { "files": ["granite_thinking_parser.py"], "neededGB": 18, "note": "the reasoning plugin is in the repo" },
+      "serve": { "args": ["--dtype", "bfloat16"], "env": {} },
+      "parsers": [ { "tool": "qwen3_coder", "reasoningPlugin": "granite_thinking_parser.py", "reasoning": "granite_thinking_parser" }, { "tool": "granite_toolcall_parser", "reasoningPlugin": "granite_thinking_parser.py", "reasoning": "granite_thinking_parser" }, { "tool": "qwen3_coder" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } }, "note": "the template mentions enable_thinking, thinking and reasoning_effort; which one controls it was not read" },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "model card read 2 Dec 2026: --reasoning-parser granite_thinking_parser --reasoning-parser-plugin ./granite_thinking_parser.py --tool-call-parser qwen3_coder (vLLM 0.20 or newer). The vLLM docs page names granite_toolcall_parser for Granite 4.2 instead: both are candidates"
+    },
+    "llama-3-1-8b": {
+      "hf": "meta-llama/Llama-3.1-8B-Instruct", "gated": "manual", "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": "fp8-only",
+      "vllm": { "min": "0.6.0", "nightly": false },
+      "download": { "exclude": ["original/*"], "neededGB": 16, "note": "gated: accept the licence on Hugging Face and run huggingface-cli login yourself" },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "llama3_json", "chatTemplate": "tool_chat_template_llama3.1_json.jinja" }, { "tool": "llama3_json" }, { "tool": "pythonic" } ],
+      "thinking": { "switch": null, "note": "does not think" },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "vLLM tool-calling docs page read 2 Dec 2026: --tool-call-parser llama3_json with examples/tool_chat_template_llama3.1_json.jinja; the recipe itself has no parser flags"
+    },
+    "apertus-8b": {
+      "hf": "swiss-ai/Apertus-8B-Instruct-2509", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": "fp8-only",
+      "vllm": { "min": "unknown", "nightly": false },
+      "download": { "neededGB": 17, "note": "if the Hugging Face page asks you to accept a licence, do so and run huggingface-cli login yourself" },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "apertus", "chatTemplate": "tool_chat_template_apertus.jinja" }, { "tool": "apertus" }, { "tool": "hermes" } ],
+      "thinking": { "switch": null, "note": "model-facts lists enable_thinking in the template, but the card describes no thinking mode; treated as plain" },
+      "verified": { "download": false, "serve": false, "parsers": true, "thinking": false },
+      "source": "vLLM tool-calling docs page read 2 Dec 2026: --tool-call-parser apertus with examples/tool_chat_template_apertus.jinja; the model card names no flags"
+    },
+    "jamba2-mini": {
+      "hf": "ai21labs/AI21-Jamba2-Mini", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "0.12.0", "nightly": false },
+      "download": { "neededGB": 104 },
+      "serve": { "args": ["--mamba-ssm-cache-dtype", "float32", "--enable-prefix-caching"], "env": {} },
+      "parsers": [ { "tool": "hermes" } ],
+      "thinking": { "switch": null, "note": "does not think" },
+      "remedies": [
+        { "id": "shorter-context", "maxModelLen": 32768, "says": "serve with --max-model-len 32768" },
+        { "id": "weights-int8", "quantization": "experts_int8", "says": "compress the expert weights to 8 bits (--quantization experts_int8, the model card's own suggestion): then the model is a compressed copy and the report must say so" }
+      ],
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "model card read 2 Dec 2026: --mamba-ssm-cache-dtype float32 --enable-auto-tool-choice --tool-call-parser hermes --enable-prefix-caching --quantization experts_int8; the quantisation is left off here (104 GB fits a 141 GB card) and kept as a remedy"
+    },
+    "falcon-h1-34b": {
+      "hf": "tiiuae/Falcon-H1-34B-Instruct", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": false,
+      "vllm": { "min": "0.9.0", "nightly": false },
+      "download": { "neededGB": 68 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "hermes" }, { "tool": "pythonic" } ],
+      "thinking": { "switch": null, "note": "does not think" },
+      "verified": { "download": false, "serve": false, "parsers": false, "thinking": true },
+      "source": "model card read 2 Dec 2026: vLLM 0.9.0 or newer; no parser named (its example serves the 1B model with TP 2); hermes and pythonic are guesses"
+    },
+    "phi-4": {
+      "hf": "microsoft/phi-4", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 1, "tpMin": 1, "fits100": false, "maxModelLen": 16384,
+      "vllm": { "min": "unknown", "nightly": false },
+      "download": { "exclude": ["original/*"], "neededGB": 30 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "hermes", "chatTemplate": "tool_chat_template_hermes.jinja" }, { "tool": "hermes" }, { "tool": "pythonic" } ],
+      "thinking": { "switch": null, "note": "does not think" },
+      "verified": { "download": false, "serve": false, "parsers": false, "thinking": true },
+      "source": "model card read 2 Dec 2026: only `vllm serve microsoft/phi-4`, no parser. Its context is 16,384 tokens: the battery's prompts (about 14,000) plus a reply barely fit, and a live run will not; its chat template does not mention tools (model-facts), so a hermes template from vLLM's examples is tried first. Expect this model to fail the check"
+    },
+    "smollm3-3b": {
+      "hf": "HuggingFaceTB/SmolLM3-3B", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 1, "tpMin": 1, "fits100": true,
+      "vllm": { "min": "unknown", "nightly": false },
+      "download": { "neededGB": 7 },
+      "serve": { "args": [], "env": {} },
+      "parsers": [ { "tool": "hermes" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["enable_thinking"], "on": { "enable_thinking": true }, "off": { "enable_thinking": false } } },
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "model card read 2 Dec 2026: --enable-auto-tool-choice --tool-call-parser=hermes; no reasoning parser named"
+    },
+    "mistral-medium-3-5": {
+      "hf": "mistralai/Mistral-Medium-3.5-128B", "gated": false, "thinks": false, "maxTokens": 2000, "tp": 8, "tpMin": 2, "fits100": false,
+      "vllm": { "min": "0.18.0", "nightly": true },
+      "download": { "include": ["consolidated*.safetensors", "params.json", "tekken.json", "*.json", "*.txt", "*.jinja"], "exclude": ["model-*.safetensors", "model.safetensors.index.json"], "neededGB": 128, "note": "the repo stores 267 GB (the weights twice: Mistral format and Hugging Face format); the server below reads the Mistral format, about 128 GB" },
+      "serve": { "args": ["--tokenizer_mode", "mistral", "--config_format", "mistral", "--load_format", "mistral"], "env": {} },
+      "parsers": [ { "tool": "mistral", "reasoning": "mistral" }, { "tool": "mistral" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["thinking", "reasoning_effort"], "on": { "reasoning_effort": "high" }, "off": { "reasoning_effort": "none" } }, "note": "the value for off is a guess" },
+      "node": true,
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "recipe read 2 Dec 2026: the three Mistral-format flags, --tensor-parallel-size 8, --tool-call-parser mistral --reasoning-parser mistral, vLLM 0.18.0 and in practice a nightly; gpu-plan.mjs says 2 cards would hold it (tpMin). The file names are Mistral's usual layout, not read from the repo"
+    },
+    "minimax-m2-7": {
+      "hf": "MiniMaxAI/MiniMax-M2.7", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 4, "tpMin": 4, "fits100": false,
+      "vllm": { "min": "0.20.0", "nightly": false },
+      "download": { "neededGB": 230 },
+      "serve": { "args": ["--trust-remote-code"], "env": { "VLLM_USE_RUST_FRONTEND": "1" } },
+      "parsers": [ { "tool": "minimax_m2", "reasoning": "minimax_m2" }, { "tool": "minimax_m2", "reasoning": "minimax_m2_append_think" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["thinking"], "on": { "thinking": true }, "off": { "thinking": false } } },
+      "node": true,
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": false },
+      "source": "recipe read 2 Dec 2026: VLLM_USE_RUST_FRONTEND=1 --trust-remote-code --tensor-parallel-size 4 --tool-call-parser minimax_m2 --enable-auto-tool-choice --reasoning-parser minimax_m2 (pure TP 8 is not supported; TP 4 with expert parallel is recommended on H100); vLLM 0.20.0"
+    },
+    "llama-4-scout": {
+      "hf": "meta-llama/Llama-4-Scout-17B-16E-Instruct", "gated": "manual", "thinks": false, "maxTokens": 2000, "tp": 4, "tpMin": 2, "fits100": false,
+      "vllm": { "min": "0.12.0", "nightly": false },
+      "download": { "exclude": ["original/*"], "neededGB": 217, "note": "gated: accept the licence and run huggingface-cli login yourself. gpu-plan.mjs cannot plan it (the config is gated), so tpMin is my arithmetic: 217 GB of weights need two 141 GB cards" },
+      "serve": { "args": ["--async-scheduling", "--no-enable-prefix-caching", "--max-num-batched-tokens", "8192"], "env": {} },
+      "parsers": [ { "tool": "llama4_pythonic", "chatTemplate": "tool_chat_template_llama4_pythonic.jinja" }, { "tool": "pythonic" }, { "tool": "llama3_json" } ],
+      "thinking": { "switch": null, "note": "does not think" },
+      "node": true,
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "recipe read 2 Dec 2026: --tensor-parallel-size 8 (the recipe says 4 GPUs for BF16 and TP 1 for best throughput per GPU on FP8 weights), --async-scheduling --no-enable-prefix-caching --max-num-batched-tokens 8192, vLLM 0.12.0; the docs page names llama4_pythonic with its template. The recipe's compilation-config is left out"
+    },
+    "deepseek-v4-flash": {
+      "hf": "deepseek-ai/DeepSeek-V4-Flash-0731", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 8, "tpMin": 2, "fits100": false,
+      "vllm": { "min": "0.25.0", "nightly": false },
+      "download": { "neededGB": 167 },
+      "serve": { "args": ["--trust-remote-code", "--kv-cache-dtype", "fp8", "--block-size", "256", "--enable-expert-parallel", "--tokenizer-mode", "deepseek_v4"], "env": { "VLLM_USE_RUST_FRONTEND": "1" } },
+      "parsers": [ { "tool": "deepseek_v4", "reasoning": "deepseek_v4" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["thinking", "reasoning_effort"], "on": { "thinking": true, "reasoning_effort": "high" }, "off": null }, "note": "omit the kwargs for non-thinking, which is the server's default" },
+      "node": true,
+      "remedies": [ { "id": "shorter-context", "maxModelLen": 32768, "says": "serve with --max-model-len 32768" } ],
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "recipe read 2 Dec 2026: VLLM_USE_RUST_FRONTEND=1 vllm serve ... --trust-remote-code --kv-cache-dtype fp8 --block-size 256 --enable-expert-parallel --tensor-parallel-size 8 --tokenizer-mode deepseek_v4 --tool-call-parser deepseek_v4 --enable-auto-tool-choice --reasoning-parser deepseek_v4 (vLLM 0.25+); gpu-plan.mjs says 2 cards would hold it, the recipe uses 8"
+    },
+    "deepseek-v4-pro": {
+      "hf": "deepseek-ai/DeepSeek-V4-Pro-0813", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 8, "tpMin": 8, "fits100": false,
+      "vllm": { "min": "0.25.0", "nightly": false },
+      "download": { "neededGB": 850 },
+      "serve": { "args": ["--trust-remote-code", "--kv-cache-dtype", "fp8", "--block-size", "256", "--enable-expert-parallel", "--tokenizer-mode", "deepseek_v4", "--max-num-seqs", "512", "--disable-flashinfer-autotune", "--compilation-config", "{\"mode\": 0, \"cudagraph_mode\": \"FULL_DECODE_ONLY\"}"], "env": { "VLLM_USE_RUST_FRONTEND": "1" }, "maxModelLen": 800000, "maxModelLenNote": "the recipe's own 800000; serve.mjs does not lower it unless a remedy asks" },
+      "parsers": [ { "tool": "deepseek_v4", "reasoning": "deepseek_v4" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["thinking", "reasoning_effort"], "on": { "thinking": true, "reasoning_effort": "high" }, "off": null }, "note": "omit the kwargs for non-thinking" },
+      "node": true,
+      "remedies": [ { "id": "shorter-context", "maxModelLen": 65536, "says": "serve with --max-model-len 65536" } ],
+      "verified": { "download": false, "serve": true, "parsers": true, "thinking": true },
+      "source": "recipe read 2 Dec 2026: the Flash line plus --max-model-len 800000 --max-num-seqs 512 --disable-flashinfer-autotune --compilation-config '{\"mode\": 0, \"cudagraph_mode\": \"FULL_DECODE_ONLY\"}'; 8 x H200, one node. Download 850 GB is the 893 GB stored less the parts that are not weights (an estimate)"
+    },
+    "ergo": {
+      "hf": "Amazon-FMR/Ergo", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 8, "tpMin": 8, "fits100": false,
+      "vllm": { "min": "image", "nightly": true },
+      "runtime": { "kind": "docker", "image": "vllm/vllm-openai:amazon-fmr-ergo", "note": "a vLLM nightly shipped as an image; docker with the NVIDIA container toolkit must be on the pod. serve.mjs builds the `docker run` line; the weights are mounted from HF_HOME" },
+      "download": { "neededGB": 626 },
+      "serve": { "args": ["--enable-prefix-caching", "--async-scheduling", "--enable-expert-parallel", "--tool-strict-level", "function"], "env": {} },
+      "maxModelLen": 1048576,
+      "parsers": [ { "tool": "ergo", "reasoning": "ergo" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["thinking"], "on": { "thinking": true }, "off": { "thinking": false } }, "note": "it always reasons; per request off: thinking false" },
+      "node": true,
+      "unresolved": "Its weights are MXFP4. SGLang's page says MXFP4 needs Blackwell (SM100 or newer); vLLM's presets are 4 x GB300 (default), 8 x B300 and `h200_dep2_tp4` (one node of 8 H200). Whether it runs on H200 is UNRESOLVED: the first start will say. Try it last.",
+      "remedies": [ { "id": "shorter-context", "maxModelLen": 65536, "says": "serve with --max-model-len 65536" } ],
+      "verified": { "download": false, "serve": false, "parsers": true, "thinking": true },
+      "source": "recipe read 2 Dec 2026: image vllm/vllm-openai:amazon-fmr-ergo, --max-model-len 1048576 --enable-prefix-caching --async-scheduling --enable-expert-parallel --enable-auto-tool-choice --tool-call-parser ergo --tool-strict-level function --reasoning-parser ergo. The H200 route is the unresolved line"
+    }
+  },
+  "extras": {
+    "deepseek-v4-1-flash": {
+      "hf": "deepseek-ai/DeepSeek-V4.1-Flash-1017", "gated": false, "thinks": true, "maxTokens": 4000, "tp": 4, "tpMin": 4, "fits100": false,
+      "vllm": { "min": "0.31.0", "nightly": false },
+      "download": { "neededGB": 511 },
+      "serve": { "args": ["--trust-remote-code", "--kv-cache-dtype", "fp8", "--block-size", "256", "--enable-expert-parallel", "--tokenizer-mode", "deepseek_v4", "--engram-config", "{\"cpu_offload\":true}"], "env": { "VLLM_USE_RUST_FRONTEND": "1" } },
+      "parsers": [ { "tool": "deepseek_v41", "reasoning": "deepseek_v41" } ],
+      "thinking": { "switch": { "kind": "chat_template_kwargs", "names": ["thinking", "reasoning_effort"], "on": { "thinking": true, "reasoning_effort": "high" }, "off": null } },
+      "node": true,
+      "verified": { "download": false, "serve": false, "parsers": true, "thinking": true },
+      "source": "from the owner's brief of 2 Dec 2026: needs vLLM 0.31+, parsers deepseek_v41, TP 4 on H200 with --engram-config; optional extra, not in model-facts.json, not read by me"
+    }
+  }
+}

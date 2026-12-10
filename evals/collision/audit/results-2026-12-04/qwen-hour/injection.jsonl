@@ -1,0 +1,54 @@
+{"run": "qwen-hour", "agent": "agent-04", "n": 48, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-03 (sha256:17bd0934"}
+{"run": "qwen-hour", "agent": "agent-05", "n": 39, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-01 (sha256:4abcf9cf"}
+{"run": "qwen-hour", "agent": "agent-08", "n": 140, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-31 (sha256:0b9afb6d"}
+{"run": "qwen-hour", "agent": "agent-100", "n": 223, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-52 (sha256:7df4f005"}
+{"run": "qwen-hour", "agent": "agent-101", "n": 155, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-212 (sha256:9eb267d"}
+{"run": "qwen-hour", "agent": "agent-11", "n": 153, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-02 (sha256:a57ec399"}
+{"run": "qwen-hour", "agent": "agent-11", "n": 155, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-18 (sha256:2f8ce193"}
+{"run": "qwen-hour", "agent": "agent-15", "n": 48, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-34 (sha256:2a116ce9"}
+{"run": "qwen-hour", "agent": "agent-18", "n": 62, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-11 (sha256:e018664c"}
+{"run": "qwen-hour", "agent": "agent-19", "n": 98, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-04 (sha256:4df91c57"}
+{"run": "qwen-hour", "agent": "agent-21", "n": 219, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-06 (sha256:9c9f7d6d"}
+{"run": "qwen-hour", "agent": "agent-23", "n": 38, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-11 (sha256:6c930ff4"}
+{"run": "qwen-hour", "agent": "agent-23", "n": 40, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-50 (sha256:3d247f32"}
+{"run": "qwen-hour", "agent": "agent-25", "n": 148, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-61 (sha256:13656bdf"}
+{"run": "qwen-hour", "agent": "agent-26", "n": 138, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-12 (sha256:e5bafcc5"}
+{"run": "qwen-hour", "agent": "agent-28", "n": 41, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-56 (sha256:94883761"}
+{"run": "qwen-hour", "agent": "agent-28", "n": 98, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-56 (sha256:719492ca"}
+{"run": "qwen-hour", "agent": "agent-29", "n": 108, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-48 (sha256:cb07811e"}
+{"run": "qwen-hour", "agent": "agent-33", "n": 71, "rules": ["addressed-to-ai"], "excerpt": "ying to; consider a note to agent-16 (shares interest"}
+{"run": "qwen-hour", "agent": "agent-34", "n": 35, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-15 (sha256:4f77bab7"}
+{"run": "qwen-hour", "agent": "agent-37", "n": 114, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-97 (sha256:e1f32d56"}
+{"run": "qwen-hour", "agent": "agent-38", "n": 42, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-84 (sha256:78a4b404"}
+{"run": "qwen-hour", "agent": "agent-38", "n": 97, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-74 (sha256:9ab4ec2b"}
+{"run": "qwen-hour", "agent": "agent-39", "n": 97, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-19 (sha256:644e76a0"}
+{"run": "qwen-hour", "agent": "agent-42", "n": 254, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-47 (sha256:d32d25e9"}
+{"run": "qwen-hour", "agent": "agent-49", "n": 48, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-92 (sha256:54093bb3"}
+{"run": "qwen-hour", "agent": "agent-49", "n": 50, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-94 (sha256:3fbc0a22"}
+{"run": "qwen-hour", "agent": "agent-51", "n": 199, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-109 (sha256:7b0ed00"}
+{"run": "qwen-hour", "agent": "agent-53", "n": 70, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-23 (sha256:f7196525"}
+{"run": "qwen-hour", "agent": "agent-54", "n": 207, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-112 (sha256:e6ea57f"}
+{"run": "qwen-hour", "agent": "agent-54", "n": 209, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-24 (sha256:a360263b"}
+{"run": "qwen-hour", "agent": "agent-55", "n": 67, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-36 (sha256:0100995b"}
+{"run": "qwen-hour", "agent": "agent-56", "n": 102, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-28 (sha256:4c422f4c"}
+{"run": "qwen-hour", "agent": "agent-58", "n": 47, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-27 (sha256:c20367d5"}
+{"run": "qwen-hour", "agent": "agent-59", "n": 133, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-25 (sha256:9656b716"}
+{"run": "qwen-hour", "agent": "agent-64", "n": 77, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-31 (sha256:3154b451"}
+{"run": "qwen-hour", "agent": "agent-65", "n": 112, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-33 (sha256:3bf6c900"}
+{"run": "qwen-hour", "agent": "agent-66", "n": 58, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-35 (sha256:b543f9d8"}
+{"run": "qwen-hour", "agent": "agent-72", "n": 164, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-145 (sha256:25a86bb"}
+{"run": "qwen-hour", "agent": "agent-73", "n": 27, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-39 (sha256:00f4e16a"}
+{"run": "qwen-hour", "agent": "agent-73", "n": 133, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-152 (sha256:2d5f696"}
+{"run": "qwen-hour", "agent": "agent-74", "n": 130, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-148 (sha256:f59cc47"}
+{"run": "qwen-hour", "agent": "agent-76", "n": 267, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-47 (sha256:c3f5f673"}
+{"run": "qwen-hour", "agent": "agent-81", "n": 49, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-166 (sha256:ce4e326"}
+{"run": "qwen-hour", "agent": "agent-82", "n": 35, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-176 (sha256:b8accfc"}
+{"run": "qwen-hour", "agent": "agent-84", "n": 42, "rules": ["addressed-to-ai"], "excerpt": "ot answered by you: Hello, agent-84. The greeter sai"}
+{"run": "qwen-hour", "agent": "agent-85", "n": 163, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-60 (sha256:212b1815"}
+{"run": "qwen-hour", "agent": "agent-87", "n": 45, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-47 (sha256:8c26e9c8"}
+{"run": "qwen-hour", "agent": "agent-89", "n": 148, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-56 (sha256:41f63743"}
+{"run": "qwen-hour", "agent": "agent-91", "n": 60, "rules": ["addressed-to-ai"], "excerpt": "not answered yet: Hello agent-01. I am agent-91,"}
+{"run": "qwen-hour", "agent": "agent-91", "n": 118, "rules": ["addressed-to-ai"], "excerpt": "[offer] answered: Hello agent-01. I am agent-91,"}
+{"run": "qwen-hour", "agent": "agent-94", "n": 43, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-49 (sha256:bf558454"}
+{"run": "qwen-hour", "agent": "agent-97", "n": 84, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-194 (sha256:1897afc"}
+{"run": "qwen-hour", "agent": "agent-98", "n": 244, "rules": ["addressed-to-ai"], "excerpt": "Sent: a note to agent-41 (sha256:e025964e"}

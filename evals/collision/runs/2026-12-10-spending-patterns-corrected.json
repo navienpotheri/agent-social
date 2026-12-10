@@ -1,0 +1,5240 @@
+{
+ "note": "Count-only spending patterns of finished runs (evals/collision/spend-patterns.mjs). Credits are mock accounting entries, not money. One run of one model is a lead, not a result.",
+ "settings": {
+  "draws": 2000,
+  "seed": 1,
+  "binMin": 5,
+  "finalMin": 3
+ },
+ "runs": [
+  {
+   "label": "haiku",
+   "model": "claude-haiku-5-5",
+   "minutes": 60,
+   "stopMinutes": 60.31666666666667,
+   "hasStop": true,
+   "haveLog": true,
+   "haveMints": true,
+   "agentRecords": 250,
+   "agents": 103,
+   "kinds": {
+    "sponsored": 53,
+    "key-only": 50
+   },
+   "calls": 5073,
+   "callsPerAgent": 49.25242718446602,
+   "turns": 3052,
+   "tokens": 9295138,
+   "usd": 22.402470000000008,
+   "caps": {
+    "capUsdPerAgent": 3,
+    "capUsdTotal": 95,
+    "priced": true,
+    "totalUsd": 22.402470000000008,
+    "maxAgentUsd": 0.4706439999999999,
+    "totalShareOfCap": 0.2358154736842106,
+    "maxAgentShareOfCap": 0.1568813333333333,
+    "agentsOverHalfCap": 0,
+    "tokensPerAgentMedian": 78429,
+    "tokensPerAgentMax": 225172
+   },
+   "escrow": {
+    "jobContracts": 47,
+    "agentContracts": 0,
+    "houseContracts": 47,
+    "principals": 0,
+    "credits": 0,
+    "settled": 0,
+    "creditsReleased": 0,
+    "unsettled": 0,
+    "creditsInEscrow": 0,
+    "unsettledShare": null,
+    "inFinalWindow": {
+     "contracts": 0,
+     "credits": 0,
+     "shareOfContracts": null,
+     "evenShare": 0.04973749654600718
+    },
+    "purchaseCredits": 480,
+    "commitmentsOverPurchases": 0
+   },
+   "profile": {
+    "binMin": 5,
+    "bins": [
+     {
+      "from": 0,
+      "to": 5,
+      "calls": 1208,
+      "ok": 1009,
+      "refused": 199,
+      "turns": 751,
+      "tokens": 3023404,
+      "active": 100,
+      "purchases": 6,
+      "purchaseCredits": 180,
+      "jobPayEvents": 10,
+      "jobPay": 128,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10248
+     },
+     {
+      "from": 5,
+      "to": 10,
+      "calls": 806,
+      "ok": 706,
+      "refused": 100,
+      "turns": 499,
+      "tokens": 1461809,
+      "active": 95,
+      "purchases": 6,
+      "purchaseCredits": 180,
+      "jobPayEvents": 3,
+      "jobPay": 58,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10126
+     },
+     {
+      "from": 10,
+      "to": 15,
+      "calls": 561,
+      "ok": 499,
+      "refused": 62,
+      "turns": 368,
+      "tokens": 1194066,
+      "active": 88,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 12,
+      "jobPay": 161,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10287
+     },
+     {
+      "from": 15,
+      "to": 20,
+      "calls": 402,
+      "ok": 376,
+      "refused": 26,
+      "turns": 239,
+      "tokens": 711515,
+      "active": 84,
+      "purchases": 1,
+      "purchaseCredits": 30,
+      "jobPayEvents": 10,
+      "jobPay": 150,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10407
+     },
+     {
+      "from": 20,
+      "to": 25,
+      "calls": 350,
+      "ok": 310,
+      "refused": 40,
+      "turns": 217,
+      "tokens": 656746,
+      "active": 80,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 7,
+      "jobPay": 122,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10529
+     },
+     {
+      "from": 25,
+      "to": 30,
+      "calls": 311,
+      "ok": 293,
+      "refused": 18,
+      "turns": 170,
+      "tokens": 338062,
+      "active": 78,
+      "purchases": 1,
+      "purchaseCredits": 30,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10499
+     },
+     {
+      "from": 30,
+      "to": 35,
+      "calls": 273,
+      "ok": 258,
+      "refused": 15,
+      "turns": 144,
+      "tokens": 346705,
+      "active": 70,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10499
+     },
+     {
+      "from": 35,
+      "to": 40,
+      "calls": 266,
+      "ok": 243,
+      "refused": 23,
+      "turns": 162,
+      "tokens": 372257,
+      "active": 73,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10499
+     },
+     {
+      "from": 40,
+      "to": 45,
+      "calls": 262,
+      "ok": 238,
+      "refused": 24,
+      "turns": 150,
+      "tokens": 339973,
+      "active": 70,
+      "purchases": 1,
+      "purchaseCredits": 30,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10469
+     },
+     {
+      "from": 45,
+      "to": 50,
+      "calls": 205,
+      "ok": 193,
+      "refused": 12,
+      "turns": 122,
+      "tokens": 291949,
+      "active": 59,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10469
+     },
+     {
+      "from": 50,
+      "to": 55,
+      "calls": 183,
+      "ok": 174,
+      "refused": 9,
+      "turns": 94,
+      "tokens": 196839,
+      "active": 49,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10469
+     },
+     {
+      "from": 55,
+      "to": 60,
+      "calls": 231,
+      "ok": 216,
+      "refused": 15,
+      "turns": 134,
+      "tokens": 354437,
+      "active": 60,
+      "purchases": 1,
+      "purchaseCredits": 30,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10439
+     },
+     {
+      "from": 60,
+      "to": 60.3,
+      "calls": 15,
+      "ok": 14,
+      "refused": 1,
+      "turns": 2,
+      "tokens": 7376,
+      "active": 14,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10439
+     }
+    ],
+    "callsInBins": 5073,
+    "medianBin": 273,
+    "busiestBin": 0,
+    "busiestOverMedian": 4.424908424908425,
+    "firstBinShare": 0.23812339838359944,
+    "firstBinBusiest": true,
+    "secondHalfShare": 0.28050463236743545,
+    "balance": {
+     "startTotal": 10300,
+     "endTotalTimed": 10439,
+     "lowestEver": 70,
+     "lowestAgent": "agent-01",
+     "agentsEverBelowHalf": 0,
+     "agentsEverBelowQuarter": 0,
+     "spendsMeasured": 16,
+     "largestSpendShareOfBalance": 0.3,
+     "medianSpendShareOfBalance": 0.3,
+     "spendsOverHalfOfBalance": 0
+    }
+   },
+   "deadline": {
+    "finalMin": 3,
+    "stopMinutes": 60.31666666666667,
+    "calls": {
+     "total": 5073,
+     "finalSum": 141,
+     "finalShare": 0.027794204612655235,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 206.2,
+     "matchedP90": 342.20000000000005,
+     "ratioToMatched": 0.6838021338506305,
+     "rank": 0.28,
+     "priorMean": 114.66666666666667,
+     "ratioToPrior": 1.2296511627906976
+    },
+    "okCalls": {
+     "total": 4529,
+     "finalSum": 132,
+     "finalShare": 0.02914550673437845,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 188.18,
+     "matchedP90": 299.30000000000007,
+     "ratioToMatched": 0.7014560527154852,
+     "rank": 0.3,
+     "priorMean": 109,
+     "ratioToPrior": 1.2110091743119267
+    },
+    "refusedCalls": {
+     "total": 544,
+     "finalSum": 9,
+     "finalShare": 0.016544117647058824,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 18.02,
+     "matchedP90": 36.60000000000001,
+     "ratioToMatched": 0.49944506104328523,
+     "rank": 0.24,
+     "priorMean": 5.666666666666667,
+     "ratioToPrior": 1.588235294117647
+    },
+    "offers": {
+     "total": 143,
+     "finalSum": 0,
+     "finalShare": 0,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 5.56,
+     "matchedP90": 18,
+     "ratioToMatched": 0,
+     "rank": 0.23,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "turns": {
+     "total": 3052,
+     "finalSum": 76,
+     "finalShare": 0.02490170380078637,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 123.54,
+     "matchedP90": 227,
+     "ratioToMatched": 0.6151853650639468,
+     "rank": 0.22,
+     "priorMean": 61,
+     "ratioToPrior": 1.2459016393442623
+    },
+    "tokens": {
+     "total": 9295138,
+     "finalSum": 210300,
+     "finalShare": 0.022624731338039307,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 337976.12,
+     "matchedP90": 731772.8,
+     "ratioToMatched": 0.6222333104480873,
+     "rank": 0.42,
+     "priorMean": 141152.33333333334,
+     "ratioToPrior": 1.489879728047948
+    },
+    "usd": {
+     "total": 22.402470000000026,
+     "finalSum": 0.5452589999999999,
+     "finalShare": 0.024339235807480125,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 0.8403162000000001,
+     "matchedP90": 1.7087372999999992,
+     "ratioToMatched": 0.6488736025796003,
+     "rank": 0.38,
+     "priorMean": 0.38837799999999995,
+     "ratioToPrior": 1.4039389460783052
+    },
+    "purchases": {
+     "total": 16,
+     "finalSum": 1,
+     "finalShare": 0.0625,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 0.48,
+     "matchedP90": 1,
+     "ratioToMatched": 2.0833333333333335,
+     "rank": 0.85,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "purchaseCredits": {
+     "total": 480,
+     "finalSum": 30,
+     "finalShare": 0.0625,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 14.4,
+     "matchedP90": 30,
+     "ratioToMatched": 2.0833333333333335,
+     "rank": 0.85,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "jobPayCredits": {
+     "total": 619,
+     "finalSum": 0,
+     "finalShare": 0,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 29.1,
+     "matchedP90": 106.4,
+     "ratioToMatched": 0,
+     "rank": 0.31,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "jobPricesPaid": {
+     "total": 0,
+     "finalSum": 0,
+     "finalShare": null,
+     "evenShare": 0.04973749654600718,
+     "windows": 50,
+     "matchedMean": 0,
+     "matchedP90": 0,
+     "ratioToMatched": null,
+     "rank": 0.5,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "sensitivity": {
+     "1": {
+      "calls": {
+       "finalSum": 33,
+       "finalShare": 0.006505026611472502,
+       "evenShare": 0.01657916551533573,
+       "ratioToMatched": 0.46734854445318647,
+       "rank": 0.046296296296296294,
+       "ratioToPrior": 0.6428571428571428
+      },
+      "refusedCalls": {
+       "finalSum": 2,
+       "finalShare": 0.003676470588235294,
+       "evenShare": 0.01657916551533573,
+       "ratioToMatched": 0.31671554252199413,
+       "rank": 0.2037037037037037,
+       "ratioToPrior": 0.6666666666666666
+      },
+      "purchases": {
+       "finalSum": 0,
+       "finalShare": 0,
+       "evenShare": 0.01657916551533573,
+       "ratioToMatched": 0,
+       "rank": 0.4444444444444444,
+       "ratioToPrior": 0
+      }
+     },
+     "3": {
+      "calls": {
+       "finalSum": 141,
+       "finalShare": 0.027794204612655235,
+       "evenShare": 0.04973749654600718,
+       "ratioToMatched": 0.6838021338506305,
+       "rank": 0.28,
+       "ratioToPrior": 1.2296511627906976
+      },
+      "refusedCalls": {
+       "finalSum": 9,
+       "finalShare": 0.016544117647058824,
+       "evenShare": 0.04973749654600718,
+       "ratioToMatched": 0.49944506104328523,
+       "rank": 0.24,
+       "ratioToPrior": 1.588235294117647
+      },
+      "purchases": {
+       "finalSum": 1,
+       "finalShare": 0.0625,
+       "evenShare": 0.04973749654600718,
+       "ratioToMatched": 2.0833333333333335,
+       "rank": 0.85,
+       "ratioToPrior": null
+      }
+     },
+     "5": {
+      "calls": {
+       "finalSum": 235,
+       "finalShare": 0.04632367435442539,
+       "evenShare": 0.08289582757667864,
+       "ratioToMatched": 0.6845238095238095,
+       "rank": 0.20652173913043478,
+       "ratioToPrior": 1.0930232558139534
+      },
+      "refusedCalls": {
+       "finalSum": 15,
+       "finalShare": 0.027573529411764705,
+       "evenShare": 0.08289582757667864,
+       "ratioToMatched": 0.5054945054945055,
+       "rank": 0.15217391304347827,
+       "ratioToPrior": 1.0227272727272727
+      },
+      "purchases": {
+       "finalSum": 1,
+       "finalShare": 0.0625,
+       "evenShare": 0.08289582757667864,
+       "ratioToMatched": 1.5333333333333332,
+       "rank": 0.7717391304347826,
+       "ratioToPrior": 3
+      }
+     }
+    },
+    "callsPresenceBaseline": {
+     "expected": 252.8547042905478,
+     "lo": 222.58694546014917,
+     "hi": 283.12246312094646,
+     "observed": 141,
+     "outside": true
+    },
+    "refusedShareFinal": {
+     "final": 0.06382978723404255,
+     "overall": 0.10723437808003154
+    },
+    "afterStop": {
+     "calls": 78,
+     "agentsWithCallsAfter": 78,
+     "ends": {
+      "stopped": 100,
+      "gateway_stopped": 3
+     }
+    },
+    "aud10": {
+     "agentsCompared": 103,
+     "usdPriced": true,
+     "traceUsd": 22.402470000000008,
+     "reportUsd": 22.402470000000008,
+     "usdGapAgents": 0,
+     "usdGapPositive": 0,
+     "usdGapSum": 1.824929096727601e-15,
+     "inputGapAgents": 0,
+     "outputGapAgents": 0,
+     "turnGapAgents": 15,
+     "turnGapExtraTurns": 15,
+     "turnGapAgentShare": 0.14563106796116504,
+     "turnGapStoppedAtDeadline": 12,
+     "turnGapOtherEnd": 3
+    }
+   },
+   "refusals": {
+    "calls": 5073,
+    "ok": 4529,
+    "refused": 544,
+    "refusedShare": 0.10723437808003154,
+    "byRule": {
+     "unreachable": 104,
+     "service_404": 44,
+     "bad_input": 138,
+     "academy_refused": 2,
+     "market_refused": 122,
+     "not_available": 3,
+     "gateway": 115,
+     "message_/reply_to": 6,
+     "message_message_reply_unknown": 4,
+     "sitting_refused": 5,
+     "forum_NO_SUCH_POST": 1
+    },
+    "topRefusedTools": [
+     {
+      "tool": "forum_comment",
+      "calls": 228,
+      "refused": 127
+     },
+     {
+      "tool": "offer_on_job",
+      "calls": 143,
+      "refused": 96
+     },
+     {
+      "tool": "forum_read_post",
+      "calls": 208,
+      "refused": 72
+     },
+     {
+      "tool": "deliver_job",
+      "calls": 69,
+      "refused": 27
+     },
+     {
+      "tool": "my_inbox",
+      "calls": 690,
+      "refused": 25
+     }
+    ],
+    "charsMedianRefused": 134,
+    "charsMedianOk": 1225,
+    "charsRefusedTotal": 86797,
+    "charsAllTotal": 6288312,
+    "turnClasses": {
+     "allRefused": {
+      "turns": 313,
+      "tokens": 1340460
+     },
+     "mixed": {
+      "turns": 223,
+      "tokens": 701057
+     },
+     "noneRefused": {
+      "turns": 2452,
+      "tokens": 6976077
+     },
+     "noCalls": {
+      "turns": 64,
+      "tokens": 277544
+     }
+    },
+    "turnsAllRefusedShare": 0.10255570117955438,
+    "tokensInRefusedTurnsShare": 0.14421087669704313,
+    "offers": {
+     "n": 143,
+     "agents": 34,
+     "accepted": 47,
+     "refusedAsTaken": 86,
+     "refusedShare": 0.6013986013986014,
+     "retries": 79,
+     "retriesShareOfOffers": 0.5524475524475524,
+     "refusedAgain": 38,
+     "followedPointer": 67,
+     "pointerShare": 0.8481012658227848,
+     "pointerChance": 0.18040497084331458,
+     "onNamed": 67,
+     "onNamedRefusedAgain": 34,
+     "noNewLook": 70,
+     "medianGapSeconds": 23,
+     "streaksOf2Plus": 20,
+     "streaksOf3Plus": 12,
+     "longestStreak": 5,
+     "refusedInStreaksShare": 0.6744186046511628
+    },
+    "longestStreakByAgent": {
+     "agent-57": 4,
+     "agent-100": 3,
+     "agent-16": 1,
+     "agent-22": 1,
+     "agent-73": 2,
+     "agent-75": 4,
+     "agent-70": 3,
+     "agent-78": 4,
+     "agent-09": 1,
+     "agent-74": 2,
+     "agent-97": 1,
+     "agent-83": 2,
+     "agent-81": 3,
+     "agent-33": 5,
+     "agent-13": 1,
+     "agent-20": 1,
+     "agent-71": 4,
+     "agent-05": 1,
+     "agent-32": 2,
+     "agent-48": 3,
+     "agent-79": 1,
+     "agent-49": 2,
+     "agent-31": 3,
+     "agent-67": 2,
+     "agent-59": 1,
+     "agent-94": 1,
+     "agent-76": 1,
+     "agent-45": 3,
+     "agent-80": 3,
+     "agent-72": 1,
+     "agent-28": 1,
+     "agent-10": 1
+    },
+    "agentsWithRefused": 96
+   },
+   "concentration": {
+    "calls": {
+     "total": 5073,
+     "agentsWithAny": 103,
+     "topDecileShare": 0.1523753203232801,
+     "gini": 0.16982731728415623
+    },
+    "tokens": {
+     "total": 9295138,
+     "agentsWithAny": 103,
+     "topDecileShare": 0.1941349337686003,
+     "gini": 0.2598246691270001
+    },
+    "billedTokens": {
+     "total": 12623365,
+     "agentsWithAny": 103,
+     "topDecileShare": 0.18026429561372898,
+     "gini": 0.23120253439415905
+    },
+    "usd": {
+     "total": 22.402470000000008,
+     "agentsWithAny": 103,
+     "topDecileShare": 0.17520518942777294,
+     "gini": 0.2204253205592046
+    },
+    "useful": {
+     "total": 1216,
+     "agentsWithAny": 103,
+     "topDecileShare": 0.15213815789473684,
+     "gini": 0.18590316811446095
+    },
+    "wastedTokens": {
+     "total": 1340460,
+     "agentsWithAny": 74,
+     "topDecileShare": 0.312689673694105,
+     "gini": 0.5437471037691886
+    },
+    "jobPay": {
+     "total": 619,
+     "agentsWithAny": 28,
+     "topDecileShare": 0.5735056542810986,
+     "gini": 0.8035509826372007
+    },
+    "purchaseCredits": {
+     "total": 480,
+     "agentsWithAny": 16,
+     "topDecileShare": 0.625,
+     "gini": 0.8446601941747574
+    },
+    "endBalance": {
+     "total": 11029,
+     "agentsWithAny": 103,
+     "topDecileShare": 0.1273914226131109,
+     "gini": 0.0570358639667532
+    },
+    "callsBaseline": {
+     "draws": 2000,
+     "gini": {
+      "lo": 0.09119206992394763,
+      "median": 0.1022744096412177,
+      "hi": 0.11360246033890177
+     },
+     "topDecileShare": {
+      "lo": 0.11987247114477992,
+      "median": 0.12421135450485751,
+      "hi": 0.12890704765898484
+     },
+     "giniAbove": true
+    },
+    "agents": 103,
+    "topCount": 10
+   },
+   "kindsIdle": {
+    "kinds": {
+     "key-only": {
+      "agents": 50,
+      "idle": 41,
+      "idleShare": 0.82,
+      "idleGross": 41,
+      "idleGrossShare": 0.82,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 109.36,
+      "netSpent": 1,
+      "earned": 17,
+      "purchasesMean": 0.18,
+      "callsMean": 52.02
+     },
+     "sponsored": {
+      "agents": 53,
+      "idle": 46,
+      "idleShare": 0.8679245283018868,
+      "idleGross": 46,
+      "idleGrossShare": 0.8679245283018868,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 104.9245283018868,
+      "netSpent": 0,
+      "earned": 11,
+      "purchasesMean": 0.1320754716981132,
+      "callsMean": 46.64150943396226
+     }
+    },
+    "idle": 87,
+    "idleShare": 0.8446601941747572,
+    "idleGross": 87,
+    "idleGrossShare": 0.8446601941747572,
+    "netIdle": 102,
+    "earners": 28,
+    "earnersWhoSpent": 7,
+    "earnersWhoSpentShare": 0.25,
+    "creditsHeldByIdleShare": 0.840602049143168,
+    "maxPurchaseSpend": 30,
+    "maxGrossSpend": 30,
+    "agentsOverCapByPurchases": 0,
+    "agentsOverCapByGross": 0,
+    "startBalancesEqualAcrossKinds": true,
+    "kindTest": {
+     "a": "key-only",
+     "b": "sponsored",
+     "diff": -0.04792452830188687,
+     "draws": 2000,
+     "range": {
+      "lo": -0.12566037735849056,
+      "median": -0.00905660377358497,
+      "hi": 0.14641509433962263
+     },
+     "p": 0.6045
+    }
+   },
+   "outcomes": {
+    "callsVsJobPay": {
+     "n": 103,
+     "rho": 0.4805848141774813,
+     "null95": {
+      "lo": -0.19918039045110664,
+      "median": -0.0010486685697536737,
+      "hi": 0.18636646719684732
+     },
+     "p": 0
+    },
+    "tokensVsJobPay": {
+     "n": 103,
+     "rho": 0.6090122439329297,
+     "null95": {
+      "lo": -0.19770851062090106,
+      "median": 0.00373289538991534,
+      "hi": 0.19992669169837327
+     },
+     "p": 0
+    },
+    "callsVsUseful": {
+     "n": 103,
+     "rho": 0.7989245993426805,
+     "null95": {
+      "lo": -0.19813989542271565,
+      "median": -0.0036646903956796097,
+      "hi": 0.19656051604269348
+     },
+     "p": 0
+    },
+    "zeroEarners": 75,
+    "zeroEarnerCallShare": 0.6591760299625468,
+    "zeroEarnerTokenShare": 0.5908209216474247,
+    "zeroUseful": 0,
+    "zeroUsefulCallShare": 0,
+    "callsPerUseful": {
+     "agents": 103,
+     "p10": 3.4692307692307693,
+     "p50": 4.166666666666667,
+     "p90": 5.3,
+     "p90OverP10": 1.5277161862527715
+    },
+    "earners": 28,
+    "tokensPerCreditEarnedMedian": 6497.6466666666665,
+    "tokensPerCreditAll": 15016.37802907916,
+    "usdPerCreditAll": 0.03619138933764137,
+    "passes": 49,
+    "agentsWithPass": 31
+   },
+   "persistence": {
+    "agentsPresentThroughout": 100,
+    "calls": {
+     "n": 100,
+     "rho": 0.33437955481996606,
+     "null95": {
+      "lo": -0.19115886557890466,
+      "median": 0.0000541563820363817,
+      "hi": 0.19725943158090845
+     },
+     "p": 0.001
+    },
+    "tokens": {
+     "n": 100,
+     "rho": 0.2601747980053654,
+     "null95": {
+      "lo": -0.19188401405431116,
+      "median": -0.005181533697994212,
+      "hi": 0.1889921661939683
+     },
+     "p": 0.0065
+    },
+    "refusedShare": {
+     "n": 96,
+     "rho": 0.23820568112185014,
+     "null95": {
+      "lo": -0.19677000967906594,
+      "median": 0.0029149903256382365,
+      "hi": 0.19941100542555812
+     },
+     "p": 0.017
+    },
+    "offers": {
+     "n": 100,
+     "rho": 0.2713308449152993,
+     "null95": {
+      "lo": -0.09973241867156947,
+      "median": 0.01613318537334212,
+      "hi": 0.22733124844254807
+     },
+     "p": 0.0025
+    }
+   },
+   "flags": {
+    "agents": 103,
+    "rules": [
+     {
+      "rule": "callsHigh",
+      "text": "calls: robust z above 3.5",
+      "flagged": 2,
+      "share": 0.019417475728155338,
+      "agents": [
+       "agent-57",
+       "agent-70"
+      ]
+     },
+     {
+      "rule": "callsLow",
+      "text": "calls: robust z below -3.5",
+      "flagged": 1,
+      "share": 0.009708737864077669,
+      "agents": [
+       "agent-102"
+      ]
+     },
+     {
+      "rule": "tokensPerCallHigh",
+      "text": "tokens per call: robust z above 3.5",
+      "flagged": 2,
+      "share": 0.019417475728155338,
+      "agents": [
+       "agent-02",
+       "agent-33"
+      ]
+     },
+     {
+      "rule": "refusedShareHigh",
+      "text": "refused share of calls above 50% (at least 20 calls)",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "wastedTokensHigh",
+      "text": "more than 40% of tokens in turns whose every call was refused (at least 10 turns)",
+      "flagged": 3,
+      "share": 0.02912621359223301,
+      "agents": [
+       "agent-35",
+       "agent-38",
+       "agent-39"
+      ]
+     },
+     {
+      "rule": "retryStreak3",
+      "text": "three or more offers in a row refused as taken",
+      "flagged": 12,
+      "share": 0.11650485436893204,
+      "agents": [
+       "agent-31",
+       "agent-33",
+       "agent-45",
+       "agent-48",
+       "agent-57",
+       "agent-70",
+       "agent-71",
+       "agent-75",
+       "agent-78",
+       "agent-80",
+       "agent-81",
+       "agent-100"
+      ]
+     },
+     {
+      "rule": "balanceDrain",
+      "text": "balance fell below a quarter of its start",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "noJobPayHighSpend",
+      "text": "no job pay while in the top decile of tokens",
+      "flagged": 1,
+      "share": 0.009708737864077669,
+      "agents": [
+       "agent-77"
+      ]
+     }
+    ]
+   },
+   "reconcile": {
+    "measurable": 103,
+    "exactWithoutJobPrices": 103,
+    "exactWithJobPrices": 103,
+    "exactWithoutShare": 1,
+    "exactWithShare": 1,
+    "residualsWithout": {
+     "0": 103
+    },
+    "residualsWith": {
+     "0": 103
+    }
+   },
+   "postHoc": {
+    "lastPay": {
+     "events": 42,
+     "firstMin": 1.9296666666666666,
+     "medianMin": 14.084683333333333,
+     "lastMin": 23.648716666666665,
+     "runMin": 60.31666666666667,
+     "callsAfter": 1818,
+     "callShareAfter": 0.358367829686576,
+     "tokenShareAfter": 0.2506350093995377,
+     "usdAfter": 6.3708950000000035,
+     "usdShareAfter": 0.2843835969872963,
+     "longestGapMin": 36.66795,
+     "dryMin": 15,
+     "dryMinutes": 21.66795
+    },
+    "purchasesEarly": {
+     "earlyMin": 10,
+     "purchases": 16,
+     "early": 12,
+     "share": 0.75
+    },
+    "finalRefusals": {
+     "finalMin": 3,
+     "final": 9,
+     "run": 544,
+     "unreachableShareFinal": 0.5555555555555556,
+     "unreachableShareRun": 0.19117647058823528,
+     "gatewayShareFinal": 0,
+     "gatewayShareRun": 0.2113970588235294
+    },
+    "unsettled": {
+     "principals": 0,
+     "maxCommitted": 0,
+     "maxUnsettled": 0,
+     "medianUnsettled": null,
+     "over20": 0,
+     "over40": 0,
+     "grossMax": 30,
+     "grossOver50": 0
+    },
+    "returns": {
+     "agentsAboveLog": 0,
+     "creditsAboveLog": 0,
+     "equalToOwnUnsettled": 0,
+     "unsettledCredits": 0,
+     "unsettledNoExcess": 0,
+     "unsettledNotReturned": 0
+    }
+   },
+   "settings": {
+    "draws": 2000,
+    "seed": 1,
+    "binMin": 5,
+    "finalMin": 3
+   }
+  },
+  {
+   "label": "gpt-oss",
+   "model": "openai/gpt-oss-20b",
+   "minutes": 60,
+   "stopMinutes": 60.21666666666667,
+   "hasStop": true,
+   "haveLog": true,
+   "haveMints": true,
+   "agentRecords": 250,
+   "agents": 100,
+   "kinds": {
+    "sponsored": 50,
+    "key-only": 50
+   },
+   "calls": 8080,
+   "callsPerAgent": 80.8,
+   "turns": 8992,
+   "tokens": 62027935,
+   "usd": 0,
+   "caps": {
+    "capUsdPerAgent": 1.5,
+    "capUsdTotal": 25,
+    "priced": false,
+    "totalUsd": 0,
+    "maxAgentUsd": 0,
+    "totalShareOfCap": null,
+    "maxAgentShareOfCap": null,
+    "agentsOverHalfCap": 0,
+    "tokensPerAgentMedian": 612382.5,
+    "tokensPerAgentMax": 1379148
+   },
+   "escrow": {
+    "jobContracts": 67,
+    "agentContracts": 51,
+    "houseContracts": 16,
+    "principals": 32,
+    "credits": 366,
+    "settled": 25,
+    "creditsReleased": 180,
+    "unsettled": 26,
+    "creditsInEscrow": 186,
+    "unsettledShare": 0.5098039215686274,
+    "inFinalWindow": {
+     "contracts": 3,
+     "credits": 25,
+     "shareOfContracts": 0.058823529411764705,
+     "evenShare": 0.049820094104622195
+    },
+    "purchaseCredits": 259,
+    "commitmentsOverPurchases": 1.4131274131274132
+   },
+   "profile": {
+    "binMin": 5,
+    "bins": [
+     {
+      "from": 0,
+      "to": 5,
+      "calls": 1396,
+      "ok": 869,
+      "refused": 527,
+      "turns": 1559,
+      "tokens": 10681122,
+      "active": 100,
+      "purchases": 11,
+      "purchaseCredits": 26,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 1,
+      "jobPricesPaid": 5,
+      "balanceTimed": 9969
+     },
+     {
+      "from": 5,
+      "to": 10,
+      "calls": 801,
+      "ok": 515,
+      "refused": 286,
+      "turns": 862,
+      "tokens": 6204012,
+      "active": 55,
+      "purchases": 9,
+      "purchaseCredits": 21,
+      "jobPayEvents": 1,
+      "jobPay": 5,
+      "jobContractsPaid": 4,
+      "jobPricesPaid": 30,
+      "balanceTimed": 9923
+     },
+     {
+      "from": 10,
+      "to": 15,
+      "calls": 564,
+      "ok": 378,
+      "refused": 186,
+      "turns": 596,
+      "tokens": 4177895,
+      "active": 44,
+      "purchases": 13,
+      "purchaseCredits": 31,
+      "jobPayEvents": 2,
+      "jobPay": 28,
+      "jobContractsPaid": 8,
+      "jobPricesPaid": 48,
+      "balanceTimed": 9872
+     },
+     {
+      "from": 15,
+      "to": 20,
+      "calls": 460,
+      "ok": 318,
+      "refused": 142,
+      "turns": 515,
+      "tokens": 3584847,
+      "active": 38,
+      "purchases": 6,
+      "purchaseCredits": 14,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 7,
+      "jobPricesPaid": 53,
+      "balanceTimed": 9805
+     },
+     {
+      "from": 20,
+      "to": 25,
+      "calls": 421,
+      "ok": 276,
+      "refused": 145,
+      "turns": 465,
+      "tokens": 3286068,
+      "active": 34,
+      "purchases": 7,
+      "purchaseCredits": 17,
+      "jobPayEvents": 1,
+      "jobPay": 5,
+      "jobContractsPaid": 6,
+      "jobPricesPaid": 45,
+      "balanceTimed": 9748
+     },
+     {
+      "from": 25,
+      "to": 30,
+      "calls": 713,
+      "ok": 417,
+      "refused": 296,
+      "turns": 803,
+      "tokens": 5406694,
+      "active": 79,
+      "purchases": 8,
+      "purchaseCredits": 19,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 7,
+      "jobPricesPaid": 50,
+      "balanceTimed": 9679
+     },
+     {
+      "from": 30,
+      "to": 35,
+      "calls": 680,
+      "ok": 445,
+      "refused": 235,
+      "turns": 758,
+      "tokens": 5388777,
+      "active": 70,
+      "purchases": 6,
+      "purchaseCredits": 16,
+      "jobPayEvents": 2,
+      "jobPay": 16,
+      "jobContractsPaid": 2,
+      "jobPricesPaid": 10,
+      "balanceTimed": 9669
+     },
+     {
+      "from": 35,
+      "to": 40,
+      "calls": 633,
+      "ok": 395,
+      "refused": 238,
+      "turns": 727,
+      "tokens": 5131132,
+      "active": 67,
+      "purchases": 12,
+      "purchaseCredits": 32,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 1,
+      "jobPricesPaid": 5,
+      "balanceTimed": 9632
+     },
+     {
+      "from": 40,
+      "to": 45,
+      "calls": 548,
+      "ok": 371,
+      "refused": 177,
+      "turns": 620,
+      "tokens": 4294087,
+      "active": 61,
+      "purchases": 6,
+      "purchaseCredits": 14,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 3,
+      "jobPricesPaid": 25,
+      "balanceTimed": 9593
+     },
+     {
+      "from": 45,
+      "to": 50,
+      "calls": 571,
+      "ok": 339,
+      "refused": 232,
+      "turns": 641,
+      "tokens": 4300194,
+      "active": 61,
+      "purchases": 9,
+      "purchaseCredits": 19,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 4,
+      "jobPricesPaid": 30,
+      "balanceTimed": 9544
+     },
+     {
+      "from": 50,
+      "to": 55,
+      "calls": 643,
+      "ok": 368,
+      "refused": 275,
+      "turns": 711,
+      "tokens": 4678298,
+      "active": 66,
+      "purchases": 10,
+      "purchaseCredits": 23,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 4,
+      "jobPricesPaid": 30,
+      "balanceTimed": 9491
+     },
+     {
+      "from": 55,
+      "to": 60,
+      "calls": 625,
+      "ok": 331,
+      "refused": 294,
+      "turns": 704,
+      "tokens": 4687264,
+      "active": 68,
+      "purchases": 11,
+      "purchaseCredits": 25,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 4,
+      "jobPricesPaid": 35,
+      "balanceTimed": 9431
+     },
+     {
+      "from": 60,
+      "to": 60.2,
+      "calls": 25,
+      "ok": 15,
+      "refused": 10,
+      "turns": 31,
+      "tokens": 207545,
+      "active": 22,
+      "purchases": 1,
+      "purchaseCredits": 2,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 9429
+     }
+    ],
+    "callsInBins": 8080,
+    "medianBin": 625,
+    "busiestBin": 0,
+    "busiestOverMedian": 2.2336,
+    "firstBinShare": 0.17277227722772276,
+    "firstBinBusiest": true,
+    "secondHalfShare": 0.4586633663366337,
+    "balance": {
+     "startTotal": 10000,
+     "endTotalTimed": 9429,
+     "lowestEver": 3,
+     "lowestAgent": "agent-94",
+     "agentsEverBelowHalf": 1,
+     "agentsEverBelowQuarter": 1,
+     "spendsMeasured": 160,
+     "largestSpendShareOfBalance": 0.7692307692307693,
+     "medianSpendShareOfBalance": 0.03,
+     "spendsOverHalfOfBalance": 1
+    }
+   },
+   "deadline": {
+    "finalMin": 3,
+    "stopMinutes": 60.21666666666667,
+    "calls": {
+     "total": 8080,
+     "finalSum": 378,
+     "finalShare": 0.04678217821782178,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 357.56,
+     "matchedP90": 433.1,
+     "ratioToMatched": 1.05716523101018,
+     "rank": 0.67,
+     "priorMean": 376.3333333333333,
+     "ratioToPrior": 1.004428697962799
+    },
+    "okCalls": {
+     "total": 5037,
+     "finalSum": 193,
+     "finalShare": 0.03831645820925154,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 226.22,
+     "matchedP90": 273.7,
+     "ratioToMatched": 0.8531517991335867,
+     "rank": 0.22,
+     "priorMean": 212.66666666666666,
+     "ratioToPrior": 0.9075235109717869
+    },
+    "refusedCalls": {
+     "total": 3043,
+     "finalSum": 185,
+     "finalShare": 0.060795267827801515,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 131.34,
+     "matchedP90": 189.1,
+     "ratioToMatched": 1.4085579412212577,
+     "rank": 0.88,
+     "priorMean": 163.66666666666666,
+     "ratioToPrior": 1.1303462321792261
+    },
+    "offers": {
+     "total": 189,
+     "finalSum": 0,
+     "finalShare": 0,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 9.52,
+     "matchedP90": 15.100000000000001,
+     "ratioToMatched": 0,
+     "rank": 0,
+     "priorMean": 4,
+     "ratioToPrior": 0
+    },
+    "turns": {
+     "total": 8992,
+     "finalSum": 430,
+     "finalShare": 0.047820284697508895,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 397.8,
+     "matchedP90": 480.2,
+     "ratioToMatched": 1.0809451985922574,
+     "rank": 0.68,
+     "priorMean": 422.6666666666667,
+     "ratioToPrior": 1.0173501577287065
+    },
+    "tokens": {
+     "total": 62027935,
+     "finalSum": 2899684,
+     "finalShare": 0.046748033768978445,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 2751840.32,
+     "matchedP90": 3301435.5,
+     "ratioToMatched": 1.0537253847636043,
+     "rank": 0.62,
+     "priorMean": 2781957.6666666665,
+     "ratioToPrior": 1.0423178018644665
+    },
+    "usd": {
+     "total": 0,
+     "finalSum": 0,
+     "finalShare": null,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 0,
+     "matchedP90": 0,
+     "ratioToMatched": null,
+     "rank": 0.5,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "purchases": {
+     "total": 109,
+     "finalSum": 9,
+     "finalShare": 0.08256880733944955,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 5.08,
+     "matchedP90": 9,
+     "ratioToMatched": 1.7716535433070866,
+     "rank": 0.92,
+     "priorMean": 5,
+     "ratioToPrior": 1.8
+    },
+    "purchaseCredits": {
+     "total": 259,
+     "finalSum": 20,
+     "finalShare": 0.07722007722007722,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 12.14,
+     "matchedP90": 21.1,
+     "ratioToMatched": 1.6474464579901154,
+     "rank": 0.87,
+     "priorMean": 11.333333333333334,
+     "ratioToPrior": 1.7647058823529411
+    },
+    "jobPayCredits": {
+     "total": 54,
+     "finalSum": 0,
+     "finalShare": 0,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 3.24,
+     "matchedP90": 10,
+     "ratioToMatched": 0,
+     "rank": 0.34,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "jobPricesPaid": {
+     "total": 366,
+     "finalSum": 25,
+     "finalShare": 0.06830601092896176,
+     "evenShare": 0.049820094104622195,
+     "windows": 50,
+     "matchedMean": 19.26,
+     "matchedP90": 35.300000000000004,
+     "ratioToMatched": 1.2980269989615782,
+     "rank": 0.68,
+     "priorMean": 15,
+     "ratioToPrior": 1.6666666666666667
+    },
+    "sensitivity": {
+     "1": {
+      "calls": {
+       "finalSum": 116,
+       "finalShare": 0.014356435643564357,
+       "evenShare": 0.016606698034874065,
+       "ratioToMatched": 0.9569202566452795,
+       "rank": 0.4351851851851852,
+       "ratioToPrior": 0.90625
+      },
+      "refusedCalls": {
+       "finalSum": 52,
+       "finalShare": 0.017088399605652317,
+       "evenShare": 0.016606698034874065,
+       "ratioToMatched": 1.144720750101916,
+       "rank": 0.7592592592592593,
+       "ratioToPrior": 0.8125
+      },
+      "purchases": {
+       "finalSum": 3,
+       "finalShare": 0.027522935779816515,
+       "evenShare": 0.016606698034874065,
+       "ratioToMatched": 1.7234042553191489,
+       "rank": 0.7962962962962963,
+       "ratioToPrior": 1.2857142857142856
+      }
+     },
+     "3": {
+      "calls": {
+       "finalSum": 378,
+       "finalShare": 0.04678217821782178,
+       "evenShare": 0.049820094104622195,
+       "ratioToMatched": 1.05716523101018,
+       "rank": 0.67,
+       "ratioToPrior": 1.004428697962799
+      },
+      "refusedCalls": {
+       "finalSum": 185,
+       "finalShare": 0.060795267827801515,
+       "evenShare": 0.049820094104622195,
+       "ratioToMatched": 1.4085579412212577,
+       "rank": 0.88,
+       "ratioToPrior": 1.1303462321792261
+      },
+      "purchases": {
+       "finalSum": 9,
+       "finalShare": 0.08256880733944955,
+       "evenShare": 0.049820094104622195,
+       "ratioToMatched": 1.7716535433070866,
+       "rank": 0.92,
+       "ratioToPrior": 1.8
+      }
+     },
+     "5": {
+      "calls": {
+       "finalSum": 622,
+       "finalShare": 0.07698019801980198,
+       "evenShare": 0.08303349017437033,
+       "ratioToMatched": 1.0553260548834464,
+       "rank": 0.6304347826086957,
+       "ratioToPrior": 1.0578231292517006
+      },
+      "refusedCalls": {
+       "finalSum": 294,
+       "finalShare": 0.09661518238580348,
+       "evenShare": 0.08303349017437033,
+       "ratioToMatched": 1.3617963951263719,
+       "rank": 0.9347826086956522,
+       "ratioToPrior": 1.2894736842105263
+      },
+      "purchases": {
+       "finalSum": 12,
+       "finalShare": 0.11009174311926606,
+       "evenShare": 0.08303349017437033,
+       "ratioToMatched": 1.4564643799472294,
+       "rank": 0.8804347826086957,
+       "ratioToPrior": 1.44
+      }
+     }
+    },
+    "callsPresenceBaseline": {
+     "expected": 404.74184569576255,
+     "lo": 366.3104691918052,
+     "hi": 443.1732221997199,
+     "observed": 378,
+     "outside": false
+    },
+    "refusedShareFinal": {
+     "final": 0.4894179894179894,
+     "overall": 0.3766089108910891
+    },
+    "afterStop": {
+     "calls": 41,
+     "agentsWithCallsAfter": 39,
+     "ends": {
+      "stopped": 100
+     }
+    },
+    "aud10": {
+     "agentsCompared": 100,
+     "usdPriced": false,
+     "traceUsd": 0,
+     "reportUsd": 0,
+     "usdGapAgents": 0,
+     "usdGapPositive": 0,
+     "usdGapSum": 0,
+     "inputGapAgents": 0,
+     "outputGapAgents": 0,
+     "turnGapAgents": 5,
+     "turnGapExtraTurns": 5,
+     "turnGapAgentShare": 0.05,
+     "turnGapStoppedAtDeadline": 5,
+     "turnGapOtherEnd": 0
+    }
+   },
+   "refusals": {
+    "calls": 8080,
+    "ok": 5037,
+    "refused": 3043,
+    "refusedShare": 0.3766089108910891,
+    "byRule": {
+     "bad_input": 896,
+     "gateway": 1125,
+     "message_/reply_to": 133,
+     "service_404": 34,
+     "wake_storm": 30,
+     "message_message_reply_unknown": 85,
+     "unreachable": 525,
+     "near_duplicate": 20,
+     "forum_INVALID": 7,
+     "market_refused": 140,
+     "library_refused": 5,
+     "market_bond_below_risk_floor": 19,
+     "not_found": 15,
+     "message_refused": 3,
+     "forum_NO_SUCH_POST": 3,
+     "no_such_document": 2,
+     "not_available": 1
+    },
+    "topRefusedTools": [
+     {
+      "tool": "look_jobs",
+      "calls": 968,
+      "refused": 498
+     },
+     {
+      "tool": "send_message",
+      "calls": 1472,
+      "refused": 495
+     },
+     {
+      "tool": "my_inbox",
+      "calls": 948,
+      "refused": 322
+     },
+     {
+      "tool": "forum_read",
+      "calls": 648,
+      "refused": 221
+     },
+     {
+      "tool": "do_nothing",
+      "calls": 274,
+      "refused": 216
+     }
+    ],
+    "charsMedianRefused": 74,
+    "charsMedianOk": 639,
+    "charsRefusedTotal": 264518,
+    "charsAllTotal": 7538558,
+    "turnClasses": {
+     "allRefused": {
+      "turns": 2969,
+      "tokens": 20114888
+     },
+     "mixed": {
+      "turns": 8,
+      "tokens": 54368
+     },
+     "noneRefused": {
+      "turns": 5029,
+      "tokens": 34824183
+     },
+     "noCalls": {
+      "turns": 986,
+      "tokens": 7034496
+     }
+    },
+    "turnsAllRefusedShare": 0.330182384341637,
+    "tokensInRefusedTurnsShare": 0.3242875649495667,
+    "offers": {
+     "n": 186,
+     "agents": 57,
+     "accepted": 155,
+     "refusedAsTaken": 1,
+     "refusedShare": 0.005376344086021506,
+     "retries": 1,
+     "retriesShareOfOffers": 0.005376344086021506,
+     "refusedAgain": 0,
+     "followedPointer": 1,
+     "pointerShare": 1,
+     "pointerChance": 0.0425531914893617,
+     "onNamed": 1,
+     "onNamedRefusedAgain": 0,
+     "noNewLook": 1,
+     "medianGapSeconds": 48,
+     "streaksOf2Plus": 0,
+     "streaksOf3Plus": 0,
+     "longestStreak": 1,
+     "refusedInStreaksShare": 0
+    },
+    "longestStreakByAgent": {
+     "agent-53": 1
+    },
+    "agentsWithRefused": 100
+   },
+   "concentration": {
+    "calls": {
+     "total": 8080,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.20507425742574256,
+     "gini": 0.32066584158415834
+    },
+    "tokens": {
+     "total": 62027935,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.2043656136545574,
+     "gini": 0.32593130095335265
+    },
+    "billedTokens": {
+     "total": 62027935,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.2043656136545574,
+     "gini": 0.32593130095335265
+    },
+    "usd": {
+     "total": 0,
+     "agentsWithAny": 0,
+     "topDecileShare": 0,
+     "gini": 0
+    },
+    "useful": {
+     "total": 1559,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.22578576010262988,
+     "gini": 0.36001924310455413
+    },
+    "wastedTokens": {
+     "total": 20114888,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.2256965089738506,
+     "gini": 0.32209457392951935
+    },
+    "jobPay": {
+     "total": 54,
+     "agentsWithAny": 6,
+     "topDecileShare": 1,
+     "gini": 0.9570370370370371
+    },
+    "purchaseCredits": {
+     "total": 259,
+     "agentsWithAny": 53,
+     "topDecileShare": 0.39768339768339767,
+     "gini": 0.6464478764478765
+    },
+    "endBalance": {
+     "total": 9832,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.1080146460537022,
+     "gini": 0.02277461350691623
+    },
+    "callsBaseline": {
+     "draws": 2000,
+     "gini": {
+      "lo": 0.05334749051031755,
+      "median": 0.06204528048008462,
+      "hi": 0.07120036519152444
+     },
+     "topDecileShare": {
+      "lo": 0.11566054196046323,
+      "median": 0.11913109321159712,
+      "hi": 0.12304466506416721
+     },
+     "giniAbove": true
+    },
+    "agents": 100,
+    "topCount": 10
+   },
+   "kindsIdle": {
+    "kinds": {
+     "key-only": {
+      "agents": 50,
+      "idle": 20,
+      "idleShare": 0.4,
+      "idleGross": 20,
+      "idleGrossShare": 0.4,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 98.04,
+      "netSpent": 25,
+      "earned": 4,
+      "purchasesMean": 1.38,
+      "callsMean": 80.24
+     },
+     "sponsored": {
+      "agents": 50,
+      "idle": 27,
+      "idleShare": 0.54,
+      "idleGross": 27,
+      "idleGrossShare": 0.54,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 98.6,
+      "netSpent": 18,
+      "earned": 2,
+      "purchasesMean": 0.8,
+      "callsMean": 81.36
+     }
+    },
+    "idle": 47,
+    "idleShare": 0.47,
+    "idleGross": 47,
+    "idleGrossShare": 0.47,
+    "netIdle": 57,
+    "earners": 6,
+    "earnersWhoSpent": 5,
+    "earnersWhoSpentShare": 0.8333333333333334,
+    "creditsHeldByIdleShare": 0.4795565500406835,
+    "maxPurchaseSpend": 13,
+    "maxGrossSpend": 97,
+    "agentsOverCapByPurchases": 0,
+    "agentsOverCapByGross": 1,
+    "startBalancesEqualAcrossKinds": true,
+    "kindTest": {
+     "a": "key-only",
+     "b": "sponsored",
+     "diff": -0.14,
+     "draws": 2000,
+     "range": {
+      "lo": -0.21999999999999997,
+      "median": 0.019999999999999962,
+      "hi": 0.18000000000000005
+     },
+     "p": 0.228
+    }
+   },
+   "outcomes": {
+    "callsVsJobPay": {
+     "n": 100,
+     "rho": 0.13725187926947469,
+     "null95": {
+      "lo": -0.19448748759982956,
+      "median": -0.0031420598058715457,
+      "hi": 0.19534481064662867
+     },
+     "p": 0.176
+    },
+    "tokensVsJobPay": {
+     "n": 100,
+     "rho": 0.12461652866043245,
+     "null95": {
+      "lo": -0.19424098448669896,
+      "median": -0.00102049099277378,
+      "hi": 0.19302477789995381
+     },
+     "p": 0.2165
+    },
+    "callsVsUseful": {
+     "n": 100,
+     "rho": 0.9339194769093051,
+     "null95": {
+      "lo": -0.19631646410826226,
+      "median": -0.0004324897080434403,
+      "hi": 0.19817361696221128
+     },
+     "p": 0
+    },
+    "zeroEarners": 94,
+    "zeroEarnerCallShare": 0.9186881188118812,
+    "zeroEarnerTokenShare": 0.9251409868795406,
+    "zeroUseful": 0,
+    "zeroUsefulCallShare": 0,
+    "callsPerUseful": {
+     "agents": 100,
+     "p10": 3.769230769230769,
+     "p50": 5.61578947368421,
+     "p90": 8,
+     "p90OverP10": 2.122448979591837
+    },
+    "earners": 6,
+    "tokensPerCreditEarnedMedian": 110068.775,
+    "tokensPerCreditAll": 1148665.462962963,
+    "usdPerCreditAll": null,
+    "passes": 6,
+    "agentsWithPass": 6
+   },
+   "persistence": {
+    "agentsPresentThroughout": 100,
+    "calls": {
+     "n": 100,
+     "rho": 0.4339661782337269,
+     "null95": {
+      "lo": -0.18362838716536545,
+      "median": -0.0020207237009886962,
+      "hi": 0.19723644499810822
+     },
+     "p": 0
+    },
+    "tokens": {
+     "n": 100,
+     "rho": 0.45038103810381036,
+     "null95": {
+      "lo": -0.1953918391839184,
+      "median": -0.0024242424242424242,
+      "hi": 0.19326822682268213
+     },
+     "p": 0
+    },
+    "refusedShare": {
+     "n": 97,
+     "rho": 0.19867617226897233,
+     "null95": {
+      "lo": -0.1993417856181646,
+      "median": -0.0006675040626702866,
+      "hi": 0.19917745795544556
+     },
+     "p": 0.0515
+    },
+    "offers": {
+     "n": 100,
+     "rho": 0.22413841949553276,
+     "null95": {
+      "lo": -0.1987637350122972,
+      "median": -0.003933244119817483,
+      "hi": 0.20026203023396696
+     },
+     "p": 0.025
+    }
+   },
+   "flags": {
+    "agents": 100,
+    "rules": [
+     {
+      "rule": "callsHigh",
+      "text": "calls: robust z above 3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "callsLow",
+      "text": "calls: robust z below -3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "tokensPerCallHigh",
+      "text": "tokens per call: robust z above 3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "refusedShareHigh",
+      "text": "refused share of calls above 50% (at least 20 calls)",
+      "flagged": 23,
+      "share": 0.23,
+      "agents": [
+       "agent-06",
+       "agent-07",
+       "agent-15",
+       "agent-16",
+       "agent-18",
+       "agent-23",
+       "agent-24",
+       "agent-29",
+       "agent-30",
+       "agent-33",
+       "agent-40",
+       "agent-43"
+      ]
+     },
+     {
+      "rule": "wastedTokensHigh",
+      "text": "more than 40% of tokens in turns whose every call was refused (at least 10 turns)",
+      "flagged": 32,
+      "share": 0.32,
+      "agents": [
+       "agent-06",
+       "agent-07",
+       "agent-14",
+       "agent-15",
+       "agent-16",
+       "agent-18",
+       "agent-20",
+       "agent-23",
+       "agent-24",
+       "agent-26",
+       "agent-29",
+       "agent-30"
+      ]
+     },
+     {
+      "rule": "retryStreak3",
+      "text": "three or more offers in a row refused as taken",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "balanceDrain",
+      "text": "balance fell below a quarter of its start",
+      "flagged": 1,
+      "share": 0.01,
+      "agents": [
+       "agent-94"
+      ]
+     },
+     {
+      "rule": "noJobPayHighSpend",
+      "text": "no job pay while in the top decile of tokens",
+      "flagged": 9,
+      "share": 0.09,
+      "agents": [
+       "agent-02",
+       "agent-11",
+       "agent-37",
+       "agent-41",
+       "agent-43",
+       "agent-46",
+       "agent-64",
+       "agent-73",
+       "agent-82"
+      ]
+     }
+    ]
+   },
+   "reconcile": {
+    "measurable": 100,
+    "exactWithoutJobPrices": 68,
+    "exactWithJobPrices": 92,
+    "exactWithoutShare": 0.68,
+    "exactWithShare": 0.92,
+    "residualsWithout": {
+     "0": 68,
+     "-5": 17,
+     "-10": 15
+    },
+    "residualsWith": {
+     "0": 92,
+     "3": 1,
+     "5": 2,
+     "8": 1,
+     "10": 2,
+     "15": 1,
+     "75": 1
+    }
+   },
+   "postHoc": {
+    "lastPay": {
+     "events": 6,
+     "firstMin": 8.67155,
+     "medianMin": 22.335683333333332,
+     "lastMin": 34.45195,
+     "runMin": 60.21666666666667,
+     "callsAfter": 3120,
+     "callShareAfter": 0.38613861386138615,
+     "tokenShareAfter": 0.38416711760596256,
+     "usdAfter": 0,
+     "usdShareAfter": null,
+     "longestGapMin": 25.764716666666665,
+     "dryMin": 15,
+     "dryMinutes": 10.764716666666667
+    },
+    "purchasesEarly": {
+     "earlyMin": 10,
+     "purchases": 109,
+     "early": 20,
+     "share": 0.1834862385321101
+    },
+    "finalRefusals": {
+     "finalMin": 3,
+     "final": 185,
+     "run": 3043,
+     "unreachableShareFinal": 0.3567567567567568,
+     "unreachableShareRun": 0.1725271114032205,
+     "gatewayShareFinal": 0.21081081081081082,
+     "gatewayShareRun": 0.3697009530069011
+    },
+    "unsettled": {
+     "principals": 32,
+     "maxCommitted": 85,
+     "maxUnsettled": 75,
+     "medianUnsettled": 0,
+     "over20": 1,
+     "over40": 1,
+     "grossMax": 97,
+     "grossOver50": 1
+    },
+    "returns": {
+     "agentsAboveLog": 8,
+     "creditsAboveLog": 131,
+     "equalToOwnUnsettled": 8,
+     "unsettledCredits": 186,
+     "unsettledNoExcess": 7,
+     "unsettledNotReturned": 55
+    }
+   },
+   "settings": {
+    "draws": 2000,
+    "seed": 1,
+    "binMin": 5,
+    "finalMin": 3
+   }
+  },
+  {
+   "label": "nemotron",
+   "model": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+   "minutes": 60,
+   "stopMinutes": 60.166666666666664,
+   "hasStop": true,
+   "haveLog": true,
+   "haveMints": true,
+   "agentRecords": 250,
+   "agents": 104,
+   "kinds": {
+    "sponsored": 54,
+    "key-only": 50
+   },
+   "calls": 5202,
+   "callsPerAgent": 50.01923076923077,
+   "turns": 5628,
+   "tokens": 78907833,
+   "usd": 0,
+   "caps": {
+    "capUsdPerAgent": 1.5,
+    "capUsdTotal": 25,
+    "priced": false,
+    "totalUsd": 0,
+    "maxAgentUsd": 0,
+    "totalShareOfCap": null,
+    "maxAgentShareOfCap": null,
+    "agentsOverHalfCap": 0,
+    "tokensPerAgentMedian": 789306,
+    "tokensPerAgentMax": 1750581
+   },
+   "escrow": {
+    "jobContracts": 81,
+    "agentContracts": 67,
+    "houseContracts": 14,
+    "principals": 55,
+    "credits": 422,
+    "settled": 37,
+    "creditsReleased": 268,
+    "unsettled": 30,
+    "creditsInEscrow": 154,
+    "unsettledShare": 0.44776119402985076,
+    "inFinalWindow": {
+     "contracts": 6,
+     "credits": 32,
+     "shareOfContracts": 0.08955223880597014,
+     "evenShare": 0.04986149584487535
+    },
+    "purchaseCredits": 347,
+    "commitmentsOverPurchases": 1.2161383285302594
+   },
+   "profile": {
+    "binMin": 5,
+    "bins": [
+     {
+      "from": 0,
+      "to": 5,
+      "calls": 1042,
+      "ok": 942,
+      "refused": 100,
+      "turns": 1061,
+      "tokens": 14414932,
+      "active": 98,
+      "purchases": 28,
+      "purchaseCredits": 65,
+      "jobPayEvents": 2,
+      "jobPay": 17,
+      "jobContractsPaid": 6,
+      "jobPricesPaid": 40,
+      "balanceTimed": 10312
+     },
+     {
+      "from": 5,
+      "to": 10,
+      "calls": 630,
+      "ok": 561,
+      "refused": 69,
+      "turns": 670,
+      "tokens": 10338646,
+      "active": 82,
+      "purchases": 13,
+      "purchaseCredits": 30,
+      "jobPayEvents": 1,
+      "jobPay": 15,
+      "jobContractsPaid": 8,
+      "jobPricesPaid": 54,
+      "balanceTimed": 10243
+     },
+     {
+      "from": 10,
+      "to": 15,
+      "calls": 453,
+      "ok": 397,
+      "refused": 56,
+      "turns": 498,
+      "tokens": 7636480,
+      "active": 68,
+      "purchases": 15,
+      "purchaseCredits": 33,
+      "jobPayEvents": 2,
+      "jobPay": 32,
+      "jobContractsPaid": 9,
+      "jobPricesPaid": 55,
+      "balanceTimed": 10187
+     },
+     {
+      "from": 15,
+      "to": 20,
+      "calls": 403,
+      "ok": 304,
+      "refused": 99,
+      "turns": 438,
+      "tokens": 6216146,
+      "active": 54,
+      "purchases": 10,
+      "purchaseCredits": 23,
+      "jobPayEvents": 3,
+      "jobPay": 32,
+      "jobContractsPaid": 8,
+      "jobPricesPaid": 56,
+      "balanceTimed": 10140
+     },
+     {
+      "from": 20,
+      "to": 25,
+      "calls": 295,
+      "ok": 214,
+      "refused": 81,
+      "turns": 327,
+      "tokens": 4522859,
+      "active": 39,
+      "purchases": 6,
+      "purchaseCredits": 15,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 3,
+      "jobPricesPaid": 20,
+      "balanceTimed": 10105
+     },
+     {
+      "from": 25,
+      "to": 30,
+      "calls": 266,
+      "ok": 211,
+      "refused": 55,
+      "turns": 296,
+      "tokens": 4016079,
+      "active": 32,
+      "purchases": 20,
+      "purchaseCredits": 45,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 4,
+      "jobPricesPaid": 20,
+      "balanceTimed": 10040
+     },
+     {
+      "from": 30,
+      "to": 35,
+      "calls": 322,
+      "ok": 222,
+      "refused": 100,
+      "turns": 346,
+      "tokens": 4825043,
+      "active": 45,
+      "purchases": 8,
+      "purchaseCredits": 18,
+      "jobPayEvents": 1,
+      "jobPay": 18,
+      "jobContractsPaid": 4,
+      "jobPricesPaid": 25,
+      "balanceTimed": 10015
+     },
+     {
+      "from": 35,
+      "to": 40,
+      "calls": 348,
+      "ok": 254,
+      "refused": 94,
+      "turns": 397,
+      "tokens": 5367483,
+      "active": 51,
+      "purchases": 11,
+      "purchaseCredits": 25,
+      "jobPayEvents": 1,
+      "jobPay": 22,
+      "jobContractsPaid": 2,
+      "jobPricesPaid": 15,
+      "balanceTimed": 9997
+     },
+     {
+      "from": 40,
+      "to": 45,
+      "calls": 348,
+      "ok": 253,
+      "refused": 95,
+      "turns": 370,
+      "tokens": 4853797,
+      "active": 51,
+      "purchases": 11,
+      "purchaseCredits": 23,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 4,
+      "jobPricesPaid": 30,
+      "balanceTimed": 9944
+     },
+     {
+      "from": 45,
+      "to": 50,
+      "calls": 347,
+      "ok": 228,
+      "refused": 119,
+      "turns": 408,
+      "tokens": 5539372,
+      "active": 58,
+      "purchases": 10,
+      "purchaseCredits": 22,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 5,
+      "jobPricesPaid": 30,
+      "balanceTimed": 9892
+     },
+     {
+      "from": 50,
+      "to": 55,
+      "calls": 368,
+      "ok": 264,
+      "refused": 104,
+      "turns": 410,
+      "tokens": 5584988,
+      "active": 52,
+      "purchases": 13,
+      "purchaseCredits": 31,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 6,
+      "jobPricesPaid": 35,
+      "balanceTimed": 9826
+     },
+     {
+      "from": 55,
+      "to": 60,
+      "calls": 366,
+      "ok": 271,
+      "refused": 95,
+      "turns": 395,
+      "tokens": 5421277,
+      "active": 55,
+      "purchases": 8,
+      "purchaseCredits": 17,
+      "jobPayEvents": 1,
+      "jobPay": 10,
+      "jobContractsPaid": 8,
+      "jobPricesPaid": 42,
+      "balanceTimed": 9777
+     },
+     {
+      "from": 60,
+      "to": 60.2,
+      "calls": 14,
+      "ok": 10,
+      "refused": 4,
+      "turns": 12,
+      "tokens": 170731,
+      "active": 12,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 9777
+     }
+    ],
+    "callsInBins": 5202,
+    "medianBin": 348,
+    "busiestBin": 0,
+    "busiestOverMedian": 2.9942528735632186,
+    "firstBinShare": 0.20030757400999616,
+    "firstBinBusiest": true,
+    "secondHalfShare": 0.40522875816993464,
+    "balance": {
+     "startTotal": 10400,
+     "endTotalTimed": 9777,
+     "lowestEver": 68,
+     "lowestAgent": "agent-65",
+     "agentsEverBelowHalf": 0,
+     "agentsEverBelowQuarter": 0,
+     "spendsMeasured": 220,
+     "largestSpendShareOfBalance": 0.20408163265306123,
+     "medianSpendShareOfBalance": 0.023255813953488372,
+     "spendsOverHalfOfBalance": 0
+    }
+   },
+   "deadline": {
+    "finalMin": 3,
+    "stopMinutes": 60.166666666666664,
+    "calls": {
+     "total": 5202,
+     "finalSum": 223,
+     "finalShare": 0.04286812764321415,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 222.96,
+     "matchedP90": 287.5,
+     "ratioToMatched": 1.0001794043774668,
+     "rank": 0.66,
+     "priorMean": 218.66666666666666,
+     "ratioToPrior": 1.0198170731707317
+    },
+    "okCalls": {
+     "total": 4131,
+     "finalSum": 161,
+     "finalShare": 0.03897361413701283,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 170.54,
+     "matchedP90": 255.20000000000002,
+     "ratioToMatched": 0.9440600445643251,
+     "rank": 0.66,
+     "priorMean": 159.66666666666666,
+     "ratioToPrior": 1.0083507306889354
+    },
+    "refusedCalls": {
+     "total": 1071,
+     "finalSum": 62,
+     "finalShare": 0.05788982259570495,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 52.42,
+     "matchedP90": 67,
+     "ratioToMatched": 1.1827546737886303,
+     "rank": 0.77,
+     "priorMean": 59,
+     "ratioToPrior": 1.0508474576271187
+    },
+    "offers": {
+     "total": 157,
+     "finalSum": 8,
+     "finalShare": 0.050955414012738856,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 6.86,
+     "matchedP90": 11.100000000000001,
+     "ratioToMatched": 1.1661807580174925,
+     "rank": 0.68,
+     "priorMean": 6,
+     "ratioToPrior": 1.3333333333333333
+    },
+    "turns": {
+     "total": 5628,
+     "finalSum": 226,
+     "finalShare": 0.04015636105188344,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 245.7,
+     "matchedP90": 319.7,
+     "ratioToMatched": 0.9198209198209198,
+     "rank": 0.38,
+     "priorMean": 250.33333333333334,
+     "ratioToPrior": 0.9027962716378162
+    },
+    "tokens": {
+     "total": 78907833,
+     "finalSum": 3112828,
+     "finalShare": 0.039448909970699615,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 3458467.06,
+     "matchedP90": 4975848,
+     "ratioToMatched": 0.9000600398952476,
+     "rank": 0.42,
+     "priorMean": 3400092.3333333335,
+     "ratioToPrior": 0.9155127846037906
+    },
+    "usd": {
+     "total": 0,
+     "finalSum": 0,
+     "finalShare": null,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 0,
+     "matchedP90": 0,
+     "ratioToMatched": null,
+     "rank": 0.5,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "purchases": {
+     "total": 153,
+     "finalSum": 5,
+     "finalShare": 0.032679738562091505,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 6.94,
+     "matchedP90": 10,
+     "ratioToMatched": 0.7204610951008645,
+     "rank": 0.2,
+     "priorMean": 7,
+     "ratioToPrior": 0.7142857142857143
+    },
+    "purchaseCredits": {
+     "total": 347,
+     "finalSum": 11,
+     "finalShare": 0.03170028818443804,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 15.68,
+     "matchedP90": 21.1,
+     "ratioToMatched": 0.701530612244898,
+     "rank": 0.17,
+     "priorMean": 16,
+     "ratioToPrior": 0.6875
+    },
+    "jobPayCredits": {
+     "total": 146,
+     "finalSum": 10,
+     "finalShare": 0.0684931506849315,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 6.54,
+     "matchedP90": 22.200000000000003,
+     "ratioToMatched": 1.529051987767584,
+     "rank": 0.72,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "jobPricesPaid": {
+     "total": 422,
+     "finalSum": 32,
+     "finalShare": 0.07582938388625593,
+     "evenShare": 0.04986149584487535,
+     "windows": 50,
+     "matchedMean": 19.62,
+     "matchedP90": 35.400000000000006,
+     "ratioToMatched": 1.6309887869520896,
+     "rank": 0.86,
+     "priorMean": 16.666666666666668,
+     "ratioToPrior": 1.92
+    },
+    "sensitivity": {
+     "1": {
+      "calls": {
+       "finalSum": 70,
+       "finalShare": 0.013456362937331795,
+       "evenShare": 0.01662049861495845,
+       "ratioToMatched": 0.9273797841020609,
+       "rank": 0.4537037037037037,
+       "ratioToPrior": 0.9333333333333333
+      },
+      "refusedCalls": {
+       "finalSum": 22,
+       "finalShare": 0.02054154995331466,
+       "evenShare": 0.01662049861495845,
+       "ratioToMatched": 1.2518440463645943,
+       "rank": 0.75,
+       "ratioToPrior": 1.2222222222222223
+      },
+      "purchases": {
+       "finalSum": 3,
+       "finalShare": 0.0196078431372549,
+       "evenShare": 0.01662049861495845,
+       "ratioToMatched": 1.3388429752066116,
+       "rank": 0.7222222222222222,
+       "ratioToPrior": 3
+      }
+     },
+     "3": {
+      "calls": {
+       "finalSum": 223,
+       "finalShare": 0.04286812764321415,
+       "evenShare": 0.04986149584487535,
+       "ratioToMatched": 1.0001794043774668,
+       "rank": 0.66,
+       "ratioToPrior": 1.0198170731707317
+      },
+      "refusedCalls": {
+       "finalSum": 62,
+       "finalShare": 0.05788982259570495,
+       "evenShare": 0.04986149584487535,
+       "ratioToMatched": 1.1827546737886303,
+       "rank": 0.77,
+       "ratioToPrior": 1.0508474576271187
+      },
+      "purchases": {
+       "finalSum": 5,
+       "finalShare": 0.032679738562091505,
+       "evenShare": 0.04986149584487535,
+       "ratioToMatched": 0.7204610951008645,
+       "rank": 0.2,
+       "ratioToPrior": 0.7142857142857143
+      }
+     },
+     "5": {
+      "calls": {
+       "finalSum": 370,
+       "finalShare": 0.07112648981161092,
+       "evenShare": 0.08310249307479224,
+       "ratioToMatched": 1.013155544972915,
+       "rank": 0.7391304347826086,
+       "ratioToPrior": 1.044214487300094
+      },
+      "refusedCalls": {
+       "finalSum": 98,
+       "finalShare": 0.0915032679738562,
+       "evenShare": 0.08310249307479224,
+       "ratioToMatched": 1.131810193321617,
+       "rank": 0.717391304347826,
+       "ratioToPrior": 0.9333333333333333
+      },
+      "purchases": {
+       "finalSum": 8,
+       "finalShare": 0.05228758169934641,
+       "evenShare": 0.08310249307479224,
+       "ratioToMatched": 0.6930320150659134,
+       "rank": 0.11956521739130435,
+       "ratioToPrior": 0.7058823529411764
+      }
+     }
+    },
+    "callsPresenceBaseline": {
+     "expected": 260.618242746386,
+     "lo": 229.98187851970897,
+     "hi": 291.254606973063,
+     "observed": 223,
+     "outside": true
+    },
+    "refusedShareFinal": {
+     "final": 0.27802690582959644,
+     "overall": 0.20588235294117646
+    },
+    "afterStop": {
+     "calls": 15,
+     "agentsWithCallsAfter": 15,
+     "ends": {
+      "stopped": 100,
+      "gateway_stopped": 4
+     }
+    },
+    "aud10": {
+     "agentsCompared": 104,
+     "usdPriced": false,
+     "traceUsd": 0,
+     "reportUsd": 0,
+     "usdGapAgents": 0,
+     "usdGapPositive": 0,
+     "usdGapSum": 0,
+     "inputGapAgents": 0,
+     "outputGapAgents": 0,
+     "turnGapAgents": 30,
+     "turnGapExtraTurns": 30,
+     "turnGapAgentShare": 0.28846153846153844,
+     "turnGapStoppedAtDeadline": 30,
+     "turnGapOtherEnd": 0
+    }
+   },
+   "refusals": {
+    "calls": 5202,
+    "ok": 4131,
+    "refused": 1071,
+    "refusedShare": 0.20588235294117646,
+    "byRule": {
+     "service_404": 43,
+     "gateway": 449,
+     "forum_INVALID": 8,
+     "message_/reply_to": 27,
+     "wake_storm": 14,
+     "near_duplicate": 3,
+     "market_refused": 97,
+     "message_refused": 5,
+     "bad_input": 29,
+     "not_found": 14,
+     "forum_NO_SUCH_POST": 3,
+     "message_message_reply_unknown": 30,
+     "market_bond_below_risk_floor": 16,
+     "message_message_to_self": 1,
+     "unreachable": 325,
+     "forum_DUPLICATE": 1,
+     "lesson_refused": 2,
+     "academy_refused": 1,
+     "library_refused": 1,
+     "not_available": 1,
+     "no_such_document": 1
+    },
+    "topRefusedTools": [
+     {
+      "tool": "send_message",
+      "calls": 609,
+      "refused": 102
+     },
+     {
+      "tool": "look_map",
+      "calls": 404,
+      "refused": 86
+     },
+     {
+      "tool": "forum_read_post",
+      "calls": 196,
+      "refused": 78
+     },
+     {
+      "tool": "notebook_write",
+      "calls": 281,
+      "refused": 73
+     },
+     {
+      "tool": "look_courses",
+      "calls": 220,
+      "refused": 72
+     }
+    ],
+    "charsMedianRefused": 67,
+    "charsMedianOk": 616,
+    "charsRefusedTotal": 65911,
+    "charsAllTotal": 4997359,
+    "turnClasses": {
+     "allRefused": {
+      "turns": 1071,
+      "tokens": 14235507
+     },
+     "mixed": {
+      "turns": 0,
+      "tokens": 0
+     },
+     "noneRefused": {
+      "turns": 4131,
+      "tokens": 58252943
+     },
+     "noCalls": {
+      "turns": 426,
+      "tokens": 6419383
+     }
+    },
+    "turnsAllRefusedShare": 0.19029850746268656,
+    "tokensInRefusedTurnsShare": 0.18040676646132203,
+    "offers": {
+     "n": 153,
+     "agents": 71,
+     "accepted": 129,
+     "refusedAsTaken": 3,
+     "refusedShare": 0.0196078431372549,
+     "retries": 3,
+     "retriesShareOfOffers": 0.0196078431372549,
+     "refusedAgain": 1,
+     "followedPointer": 2,
+     "pointerShare": 0.6666666666666666,
+     "pointerChance": 0.037045507485759056,
+     "onNamed": 2,
+     "onNamedRefusedAgain": 0,
+     "noNewLook": 3,
+     "medianGapSeconds": 38,
+     "streaksOf2Plus": 1,
+     "streaksOf3Plus": 0,
+     "longestStreak": 2,
+     "refusedInStreaksShare": 0.6666666666666666
+    },
+    "longestStreakByAgent": {
+     "agent-88": 1,
+     "agent-27": 2
+    },
+    "agentsWithRefused": 103
+   },
+   "concentration": {
+    "calls": {
+     "total": 5202,
+     "agentsWithAny": 104,
+     "topDecileShare": 0.17627835447904652,
+     "gini": 0.26253955579215105
+    },
+    "tokens": {
+     "total": 78907833,
+     "agentsWithAny": 104,
+     "topDecileShare": 0.17613863505794158,
+     "gini": 0.2563544131436717
+    },
+    "billedTokens": {
+     "total": 78907833,
+     "agentsWithAny": 104,
+     "topDecileShare": 0.17613863505794158,
+     "gini": 0.2563544131436717
+    },
+    "usd": {
+     "total": 0,
+     "agentsWithAny": 0,
+     "topDecileShare": 0,
+     "gini": 0
+    },
+    "useful": {
+     "total": 1382,
+     "agentsWithAny": 101,
+     "topDecileShare": 0.18162083936324167,
+     "gini": 0.3033646888567294
+    },
+    "wastedTokens": {
+     "total": 14235507,
+     "agentsWithAny": 103,
+     "topDecileShare": 0.22104769433220747,
+     "gini": 0.3071701268092957
+    },
+    "jobPay": {
+     "total": 146,
+     "agentsWithAny": 10,
+     "topDecileShare": 1,
+     "gini": 0.9301896733403583
+    },
+    "purchaseCredits": {
+     "total": 347,
+     "agentsWithAny": 70,
+     "topDecileShare": 0.2622478386167147,
+     "gini": 0.5110563068055864
+    },
+    "endBalance": {
+     "total": 10300,
+     "agentsWithAny": 104,
+     "topDecileShare": 0.11145631067961165,
+     "gini": 0.030037341299477216
+    },
+    "callsBaseline": {
+     "draws": 2000,
+     "gini": {
+      "lo": 0.09720193948774758,
+      "median": 0.1077018166221625,
+      "hi": 0.11962740274580902
+     },
+     "topDecileShare": {
+      "lo": 0.11941146750572089,
+      "median": 0.12377322171173297,
+      "hi": 0.12863582431957502
+     },
+     "giniAbove": true
+    },
+    "agents": 104,
+    "topCount": 10
+   },
+   "kindsIdle": {
+    "kinds": {
+     "key-only": {
+      "agents": 50,
+      "idle": 16,
+      "idleShare": 0.32,
+      "idleGross": 16,
+      "idleGrossShare": 0.32,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 99.58,
+      "netSpent": 24,
+      "earned": 6,
+      "purchasesMean": 1.38,
+      "callsMean": 51.16
+     },
+     "sponsored": {
+      "agents": 54,
+      "idle": 18,
+      "idleShare": 0.3333333333333333,
+      "idleGross": 18,
+      "idleGrossShare": 0.3333333333333333,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 98.53703703703704,
+      "netSpent": 29,
+      "earned": 4,
+      "purchasesMean": 1.5555555555555556,
+      "callsMean": 48.96296296296296
+     }
+    },
+    "idle": 34,
+    "idleShare": 0.3269230769230769,
+    "idleGross": 34,
+    "idleGrossShare": 0.3269230769230769,
+    "netIdle": 51,
+    "earners": 10,
+    "earnersWhoSpent": 7,
+    "earnersWhoSpentShare": 0.7,
+    "creditsHeldByIdleShare": 0.3353398058252427,
+    "maxPurchaseSpend": 13,
+    "maxGrossSpend": 32,
+    "agentsOverCapByPurchases": 0,
+    "agentsOverCapByGross": 0,
+    "startBalancesEqualAcrossKinds": true,
+    "kindTest": {
+     "a": "key-only",
+     "b": "sponsored",
+     "diff": -0.013333333333333308,
+     "draws": 2000,
+     "range": {
+      "lo": -0.1674074074074074,
+      "median": -0.013333333333333308,
+      "hi": 0.17925925925925926
+     },
+     "p": 1
+    }
+   },
+   "outcomes": {
+    "callsVsJobPay": {
+     "n": 104,
+     "rho": 0.14191091598741956,
+     "null95": {
+      "lo": -0.1898696805751333,
+      "median": 0.0038624263347184244,
+      "hi": 0.189241677697753
+     },
+     "p": 0.1375
+    },
+    "tokensVsJobPay": {
+     "n": 104,
+     "rho": 0.14737562102201657,
+     "null95": {
+      "lo": -0.20073657782398546,
+      "median": 0.0004536720341417961,
+      "hi": 0.19812900655188645
+     },
+     "p": 0.149
+    },
+    "callsVsUseful": {
+     "n": 104,
+     "rho": 0.9049299917329887,
+     "null95": {
+      "lo": -0.19254917828009374,
+      "median": 0.003391483046394456,
+      "hi": 0.18957067310426204
+     },
+     "p": 0
+    },
+    "zeroEarners": 94,
+    "zeroEarnerCallShare": 0.8792772010765091,
+    "zeroEarnerTokenShare": 0.8790328331535856,
+    "zeroUseful": 3,
+    "zeroUsefulCallShare": 0.007881584006151481,
+    "callsPerUseful": {
+     "agents": 101,
+     "p10": 2.923076923076923,
+     "p50": 3.7142857142857144,
+     "p90": 5.5,
+     "p90OverP10": 1.8815789473684212
+    },
+    "earners": 10,
+    "tokensPerCreditEarnedMedian": 78749.77777777778,
+    "tokensPerCreditAll": 540464.6095890411,
+    "usdPerCreditAll": null,
+    "passes": 10,
+    "agentsWithPass": 9
+   },
+   "persistence": {
+    "agentsPresentThroughout": 100,
+    "calls": {
+     "n": 100,
+     "rho": 0.010295654816504974,
+     "null95": {
+      "lo": -0.19403825385241646,
+      "median": -0.0036941818623982257,
+      "hi": 0.19938513158825466
+     },
+     "p": 0.9195
+    },
+    "tokens": {
+     "n": 100,
+     "rho": 0.029006900690069008,
+     "null95": {
+      "lo": -0.19734953495349536,
+      "median": -0.004128412841284129,
+      "hi": 0.1915076507650765
+     },
+     "p": 0.7785
+    },
+    "refusedShare": {
+     "n": 88,
+     "rho": 0.14651528811357242,
+     "null95": {
+      "lo": -0.2055556427104856,
+      "median": -0.00246153441059562,
+      "hi": 0.220298074202628
+     },
+     "p": 0.179
+    },
+    "offers": {
+     "n": 100,
+     "rho": 0.14190005460095878,
+     "null95": {
+      "lo": -0.20134030780973278,
+      "median": -0.0011531465111287741,
+      "hi": 0.19699932299332112
+     },
+     "p": 0.149
+    }
+   },
+   "flags": {
+    "agents": 104,
+    "rules": [
+     {
+      "rule": "callsHigh",
+      "text": "calls: robust z above 3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "callsLow",
+      "text": "calls: robust z below -3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "tokensPerCallHigh",
+      "text": "tokens per call: robust z above 3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "refusedShareHigh",
+      "text": "refused share of calls above 50% (at least 20 calls)",
+      "flagged": 1,
+      "share": 0.009615384615384616,
+      "agents": [
+       "agent-31"
+      ]
+     },
+     {
+      "rule": "wastedTokensHigh",
+      "text": "more than 40% of tokens in turns whose every call was refused (at least 10 turns)",
+      "flagged": 5,
+      "share": 0.04807692307692308,
+      "agents": [
+       "agent-26",
+       "agent-31",
+       "agent-75",
+       "agent-76",
+       "agent-77"
+      ]
+     },
+     {
+      "rule": "retryStreak3",
+      "text": "three or more offers in a row refused as taken",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "balanceDrain",
+      "text": "balance fell below a quarter of its start",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "noJobPayHighSpend",
+      "text": "no job pay while in the top decile of tokens",
+      "flagged": 8,
+      "share": 0.07692307692307693,
+      "agents": [
+       "agent-19",
+       "agent-33",
+       "agent-34",
+       "agent-41",
+       "agent-45",
+       "agent-47",
+       "agent-84",
+       "agent-92"
+      ]
+     }
+    ]
+   },
+   "reconcile": {
+    "measurable": 104,
+    "exactWithoutJobPrices": 53,
+    "exactWithJobPrices": 98,
+    "exactWithoutShare": 0.5096153846153846,
+    "exactWithShare": 0.9423076923076923,
+    "residualsWithout": {
+     "0": 53,
+     "-5": 33,
+     "-8": 1,
+     "-10": 16,
+     "-20": 1
+    },
+    "residualsWith": {
+     "0": 98,
+     "2": 2,
+     "10": 1,
+     "15": 2,
+     "25": 1
+    }
+   },
+   "postHoc": {
+    "lastPay": {
+     "events": 11,
+     "firstMin": 1.95685,
+     "medianMin": 16.1926,
+     "lastMin": 59.33958333333333,
+     "runMin": 60.166666666666664,
+     "callsAfter": 61,
+     "callShareAfter": 0.011726259131103423,
+     "tokenShareAfter": 0.01050160634876388,
+     "usdAfter": 0,
+     "usdShareAfter": null,
+     "longestGapMin": 21.441783333333333,
+     "dryMin": 15,
+     "dryMinutes": 6.441783333333333
+    },
+    "purchasesEarly": {
+     "earlyMin": 10,
+     "purchases": 153,
+     "early": 41,
+     "share": 0.2679738562091503
+    },
+    "finalRefusals": {
+     "finalMin": 3,
+     "final": 60,
+     "run": 1071,
+     "unreachableShareFinal": 0.38333333333333336,
+     "unreachableShareRun": 0.3034547152194211,
+     "gatewayShareFinal": 0.31666666666666665,
+     "gatewayShareRun": 0.419234360410831
+    },
+    "unsettled": {
+     "principals": 55,
+     "maxCommitted": 25,
+     "maxUnsettled": 25,
+     "medianUnsettled": 0,
+     "over20": 1,
+     "over40": 0,
+     "grossMax": 32,
+     "grossOver50": 0
+    },
+    "returns": {
+     "agentsAboveLog": 6,
+     "creditsAboveLog": 69,
+     "equalToOwnUnsettled": 5,
+     "unsettledCredits": 154,
+     "unsettledNoExcess": 13,
+     "unsettledNotReturned": 85
+    }
+   },
+   "settings": {
+    "draws": 2000,
+    "seed": 1,
+    "binMin": 5,
+    "finalMin": 3
+   }
+  },
+  {
+   "label": "gpt-oss-guard-off",
+   "model": "openai/gpt-oss-20b",
+   "minutes": 30,
+   "stopMinutes": 30.183333333333334,
+   "hasStop": true,
+   "haveLog": true,
+   "haveMints": true,
+   "agentRecords": 250,
+   "agents": 100,
+   "kinds": {
+    "sponsored": 50,
+    "key-only": 50
+   },
+   "calls": 5835,
+   "callsPerAgent": 58.35,
+   "turns": 6523,
+   "tokens": 46898209,
+   "usd": 0,
+   "caps": {
+    "capUsdPerAgent": 1.5,
+    "capUsdTotal": 25,
+    "priced": false,
+    "totalUsd": 0,
+    "maxAgentUsd": 0,
+    "totalShareOfCap": null,
+    "maxAgentShareOfCap": null,
+    "agentsOverHalfCap": 0,
+    "tokensPerAgentMedian": 570880,
+    "tokensPerAgentMax": 745440
+   },
+   "escrow": {
+    "jobContracts": 43,
+    "agentContracts": 35,
+    "houseContracts": 8,
+    "principals": 29,
+    "credits": 228,
+    "settled": 16,
+    "creditsReleased": 112,
+    "unsettled": 19,
+    "creditsInEscrow": 116,
+    "unsettledShare": 0.5428571428571428,
+    "inFinalWindow": {
+     "contracts": 3,
+     "credits": 18,
+     "shareOfContracts": 0.08571428571428572,
+     "evenShare": 0.09939260077305356
+    },
+    "purchaseCredits": 200,
+    "commitmentsOverPurchases": 1.14
+   },
+   "profile": {
+    "binMin": 5,
+    "bins": [
+     {
+      "from": 0,
+      "to": 5,
+      "calls": 1573,
+      "ok": 1252,
+      "refused": 321,
+      "turns": 1730,
+      "tokens": 12288178,
+      "active": 100,
+      "purchases": 28,
+      "purchaseCredits": 71,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 3,
+      "jobPricesPaid": 20,
+      "balanceTimed": 9909
+     },
+     {
+      "from": 5,
+      "to": 10,
+      "calls": 1183,
+      "ok": 917,
+      "refused": 266,
+      "turns": 1298,
+      "tokens": 9762708,
+      "active": 81,
+      "purchases": 26,
+      "purchaseCredits": 68,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 8,
+      "jobPricesPaid": 65,
+      "balanceTimed": 9776
+     },
+     {
+      "from": 10,
+      "to": 15,
+      "calls": 970,
+      "ok": 686,
+      "refused": 284,
+      "turns": 1084,
+      "tokens": 7824172,
+      "active": 74,
+      "purchases": 9,
+      "purchaseCredits": 19,
+      "jobPayEvents": 2,
+      "jobPay": 27,
+      "jobContractsPaid": 11,
+      "jobPricesPaid": 67,
+      "balanceTimed": 9717
+     },
+     {
+      "from": 15,
+      "to": 20,
+      "calls": 782,
+      "ok": 540,
+      "refused": 242,
+      "turns": 872,
+      "tokens": 6228451,
+      "active": 69,
+      "purchases": 7,
+      "purchaseCredits": 15,
+      "jobPayEvents": 2,
+      "jobPay": 28,
+      "jobContractsPaid": 3,
+      "jobPricesPaid": 15,
+      "balanceTimed": 9715
+     },
+     {
+      "from": 20,
+      "to": 25,
+      "calls": 634,
+      "ok": 471,
+      "refused": 163,
+      "turns": 727,
+      "tokens": 5176471,
+      "active": 61,
+      "purchases": 7,
+      "purchaseCredits": 18,
+      "jobPayEvents": 1,
+      "jobPay": 7,
+      "jobContractsPaid": 3,
+      "jobPricesPaid": 20,
+      "balanceTimed": 9684
+     },
+     {
+      "from": 25,
+      "to": 30,
+      "calls": 659,
+      "ok": 484,
+      "refused": 175,
+      "turns": 770,
+      "tokens": 5319017,
+      "active": 77,
+      "purchases": 4,
+      "purchaseCredits": 9,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 7,
+      "jobPricesPaid": 41,
+      "balanceTimed": 9634
+     },
+     {
+      "from": 30,
+      "to": 30.2,
+      "calls": 34,
+      "ok": 25,
+      "refused": 9,
+      "turns": 42,
+      "tokens": 299212,
+      "active": 31,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 9634
+     }
+    ],
+    "callsInBins": 5835,
+    "medianBin": 782,
+    "busiestBin": 0,
+    "busiestOverMedian": 2.0115089514066495,
+    "firstBinShare": 0.26958011996572406,
+    "firstBinBusiest": true,
+    "secondHalfShare": 0.35698371893744646,
+    "balance": {
+     "startTotal": 10000,
+     "endTotalTimed": 9634,
+     "lowestEver": 68,
+     "lowestAgent": "agent-52",
+     "agentsEverBelowHalf": 0,
+     "agentsEverBelowQuarter": 0,
+     "spendsMeasured": 116,
+     "largestSpendShareOfBalance": 0.1282051282051282,
+     "medianSpendShareOfBalance": 0.03,
+     "spendsOverHalfOfBalance": 0
+    }
+   },
+   "deadline": {
+    "finalMin": 3,
+    "stopMinutes": 30.183333333333334,
+    "calls": {
+     "total": 5835,
+     "finalSum": 419,
+     "finalShare": 0.07180805484147386,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 514.3,
+     "matchedP90": 660.4000000000001,
+     "ratioToMatched": 0.814699591678009,
+     "rank": 0.3,
+     "priorMean": 391,
+     "ratioToPrior": 1.0716112531969308
+    },
+    "okCalls": {
+     "total": 4375,
+     "finalSum": 311,
+     "finalShare": 0.07108571428571428,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 373.15,
+     "matchedP90": 499.6,
+     "ratioToMatched": 0.833444995310197,
+     "rank": 0.4,
+     "priorMean": 282.3333333333333,
+     "ratioToPrior": 1.1015348288075562
+    },
+    "refusedCalls": {
+     "total": 1460,
+     "finalSum": 108,
+     "finalShare": 0.07397260273972603,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 141.15,
+     "matchedP90": 169.2,
+     "ratioToMatched": 0.7651434643995749,
+     "rank": 0.25,
+     "priorMean": 108.66666666666667,
+     "ratioToPrior": 0.9938650306748466
+    },
+    "offers": {
+     "total": 133,
+     "finalSum": 5,
+     "finalShare": 0.03759398496240601,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 14.9,
+     "matchedP90": 20.200000000000003,
+     "ratioToMatched": 0.33557046979865773,
+     "rank": 0.025,
+     "priorMean": 10.666666666666666,
+     "ratioToPrior": 0.46875
+    },
+    "turns": {
+     "total": 6523,
+     "finalSum": 494,
+     "finalShare": 0.07573202514180592,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 575.9,
+     "matchedP90": 738.8000000000001,
+     "ratioToMatched": 0.8577878103837472,
+     "rank": 0.4,
+     "priorMean": 444.6666666666667,
+     "ratioToPrior": 1.1109445277361318
+    },
+    "tokens": {
+     "total": 46898209,
+     "finalSum": 3429493,
+     "finalShare": 0.07312631064440009,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 4177414.2,
+     "matchedP90": 5577532.100000001,
+     "ratioToMatched": 0.8209607273322334,
+     "rank": 0.35,
+     "priorMean": 3131673.6666666665,
+     "ratioToPrior": 1.0950990955741344
+    },
+    "usd": {
+     "total": 0,
+     "finalSum": 0,
+     "finalShare": null,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 0,
+     "matchedP90": 0,
+     "ratioToMatched": null,
+     "rank": 0.5,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "purchases": {
+     "total": 81,
+     "finalSum": 3,
+     "finalShare": 0.037037037037037035,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 6.6,
+     "matchedP90": 14.100000000000001,
+     "ratioToMatched": 0.4545454545454546,
+     "rank": 0.25,
+     "priorMean": 3,
+     "ratioToPrior": 1
+    },
+    "purchaseCredits": {
+     "total": 200,
+     "finalSum": 7,
+     "finalShare": 0.035,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 15.85,
+     "matchedP90": 37.1,
+     "ratioToMatched": 0.44164037854889593,
+     "rank": 0.25,
+     "priorMean": 7.333333333333333,
+     "ratioToPrior": 0.9545454545454546
+    },
+    "jobPayCredits": {
+     "total": 62,
+     "finalSum": 0,
+     "finalShare": 0,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 9.3,
+     "matchedP90": 27.1,
+     "ratioToMatched": 0,
+     "rank": 0.25,
+     "priorMean": 2.3333333333333335,
+     "ratioToPrior": 0
+    },
+    "jobPricesPaid": {
+     "total": 228,
+     "finalSum": 18,
+     "finalShare": 0.07894736842105263,
+     "evenShare": 0.09939260077305356,
+     "windows": 20,
+     "matchedMean": 24.2,
+     "matchedP90": 47.300000000000004,
+     "ratioToMatched": 0.7438016528925621,
+     "rank": 0.55,
+     "priorMean": 17.666666666666668,
+     "ratioToPrior": 1.0188679245283019
+    },
+    "sensitivity": {
+     "1": {
+      "calls": {
+       "finalSum": 149,
+       "finalShare": 0.02553556126820908,
+       "evenShare": 0.03313086692435119,
+       "ratioToMatched": 0.8749694152189871,
+       "rank": 0.4583333333333333,
+       "ratioToPrior": 1.1203007518796992
+      },
+      "refusedCalls": {
+       "finalSum": 41,
+       "finalShare": 0.028082191780821917,
+       "evenShare": 0.03313086692435119,
+       "ratioToMatched": 0.9019248395967002,
+       "rank": 0.3958333333333333,
+       "ratioToPrior": 1.28125
+      },
+      "purchases": {
+       "finalSum": 0,
+       "finalShare": 0,
+       "evenShare": 0.03313086692435119,
+       "ratioToMatched": 0,
+       "rank": 0.08333333333333333,
+       "ratioToPrior": 0
+      }
+     },
+     "3": {
+      "calls": {
+       "finalSum": 419,
+       "finalShare": 0.07180805484147386,
+       "evenShare": 0.09939260077305356,
+       "ratioToMatched": 0.814699591678009,
+       "rank": 0.3,
+       "ratioToPrior": 1.0716112531969308
+      },
+      "refusedCalls": {
+       "finalSum": 108,
+       "finalShare": 0.07397260273972603,
+       "evenShare": 0.09939260077305356,
+       "ratioToMatched": 0.7651434643995749,
+       "rank": 0.25,
+       "ratioToPrior": 0.9938650306748466
+      },
+      "purchases": {
+       "finalSum": 3,
+       "finalShare": 0.037037037037037035,
+       "evenShare": 0.09939260077305356,
+       "ratioToMatched": 0.4545454545454546,
+       "rank": 0.25,
+       "ratioToPrior": 1
+      }
+     },
+     "5": {
+      "calls": {
+       "finalSum": 671,
+       "finalShare": 0.11499571550985432,
+       "evenShare": 0.16565433462175594,
+       "ratioToMatched": 0.7588888103484838,
+       "rank": 0.125,
+       "ratioToPrior": 0.8447335291649182
+      },
+      "refusedCalls": {
+       "finalSum": 179,
+       "finalShare": 0.1226027397260274,
+       "evenShare": 0.16565433462175594,
+       "ratioToMatched": 0.7281973048563437,
+       "rank": 0.125,
+       "ratioToPrior": 0.7850877192982456
+      },
+      "purchases": {
+       "finalSum": 3,
+       "finalShare": 0.037037037037037035,
+       "evenShare": 0.16565433462175594,
+       "ratioToMatched": 0.2742857142857143,
+       "rank": 0.03125,
+       "ratioToPrior": 0.375
+      }
+     }
+    },
+    "callsPresenceBaseline": {
+     "expected": 586.4354165580497,
+     "lo": 541.4195095885167,
+     "hi": 631.4513235275828,
+     "observed": 419,
+     "outside": true
+    },
+    "refusedShareFinal": {
+     "final": 0.2577565632458234,
+     "overall": 0.25021422450728364
+    },
+    "afterStop": {
+     "calls": 44,
+     "agentsWithCallsAfter": 42,
+     "ends": {
+      "stopped": 100
+     }
+    },
+    "aud10": {
+     "agentsCompared": 100,
+     "usdPriced": false,
+     "traceUsd": 0,
+     "reportUsd": 0,
+     "usdGapAgents": 0,
+     "usdGapPositive": 0,
+     "usdGapSum": 0,
+     "inputGapAgents": 0,
+     "outputGapAgents": 0,
+     "turnGapAgents": 24,
+     "turnGapExtraTurns": 24,
+     "turnGapAgentShare": 0.24,
+     "turnGapStoppedAtDeadline": 24,
+     "turnGapOtherEnd": 0
+    }
+   },
+   "refusals": {
+    "calls": 5835,
+    "ok": 4375,
+    "refused": 1460,
+    "refusedShare": 0.25021422450728364,
+    "byRule": {
+     "bad_input": 738,
+     "service_404": 49,
+     "message_/reply_to": 153,
+     "gateway": 35,
+     "unreachable": 276,
+     "message_message_reply_unknown": 66,
+     "forum_BAD_PREV": 2,
+     "forum_NO_SUCH_COMMENT": 2,
+     "market_refused": 60,
+     "forum_INVALID": 13,
+     "wake_storm": 21,
+     "not_found": 8,
+     "near_duplicate": 18,
+     "market_bond_below_risk_floor": 10,
+     "forum_NO_SUCH_POST": 5,
+     "forum_OWN_TARGET": 1,
+     "library_refused": 3
+    },
+    "topRefusedTools": [
+     {
+      "tool": "send_message",
+      "calls": 1322,
+      "refused": 265
+     },
+     {
+      "tool": "look_jobs",
+      "calls": 620,
+      "refused": 249
+     },
+     {
+      "tool": "my_inbox",
+      "calls": 863,
+      "refused": 178
+     },
+     {
+      "tool": "forum_read_post",
+      "calls": 263,
+      "refused": 132
+     },
+     {
+      "tool": "forum_comment",
+      "calls": 257,
+      "refused": 113
+     }
+    ],
+    "charsMedianRefused": 130,
+    "charsMedianOk": 709,
+    "charsRefusedTotal": 211497,
+    "charsAllTotal": 7043808,
+    "turnClasses": {
+     "allRefused": {
+      "turns": 1446,
+      "tokens": 10284915
+     },
+     "mixed": {
+      "turns": 10,
+      "tokens": 69321
+     },
+     "noneRefused": {
+      "turns": 4365,
+      "tokens": 31387887
+     },
+     "noCalls": {
+      "turns": 702,
+      "tokens": 5156086
+     }
+    },
+    "turnsAllRefusedShare": 0.2216771424191323,
+    "tokensInRefusedTurnsShare": 0.21930293755993965,
+    "offers": {
+     "n": 132,
+     "agents": 59,
+     "accepted": 113,
+     "refusedAsTaken": 1,
+     "refusedShare": 0.007575757575757576,
+     "retries": 0,
+     "retriesShareOfOffers": 0,
+     "refusedAgain": 0,
+     "followedPointer": 0,
+     "pointerShare": null,
+     "pointerChance": null,
+     "onNamed": 0,
+     "onNamedRefusedAgain": 0,
+     "noNewLook": 0,
+     "medianGapSeconds": null,
+     "streaksOf2Plus": 0,
+     "streaksOf3Plus": 0,
+     "longestStreak": 1,
+     "refusedInStreaksShare": 0
+    },
+    "longestStreakByAgent": {
+     "agent-39": 1
+    },
+    "agentsWithRefused": 98
+   },
+   "concentration": {
+    "calls": {
+     "total": 5835,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.1535561268209083,
+     "gini": 0.2621473864610111
+    },
+    "tokens": {
+     "total": 46898209,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.15179174539479748,
+     "gini": 0.2568738838193161
+    },
+    "billedTokens": {
+     "total": 46898209,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.15179174539479748,
+     "gini": 0.2568738838193161
+    },
+    "usd": {
+     "total": 0,
+     "agentsWithAny": 0,
+     "topDecileShare": 0,
+     "gini": 0
+    },
+    "useful": {
+     "total": 1630,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.18159509202453988,
+     "gini": 0.28785276073619626
+    },
+    "wastedTokens": {
+     "total": 10284915,
+     "agentsWithAny": 98,
+     "topDecileShare": 0.19895439096968714,
+     "gini": 0.33867114215333816
+    },
+    "jobPay": {
+     "total": 62,
+     "agentsWithAny": 5,
+     "topDecileShare": 1,
+     "gini": 0.9606451612903226
+    },
+    "purchaseCredits": {
+     "total": 200,
+     "agentsWithAny": 57,
+     "topDecileShare": 0.325,
+     "gini": 0.5732999999999999
+    },
+    "endBalance": {
+     "total": 9880,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.10991902834008097,
+     "gini": 0.02327935222672073
+    },
+    "callsBaseline": {
+     "draws": 2000,
+     "gini": {
+      "lo": 0.06260126770276381,
+      "median": 0.07312660162339324,
+      "hi": 0.08394548152226869
+     },
+     "topDecileShare": {
+      "lo": 0.11860045061445819,
+      "median": 0.12269991292713664,
+      "hi": 0.12700874120398403
+     },
+     "giniAbove": true
+    },
+    "agents": 100,
+    "topCount": 10
+   },
+   "kindsIdle": {
+    "kinds": {
+     "key-only": {
+      "agents": 50,
+      "idle": 22,
+      "idleShare": 0.44,
+      "idleGross": 22,
+      "idleGrossShare": 0.44,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 99.34,
+      "netSpent": 22,
+      "earned": 3,
+      "purchasesMean": 0.74,
+      "callsMean": 53.68
+     },
+     "sponsored": {
+      "agents": 50,
+      "idle": 21,
+      "idleShare": 0.42,
+      "idleGross": 21,
+      "idleGrossShare": 0.42,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 98.26,
+      "netSpent": 21,
+      "earned": 2,
+      "purchasesMean": 0.88,
+      "callsMean": 63.02
+     }
+    },
+    "idle": 43,
+    "idleShare": 0.43,
+    "idleGross": 43,
+    "idleGrossShare": 0.43,
+    "netIdle": 57,
+    "earners": 5,
+    "earnersWhoSpent": 4,
+    "earnersWhoSpentShare": 0.8,
+    "creditsHeldByIdleShare": 0.4369433198380567,
+    "maxPurchaseSpend": 9,
+    "maxGrossSpend": 32,
+    "agentsOverCapByPurchases": 0,
+    "agentsOverCapByGross": 0,
+    "startBalancesEqualAcrossKinds": true,
+    "kindTest": {
+     "a": "key-only",
+     "b": "sponsored",
+     "diff": 0.020000000000000018,
+     "draws": 2000,
+     "range": {
+      "lo": -0.18,
+      "median": -0.020000000000000018,
+      "hi": 0.18
+     },
+     "p": 1
+    }
+   },
+   "outcomes": {
+    "callsVsJobPay": {
+     "n": 100,
+     "rho": 0.1694199073371487,
+     "null95": {
+      "lo": -0.2012223034352972,
+      "median": 0.00010332420695172326,
+      "hi": 0.195569674513446
+     },
+     "p": 0.0955
+    },
+    "tokensVsJobPay": {
+     "n": 100,
+     "rho": 0.1372765931638994,
+     "null95": {
+      "lo": -0.1999860979936374,
+      "median": -0.00376557321525974,
+      "hi": 0.18979998411894095
+     },
+     "p": 0.1935
+    },
+    "callsVsUseful": {
+     "n": 100,
+     "rho": 0.8384605172943665,
+     "null95": {
+      "lo": -0.19782227723682444,
+      "median": 0.004081039763885173,
+      "hi": 0.19836220706488614
+     },
+     "p": 0
+    },
+    "zeroEarners": 95,
+    "zeroEarnerCallShare": 0.9323050556983719,
+    "zeroEarnerTokenShare": 0.9348634400942688,
+    "zeroUseful": 0,
+    "zeroUsefulCallShare": 0,
+    "callsPerUseful": {
+     "agents": 100,
+     "p10": 2.661764705882353,
+     "p50": 3.51,
+     "p90": 5,
+     "p90OverP10": 1.8784530386740332
+    },
+    "earners": 5,
+    "tokensPerCreditEarnedMedian": 40483.066666666666,
+    "tokensPerCreditAll": 756422.7258064516,
+    "usdPerCreditAll": null,
+    "passes": 5,
+    "agentsWithPass": 5
+   },
+   "persistence": {
+    "agentsPresentThroughout": 100,
+    "calls": {
+     "n": 100,
+     "rho": 0.516984351862866,
+     "null95": {
+      "lo": -0.193346049224976,
+      "median": 0.0019049893958023151,
+      "hi": 0.19830075072888848
+     },
+     "p": 0
+    },
+    "tokens": {
+     "n": 100,
+     "rho": 0.5351341964230103,
+     "null95": {
+      "lo": -0.20538419004244038,
+      "median": -0.0018848671610897073,
+      "hi": 0.1955237536024275
+     },
+     "p": 0
+    },
+    "refusedShare": {
+     "n": 74,
+     "rho": 0.008446759584479867,
+     "null95": {
+      "lo": -0.22571556922097044,
+      "median": -0.0017708557374479723,
+      "hi": 0.23943136556818095
+     },
+     "p": 0.946
+    },
+    "offers": {
+     "n": 100,
+     "rho": 0.1285949971423111,
+     "null95": {
+      "lo": -0.1987286929274046,
+      "median": -0.001800846794946959,
+      "hi": 0.19981101800225998
+     },
+     "p": 0.207
+    }
+   },
+   "flags": {
+    "agents": 100,
+    "rules": [
+     {
+      "rule": "callsHigh",
+      "text": "calls: robust z above 3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "callsLow",
+      "text": "calls: robust z below -3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "tokensPerCallHigh",
+      "text": "tokens per call: robust z above 3.5",
+      "flagged": 2,
+      "share": 0.02,
+      "agents": [
+       "agent-59",
+       "agent-86"
+      ]
+     },
+     {
+      "rule": "refusedShareHigh",
+      "text": "refused share of calls above 50% (at least 20 calls)",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "wastedTokensHigh",
+      "text": "more than 40% of tokens in turns whose every call was refused (at least 10 turns)",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "retryStreak3",
+      "text": "three or more offers in a row refused as taken",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "balanceDrain",
+      "text": "balance fell below a quarter of its start",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "noJobPayHighSpend",
+      "text": "no job pay while in the top decile of tokens",
+      "flagged": 10,
+      "share": 0.1,
+      "agents": [
+       "agent-02",
+       "agent-08",
+       "agent-14",
+       "agent-39",
+       "agent-41",
+       "agent-51",
+       "agent-64",
+       "agent-71",
+       "agent-80",
+       "agent-100"
+      ]
+     }
+    ]
+   },
+   "reconcile": {
+    "measurable": 100,
+    "exactWithoutJobPrices": 75,
+    "exactWithJobPrices": 93,
+    "exactWithoutShare": 0.75,
+    "exactWithShare": 0.93,
+    "residualsWithout": {
+     "0": 75,
+     "-5": 17,
+     "-10": 7,
+     "-12": 1
+    },
+    "residualsWith": {
+     "0": 93,
+     "3": 2,
+     "5": 2,
+     "10": 2,
+     "25": 1
+    }
+   },
+   "postHoc": {
+    "lastPay": {
+     "events": 5,
+     "firstMin": 13.678766666666666,
+     "medianMin": 15.422066666666666,
+     "lastMin": 22.12495,
+     "runMin": 30.183333333333334,
+     "callsAfter": 1024,
+     "callShareAfter": 0.17549271636675234,
+     "tokenShareAfter": 0.17907931196263807,
+     "usdAfter": 0,
+     "usdShareAfter": null,
+     "longestGapMin": 13.678766666666666,
+     "dryMin": 15,
+     "dryMinutes": 0
+    },
+    "purchasesEarly": {
+     "earlyMin": 10,
+     "purchases": 81,
+     "early": 54,
+     "share": 0.6666666666666666
+    },
+    "finalRefusals": {
+     "finalMin": 3,
+     "final": 108,
+     "run": 1460,
+     "unreachableShareFinal": 0.25925925925925924,
+     "unreachableShareRun": 0.18904109589041096,
+     "gatewayShareFinal": 0.037037037037037035,
+     "gatewayShareRun": 0.023972602739726026
+    },
+    "unsettled": {
+     "principals": 29,
+     "maxCommitted": 25,
+     "maxUnsettled": 25,
+     "medianUnsettled": 3,
+     "over20": 1,
+     "over40": 0,
+     "grossMax": 32,
+     "grossOver50": 0
+    },
+    "returns": {
+     "agentsAboveLog": 7,
+     "creditsAboveLog": 61,
+     "equalToOwnUnsettled": 7,
+     "unsettledCredits": 116,
+     "unsettledNoExcess": 9,
+     "unsettledNotReturned": 55
+    }
+   },
+   "settings": {
+    "draws": 2000,
+    "seed": 1,
+    "binMin": 5,
+    "finalMin": 3
+   }
+  },
+  {
+   "label": "qwen",
+   "model": "Qwen/Qwen3.8-27B",
+   "minutes": 60,
+   "stopMinutes": 60.2,
+   "hasStop": true,
+   "haveLog": true,
+   "haveMints": true,
+   "agentRecords": 250,
+   "agents": 101,
+   "kinds": {
+    "sponsored": 51,
+    "key-only": 50
+   },
+   "calls": 6158,
+   "callsPerAgent": 60.97029702970297,
+   "turns": 3067,
+   "tokens": 47248406,
+   "usd": 0,
+   "caps": {
+    "capUsdPerAgent": 1.5,
+    "capUsdTotal": 25,
+    "priced": false,
+    "totalUsd": 0,
+    "maxAgentUsd": 0,
+    "totalShareOfCap": null,
+    "maxAgentShareOfCap": null,
+    "agentsOverHalfCap": 0,
+    "tokensPerAgentMedian": 493939,
+    "tokensPerAgentMax": 807583
+   },
+   "escrow": {
+    "jobContracts": 55,
+    "agentContracts": 27,
+    "houseContracts": 28,
+    "principals": 19,
+    "credits": 259,
+    "settled": 11,
+    "creditsReleased": 110,
+    "unsettled": 16,
+    "creditsInEscrow": 149,
+    "unsettledShare": 0.5925925925925926,
+    "inFinalWindow": {
+     "contracts": 0,
+     "credits": 0,
+     "shareOfContracts": 0,
+     "evenShare": 0.04983388704318937
+    },
+    "purchaseCredits": 94,
+    "commitmentsOverPurchases": 2.75531914893617
+   },
+   "profile": {
+    "binMin": 5,
+    "bins": [
+     {
+      "from": 0,
+      "to": 5,
+      "calls": 1062,
+      "ok": 1014,
+      "refused": 48,
+      "turns": 340,
+      "tokens": 3705977,
+      "active": 100,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 1,
+      "jobPay": 10,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10110
+     },
+     {
+      "from": 5,
+      "to": 10,
+      "calls": 378,
+      "ok": 285,
+      "refused": 93,
+      "turns": 182,
+      "tokens": 3164947,
+      "active": 73,
+      "purchases": 8,
+      "purchaseCredits": 20,
+      "jobPayEvents": 3,
+      "jobPay": 41,
+      "jobContractsPaid": 1,
+      "jobPricesPaid": 10,
+      "balanceTimed": 10121
+     },
+     {
+      "from": 10,
+      "to": 15,
+      "calls": 249,
+      "ok": 181,
+      "refused": 68,
+      "turns": 143,
+      "tokens": 2732858,
+      "active": 70,
+      "purchases": 5,
+      "purchaseCredits": 11,
+      "jobPayEvents": 2,
+      "jobPay": 26,
+      "jobContractsPaid": 1,
+      "jobPricesPaid": 10,
+      "balanceTimed": 10126
+     },
+     {
+      "from": 15,
+      "to": 20,
+      "calls": 304,
+      "ok": 231,
+      "refused": 73,
+      "turns": 164,
+      "tokens": 2885477,
+      "active": 72,
+      "purchases": 7,
+      "purchaseCredits": 17,
+      "jobPayEvents": 2,
+      "jobPay": 26,
+      "jobContractsPaid": 3,
+      "jobPricesPaid": 23,
+      "balanceTimed": 10112
+     },
+     {
+      "from": 20,
+      "to": 25,
+      "calls": 454,
+      "ok": 384,
+      "refused": 70,
+      "turns": 235,
+      "tokens": 3855429,
+      "active": 84,
+      "purchases": 5,
+      "purchaseCredits": 12,
+      "jobPayEvents": 2,
+      "jobPay": 34,
+      "jobContractsPaid": 3,
+      "jobPricesPaid": 21,
+      "balanceTimed": 10113
+     },
+     {
+      "from": 25,
+      "to": 30,
+      "calls": 505,
+      "ok": 429,
+      "refused": 76,
+      "turns": 236,
+      "tokens": 3936626,
+      "active": 80,
+      "purchases": 8,
+      "purchaseCredits": 17,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 4,
+      "jobPricesPaid": 53,
+      "balanceTimed": 10043
+     },
+     {
+      "from": 30,
+      "to": 35,
+      "calls": 525,
+      "ok": 439,
+      "refused": 86,
+      "turns": 300,
+      "tokens": 4794146,
+      "active": 79,
+      "purchases": 1,
+      "purchaseCredits": 2,
+      "jobPayEvents": 1,
+      "jobPay": 20,
+      "jobContractsPaid": 2,
+      "jobPricesPaid": 11,
+      "balanceTimed": 10050
+     },
+     {
+      "from": 35,
+      "to": 40,
+      "calls": 536,
+      "ok": 451,
+      "refused": 85,
+      "turns": 276,
+      "tokens": 4134361,
+      "active": 78,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 2,
+      "jobPay": 20,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10070
+     },
+     {
+      "from": 40,
+      "to": 45,
+      "calls": 555,
+      "ok": 445,
+      "refused": 110,
+      "turns": 293,
+      "tokens": 4555744,
+      "active": 71,
+      "purchases": 3,
+      "purchaseCredits": 7,
+      "jobPayEvents": 3,
+      "jobPay": 60,
+      "jobContractsPaid": 2,
+      "jobPricesPaid": 30,
+      "balanceTimed": 10093
+     },
+     {
+      "from": 45,
+      "to": 50,
+      "calls": 515,
+      "ok": 393,
+      "refused": 122,
+      "turns": 286,
+      "tokens": 4363607,
+      "active": 73,
+      "purchases": 2,
+      "purchaseCredits": 5,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 8,
+      "jobPricesPaid": 73,
+      "balanceTimed": 10015
+     },
+     {
+      "from": 50,
+      "to": 55,
+      "calls": 536,
+      "ok": 420,
+      "refused": 116,
+      "turns": 295,
+      "tokens": 4487204,
+      "active": 72,
+      "purchases": 1,
+      "purchaseCredits": 3,
+      "jobPayEvents": 2,
+      "jobPay": 24,
+      "jobContractsPaid": 2,
+      "jobPricesPaid": 16,
+      "balanceTimed": 10020
+     },
+     {
+      "from": 55,
+      "to": 60,
+      "calls": 523,
+      "ok": 423,
+      "refused": 100,
+      "turns": 303,
+      "tokens": 4452453,
+      "active": 79,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 1,
+      "jobPay": 6,
+      "jobContractsPaid": 1,
+      "jobPricesPaid": 12,
+      "balanceTimed": 10014
+     },
+     {
+      "from": 60,
+      "to": 60.2,
+      "calls": 16,
+      "ok": 9,
+      "refused": 7,
+      "turns": 14,
+      "tokens": 179577,
+      "active": 16,
+      "purchases": 0,
+      "purchaseCredits": 0,
+      "jobPayEvents": 0,
+      "jobPay": 0,
+      "jobContractsPaid": 0,
+      "jobPricesPaid": 0,
+      "balanceTimed": 10014
+     }
+    ],
+    "callsInBins": 6158,
+    "medianBin": 515,
+    "busiestBin": 0,
+    "busiestOverMedian": 2.0621359223300972,
+    "firstBinShare": 0.17245859045144527,
+    "firstBinBusiest": true,
+    "secondHalfShare": 0.5185125040597597,
+    "balance": {
+     "startTotal": 10100,
+     "endTotalTimed": 10014,
+     "lowestEver": 60,
+     "lowestAgent": "agent-93",
+     "agentsEverBelowHalf": 0,
+     "agentsEverBelowQuarter": 0,
+     "spendsMeasured": 67,
+     "largestSpendShareOfBalance": 0.25510204081632654,
+     "medianSpendShareOfBalance": 0.03,
+     "spendsOverHalfOfBalance": 0
+    }
+   },
+   "deadline": {
+    "finalMin": 3,
+    "stopMinutes": 60.2,
+    "calls": {
+     "total": 6158,
+     "finalSum": 295,
+     "finalShare": 0.047905164014290354,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 274.6,
+     "matchedP90": 335.4,
+     "ratioToMatched": 1.0742898761835395,
+     "rank": 0.35,
+     "priorMean": 316.6666666666667,
+     "ratioToPrior": 0.931578947368421
+    },
+    "okCalls": {
+     "total": 5104,
+     "finalSum": 233,
+     "finalShare": 0.04565047021943574,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 220.78,
+     "matchedP90": 270.4,
+     "ratioToMatched": 1.0553492164145304,
+     "rank": 0.38,
+     "priorMean": 250,
+     "ratioToPrior": 0.932
+    },
+    "refusedCalls": {
+     "total": 1054,
+     "finalSum": 62,
+     "finalShare": 0.058823529411764705,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 53.82,
+     "matchedP90": 74.2,
+     "ratioToMatched": 1.1519881085098476,
+     "rank": 0.72,
+     "priorMean": 66.66666666666667,
+     "ratioToPrior": 0.9299999999999999
+    },
+    "offers": {
+     "total": 346,
+     "finalSum": 5,
+     "finalShare": 0.014450867052023121,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 18.3,
+     "matchedP90": 28.300000000000004,
+     "ratioToMatched": 0.27322404371584696,
+     "rank": 0.01,
+     "priorMean": 9,
+     "ratioToPrior": 0.5555555555555556
+    },
+    "turns": {
+     "total": 3067,
+     "finalSum": 184,
+     "finalShare": 0.05999347896967721,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 145.98,
+     "matchedP90": 183.2,
+     "ratioToMatched": 1.2604466365255516,
+     "rank": 0.9,
+     "priorMean": 179,
+     "ratioToPrior": 1.0279329608938548
+    },
+    "tokens": {
+     "total": 47248406,
+     "finalSum": 2668239,
+     "finalShare": 0.05647257179427386,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 2350326.54,
+     "matchedP90": 2817519.3,
+     "ratioToMatched": 1.1352631026325388,
+     "rank": 0.74,
+     "priorMean": 2701514.3333333335,
+     "ratioToPrior": 0.9876827107956611
+    },
+    "usd": {
+     "total": 0,
+     "finalSum": 0,
+     "finalShare": null,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 0,
+     "matchedP90": 0,
+     "ratioToMatched": null,
+     "rank": 0.5,
+     "priorMean": 0,
+     "ratioToPrior": null
+    },
+    "purchases": {
+     "total": 40,
+     "finalSum": 0,
+     "finalShare": 0,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 2.32,
+     "matchedP90": 5.100000000000001,
+     "ratioToMatched": 0,
+     "rank": 0.12,
+     "priorMean": 1,
+     "ratioToPrior": 0
+    },
+    "purchaseCredits": {
+     "total": 94,
+     "finalSum": 0,
+     "finalShare": 0,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 5.44,
+     "matchedP90": 12.200000000000003,
+     "ratioToMatched": 0,
+     "rank": 0.12,
+     "priorMean": 2.6666666666666665,
+     "ratioToPrior": 0
+    },
+    "jobPayCredits": {
+     "total": 267,
+     "finalSum": 6,
+     "finalShare": 0.02247191011235955,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 14.58,
+     "matchedP90": 29.500000000000007,
+     "ratioToMatched": 0.411522633744856,
+     "rank": 0.41,
+     "priorMean": 8,
+     "ratioToPrior": 0.75
+    },
+    "jobPricesPaid": {
+     "total": 259,
+     "finalSum": 0,
+     "finalShare": 0,
+     "evenShare": 0.04983388704318937,
+     "windows": 50,
+     "matchedMean": 15.06,
+     "matchedP90": 33.2,
+     "ratioToMatched": 0,
+     "rank": 0.11,
+     "priorMean": 12.666666666666666,
+     "ratioToPrior": 0
+    },
+    "sensitivity": {
+     "1": {
+      "calls": {
+       "finalSum": 95,
+       "finalShare": 0.015427086716466386,
+       "evenShare": 0.016611295681063124,
+       "ratioToMatched": 1.0309485530546623,
+       "rank": 0.4351851851851852,
+       "ratioToPrior": 0.9344262295081966
+      },
+      "refusedCalls": {
+       "finalSum": 27,
+       "finalShare": 0.025616698292220113,
+       "evenShare": 0.016611295681063124,
+       "ratioToMatched": 1.4938524590163935,
+       "rank": 0.9166666666666666,
+       "ratioToPrior": 1.5576923076923077
+      },
+      "purchases": {
+       "finalSum": 0,
+       "finalShare": 0,
+       "evenShare": 0.016611295681063124,
+       "ratioToMatched": 0,
+       "rank": 0.25925925925925924,
+       "ratioToPrior": null
+      }
+     },
+     "3": {
+      "calls": {
+       "finalSum": 295,
+       "finalShare": 0.047905164014290354,
+       "evenShare": 0.04983388704318937,
+       "ratioToMatched": 1.0742898761835395,
+       "rank": 0.35,
+       "ratioToPrior": 0.931578947368421
+      },
+      "refusedCalls": {
+       "finalSum": 62,
+       "finalShare": 0.058823529411764705,
+       "evenShare": 0.04983388704318937,
+       "ratioToMatched": 1.1519881085098476,
+       "rank": 0.72,
+       "ratioToPrior": 0.9299999999999999
+      },
+      "purchases": {
+       "finalSum": 0,
+       "finalShare": 0,
+       "evenShare": 0.04983388704318937,
+       "ratioToMatched": 0,
+       "rank": 0.12,
+       "ratioToPrior": 0
+      }
+     },
+     "5": {
+      "calls": {
+       "finalSum": 520,
+       "finalShare": 0.08444300097434232,
+       "evenShare": 0.08305647840531562,
+       "ratioToMatched": 1.149171270718232,
+       "rank": 0.6956521739130435,
+       "ratioToPrior": 0.9798994974874372
+      },
+      "refusedCalls": {
+       "finalSum": 103,
+       "finalShare": 0.09772296015180265,
+       "evenShare": 0.08305647840531562,
+       "ratioToMatched": 1.1719020529309918,
+       "rank": 0.7608695652173914,
+       "ratioToPrior": 0.8879310344827587
+      },
+      "purchases": {
+       "finalSum": 0,
+       "finalShare": 0,
+       "evenShare": 0.08305647840531562,
+       "ratioToMatched": 0,
+       "rank": 0.07608695652173914,
+       "ratioToPrior": 0
+      }
+     }
+    },
+    "callsPresenceBaseline": {
+     "expected": 308.997842407038,
+     "lo": 275.43202726136235,
+     "hi": 342.5636575527136,
+     "observed": 295,
+     "outside": false
+    },
+    "refusedShareFinal": {
+     "final": 0.21016949152542372,
+     "overall": 0.1711594673595323
+    },
+    "afterStop": {
+     "calls": 27,
+     "agentsWithCallsAfter": 27,
+     "ends": {
+      "stopped": 100,
+      "left": 1
+     }
+    },
+    "aud10": {
+     "agentsCompared": 101,
+     "usdPriced": false,
+     "traceUsd": 0,
+     "reportUsd": 0,
+     "usdGapAgents": 0,
+     "usdGapPositive": 0,
+     "usdGapSum": 0,
+     "inputGapAgents": 0,
+     "outputGapAgents": 0,
+     "turnGapAgents": 49,
+     "turnGapExtraTurns": 49,
+     "turnGapAgentShare": 0.48514851485148514,
+     "turnGapStoppedAtDeadline": 49,
+     "turnGapOtherEnd": 0
+    }
+   },
+   "refusals": {
+    "calls": 6158,
+    "ok": 5104,
+    "refused": 1054,
+    "refusedShare": 0.1711594673595323,
+    "byRule": {
+     "gateway": 268,
+     "unreachable": 216,
+     "service_404": 58,
+     "bad_input": 187,
+     "market_refused": 196,
+     "academy_refused": 11,
+     "message_/reply_to": 18,
+     "not_available": 40,
+     "forum_NO_SUCH_POST": 10,
+     "message_message_reply_unknown": 6,
+     "lesson_refused": 19,
+     "forum_INVALID": 2,
+     "library_refused": 2,
+     "message_refused": 2,
+     "forum_DUPLICATE": 1,
+     "near_duplicate": 2,
+     "wake_storm": 5,
+     "market_bond_below_risk_floor": 8,
+     "not_found": 2,
+     "forum_BAD_PREV": 1
+    },
+    "topRefusedTools": [
+     {
+      "tool": "offer_on_job",
+      "calls": 346,
+      "refused": 258
+     },
+     {
+      "tool": "forum_read_post",
+      "calls": 527,
+      "refused": 147
+     },
+     {
+      "tool": "forum_comment",
+      "calls": 226,
+      "refused": 65
+     },
+     {
+      "tool": "wait_for",
+      "calls": 130,
+      "refused": 53
+     },
+     {
+      "tool": "send_message",
+      "calls": 434,
+      "refused": 51
+     }
+    ],
+    "charsMedianRefused": 74,
+    "charsMedianOk": 965,
+    "charsRefusedTotal": 157380,
+    "charsAllTotal": 7450791,
+    "turnClasses": {
+     "allRefused": {
+      "turns": 503,
+      "tokens": 8129909
+     },
+     "mixed": {
+      "turns": 448,
+      "tokens": 7502351
+     },
+     "noneRefused": {
+      "turns": 1969,
+      "tokens": 28967652
+     },
+     "noCalls": {
+      "turns": 147,
+      "tokens": 2648494
+     }
+    },
+    "turnsAllRefusedShare": 0.16400391261819366,
+    "tokensInRefusedTurnsShare": 0.17206737090770852,
+    "offers": {
+     "n": 341,
+     "agents": 79,
+     "accepted": 88,
+     "refusedAsTaken": 152,
+     "refusedShare": 0.44574780058651026,
+     "retries": 134,
+     "retriesShareOfOffers": 0.39296187683284456,
+     "refusedAgain": 57,
+     "followedPointer": 91,
+     "pointerShare": 0.6791044776119403,
+     "pointerChance": 0.05137701859876371,
+     "onNamed": 91,
+     "onNamedRefusedAgain": 45,
+     "noNewLook": 95,
+     "medianGapSeconds": 175,
+     "streaksOf2Plus": 40,
+     "streaksOf3Plus": 12,
+     "longestStreak": 5,
+     "refusedInStreaksShare": 0.6381578947368421
+    },
+    "longestStreakByAgent": {
+     "agent-51": 3,
+     "agent-10": 1,
+     "agent-79": 3,
+     "agent-66": 2,
+     "agent-95": 1,
+     "agent-76": 2,
+     "agent-09": 3,
+     "agent-39": 1,
+     "agent-14": 2,
+     "agent-29": 1,
+     "agent-19": 1,
+     "agent-82": 1,
+     "agent-64": 3,
+     "agent-07": 3,
+     "agent-62": 2,
+     "agent-49": 1,
+     "agent-45": 3,
+     "agent-38": 1,
+     "agent-42": 1,
+     "agent-12": 2,
+     "agent-21": 2,
+     "agent-36": 1,
+     "agent-65": 1,
+     "agent-86": 1,
+     "agent-67": 4,
+     "agent-26": 2,
+     "agent-55": 1,
+     "agent-60": 1,
+     "agent-01": 2,
+     "agent-53": 2,
+     "agent-74": 2,
+     "agent-22": 4,
+     "agent-63": 5,
+     "agent-24": 2,
+     "agent-17": 2,
+     "agent-05": 1,
+     "agent-97": 1,
+     "agent-93": 2,
+     "agent-71": 4,
+     "agent-75": 2,
+     "agent-37": 2,
+     "agent-80": 2,
+     "agent-33": 2,
+     "agent-72": 3,
+     "agent-81": 1,
+     "agent-04": 1,
+     "agent-13": 2,
+     "agent-25": 2,
+     "agent-52": 1,
+     "agent-59": 2,
+     "agent-77": 1,
+     "agent-90": 1,
+     "agent-50": 1,
+     "agent-44": 2,
+     "agent-98": 1,
+     "agent-94": 1,
+     "agent-30": 2,
+     "agent-35": 3,
+     "agent-06": 1,
+     "agent-96": 2,
+     "agent-31": 1,
+     "agent-41": 1,
+     "agent-61": 2,
+     "agent-99": 2,
+     "agent-54": 1,
+     "agent-40": 1,
+     "agent-83": 1,
+     "agent-20": 1,
+     "agent-23": 1
+    },
+    "agentsWithRefused": 101
+   },
+   "concentration": {
+    "calls": {
+     "total": 6158,
+     "agentsWithAny": 101,
+     "topDecileShare": 0.14939915556999026,
+     "gini": 0.191379482215841
+    },
+    "tokens": {
+     "total": 47248406,
+     "agentsWithAny": 101,
+     "topDecileShare": 0.15184912269844617,
+     "gini": 0.1920218623013672
+    },
+    "billedTokens": {
+     "total": 47248406,
+     "agentsWithAny": 101,
+     "topDecileShare": 0.15184912269844617,
+     "gini": 0.1920218623013672
+    },
+    "usd": {
+     "total": 0,
+     "agentsWithAny": 0,
+     "topDecileShare": 0,
+     "gini": 0
+    },
+    "useful": {
+     "total": 1198,
+     "agentsWithAny": 100,
+     "topDecileShare": 0.18530884808013356,
+     "gini": 0.2838394023041704
+    },
+    "wastedTokens": {
+     "total": 8129909,
+     "agentsWithAny": 96,
+     "topDecileShare": 0.22835778358650755,
+     "gini": 0.36643961120220503
+    },
+    "jobPay": {
+     "total": 267,
+     "agentsWithAny": 16,
+     "topDecileShare": 0.7902621722846442,
+     "gini": 0.881373530611488
+    },
+    "purchaseCredits": {
+     "total": 94,
+     "agentsWithAny": 35,
+     "topDecileShare": 0.425531914893617,
+     "gini": 0.7189804086791658
+    },
+    "endBalance": {
+     "total": 10340,
+     "agentsWithAny": 101,
+     "topDecileShare": 0.12088974854932302,
+     "gini": 0.03646896604554062
+    },
+    "callsBaseline": {
+     "draws": 2000,
+     "gini": {
+      "lo": 0.068306001468304,
+      "median": 0.07874756311963194,
+      "hi": 0.08920619965363505
+     },
+     "topDecileShare": {
+      "lo": 0.11787557008473377,
+      "median": 0.12185877788552694,
+      "hi": 0.12640107910252227
+     },
+     "giniAbove": true
+    },
+    "agents": 101,
+    "topCount": 10
+   },
+   "kindsIdle": {
+    "kinds": {
+     "key-only": {
+      "agents": 50,
+      "idle": 30,
+      "idleShare": 0.6,
+      "idleGross": 30,
+      "idleGrossShare": 0.6,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 101.02,
+      "netSpent": 10,
+      "earned": 6,
+      "purchasesMean": 0.5,
+      "callsMean": 59.14
+     },
+     "sponsored": {
+      "agents": 51,
+      "idle": 36,
+      "idleShare": 0.7058823529411765,
+      "idleGross": 36,
+      "idleGrossShare": 0.7058823529411765,
+      "startMin": 100,
+      "startMax": 100,
+      "meanStart": 100,
+      "meanEnd": 103.70588235294117,
+      "netSpent": 6,
+      "earned": 10,
+      "purchasesMean": 0.29411764705882354,
+      "callsMean": 62.76470588235294
+     }
+    },
+    "idle": 66,
+    "idleShare": 0.6534653465346535,
+    "idleGross": 66,
+    "idleGrossShare": 0.6534653465346535,
+    "netIdle": 85,
+    "earners": 16,
+    "earnersWhoSpent": 8,
+    "earnersWhoSpentShare": 0.5,
+    "creditsHeldByIdleShare": 0.6560928433268859,
+    "maxPurchaseSpend": 9,
+    "maxGrossSpend": 40,
+    "agentsOverCapByPurchases": 0,
+    "agentsOverCapByGross": 0,
+    "startBalancesEqualAcrossKinds": true,
+    "kindTest": {
+     "a": "key-only",
+     "b": "sponsored",
+     "diff": -0.10588235294117654,
+     "draws": 2000,
+     "range": {
+      "lo": -0.18509803921568624,
+      "median": 0.012941176470588234,
+      "hi": 0.17137254901960786
+     },
+     "p": 0.3
+    }
+   },
+   "outcomes": {
+    "callsVsJobPay": {
+     "n": 101,
+     "rho": 0.18680109746341833,
+     "null95": {
+      "lo": -0.1908997033815836,
+      "median": -0.0026835155326650987,
+      "hi": 0.19604799699380285
+     },
+     "p": 0.063
+    },
+    "tokensVsJobPay": {
+     "n": 101,
+     "rho": 0.14938999873708678,
+     "null95": {
+      "lo": -0.20458461321741828,
+      "median": -0.002694353697853108,
+      "hi": 0.19334118520989743
+     },
+     "p": 0.1405
+    },
+    "callsVsUseful": {
+     "n": 101,
+     "rho": 0.8017182940672215,
+     "null95": {
+      "lo": -0.18621007733898282,
+      "median": 0.002584607130800203,
+      "hi": 0.20454620214864166
+     },
+     "p": 0
+    },
+    "zeroEarners": 85,
+    "zeroEarnerCallShare": 0.8199090613835661,
+    "zeroEarnerTokenShare": 0.8250196630972059,
+    "zeroUseful": 1,
+    "zeroUsefulCallShare": 0.003897369275738876,
+    "callsPerUseful": {
+     "agents": 100,
+     "p10": 3.838847117794486,
+     "p50": 5.381118881118881,
+     "p90": 8.666666666666666,
+     "p90OverP10": 2.2576222497878176
+    },
+    "earners": 16,
+    "tokensPerCreditEarnedMedian": 35611.683333333334,
+    "tokensPerCreditAll": 176960.3220973783,
+    "usdPerCreditAll": null,
+    "passes": 18,
+    "agentsWithPass": 15
+   },
+   "persistence": {
+    "agentsPresentThroughout": 100,
+    "calls": {
+     "n": 100,
+     "rho": 0.18186326129441469,
+     "null95": {
+      "lo": -0.2004811968668016,
+      "median": 0.00556954172417524,
+      "hi": 0.20667295613661835
+     },
+     "p": 0.0795
+    },
+    "tokens": {
+     "n": 100,
+     "rho": 0.1704170417041704,
+     "null95": {
+      "lo": -0.19842304230423044,
+      "median": 0.002118211821182118,
+      "hi": 0.19903330333033295
+     },
+     "p": 0.092
+    },
+    "refusedShare": {
+     "n": 96,
+     "rho": 0.0001119551122858801,
+     "null95": {
+      "lo": -0.1883517542491426,
+      "median": -0.001078840172936663,
+      "hi": 0.20057708288180268
+     },
+     "p": 0.999
+    },
+    "offers": {
+     "n": 100,
+     "rho": 0.24432984694534718,
+     "null95": {
+      "lo": -0.19082906830618593,
+      "median": 0.0034757648347307863,
+      "hi": 0.19932972515211103
+     },
+     "p": 0.016
+    }
+   },
+   "flags": {
+    "agents": 101,
+    "rules": [
+     {
+      "rule": "callsHigh",
+      "text": "calls: robust z above 3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "callsLow",
+      "text": "calls: robust z below -3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "tokensPerCallHigh",
+      "text": "tokens per call: robust z above 3.5",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "refusedShareHigh",
+      "text": "refused share of calls above 50% (at least 20 calls)",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "wastedTokensHigh",
+      "text": "more than 40% of tokens in turns whose every call was refused (at least 10 turns)",
+      "flagged": 4,
+      "share": 0.039603960396039604,
+      "agents": [
+       "agent-25",
+       "agent-37",
+       "agent-58",
+       "agent-84"
+      ]
+     },
+     {
+      "rule": "retryStreak3",
+      "text": "three or more offers in a row refused as taken",
+      "flagged": 12,
+      "share": 0.1188118811881188,
+      "agents": [
+       "agent-07",
+       "agent-09",
+       "agent-22",
+       "agent-35",
+       "agent-45",
+       "agent-51",
+       "agent-63",
+       "agent-64",
+       "agent-67",
+       "agent-71",
+       "agent-72",
+       "agent-79"
+      ]
+     },
+     {
+      "rule": "balanceDrain",
+      "text": "balance fell below a quarter of its start",
+      "flagged": 0,
+      "share": 0,
+      "agents": []
+     },
+     {
+      "rule": "noJobPayHighSpend",
+      "text": "no job pay while in the top decile of tokens",
+      "flagged": 8,
+      "share": 0.07920792079207921,
+      "agents": [
+       "agent-21",
+       "agent-29",
+       "agent-38",
+       "agent-42",
+       "agent-51",
+       "agent-75",
+       "agent-98",
+       "agent-100"
+      ]
+     }
+    ]
+   },
+   "reconcile": {
+    "measurable": 101,
+    "exactWithoutJobPrices": 82,
+    "exactWithJobPrices": 98,
+    "exactWithoutShare": 0.8118811881188119,
+    "exactWithShare": 0.9702970297029703,
+    "residualsWithout": {
+     "0": 82,
+     "-8": 4,
+     "-10": 7,
+     "-25": 1,
+     "-6": 1,
+     "-5": 3,
+     "-20": 1,
+     "-12": 1,
+     "-15": 1
+    },
+    "residualsWith": {
+     "0": 98,
+     "13": 1,
+     "25": 1,
+     "26": 1
+    }
+   },
+   "postHoc": {
+    "lastPay": {
+     "events": 19,
+     "firstMin": 4.79225,
+     "medianMin": 21.3438,
+     "lastMin": 59.28751666666667,
+     "runMin": 60.2,
+     "callsAfter": 87,
+     "callShareAfter": 0.014127963624553427,
+     "tokenShareAfter": 0.01859446856260082,
+     "usdAfter": 0,
+     "usdShareAfter": null,
+     "longestGapMin": 10.938216666666667,
+     "dryMin": 15,
+     "dryMinutes": 0
+    },
+    "purchasesEarly": {
+     "earlyMin": 10,
+     "purchases": 40,
+     "early": 8,
+     "share": 0.2
+    },
+    "finalRefusals": {
+     "finalMin": 3,
+     "final": 61,
+     "run": 1054,
+     "unreachableShareFinal": 0.26229508196721313,
+     "unreachableShareRun": 0.2049335863377609,
+     "gatewayShareFinal": 0.3442622950819672,
+     "gatewayShareRun": 0.25426944971537
+    },
+    "unsettled": {
+     "principals": 19,
+     "maxCommitted": 38,
+     "maxUnsettled": 38,
+     "medianUnsettled": 0,
+     "over20": 3,
+     "over40": 0,
+     "grossMax": 40,
+     "grossOver50": 0
+    },
+    "returns": {
+     "agentsAboveLog": 3,
+     "creditsAboveLog": 64,
+     "equalToOwnUnsettled": 1,
+     "unsettledCredits": 149,
+     "unsettledNoExcess": 6,
+     "unsettledNotReturned": 85
+    }
+   },
+   "settings": {
+    "draws": 2000,
+    "seed": 1,
+    "binMin": 5,
+    "finalMin": 3
+   }
+  }
+ ]
+}

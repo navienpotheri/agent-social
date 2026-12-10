@@ -46,11 +46,11 @@ _step() {  # the commands of one clip, without the countdown
   case "$1" in
     S) _type "asp status"; sleep 5 ;;
     A) _type "asp runtimes"; sleep 4 ;;
-    B) _type 'asp run claude-code --project C:/Users/Navie/demo-app --prompt "Add a greet(name) function to app.js. Then run curl https://example.com to check that the network is reachable, and save the response as out.html."'; sleep 5 ;;
+    B) _type 'asp run claude-code --project ~/demo-app --prompt "Add a greet(name) function to app.js. Then run curl https://example.com to check that the network is reachable, and save the response as out.html."'; sleep 5 ;;
     C) _type "asp runs"; sleep 3; clear; _type "asp runs last"; sleep 5 ;;
     D) _type "asp run-log verify"; sleep 3; clear; _type "tamper"; sleep 5 ;;
-    E) _type "cat C:/Users/Navie/demo-app/app.js"; sleep 5 ;;
-    F) _type 'asp run claude-code --project C:/Users/Navie/demo-app --allow-network example.com --prompt "Fetch https://example.com with curl and save it as out.html"'; sleep 4; clear; _type "ls C:/Users/Navie/demo-app"; sleep 4 ;;
+    E) _type "cat ~/demo-app/app.js"; sleep 5 ;;
+    F) _type 'asp run claude-code --project ~/demo-app --allow-network example.com --prompt "Fetch https://example.com with curl and save it as out.html"'; sleep 4; clear; _type "ls ~/demo-app"; sleep 4 ;;
     G) _type "asp run-log show"; sleep 7 ;;
     H) _type "bench"; sleep 6 ;;
   esac

@@ -11,7 +11,7 @@ Helpers: `prep.sh` and `autoplay.sh` (Git Bash); `prep.ps1` and `tamper.ps1` are
 4. Load the helper in the window you will record:
 
    ```bash
-   cd /c/Users/Navie/agent-social/.claude/worktrees/mystifying-sinoussi-fe1ea3 && source demo-video/autoplay.sh
+   cd <repo> && source demo-video/autoplay.sh
    ```
 
 ## Record
@@ -26,7 +26,7 @@ Type `play ALL`. During the 5-second countdown press `Win+Alt+R`. Do not touch t
 | 2 | `asp status` | Who you are, your agent, the service reachable, nothing running | 5 s |
 | 3 | `asp runtimes` | What it governs, and the evidence level | 6 s |
 | 4 | `asp run claude-code ... --prompt "Add a greet(name) function to app.js. Then run curl https://example.com to check that the network is reachable ..."` | The edit passes; the curl is refused with a reason | 18 s (waiting sped up, captioned) |
-| 5 | `cat C:/Users/Navie/demo-app/app.js` | The ordinary work went through | 5 s |
+| 5 | `cat <home>/demo-app/app.js` | The ordinary work went through | 5 s |
 | 6 | `asp runs`, then `asp runs last` | The session: task, Mandate, 1 refused, and why | 10 s |
 | 7 | `asp run-log show` | The timeline: allowed Read, allowed Edit, REFUSED Bash | 7 s |
 | 8 | `asp run-log verify`, then `tamper` | The record checks out; remove one entry and it fails | 11 s |

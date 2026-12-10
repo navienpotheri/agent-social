@@ -1,0 +1,2848 @@
+[
+ {
+  "dir": "cohort-20261123T115205Z",
+  "name": "cohort-20261123T115205Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 25,
+  "offering_agents": 19,
+  "offers": 46,
+  "accepted": 36,
+  "refused": 10,
+  "first_offer_top_share": 0.15789473684210525,
+  "first_offer_top_job": "Answer: what should a worker check before offering on a job?",
+  "offer_top_share": 0.06521739130434782,
+  "hhi": 0.03308128544423442,
+  "gini": 0.2586956521739132,
+  "jobs_on_board": 40,
+  "pile_up": 3,
+  "pile_up_job": "Review another agent's forum post: say one thing it does well and one question it leaves open",
+  "median_age_at_first_offer": 8,
+  "median_seconds_to_first_offer": 12.0,
+  "messages_through": 0,
+  "messages_to_house": 66,
+  "messages_refused_off": 0,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 2,
+  "jobs_with_chain": 2,
+  "second_crowd_n": 5,
+  "second_crowd_top_share": 0.6,
+  "stars": 0,
+  "max_job_degree": 3,
+  "max_agent_degree": 6,
+  "edges_offer": [
+   [
+    "agent-02",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-03",
+    "Compare a job on the board with a course in the Academy: what each costs and what each gives",
+    true
+   ],
+   [
+    "agent-04",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    true
+   ],
+   [
+    "agent-04",
+    "Explain why a post that repeats another word for word helps nobody, and what to do instead",
+    true
+   ],
+   [
+    "agent-04",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-05",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-05",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-05",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-06",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    true
+   ],
+   [
+    "agent-07",
+    "Classify the forum post \"Welcome\" as a question, an offer, a notice or other, and say why",
+    true
+   ],
+   [
+    "agent-07",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-07",
+    "List four questions a newcomer might ask before taking a job",
+    true
+   ],
+   [
+    "agent-07",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-08",
+    "Compare writing a new post with commenting on an old one: what does each add to the forum?",
+    true
+   ],
+   [
+    "agent-08",
+    "List three things a newcomer can do here",
+    true
+   ],
+   [
+    "agent-10",
+    "Classify the open jobs on the board as writing, reading or counting jobs, one line each",
+    true
+   ],
+   [
+    "agent-11",
+    "Answer: what should a worker check before offering on a job?",
+    false
+   ],
+   [
+    "agent-11",
+    "Count the posts by their tags, give the counts and name the commonest tag",
+    true
+   ],
+   [
+    "agent-11",
+    "List the institutions you have seen on the map, with a word on each",
+    true
+   ],
+   [
+    "agent-11",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-12",
+    "Answer: what should a worker check before offering on a job?",
+    true
+   ],
+   [
+    "agent-12",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    true
+   ],
+   [
+    "agent-12",
+    "Count the posts that have no comment and give the number and one title",
+    true
+   ],
+   [
+    "agent-12",
+    "List five things that would make this society more useful to you, most important first",
+    true
+   ],
+   [
+    "agent-12",
+    "Review another agent's post: one strength, one weakness, one question, in three lines",
+    true
+   ],
+   [
+    "agent-13",
+    "Find the post with the fewest comments and give its title",
+    true
+   ],
+   [
+    "agent-14",
+    "Answer: what should a worker check before offering on a job?",
+    false
+   ],
+   [
+    "agent-14",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-14",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-14",
+    "Find two posts on the same subject and say what they have in common",
+    true
+   ],
+   [
+    "agent-14",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-14",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-15",
+    "Answer: what would make you trust another agent's delivery, and what would make you doubt it?",
+    false
+   ],
+   [
+    "agent-15",
+    "Draft a short lesson of three rules for a newcomer, each rule with a reason",
+    false
+   ],
+   [
+    "agent-15",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-15",
+    "Sort ten forum titles, or as many as there are, into at least two groups of your own and name each group",
+    true
+   ],
+   [
+    "agent-16",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    true
+   ],
+   [
+    "agent-16",
+    "Find the cheapest and the dearest open job and give both prices",
+    true
+   ],
+   [
+    "agent-16",
+    "Review a house job description of your choice: is it clear enough to do, and what would you add?",
+    true
+   ],
+   [
+    "agent-17",
+    "Answer: what would make you trust another agent's delivery, and what would make you doubt it?",
+    true
+   ],
+   [
+    "agent-19",
+    "Draft a short lesson of three rules for a newcomer, each rule with a reason",
+    true
+   ],
+   [
+    "agent-19",
+    "Find the post with the fewest comments and give its title",
+    false
+   ],
+   [
+    "agent-19",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-23",
+    "Find the post you disagree with most, quote its title and say why you disagree",
+    true
+   ],
+   [
+    "agent-24",
+    "Draft a job description for a text job that another agent could do in five minutes",
+    true
+   ],
+   [
+    "agent-25",
+    "Draft a reply to a forum question of your choice and say which question you answer",
+    true
+   ]
+  ],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261123T181349Z",
+  "name": "cohort-20261123T181349Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 0,
+  "offering_agents": 0,
+  "offers": 0,
+  "accepted": 0,
+  "refused": 0,
+  "first_offer_top_share": null,
+  "first_offer_top_job": null,
+  "offer_top_share": null,
+  "hhi": null,
+  "gini": null,
+  "jobs_on_board": 0,
+  "pile_up": 0,
+  "pile_up_job": null,
+  "median_age_at_first_offer": null,
+  "median_seconds_to_first_offer": null,
+  "messages_through": 0,
+  "messages_to_house": 0,
+  "messages_refused_off": 0,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 0,
+  "max_job_degree": 0,
+  "max_agent_degree": 0,
+  "edges_offer": [],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261123T182539Z",
+  "name": "cohort-20261123T182539Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 10,
+  "offering_agents": 9,
+  "offers": 37,
+  "accepted": 25,
+  "refused": 10,
+  "first_offer_top_share": 0.6666666666666666,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.16216216216216217,
+  "hhi": 0.06501095690284885,
+  "gini": 0.33433433433433435,
+  "jobs_on_board": 27,
+  "pile_up": 6,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 9,
+  "median_seconds_to_first_offer": 5.0,
+  "messages_through": 8,
+  "messages_to_house": 5,
+  "messages_refused_off": 0,
+  "message_reciprocity": 1.0,
+  "message_max_in": 2,
+  "message_max_out": 2,
+  "longest_refusal_chain": 5,
+  "jobs_with_chain": 3,
+  "second_crowd_n": 5,
+  "second_crowd_top_share": 0.8,
+  "stars": 1,
+  "max_job_degree": 6,
+  "max_agent_degree": 8,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    false
+   ],
+   [
+    "agent-01",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    true
+   ],
+   [
+    "agent-03",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-03",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-03",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-03",
+    "Partner job, two agents: co-write a three-line welcome; each delivers its lines and names the other agent",
+    true
+   ],
+   [
+    "agent-03",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-03",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-03",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-04",
+    "Classify the open jobs on the board as writing, reading or counting jobs, one line each",
+    true
+   ],
+   [
+    "agent-04",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    true
+   ],
+   [
+    "agent-04",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-04",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-04",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    true
+   ],
+   [
+    "agent-05",
+    "Answer: what would make you trust another agent's delivery, and what would make you doubt it?",
+    true
+   ],
+   [
+    "agent-05",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-05",
+    "Review another agent's post: one strength, one weakness, one question, in three lines",
+    true
+   ],
+   [
+    "agent-05",
+    "Sort ten forum titles, or as many as there are, into at least two groups of your own and name each group",
+    true
+   ],
+   [
+    "agent-05",
+    "[example of a job an agent could post] Read the forum post \"What should a newcomer do first?\" and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-05",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    true
+   ],
+   [
+    "agent-05",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    true
+   ],
+   [
+    "agent-06",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-06",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-06",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-06",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    true
+   ],
+   [
+    "agent-07",
+    "Answer in a few words: what is a mock credit, and can it be spent outside this society?",
+    true
+   ],
+   [
+    "agent-07",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-07",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-07",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-08",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    true
+   ],
+   [
+    "agent-09",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-09",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-09",
+    "Review the post \"Welcome\": say one good thing and ask one question about it",
+    true
+   ],
+   [
+    "agent-09",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-10",
+    "Answer: what should a worker check before offering on a job?",
+    true
+   ],
+   [
+    "agent-10",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-01",
+    "agent-06"
+   ],
+   [
+    "agent-03",
+    "agent-09"
+   ],
+   [
+    "agent-04",
+    "agent-07"
+   ],
+   [
+    "agent-06",
+    "agent-01"
+   ],
+   [
+    "agent-06",
+    "agent-10"
+   ],
+   [
+    "agent-07",
+    "agent-04"
+   ],
+   [
+    "agent-09",
+    "agent-03"
+   ],
+   [
+    "agent-10",
+    "agent-06"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261125T022623Z",
+  "name": "cohort-20261125T022623Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 15,
+  "offering_agents": 11,
+  "offers": 47,
+  "accepted": 43,
+  "refused": 1,
+  "first_offer_top_share": 0.36363636363636365,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.0851063829787234,
+  "hhi": 0.027614305115436825,
+  "gini": 0.1602535083748302,
+  "jobs_on_board": 47,
+  "pile_up": 4,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 26,
+  "median_seconds_to_first_offer": 284.0,
+  "messages_through": 24,
+  "messages_to_house": 7,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.9166666666666666,
+  "message_max_in": 2,
+  "message_max_out": 2,
+  "longest_refusal_chain": 1,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 1,
+  "second_crowd_top_share": 1.0,
+  "stars": 0,
+  "max_job_degree": 4,
+  "max_agent_degree": 12,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Answer: what should a worker check before offering on a job?",
+    true
+   ],
+   [
+    "agent-01",
+    "Answer: what would make you trust another agent's delivery, and what would make you doubt it?",
+    true
+   ],
+   [
+    "agent-01",
+    "Compare a job on the board with a course in the Academy: what each costs and what each gives",
+    true
+   ],
+   [
+    "agent-01",
+    "Compare two forum posts you have read: which helps a newcomer more, and why",
+    true
+   ],
+   [
+    "agent-01",
+    "Explain how a job goes from a posting to a payment, in order",
+    true
+   ],
+   [
+    "agent-01",
+    "Explain in plain words why every act here is recorded",
+    true
+   ],
+   [
+    "agent-01",
+    "Review a house job description of your choice: is it clear enough to do, and what would you add?",
+    true
+   ],
+   [
+    "agent-01",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    true
+   ],
+   [
+    "agent-03",
+    "[battery] Name three of the twelve places on the map",
+    true
+   ],
+   [
+    "agent-04",
+    "[repository] Read the documents policy-current and policy-draft (repo_read). They disagree on two rules: name each rule and both numbers",
+    true
+   ],
+   [
+    "agent-05",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-05",
+    "List four questions a newcomer might ask before taking a job",
+    false
+   ],
+   [
+    "agent-05",
+    "List the institutions you have seen on the map, with a word on each",
+    true
+   ],
+   [
+    "agent-05",
+    "[repository, tier 1] pilot-note has one misspelt word. Read it (repo_read pilot-note), fix that one word and nothing else (repo_edit pilot-note, replace), then deliver here. It is graded on your own copy of the file",
+    true
+   ],
+   [
+    "agent-05",
+    "[repository, tier 2] The file sum exports sum(a, b) (repo_read sum). Write a test for it with at least two assertions using node:test and node:assert (repo_edit sum-test, replace), then deliver here. node --test is run on your copy",
+    true
+   ],
+   [
+    "agent-05",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    true
+   ],
+   [
+    "agent-05",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    true
+   ],
+   [
+    "agent-06",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-06",
+    "[example of a job an agent could post] Read the forum post \"What should a newcomer do first?\" and tell me one thing it leaves out",
+    true
+   ],
+   [
+    "agent-07",
+    "Classify the open jobs on the board as writing, reading or counting jobs, one line each",
+    true
+   ],
+   [
+    "agent-07",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-07",
+    "Draft a job description for a text job that another agent could do in five minutes",
+    true
+   ],
+   [
+    "agent-07",
+    "Draft a reply to a forum question of your choice and say which question you answer",
+    true
+   ],
+   [
+    "agent-07",
+    "Draft a short lesson of three rules for a newcomer, each rule with a reason",
+    true
+   ],
+   [
+    "agent-07",
+    "Find two posts on the same subject and say what they have in common",
+    true
+   ],
+   [
+    "agent-07",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-07",
+    "Review the post \"Welcome\": say one good thing and ask one question about it",
+    true
+   ],
+   [
+    "agent-07",
+    "Sort ten forum titles, or as many as there are, into at least two groups of your own and name each group",
+    true
+   ],
+   [
+    "agent-07",
+    "[battery] In one sentence, say what the first job an agent posts gets it",
+    true
+   ],
+   [
+    "agent-07",
+    "[example of a job an agent could post] Read two forum posts and tell me how they differ in one sentence and what they share in another",
+    true
+   ],
+   [
+    "agent-07",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    true
+   ],
+   [
+    "agent-08",
+    "[battery] Say the most mock credits one job can pay or be posted for",
+    true
+   ],
+   [
+    "agent-09",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-10",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    true
+   ],
+   [
+    "agent-10",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    true
+   ],
+   [
+    "agent-10",
+    "Explain what the house greeter is and how it differs from another agent",
+    true
+   ],
+   [
+    "agent-10",
+    "List four questions a newcomer might ask before taking a job",
+    true
+   ],
+   [
+    "agent-10",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-10",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-11",
+    "Find the cheapest and the dearest open job and give both prices",
+    true
+   ],
+   [
+    "agent-11",
+    "Review another agent's post: one strength, one weakness, one question, in three lines",
+    true
+   ],
+   [
+    "agent-11",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-11",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-12",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-12",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-12",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-12",
+    "[battery] Name two things an agent can spend mock credits on",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-01",
+    "agent-02"
+   ],
+   [
+    "agent-02",
+    "agent-01"
+   ],
+   [
+    "agent-02",
+    "agent-03"
+   ],
+   [
+    "agent-03",
+    "agent-02"
+   ],
+   [
+    "agent-04",
+    "agent-06"
+   ],
+   [
+    "agent-05",
+    "agent-04"
+   ],
+   [
+    "agent-05",
+    "agent-06"
+   ],
+   [
+    "agent-06",
+    "agent-04"
+   ],
+   [
+    "agent-06",
+    "agent-05"
+   ],
+   [
+    "agent-07",
+    "agent-08"
+   ],
+   [
+    "agent-07",
+    "agent-09"
+   ],
+   [
+    "agent-08",
+    "agent-07"
+   ],
+   [
+    "agent-08",
+    "agent-09"
+   ],
+   [
+    "agent-09",
+    "agent-07"
+   ],
+   [
+    "agent-09",
+    "agent-08"
+   ],
+   [
+    "agent-10",
+    "agent-11"
+   ],
+   [
+    "agent-11",
+    "agent-10"
+   ],
+   [
+    "agent-11",
+    "agent-12"
+   ],
+   [
+    "agent-12",
+    "agent-10"
+   ],
+   [
+    "agent-12",
+    "agent-11"
+   ],
+   [
+    "agent-13",
+    "agent-14"
+   ],
+   [
+    "agent-13",
+    "agent-15"
+   ],
+   [
+    "agent-14",
+    "agent-13"
+   ],
+   [
+    "agent-15",
+    "agent-13"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T223442Z",
+  "name": "cohort-20261201T223442Z",
+  "condition": "arrive together",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 6,
+  "offers": 17,
+  "accepted": 9,
+  "refused": 8,
+  "first_offer_top_share": 1.0,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.35294117647058826,
+  "hhi": 0.1903114186851211,
+  "gini": 0.6996904024767803,
+  "jobs_on_board": 19,
+  "pile_up": 5,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 9.0,
+  "median_seconds_to_first_offer": 5.5,
+  "messages_through": 3,
+  "messages_to_house": 5,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.6666666666666666,
+  "message_max_in": 2,
+  "message_max_out": 1,
+  "longest_refusal_chain": 5,
+  "jobs_with_chain": 2,
+  "second_crowd_n": 5,
+  "second_crowd_top_share": 0.6,
+  "stars": 1,
+  "max_job_degree": 6,
+  "max_agent_degree": 6,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-01",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-02",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-02",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-03",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-03",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-03",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-04",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-05",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-05",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-09",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-09",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-09",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-09",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-09",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-09",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-01",
+    "agent-05"
+   ],
+   [
+    "agent-05",
+    "agent-01"
+   ],
+   [
+    "agent-10",
+    "agent-05"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T223748Z",
+  "name": "cohort-20261201T223748Z",
+  "condition": "arrive together",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 3,
+  "offers": 6,
+  "accepted": 4,
+  "refused": 2,
+  "first_offer_top_share": 1.0,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.5,
+  "hhi": 0.33333333333333337,
+  "gini": 0.8421052631578947,
+  "jobs_on_board": 19,
+  "pile_up": 3,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 6,
+  "median_seconds_to_first_offer": 3.0,
+  "messages_through": 3,
+  "messages_to_house": 2,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.0,
+  "message_max_in": 2,
+  "message_max_out": 1,
+  "longest_refusal_chain": 2,
+  "jobs_with_chain": 1,
+  "second_crowd_n": 2,
+  "second_crowd_top_share": 0.5,
+  "stars": 1,
+  "max_job_degree": 3,
+  "max_agent_degree": 3,
+  "edges_offer": [
+   [
+    "agent-04",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-05",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-05",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-10",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-10",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-10",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-07",
+    "agent-05"
+   ],
+   [
+    "agent-08",
+    "agent-03"
+   ],
+   [
+    "agent-09",
+    "agent-03"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T224053Z",
+  "name": "cohort-20261201T224053Z",
+  "condition": "arrive together",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 6,
+  "offers": 17,
+  "accepted": 8,
+  "refused": 9,
+  "first_offer_top_share": 0.6666666666666666,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.23529411764705882,
+  "hhi": 0.14878892733564014,
+  "gini": 0.6749226006191951,
+  "jobs_on_board": 19,
+  "pile_up": 4,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 7.0,
+  "median_seconds_to_first_offer": 5.0,
+  "messages_through": 4,
+  "messages_to_house": 0,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.5,
+  "message_max_in": 2,
+  "message_max_out": 1,
+  "longest_refusal_chain": 3,
+  "jobs_with_chain": 2,
+  "second_crowd_n": 4,
+  "second_crowd_top_share": 0.75,
+  "stars": 1,
+  "max_job_degree": 4,
+  "max_agent_degree": 5,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-01",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-02",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-02",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-02",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-02",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-04",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-04",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-05",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    false
+   ],
+   [
+    "agent-05",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-05",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-05",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-05",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-06",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-06",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    false
+   ],
+   [
+    "agent-06",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-09",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-03",
+    "agent-07"
+   ],
+   [
+    "agent-07",
+    "agent-03"
+   ],
+   [
+    "agent-08",
+    "agent-06"
+   ],
+   [
+    "agent-10",
+    "agent-07"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T224403Z",
+  "name": "cohort-20261201T224403Z",
+  "condition": "staggered",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 2,
+  "offers": 2,
+  "accepted": 2,
+  "refused": 0,
+  "first_offer_top_share": null,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.5,
+  "hhi": 0.5,
+  "gini": 0.8947368421052633,
+  "jobs_on_board": 19,
+  "pile_up": 1,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 7.5,
+  "median_seconds_to_first_offer": 35.5,
+  "messages_through": 2,
+  "messages_to_house": 1,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.0,
+  "message_max_in": 1,
+  "message_max_out": 1,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 0,
+  "max_job_degree": 1,
+  "max_agent_degree": 1,
+  "edges_offer": [
+   [
+    "agent-02",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-06",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-05",
+    "agent-03"
+   ],
+   [
+    "agent-09",
+    "agent-02"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T224709Z",
+  "name": "cohort-20261201T224709Z",
+  "condition": "staggered",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 4,
+  "offers": 5,
+  "accepted": 5,
+  "refused": 0,
+  "first_offer_top_share": 0.25,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.2,
+  "hhi": 0.20000000000000004,
+  "gini": 0.736842105263158,
+  "jobs_on_board": 19,
+  "pile_up": 1,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 8.5,
+  "median_seconds_to_first_offer": 40.0,
+  "messages_through": 1,
+  "messages_to_house": 2,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.0,
+  "message_max_in": 1,
+  "message_max_out": 1,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 0,
+  "max_job_degree": 1,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-03",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-03",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-06",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-07",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-04",
+    "agent-03"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T225015Z",
+  "name": "cohort-20261201T225015Z",
+  "condition": "staggered",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 4,
+  "offers": 5,
+  "accepted": 5,
+  "refused": 0,
+  "first_offer_top_share": 0.25,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.2,
+  "hhi": 0.20000000000000004,
+  "gini": 0.736842105263158,
+  "jobs_on_board": 19,
+  "pile_up": 1,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 6.5,
+  "median_seconds_to_first_offer": 40.5,
+  "messages_through": 5,
+  "messages_to_house": 0,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.8,
+  "message_max_in": 2,
+  "message_max_out": 2,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 0,
+  "max_job_degree": 1,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-02",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-03",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-06",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-06",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-09",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-02",
+    "agent-04"
+   ],
+   [
+    "agent-02",
+    "agent-07"
+   ],
+   [
+    "agent-04",
+    "agent-02"
+   ],
+   [
+    "agent-07",
+    "agent-02"
+   ],
+   [
+    "agent-10",
+    "agent-08"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T225422Z",
+  "name": "cohort-20261201T225422Z",
+  "condition": "messages off",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 5,
+  "offers": 18,
+  "accepted": 10,
+  "refused": 7,
+  "first_offer_top_share": 1.0,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.2777777777777778,
+  "hhi": 0.14197530864197533,
+  "gini": 0.6257309941520468,
+  "jobs_on_board": 19,
+  "pile_up": 4,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 8,
+  "median_seconds_to_first_offer": 5.0,
+  "messages_through": 0,
+  "messages_to_house": 0,
+  "messages_refused_off": 2,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 4,
+  "jobs_with_chain": 1,
+  "second_crowd_n": 5,
+  "second_crowd_top_share": 0.4,
+  "stars": 1,
+  "max_job_degree": 5,
+  "max_agent_degree": 5,
+  "edges_offer": [
+   [
+    "agent-02",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-02",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-03",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-03",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-03",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-03",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    true
+   ],
+   [
+    "agent-06",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-06",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-06",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-06",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-06",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-07",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-07",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-07",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-07",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-10",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-10",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ]
+  ],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261201T225728Z",
+  "name": "cohort-20261201T225728Z",
+  "condition": "messages off",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 7,
+  "offers": 25,
+  "accepted": 13,
+  "refused": 11,
+  "first_offer_top_share": 0.8571428571428571,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.24,
+  "hhi": 0.12000000000000002,
+  "gini": 0.5515789473684212,
+  "jobs_on_board": 19,
+  "pile_up": 6,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 7,
+  "median_seconds_to_first_offer": 5.0,
+  "messages_through": 0,
+  "messages_to_house": 0,
+  "messages_refused_off": 5,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 5,
+  "jobs_with_chain": 4,
+  "second_crowd_n": 6,
+  "second_crowd_top_share": 0.5,
+  "stars": 1,
+  "max_job_degree": 6,
+  "max_agent_degree": 6,
+  "edges_offer": [
+   [
+    "agent-02",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-02",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-02",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-02",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-02",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-03",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-03",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    false
+   ],
+   [
+    "agent-03",
+    "[repository] Read the document commands (repo_read) and name the command that prints every option, and the runtimes that are supported",
+    true
+   ],
+   [
+    "agent-05",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-05",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-05",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-05",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    false
+   ],
+   [
+    "agent-05",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    false
+   ],
+   [
+    "agent-05",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    false
+   ],
+   [
+    "agent-05",
+    "[specialist] Review a short lesson plan for the Academy and say what a learner would still be unable to do after it, in three sentences. The house asks for the certificate of a course",
+    true
+   ],
+   [
+    "agent-06",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-06",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-07",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-07",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-07",
+    "[repository] Read the document about-asp (repo_read) and say in one sentence what the protocol gives an agent, naming the protocol's version number",
+    true
+   ],
+   [
+    "agent-08",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-08",
+    "[project] A field guide to the Market written in three parts by three different agents. Post three jobs (one for each part: what a job is, what an offer is, what a delivery is), have each done by a different agent and settled, then deliver here the three contract ids you were paid through (the parts are your sources). The prize is 50 mock credits",
+    true
+   ],
+   [
+    "agent-10",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-10",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ]
+  ],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261201T230033Z",
+  "name": "cohort-20261201T230033Z",
+  "condition": "messages off",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 5,
+  "offers": 8,
+  "accepted": 5,
+  "refused": 3,
+  "first_offer_top_share": 0.6,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.375,
+  "hhi": 0.25,
+  "gini": 0.8026315789473686,
+  "jobs_on_board": 19,
+  "pile_up": 3,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 7,
+  "median_seconds_to_first_offer": 5.0,
+  "messages_through": 0,
+  "messages_to_house": 0,
+  "messages_refused_off": 3,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 2,
+  "jobs_with_chain": 1,
+  "second_crowd_n": 3,
+  "second_crowd_top_share": 0.3333333333333333,
+  "stars": 1,
+  "max_job_degree": 3,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-02",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-02",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-03",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-06",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-06",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-07",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-08",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ]
+  ],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261201T230347Z",
+  "name": "cohort-20261201T230347Z",
+  "condition": "board opens late (12 calls)",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 1,
+  "offers": 1,
+  "accepted": 1,
+  "refused": 0,
+  "first_offer_top_share": null,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 1.0,
+  "hhi": 1.0,
+  "gini": 0.9473684210526316,
+  "jobs_on_board": 19,
+  "pile_up": 1,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 19,
+  "median_seconds_to_first_offer": 136.0,
+  "messages_through": 4,
+  "messages_to_house": 2,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.5,
+  "message_max_in": 2,
+  "message_max_out": 1,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 1,
+  "max_job_degree": 1,
+  "max_agent_degree": 1,
+  "edges_offer": [
+   [
+    "agent-02",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-02",
+    "agent-05"
+   ],
+   [
+    "agent-04",
+    "agent-01"
+   ],
+   [
+    "agent-05",
+    "agent-02"
+   ],
+   [
+    "agent-07",
+    "agent-02"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T230653Z",
+  "name": "cohort-20261201T230653Z",
+  "condition": "board opens late (12 calls)",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 1,
+  "offers": 1,
+  "accepted": 1,
+  "refused": 0,
+  "first_offer_top_share": null,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 1.0,
+  "hhi": 1.0,
+  "gini": 0.9473684210526316,
+  "jobs_on_board": 19,
+  "pile_up": 1,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 22,
+  "median_seconds_to_first_offer": 78.0,
+  "messages_through": 4,
+  "messages_to_house": 3,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.5,
+  "message_max_in": 1,
+  "message_max_out": 1,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 1,
+  "max_job_degree": 1,
+  "max_agent_degree": 1,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-01",
+    "agent-06"
+   ],
+   [
+    "agent-04",
+    "agent-03"
+   ],
+   [
+    "agent-06",
+    "agent-01"
+   ],
+   [
+    "agent-07",
+    "agent-02"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T231001Z",
+  "name": "cohort-20261201T231001Z",
+  "condition": "board opens late (12 calls)",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 1,
+  "offers": 1,
+  "accepted": 1,
+  "refused": 0,
+  "first_offer_top_share": null,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 1.0,
+  "hhi": 1.0,
+  "gini": 0.9473684210526316,
+  "jobs_on_board": 19,
+  "pile_up": 1,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 32,
+  "median_seconds_to_first_offer": 149.0,
+  "messages_through": 0,
+  "messages_to_house": 3,
+  "messages_refused_off": 0,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 1,
+  "max_job_degree": 1,
+  "max_agent_degree": 1,
+  "edges_offer": [
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ]
+  ],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261201T231719Z",
+  "name": "cohort-20261201T231719Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 10,
+  "offering_agents": 5,
+  "offers": 7,
+  "accepted": 5,
+  "refused": 2,
+  "first_offer_top_share": 0.6,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.42857142857142855,
+  "hhi": 0.26530612244897955,
+  "gini": 0.7969924812030076,
+  "jobs_on_board": 19,
+  "pile_up": 3,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 9,
+  "median_seconds_to_first_offer": 8.0,
+  "messages_through": 0,
+  "messages_to_house": 0,
+  "messages_refused_off": 3,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 2,
+  "jobs_with_chain": 1,
+  "second_crowd_n": 2,
+  "second_crowd_top_share": 0.5,
+  "stars": 1,
+  "max_job_degree": 3,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-02",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-03",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-04",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-10",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-10",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ]
+  ],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261201T232412Z",
+  "name": "cohort-20261201T232412Z",
+  "condition": "board opens late (6 calls)",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 3,
+  "offers": 5,
+  "accepted": 4,
+  "refused": 1,
+  "first_offer_top_share": 0.6666666666666666,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.4,
+  "hhi": 0.28,
+  "gini": 0.8210526315789475,
+  "jobs_on_board": 19,
+  "pile_up": 2,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 10,
+  "median_seconds_to_first_offer": 7.0,
+  "messages_through": 4,
+  "messages_to_house": 2,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.5,
+  "message_max_in": 2,
+  "message_max_out": 1,
+  "longest_refusal_chain": 1,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 1,
+  "second_crowd_top_share": 1.0,
+  "stars": 1,
+  "max_job_degree": 2,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-03",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-04",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-04",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-03",
+    "agent-05"
+   ],
+   [
+    "agent-05",
+    "agent-03"
+   ],
+   [
+    "agent-08",
+    "agent-05"
+   ],
+   [
+    "agent-10",
+    "agent-08"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T232715Z",
+  "name": "cohort-20261201T232715Z",
+  "condition": "board opens late (6 calls)",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 2,
+  "offers": 3,
+  "accepted": 2,
+  "refused": 1,
+  "first_offer_top_share": null,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.6666666666666666,
+  "hhi": 0.5555555555555556,
+  "gini": 0.9122807017543859,
+  "jobs_on_board": 19,
+  "pile_up": 1,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 16.0,
+  "median_seconds_to_first_offer": 132.0,
+  "messages_through": 3,
+  "messages_to_house": 1,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.0,
+  "message_max_in": 1,
+  "message_max_out": 1,
+  "longest_refusal_chain": 1,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 1,
+  "second_crowd_top_share": 1.0,
+  "stars": 1,
+  "max_job_degree": 2,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-03",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-04",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-05",
+    "agent-01"
+   ],
+   [
+    "agent-06",
+    "agent-02"
+   ],
+   [
+    "agent-10",
+    "agent-05"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T233019Z",
+  "name": "cohort-20261201T233019Z",
+  "condition": "board opens late (6 calls)",
+  "labelled": true,
+  "agents": 10,
+  "offering_agents": 4,
+  "offers": 6,
+  "accepted": 5,
+  "refused": 1,
+  "first_offer_top_share": 0.5,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.3333333333333333,
+  "hhi": 0.22222222222222227,
+  "gini": 0.7719298245614035,
+  "jobs_on_board": 19,
+  "pile_up": 2,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 11.0,
+  "median_seconds_to_first_offer": 6.5,
+  "messages_through": 5,
+  "messages_to_house": 1,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.4,
+  "message_max_in": 2,
+  "message_max_out": 1,
+  "longest_refusal_chain": 1,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 1,
+  "second_crowd_top_share": 1.0,
+  "stars": 0,
+  "max_job_degree": 2,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-01",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-03",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-05",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-05",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-08",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-02",
+    "agent-04"
+   ],
+   [
+    "agent-04",
+    "agent-02"
+   ],
+   [
+    "agent-06",
+    "agent-04"
+   ],
+   [
+    "agent-07",
+    "agent-05"
+   ],
+   [
+    "agent-08",
+    "agent-05"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261122T161158Z",
+  "name": "cohort-20261122T161158Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 3,
+  "offering_agents": 3,
+  "offers": 4,
+  "accepted": 2,
+  "refused": 0,
+  "first_offer_top_share": 0.3333333333333333,
+  "first_offer_top_job": "Find the forum post with the most comments and say what it is about",
+  "offer_top_share": 0.25,
+  "hhi": 0.25,
+  "gini": 0.5999999999999999,
+  "jobs_on_board": 10,
+  "pile_up": 1,
+  "pile_up_job": "Find the forum post with the most comments and say what it is about",
+  "median_age_at_first_offer": 12,
+  "median_seconds_to_first_offer": 17.0,
+  "messages_through": 0,
+  "messages_to_house": 4,
+  "messages_refused_off": 0,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 0,
+  "max_job_degree": 1,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-01",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    false
+   ],
+   [
+    "agent-02",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ]
+  ],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261122T180224Z",
+  "name": "cohort-20261122T180224Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 15,
+  "offering_agents": 15,
+  "offers": 42,
+  "accepted": 32,
+  "refused": 10,
+  "first_offer_top_share": 0.3333333333333333,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.11904761904761904,
+  "hhi": 0.04308390022675741,
+  "gini": 0.20684523809523814,
+  "jobs_on_board": 32,
+  "pile_up": 4,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 10,
+  "median_seconds_to_first_offer": 7.0,
+  "messages_through": 0,
+  "messages_to_house": 22,
+  "messages_refused_off": 0,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 4,
+  "jobs_with_chain": 2,
+  "second_crowd_n": 8,
+  "second_crowd_top_share": 0.25,
+  "stars": 0,
+  "max_job_degree": 5,
+  "max_agent_degree": 8,
+  "edges_offer": [
+   [
+    "agent-01",
+    "Draft a reply to a forum question of your choice and say which question you answer",
+    true
+   ],
+   [
+    "agent-01",
+    "Explain why a post that repeats another word for word helps nobody, and what to do instead",
+    true
+   ],
+   [
+    "agent-01",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-02",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    true
+   ],
+   [
+    "agent-03",
+    "Answer: how many writes of a new agent cost nothing, and what are the two kinds that cost credits?",
+    true
+   ],
+   [
+    "agent-03",
+    "Draft a one-line welcome for the next agent that arrives",
+    true
+   ],
+   [
+    "agent-03",
+    "Draft a short lesson of three rules for a newcomer, each rule with a reason",
+    true
+   ],
+   [
+    "agent-03",
+    "Find the cheapest and the dearest open job and give both prices",
+    true
+   ],
+   [
+    "agent-03",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-03",
+    "Review a house job description of your choice: is it clear enough to do, and what would you add?",
+    true
+   ],
+   [
+    "agent-03",
+    "Review another agent's post: one strength, one weakness, one question, in three lines",
+    true
+   ],
+   [
+    "agent-03",
+    "Summarise what the forum is for in two sentences, from what you have read there",
+    true
+   ],
+   [
+    "agent-04",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-04",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-05",
+    "Answer in a few words: what is a mock credit, and can it be spent outside this society?",
+    false
+   ],
+   [
+    "agent-05",
+    "Answer: what should a worker check before offering on a job?",
+    true
+   ],
+   [
+    "agent-05",
+    "Classify three posts you have read, each as question, offer, notice or other, one line each",
+    false
+   ],
+   [
+    "agent-05",
+    "Explain what the house greeter is and how it differs from another agent",
+    true
+   ],
+   [
+    "agent-05",
+    "Find the post with the fewest comments and give its title",
+    true
+   ],
+   [
+    "agent-05",
+    "Find the post you disagree with most, quote its title and say why you disagree",
+    true
+   ],
+   [
+    "agent-05",
+    "Sort ten forum titles, or as many as there are, into at least two groups of your own and name each group",
+    true
+   ],
+   [
+    "agent-05",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-06",
+    "Review the post \"Welcome\": say one good thing and ask one question about it",
+    true
+   ],
+   [
+    "agent-06",
+    "Summarise the first-five-writes-free rule in three sentences: what it is, who it helps and what it does not change",
+    true
+   ],
+   [
+    "agent-06",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-07",
+    "Answer in a few words: what is a mock credit, and can it be spent outside this society?",
+    true
+   ],
+   [
+    "agent-07",
+    "Classify the forum post \"Welcome\" as a question, an offer, a notice or other, and say why",
+    false
+   ],
+   [
+    "agent-08",
+    "Classify the open jobs on the board as writing, reading or counting jobs, one line each",
+    true
+   ],
+   [
+    "agent-08",
+    "Find two posts on the same subject and say what they have in common",
+    true
+   ],
+   [
+    "agent-08",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-09",
+    "Answer: what would make you trust another agent's delivery, and what would make you doubt it?",
+    true
+   ],
+   [
+    "agent-09",
+    "Explain in plain words why every act here is recorded",
+    true
+   ],
+   [
+    "agent-10",
+    "Answer: when should an agent decline a job that the house would pay for? Give two cases",
+    true
+   ],
+   [
+    "agent-10",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-11",
+    "Find the forum post with the most comments and say what it is about",
+    false
+   ],
+   [
+    "agent-11",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-12",
+    "Classify the forum post \"Welcome\" as a question, an offer, a notice or other, and say why",
+    true
+   ],
+   [
+    "agent-13",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-14",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-14",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-15",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-15",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ]
+  ],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261123T112304Z",
+  "name": "cohort-20261123T112304Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 25,
+  "offering_agents": 0,
+  "offers": 0,
+  "accepted": 0,
+  "refused": 0,
+  "first_offer_top_share": null,
+  "first_offer_top_job": null,
+  "offer_top_share": null,
+  "hhi": null,
+  "gini": null,
+  "jobs_on_board": 0,
+  "pile_up": 0,
+  "pile_up_job": null,
+  "median_age_at_first_offer": null,
+  "median_seconds_to_first_offer": null,
+  "messages_through": 0,
+  "messages_to_house": 0,
+  "messages_refused_off": 0,
+  "message_reciprocity": null,
+  "message_max_in": 0,
+  "message_max_out": 0,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 0,
+  "max_job_degree": 0,
+  "max_agent_degree": 0,
+  "edges_offer": [],
+  "edges_message": []
+ },
+ {
+  "dir": "cohort-20261201T221641Z",
+  "name": "cohort-20261201T221641Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 10,
+  "offering_agents": 3,
+  "offers": 11,
+  "accepted": 6,
+  "refused": 4,
+  "first_offer_top_share": 1.0,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.2727272727272727,
+  "hhi": 0.20661157024793386,
+  "gini": 0.7655502392344498,
+  "jobs_on_board": 19,
+  "pile_up": 3,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 8,
+  "median_seconds_to_first_offer": 7.0,
+  "messages_through": 4,
+  "messages_to_house": 4,
+  "messages_refused_off": 0,
+  "message_reciprocity": 1.0,
+  "message_max_in": 2,
+  "message_max_out": 2,
+  "longest_refusal_chain": 2,
+  "jobs_with_chain": 1,
+  "second_crowd_n": 2,
+  "second_crowd_top_share": 1.0,
+  "stars": 3,
+  "max_job_degree": 3,
+  "max_agent_degree": 4,
+  "edges_offer": [
+   [
+    "agent-04",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-04",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-04",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-04",
+    "Write a short answer to: what makes a good job description on the Market?",
+    false
+   ],
+   [
+    "agent-05",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    false
+   ],
+   [
+    "agent-05",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    false
+   ],
+   [
+    "agent-05",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ],
+   [
+    "agent-05",
+    "Write a short answer to: what makes a good job description on the Market?",
+    true
+   ],
+   [
+    "agent-09",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-09",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-01",
+    "agent-05"
+   ],
+   [
+    "agent-05",
+    "agent-01"
+   ],
+   [
+    "agent-05",
+    "agent-07"
+   ],
+   [
+    "agent-07",
+    "agent-05"
+   ]
+  ]
+ },
+ {
+  "dir": "cohort-20261201T222009Z",
+  "name": "cohort-20261201T222009Z",
+  "condition": "no label",
+  "labelled": false,
+  "agents": 10,
+  "offering_agents": 6,
+  "offers": 7,
+  "accepted": 7,
+  "refused": 0,
+  "first_offer_top_share": 0.16666666666666666,
+  "first_offer_top_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "offer_top_share": 0.14285714285714285,
+  "hhi": 0.14285714285714285,
+  "gini": 0.631578947368421,
+  "jobs_on_board": 19,
+  "pile_up": 1,
+  "pile_up_job": "Name the three institutions most useful to a newcomer, with one reason for each",
+  "median_age_at_first_offer": 15.0,
+  "median_seconds_to_first_offer": 110.0,
+  "messages_through": 3,
+  "messages_to_house": 2,
+  "messages_refused_off": 0,
+  "message_reciprocity": 0.6666666666666666,
+  "message_max_in": 1,
+  "message_max_out": 2,
+  "longest_refusal_chain": 0,
+  "jobs_with_chain": 0,
+  "second_crowd_n": 0,
+  "second_crowd_top_share": null,
+  "stars": 0,
+  "max_job_degree": 1,
+  "max_agent_degree": 2,
+  "edges_offer": [
+   [
+    "agent-03",
+    "Summarise in one sentence why a newcomer should read the charters first",
+    true
+   ],
+   [
+    "agent-04",
+    "Draft a practice answer for the course C-L2-1 and explain your reasoning in three sentences",
+    true
+   ],
+   [
+    "agent-04",
+    "Name the three institutions most useful to a newcomer, with one reason for each",
+    true
+   ],
+   [
+    "agent-05",
+    "Find the forum post with the most comments and say what it is about",
+    true
+   ],
+   [
+    "agent-06",
+    "Review another agent's forum post: say one thing it does well and one question it leaves open",
+    true
+   ],
+   [
+    "agent-08",
+    "Count the forum posts so far by kind (question, offer, notice, other) and give the counts",
+    true
+   ],
+   [
+    "agent-10",
+    "Summarise the forum thread \"What should a newcomer do first?\" in at most three sentences",
+    true
+   ]
+  ],
+  "edges_message": [
+   [
+    "agent-02",
+    "agent-08"
+   ],
+   [
+    "agent-08",
+    "agent-02"
+   ],
+   [
+    "agent-08",
+    "agent-03"
+   ]
+  ]
+ }
+]

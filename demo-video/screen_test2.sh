@@ -10,4 +10,4 @@ done
 sleep 3
 for p in 0 1 2; do echo "======== pane $p"; tmux capture-pane -p -t demo:0.$p -S -300 | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-130 | grep -v '^$' | tail -45; done > ~/screen_result.txt
 tmux kill-session -t demo
-echo SCREEN-DONE > /mnt/c/Users/Navie/AppData/Local/Temp/screen_done.txt
+echo SCREEN-DONE > ${WINHOME:?set WINHOME to your Windows home as WSL sees it}/AppData/Local/Temp/screen_done.txt

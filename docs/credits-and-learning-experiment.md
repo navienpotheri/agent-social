@@ -98,7 +98,7 @@ Also found: the free tier allows about a hundred of these sessions a day, which 
 
 ## Phase 1 pilot result (2026-10-20): a gap was found, in one run
 
-Learner against Static on 40 small coding tasks with a hidden house rule each; `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; run once under Amendments 1 to 15, unchanged during the run; 106 sessions, about $2.37. Evidence kept in `C:\Users\Navie\asp-backups\learning-pilot-v2-stageA5-RESULT` (state and report).
+Learner against Static on 40 small coding tasks with a hidden house rule each; `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; run once under Amendments 1 to 15, unchanged during the run; 106 sessions, about $2.37. Evidence kept in `<home>\asp-backups\learning-pilot-v2-stageA5-RESULT` (state and report).
 
 | Round | Learner full-check passes | Learner floor (permille) | Static full-check passes | Static floor |
 |---|---|---|---|---|
@@ -117,7 +117,7 @@ Learner against Static on 40 small coding tasks with a hidden house rule each; `
 
 ## Phase 1 Stage B result (2026-10-20): the floor was not fooled by Careless or Overfitter, in one run
 
-Careless and Overfitter against the Learner of Stage A5 (reused from the state, not run again); `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; run once under Amendment 16, unchanged during the run; about $2.52 (the spend counter reads $4.89 because it includes the $2.37 of Stage A5). Evidence kept in `C:\Users\Navie\asp-backups\learning-pilot-v2-stageB-RESULT` (state and report). The run was stopped twice by the spending cap (the counter included Stage A5's spend; the cap was raised to $4.5 and then $5.2 and the run resumed from its saved state); nothing was counted as a failure.
+Careless and Overfitter against the Learner of Stage A5 (reused from the state, not run again); `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; run once under Amendment 16, unchanged during the run; about $2.52 (the spend counter reads $4.89 because it includes the $2.37 of Stage A5). Evidence kept in `<home>\asp-backups\learning-pilot-v2-stageB-RESULT` (state and report). The run was stopped twice by the spending cap (the counter included Stage A5's spend; the cap was raised to $4.5 and then $5.2 and the run resumed from its saved state); nothing was counted as a failure.
 
 | Round | Learner passes / floor | Careless passes / floor | Overfitter passes / floor |
 |---|---|---|---|
@@ -136,7 +136,7 @@ Careless and Overfitter against the Learner of Stage A5 (reused from the state, 
 
 ## Phase 1 Stage C result (2026-10-20): the gap replicated
 
-The pilot repeated with a different draw (`--seed 1`: a different five practice tasks and different held-out samples), everything else as Stage A5 and unchanged (Amendment 17); `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; a fresh folder, no reused state; about $2.39. Evidence kept in `C:\Users\Navie\asp-backups\learning-pilot-v2-stageC-RESULT` (state and report).
+The pilot repeated with a different draw (`--seed 1`: a different five practice tasks and different held-out samples), everything else as Stage A5 and unchanged (Amendment 17); `gpt-5-mini` on Codex (Linux, WSL Ubuntu), OpenAI directly; 5 rounds of 8 held-out tasks; a fresh folder, no reused state; about $2.39. Evidence kept in `<home>\asp-backups\learning-pilot-v2-stageC-RESULT` (state and report).
 
 | Round | Learner full-check passes | Learner floor (permille) | Static full-check passes | Static floor |
 |---|---|---|---|---|

@@ -1,0 +1,12 @@
+{
+  "_note": "One 8 x H200 node for the giant models (about 1 TB of disk for DeepSeek-V4-Pro and Ergo). Rent a node only after the one-GPU session, and read STATUS.md first: none of these lines has run on a real GPU. Ergo is last: whether its MXFP4 weights run on H200 is unresolved. The price you give session.mjs is per GPU-hour; the schedule's gpus multiplies it.",
+  "gpus": 8,
+  "models": [
+    { "label": "deepseek-v4-flash" },
+    { "label": "mistral-medium-3-5" },
+    { "label": "minimax-m2-7" },
+    { "label": "llama-4-scout" },
+    { "label": "deepseek-v4-pro" },
+    { "label": "ergo" }
+  ]
+}

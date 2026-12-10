@@ -1,0 +1,29 @@
+{
+ "model": "claude-haiku-5-5",
+ "providerUrl": "https://api.anthropic.com",
+ "arms": [
+  "as-seen",
+  "whole-board",
+  "whole-shuffled",
+  "no-agenda-jobs",
+  "offers-shown",
+  "told-of-others",
+  "retry-as-seen",
+  "retry-no-names",
+  "retry-random-names"
+ ],
+ "samples": 30,
+ "totalUsd": 3,
+ "price": {
+  "inPerM": 1.5,
+  "outPerM": 7.5
+ },
+ "seed": 1,
+ "askWhy": false,
+ "source": {
+  "run": "cohort-20261123T182539Z",
+  "startedAt": "2026-11-23T18:25:39.000Z",
+  "seconds": 15,
+  "note": "Cut from a real cohort run of mock agents; mock credits; the text is the model's own output. No keys."
+ }
+}

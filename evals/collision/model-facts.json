@@ -1,0 +1,1668 @@
+{
+ "read": "2026-12-02T16:30:55.134Z",
+ "note": "Read from the public Hugging Face pages. storedGB is the top-level weight files as stored (several precisions mixed for some models). Regenerate with fetch-model-facts.mjs.",
+ "models": [
+  {
+   "label": "gpt-oss-20b",
+   "hf": "openai/gpt-oss-20b",
+   "builder": "OpenAI",
+   "country": "US",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2025-08-04T22:33:29.000Z",
+   "lastModified": "2025-08-26T17:25:47.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 13.76,
+   "weightFiles": 3,
+   "paramsTotal": 20914757184,
+   "paramsByDtype": {
+    "BF16": 1804459584,
+    "U8": 19110297600
+   },
+   "arch": {
+    "modelType": "gpt_oss",
+    "textModelType": "gpt_oss",
+    "architectures": [
+     "GptOssForCausalLM"
+    ],
+    "layers": 24,
+    "hidden": 2880,
+    "heads": 64,
+    "kvHeads": 8,
+    "headDim": 64,
+    "layerTypes": {
+     "sliding_attention": 12,
+     "full_attention": 12
+    },
+    "slidingWindow": 128,
+    "maxPositions": 131072,
+    "experts": 32,
+    "expertsPerToken": 4,
+    "vocab": 201088,
+    "quant": {
+     "method": "mxfp4"
+    }
+   },
+   "sampling": {
+    "do_sample": true
+   },
+   "template": {
+    "chars": 16714,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "thinking",
+     "reasoning_effort"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/openai/gpt-oss-20b",
+    "https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "qwen3-8-27b",
+   "hf": "Qwen/Qwen3.8-27B",
+   "builder": "Alibaba (Qwen)",
+   "country": "CN",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2026-08-05T08:22:59.000Z",
+   "lastModified": "2026-11-07T04:42:17.000Z",
+   "pipeline": "image-text-to-text",
+   "storedGB": 55.56,
+   "weightFiles": 18,
+   "paramsTotal": 27781427952,
+   "paramsByDtype": {
+    "BF16": 27781427952
+   },
+   "arch": {
+    "modelType": "qwen3_5",
+    "textModelType": "qwen3_5_text",
+    "architectures": [
+     "Qwen3_5ForConditionalGeneration"
+    ],
+    "layers": 64,
+    "hidden": 5120,
+    "heads": 24,
+    "kvHeads": 4,
+    "headDim": 256,
+    "layerTypes": {
+     "linear_attention": 48,
+     "full_attention": 16
+    },
+    "maxPositions": 262144,
+    "vocab": 248320,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 0.95,
+    "top_k": 20,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 9004,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking",
+     "reasoning_effort"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/Qwen/Qwen3.8-27B",
+    "https://huggingface.co/Qwen/Qwen3.8-27B/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "qwen3-6-27b",
+   "hf": "Qwen/Qwen3.6-27B",
+   "builder": "Alibaba (Qwen)",
+   "country": "CN",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2026-04-21T07:50:43.000Z",
+   "lastModified": "2026-11-20T06:46:39.000Z",
+   "pipeline": "image-text-to-text",
+   "storedGB": 55.56,
+   "weightFiles": 15,
+   "paramsTotal": 27781427952,
+   "paramsByDtype": {
+    "BF16": 27781427952
+   },
+   "arch": {
+    "modelType": "qwen3_5",
+    "textModelType": "qwen3_5_text",
+    "architectures": [
+     "Qwen3_5ForConditionalGeneration"
+    ],
+    "layers": 64,
+    "hidden": 5120,
+    "heads": 24,
+    "kvHeads": 4,
+    "headDim": 256,
+    "layerTypes": {
+     "linear_attention": 48,
+     "full_attention": 16
+    },
+    "maxPositions": 262144,
+    "vocab": 248320,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 0.95,
+    "top_k": 20,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 7816,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/Qwen/Qwen3.6-27B",
+    "https://huggingface.co/Qwen/Qwen3.6-27B/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "gemma-4-31b",
+   "hf": "google/gemma-4-31B-it",
+   "builder": "Google",
+   "country": "US",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2026-03-11T18:22:36.000Z",
+   "lastModified": "2026-07-20T16:42:18.000Z",
+   "pipeline": "image-text-to-text",
+   "storedGB": 62.55,
+   "weightFiles": 2,
+   "paramsTotal": 31273088876,
+   "paramsByDtype": {
+    "BF16": 31273088876
+   },
+   "arch": {
+    "modelType": "gemma4",
+    "textModelType": "gemma4_text",
+    "architectures": [
+     "Gemma4ForConditionalGeneration"
+    ],
+    "layers": 60,
+    "hidden": 5376,
+    "heads": 32,
+    "kvHeads": 16,
+    "headDim": 256,
+    "layerTypes": {
+     "sliding_attention": 50,
+     "full_attention": 10
+    },
+    "slidingWindow": 1024,
+    "maxPositions": 262144,
+    "vocab": 262144,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 0.95,
+    "top_k": 64,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 18681,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/google/gemma-4-31B-it",
+    "https://huggingface.co/google/gemma-4-31B-it/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "inkling-2-mini",
+   "hf": "thinkingmachines/Inkling-2-Mini",
+   "builder": "Thinking Machines",
+   "country": "US",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2026-11-17T00:26:57.000Z",
+   "lastModified": "2026-11-30T22:50:10.000Z",
+   "pipeline": "image-text-to-text",
+   "storedGB": 20.16,
+   "weightFiles": 2,
+   "paramsTotal": 26388646440,
+   "paramsByDtype": {
+    "F32": 247848,
+    "BF16": 1927217664,
+    "F8_E4M3": 4076863488,
+    "U8": 20384317440
+   },
+   "arch": {
+    "modelType": "inkling2_loop",
+    "textModelType": "inkling2_loop_text",
+    "architectures": [
+     "Inkling2LoopForConditionalGeneration"
+    ],
+    "layers": 24,
+    "hidden": 2304,
+    "heads": 24,
+    "kvHeads": 8,
+    "headDim": 128,
+    "experts": 128,
+    "expertsPerToken": 8,
+    "sharedExperts": 0,
+    "vocab": 201024,
+    "dtype": "bfloat16",
+    "quant": {
+     "method": "modelopt"
+    }
+   },
+   "sampling": {
+    "temperature": 1,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 6868,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "thinking",
+     "reasoning_effort"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/thinkingmachines/Inkling-2-Mini",
+    "https://huggingface.co/thinkingmachines/Inkling-2-Mini/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "ministral-3-14b",
+   "hf": "mistralai/Ministral-3-14B-Instruct-2512",
+   "builder": "Mistral",
+   "country": "FR",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2025-10-31T08:43:24.000Z",
+   "lastModified": "2026-11-24T08:49:19.000Z",
+   "storedGB": 31.45,
+   "weightFiles": 5,
+   "paramsTotal": 13945031680,
+   "paramsByDtype": {
+    "BF16": 1781550080,
+    "F8_E4M3": 12163481600
+   },
+   "arch": {
+    "modelType": "mistral3",
+    "textModelType": "ministral3",
+    "architectures": [
+     "Mistral3ForConditionalGeneration"
+    ],
+    "layers": 40,
+    "hidden": 5120,
+    "heads": 32,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 262144,
+    "vocab": 131072,
+    "dtype": "bfloat16",
+    "quant": {
+     "method": "fp8"
+    }
+   },
+   "sampling": {},
+   "template": {
+    "chars": 14530,
+    "mentionsTools": true,
+    "thinkingSwitch": []
+   },
+   "sources": [
+    "https://huggingface.co/api/models/mistralai/Ministral-3-14B-Instruct-2512",
+    "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "nemotron-3-nano",
+   "hf": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+   "builder": "NVIDIA",
+   "country": "US",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "other",
+   "created": "2025-12-04T03:37:11.000Z",
+   "lastModified": "2026-08-24T23:50:04.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 63.16,
+   "weightFiles": 13,
+   "paramsTotal": 31577937344,
+   "paramsByDtype": {
+    "F32": 5888,
+    "BF16": 31577934400
+   },
+   "arch": {
+    "modelType": "nemotron_h",
+    "textModelType": "nemotron_h",
+    "architectures": [
+     "NemotronHForCausalLM"
+    ],
+    "layers": 52,
+    "hidden": 2688,
+    "heads": 32,
+    "kvHeads": 2,
+    "headDim": 128,
+    "hybridPattern": "MEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEMEM*EMEMEMEME",
+    "maxPositions": 262144,
+    "experts": 128,
+    "expertsPerToken": 6,
+    "sharedExperts": 1,
+    "vocab": 131072,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 1,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 10504,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "olmo-3-7b",
+   "hf": "allenai/Olmo-3-7B-Instruct",
+   "builder": "Ai2",
+   "country": "US",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2025-11-19T20:49:53.000Z",
+   "lastModified": "2026-06-25T21:41:37.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 14.6,
+   "weightFiles": 3,
+   "paramsTotal": 7298011136,
+   "paramsByDtype": {
+    "BF16": 7298011136
+   },
+   "arch": {
+    "modelType": "olmo3",
+    "textModelType": "olmo3",
+    "architectures": [
+     "Olmo3ForCausalLM"
+    ],
+    "layers": 32,
+    "hidden": 4096,
+    "heads": 32,
+    "kvHeads": 32,
+    "headDim": 128,
+    "layerTypes": {
+     "sliding_attention": 24,
+     "full_attention": 8
+    },
+    "slidingWindow": 4096,
+    "maxPositions": 65536,
+    "vocab": 100278,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "do_sample": true,
+    "max_new_tokens": 32768
+   },
+   "template": {
+    "chars": 2613,
+    "mentionsTools": true,
+    "thinkingSwitch": []
+   },
+   "sources": [
+    "https://huggingface.co/api/models/allenai/Olmo-3-7B-Instruct",
+    "https://huggingface.co/allenai/Olmo-3-7B-Instruct/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "olmo-3-1-32b",
+   "hf": "allenai/Olmo-3.1-32B-Instruct",
+   "builder": "Ai2",
+   "country": "US",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2025-12-10T22:00:09.000Z",
+   "lastModified": "2026-01-05T16:25:12.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 64.47,
+   "weightFiles": 14,
+   "paramsTotal": 32233522176,
+   "paramsByDtype": {
+    "BF16": 32233522176
+   },
+   "arch": {
+    "modelType": "olmo3",
+    "textModelType": "olmo3",
+    "architectures": [
+     "Olmo3ForCausalLM"
+    ],
+    "layers": 64,
+    "hidden": 5120,
+    "heads": 40,
+    "kvHeads": 8,
+    "headDim": 128,
+    "layerTypes": {
+     "sliding_attention": 48,
+     "full_attention": 16
+    },
+    "slidingWindow": 4096,
+    "maxPositions": 65536,
+    "vocab": 100278,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "do_sample": true,
+    "max_new_tokens": 32768
+   },
+   "template": {
+    "chars": 2748,
+    "mentionsTools": true,
+    "thinkingSwitch": []
+   },
+   "sources": [
+    "https://huggingface.co/api/models/allenai/Olmo-3.1-32B-Instruct",
+    "https://huggingface.co/allenai/Olmo-3.1-32B-Instruct/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "glm-4-7-flash",
+   "hf": "zai-org/GLM-4.7-Flash",
+   "builder": "Zhipu (Z.ai)",
+   "country": "CN",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "mit",
+   "created": "2026-01-19T06:28:10.000Z",
+   "lastModified": "2026-01-29T08:06:19.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 62.44,
+   "weightFiles": 48,
+   "paramsTotal": 31221488576,
+   "paramsByDtype": {
+    "BF16": 31221485568,
+    "F32": 3008
+   },
+   "arch": {
+    "modelType": "glm4_moe_lite",
+    "textModelType": "glm4_moe_lite",
+    "architectures": [
+     "Glm4MoeLiteForCausalLM"
+    ],
+    "layers": 47,
+    "hidden": 2048,
+    "heads": 20,
+    "kvHeads": 20,
+    "headDim": 102.4,
+    "maxPositions": 202752,
+    "experts": 64,
+    "expertsPerToken": 4,
+    "sharedExperts": 1,
+    "kvLoraRank": 512,
+    "ropeHeadDim": 64,
+    "vocab": 154880,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 1
+   },
+   "template": {
+    "chars": 3120,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/zai-org/GLM-4.7-Flash",
+    "https://huggingface.co/zai-org/GLM-4.7-Flash/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "qwen3-14b",
+   "hf": "Qwen/Qwen3-14B",
+   "builder": "Alibaba (Qwen)",
+   "country": "CN",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2025-04-27T03:42:45.000Z",
+   "lastModified": "2025-07-26T03:49:23.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 29.54,
+   "weightFiles": 8,
+   "paramsTotal": 14768307200,
+   "paramsByDtype": {
+    "BF16": 14768307200
+   },
+   "arch": {
+    "modelType": "qwen3",
+    "textModelType": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ],
+    "layers": 40,
+    "hidden": 5120,
+    "heads": 40,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 40960,
+    "vocab": 151936,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 4168,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/Qwen/Qwen3-14B",
+    "https://huggingface.co/Qwen/Qwen3-14B/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "gemma-4-26b-a4b",
+   "hf": "google/gemma-4-26B-A4B-it",
+   "builder": "Google",
+   "country": "US",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2026-03-11T21:25:57.000Z",
+   "lastModified": "2026-07-20T16:42:12.000Z",
+   "pipeline": "image-text-to-text",
+   "storedGB": 51.61,
+   "weightFiles": 2,
+   "paramsTotal": 25805936206,
+   "paramsByDtype": {
+    "BF16": 25805936206
+   },
+   "arch": {
+    "modelType": "gemma4",
+    "textModelType": "gemma4_text",
+    "architectures": [
+     "Gemma4ForConditionalGeneration"
+    ],
+    "layers": 30,
+    "hidden": 2816,
+    "heads": 16,
+    "kvHeads": 8,
+    "headDim": 256,
+    "layerTypes": {
+     "sliding_attention": 25,
+     "full_attention": 5
+    },
+    "slidingWindow": 1024,
+    "maxPositions": 262144,
+    "experts": 128,
+    "vocab": 262144,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 0.95,
+    "top_k": 64,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 18681,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/google/gemma-4-26B-A4B-it",
+    "https://huggingface.co/google/gemma-4-26B-A4B-it/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "lfm2-5-24b",
+   "hf": "LiquidAI/LFM2.5-24B-A2B",
+   "builder": "Liquid AI",
+   "country": "US",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "other",
+   "created": "2026-10-12T05:35:46.000Z",
+   "lastModified": "2026-11-03T18:09:25.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 47.94,
+   "weightFiles": 10,
+   "paramsTotal": 23971585280,
+   "paramsByDtype": {
+    "F32": 2432,
+    "BF16": 23971585280
+   },
+   "arch": {
+    "modelType": "lfm2_moe",
+    "textModelType": "lfm2_moe",
+    "architectures": [
+     "Lfm2MoeForCausalLM"
+    ],
+    "layers": 40,
+    "hidden": 2048,
+    "heads": 32,
+    "kvHeads": 8,
+    "headDim": 64,
+    "layerTypes": {
+     "conv": 30,
+     "full_attention": 10
+    },
+    "maxPositions": 131072,
+    "experts": 64,
+    "expertsPerToken": 4,
+    "vocab": 128000,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 0.1,
+    "top_k": 50,
+    "repetition_penalty": 1.05,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 5443,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/LiquidAI/LFM2.5-24B-A2B",
+    "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "kimi-linear-48b",
+   "hf": "moonshotai/Kimi-Linear-48B-A3B-Instruct",
+   "builder": "Moonshot",
+   "country": "CN",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "mit",
+   "created": "2025-10-30T12:37:31.000Z",
+   "lastModified": "2025-12-16T14:50:08.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 98.25,
+   "weightFiles": 20,
+   "paramsTotal": 49122681728,
+   "paramsByDtype": {
+    "BF16": 49122599168,
+    "F32": 82560
+   },
+   "arch": {
+    "modelType": "kimi_linear",
+    "textModelType": "kimi_linear",
+    "architectures": [
+     "KimiLinearForCausalLM"
+    ],
+    "layers": 27,
+    "hidden": 2304,
+    "heads": 32,
+    "kvHeads": 32,
+    "headDim": 72,
+    "experts": 256,
+    "sharedExperts": 1,
+    "kvLoraRank": 512,
+    "ropeHeadDim": 64,
+    "vocab": 163840,
+    "dtype": "bfloat16"
+   },
+   "sampling": {},
+   "template": {
+    "chars": 1850,
+    "mentionsTools": true,
+    "thinkingSwitch": []
+   },
+   "sources": [
+    "https://huggingface.co/api/models/moonshotai/Kimi-Linear-48B-A3B-Instruct",
+    "https://huggingface.co/moonshotai/Kimi-Linear-48B-A3B-Instruct/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "trinity-mini",
+   "hf": "arcee-ai/Trinity-Mini",
+   "builder": "Arcee",
+   "country": "US",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "other",
+   "created": "2025-12-01T16:12:10.000Z",
+   "lastModified": "2026-11-17T06:12:28.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 52.25,
+   "weightFiles": 11,
+   "paramsTotal": 26123974400,
+   "paramsByDtype": {
+    "BF16": 26123974400
+   },
+   "arch": {
+    "modelType": "afmoe",
+    "textModelType": "afmoe",
+    "architectures": [
+     "AfmoeForCausalLM"
+    ],
+    "layers": 32,
+    "hidden": 2048,
+    "heads": 32,
+    "kvHeads": 4,
+    "headDim": 128,
+    "layerTypes": {
+     "sliding_attention": 24,
+     "full_attention": 8
+    },
+    "slidingWindow": 2048,
+    "maxPositions": 131072,
+    "experts": 128,
+    "expertsPerToken": 8,
+    "sharedExperts": 1,
+    "vocab": 200192,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 0.15,
+    "top_p": 0.75,
+    "top_k": 50,
+    "min_p": 0.06
+   },
+   "template": {
+    "chars": 2860,
+    "mentionsTools": true,
+    "thinkingSwitch": []
+   },
+   "sources": [
+    "https://huggingface.co/api/models/arcee-ai/Trinity-Mini",
+    "https://huggingface.co/arcee-ai/Trinity-Mini/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "exaone-4-32b",
+   "hf": "LGAI-EXAONE/EXAONE-4.0.1-32B",
+   "builder": "LG AI Research",
+   "country": "KR",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "other",
+   "created": "2025-07-29T07:32:29.000Z",
+   "lastModified": "2025-08-04T02:19:21.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 64.01,
+   "weightFiles": 14,
+   "paramsTotal": 32003216384,
+   "paramsByDtype": {
+    "BF16": 32003216384
+   },
+   "arch": {
+    "modelType": "exaone4",
+    "textModelType": "exaone4",
+    "architectures": [
+     "Exaone4ForCausalLM"
+    ],
+    "layers": 64,
+    "hidden": 5120,
+    "heads": 40,
+    "kvHeads": 8,
+    "headDim": 128,
+    "layerTypes": {
+     "sliding_attention": 48,
+     "full_attention": 16
+    },
+    "slidingWindow": 4096,
+    "maxPositions": 131072,
+    "vocab": 102400,
+    "dtype": "bfloat16"
+   },
+   "sampling": {},
+   "template": {
+    "chars": 5485,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/LGAI-EXAONE/EXAONE-4.0.1-32B",
+    "https://huggingface.co/LGAI-EXAONE/EXAONE-4.0.1-32B/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "sarvam-30b",
+   "hf": "sarvamai/sarvam-30b",
+   "builder": "Sarvam",
+   "country": "IN",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2026-03-03T12:53:32.000Z",
+   "lastModified": "2026-11-12T12:55:38.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 128.61,
+   "weightFiles": 26,
+   "paramsTotal": 32152650368,
+   "paramsByDtype": {
+    "F32": 32152650368
+   },
+   "arch": {
+    "modelType": "sarvam_moe",
+    "textModelType": "sarvam_moe",
+    "architectures": [
+     "SarvamMoEForCausalLM"
+    ],
+    "layers": 19,
+    "hidden": 4096,
+    "heads": 64,
+    "kvHeads": 4,
+    "headDim": 64,
+    "maxPositions": 131072,
+    "experts": 128,
+    "expertsPerToken": 6,
+    "sharedExperts": 1,
+    "vocab": 262144,
+    "dtype": "float32"
+   },
+   "sampling": {},
+   "template": {
+    "chars": 3143,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/sarvamai/sarvam-30b",
+    "https://huggingface.co/sarvamai/sarvam-30b/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "granite-4-2-8b",
+   "hf": "ibm-granite/granite-4.2-8b",
+   "builder": "IBM",
+   "country": "US",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2026-08-07T16:29:09.000Z",
+   "lastModified": "2026-10-20T23:00:24.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 17.58,
+   "weightFiles": 4,
+   "paramsTotal": 8791592960,
+   "paramsByDtype": {
+    "BF16": 8791592960
+   },
+   "arch": {
+    "modelType": "granite",
+    "textModelType": "granite",
+    "architectures": [
+     "GraniteForCausalLM"
+    ],
+    "layers": 40,
+    "hidden": 4096,
+    "heads": 32,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 131072,
+    "vocab": 100352,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 0.95,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 9013,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking",
+     "reasoning_effort"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/ibm-granite/granite-4.2-8b",
+    "https://huggingface.co/ibm-granite/granite-4.2-8b/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "llama-3-1-8b",
+   "hf": "meta-llama/Llama-3.1-8B-Instruct",
+   "builder": "Meta",
+   "country": "US",
+   "tier": 1,
+   "thinks": false,
+   "manualArch": {
+    "modelType": "llama",
+    "layers": 32,
+    "hidden": 4096,
+    "heads": 32,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 131072
+   },
+   "gated": "manual",
+   "license": "llama3.1",
+   "created": "2024-07-18T08:56:00.000Z",
+   "lastModified": "2024-09-25T17:00:57.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 16.06,
+   "weightFiles": 4,
+   "paramsTotal": 8030261248,
+   "paramsByDtype": {
+    "BF16": 8030261248
+   },
+   "arch": {
+    "modelType": "llama",
+    "layers": 32,
+    "hidden": 4096,
+    "heads": 32,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 131072,
+    "source": "published by the builder, not read from config.json (gated)"
+   },
+   "sources": [
+    "https://huggingface.co/api/models/meta-llama/Llama-3.1-8B-Instruct",
+    "config.json: status 401"
+   ],
+   "missing": [
+    "config.json",
+    "generation_config.json (the server then uses its own defaults)",
+    "chat template"
+   ]
+  },
+  {
+   "label": "apertus-8b",
+   "hf": "swiss-ai/Apertus-8B-Instruct-2509",
+   "builder": "Swiss AI (ETH, EPFL)",
+   "country": "CH",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2025-08-13T09:30:23.000Z",
+   "lastModified": "2026-07-17T08:57:20.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 16.11,
+   "weightFiles": 4,
+   "paramsTotal": 8053338176,
+   "paramsByDtype": {
+    "BF16": 8053338176
+   },
+   "arch": {
+    "modelType": "apertus",
+    "textModelType": "apertus",
+    "architectures": [
+     "ApertusForCausalLM"
+    ],
+    "layers": 32,
+    "hidden": 4096,
+    "heads": 32,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 65536,
+    "vocab": 131072,
+    "dtype": "bfloat16"
+   },
+   "sampling": {},
+   "template": {
+    "chars": 14601,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/swiss-ai/Apertus-8B-Instruct-2509",
+    "https://huggingface.co/swiss-ai/Apertus-8B-Instruct-2509/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "jamba2-mini",
+   "hf": "ai21labs/AI21-Jamba2-Mini",
+   "builder": "AI21",
+   "country": "IL",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2026-01-06T08:18:34.000Z",
+   "lastModified": "2026-02-16T14:16:19.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 103.14,
+   "weightFiles": 21,
+   "paramsTotal": 51570323328,
+   "paramsByDtype": {
+    "BF16": 51570323328
+   },
+   "arch": {
+    "modelType": "jamba",
+    "textModelType": "jamba",
+    "architectures": [
+     "JambaForCausalLM"
+    ],
+    "layers": 32,
+    "hidden": 4096,
+    "heads": 32,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 262144,
+    "experts": 16,
+    "expertsPerToken": 2,
+    "vocab": 65536,
+    "dtype": "bfloat16"
+   },
+   "sampling": {},
+   "template": {
+    "chars": 3147,
+    "mentionsTools": true,
+    "thinkingSwitch": []
+   },
+   "sources": [
+    "https://huggingface.co/api/models/ai21labs/AI21-Jamba2-Mini",
+    "https://huggingface.co/ai21labs/AI21-Jamba2-Mini/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "falcon-h1-34b",
+   "hf": "tiiuae/Falcon-H1-34B-Instruct",
+   "builder": "TII",
+   "country": "AE",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "other",
+   "created": "2025-05-01T15:44:45.000Z",
+   "lastModified": "2025-07-31T04:04:08.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 67.29,
+   "weightFiles": 14,
+   "paramsTotal": 33642516224,
+   "paramsByDtype": {
+    "BF16": 33642516224
+   },
+   "arch": {
+    "modelType": "falcon_h1",
+    "textModelType": "falcon_h1",
+    "architectures": [
+     "FalconH1ForCausalLM"
+    ],
+    "layers": 72,
+    "hidden": 5120,
+    "heads": 20,
+    "kvHeads": 4,
+    "headDim": 128,
+    "maxPositions": 262144,
+    "vocab": 261120,
+    "dtype": "bfloat16"
+   },
+   "sampling": {},
+   "template": {
+    "chars": 1151,
+    "mentionsTools": true,
+    "thinkingSwitch": []
+   },
+   "sources": [
+    "https://huggingface.co/api/models/tiiuae/Falcon-H1-34B-Instruct",
+    "https://huggingface.co/tiiuae/Falcon-H1-34B-Instruct/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "phi-4",
+   "hf": "microsoft/phi-4",
+   "builder": "Microsoft",
+   "country": "US",
+   "tier": 1,
+   "thinks": false,
+   "gated": false,
+   "license": "mit",
+   "created": "2024-12-11T11:47:29.000Z",
+   "lastModified": "2026-07-14T14:22:25.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 29.32,
+   "weightFiles": 6,
+   "paramsTotal": 14659507200,
+   "paramsByDtype": {
+    "BF16": 14659507200
+   },
+   "arch": {
+    "modelType": "phi3",
+    "textModelType": "phi3",
+    "architectures": [
+     "Phi3ForCausalLM"
+    ],
+    "layers": 40,
+    "hidden": 5120,
+    "heads": 40,
+    "kvHeads": 10,
+    "headDim": 128,
+    "maxPositions": 16384,
+    "vocab": 100352,
+    "dtype": "bfloat16"
+   },
+   "sampling": {},
+   "template": {
+    "chars": 462,
+    "mentionsTools": false,
+    "thinkingSwitch": []
+   },
+   "sources": [
+    "https://huggingface.co/api/models/microsoft/phi-4",
+    "https://huggingface.co/microsoft/phi-4/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "smollm3-3b",
+   "hf": "HuggingFaceTB/SmolLM3-3B",
+   "builder": "Hugging Face",
+   "country": "FR/US",
+   "tier": 1,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2025-07-08T10:11:45.000Z",
+   "lastModified": "2025-09-10T12:28:11.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 6.15,
+   "weightFiles": 2,
+   "paramsTotal": 3075098624,
+   "paramsByDtype": {
+    "BF16": 3075098624
+   },
+   "arch": {
+    "modelType": "smollm3",
+    "textModelType": "smollm3",
+    "architectures": [
+     "SmolLM3ForCausalLM"
+    ],
+    "layers": 36,
+    "hidden": 2048,
+    "heads": 16,
+    "kvHeads": 4,
+    "headDim": 128,
+    "layerTypes": {
+     "full_attention": 36
+    },
+    "maxPositions": 65536,
+    "vocab": 128256,
+    "dtype": "bfloat16"
+   },
+   "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 5498,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/HuggingFaceTB/SmolLM3-3B",
+    "https://huggingface.co/HuggingFaceTB/SmolLM3-3B/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "deepseek-v4-flash",
+   "hf": "deepseek-ai/DeepSeek-V4-Flash-0731",
+   "builder": "DeepSeek",
+   "country": "CN",
+   "tier": 2,
+   "thinks": true,
+   "gated": false,
+   "license": "mit",
+   "created": "2026-07-31T07:30:24.000Z",
+   "lastModified": "2026-08-01T03:07:41.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 166.89,
+   "weightFiles": 48,
+   "paramsTotal": 304180418494,
+   "paramsByDtype": {
+    "BF16": 1483567488,
+    "I64": 2327040,
+    "F32": 37741630,
+    "F8_E4M3": 6304038912,
+    "I8": 296352743424
+   },
+   "arch": {
+    "modelType": "deepseek_v4",
+    "textModelType": "deepseek_v4",
+    "architectures": [
+     "DeepseekV4ForCausalLM"
+    ],
+    "layers": 43,
+    "hidden": 4096,
+    "heads": 64,
+    "kvHeads": 1,
+    "headDim": 512,
+    "slidingWindow": 128,
+    "maxPositions": 1048576,
+    "experts": 256,
+    "expertsPerToken": 6,
+    "sharedExperts": 1,
+    "ropeHeadDim": 64,
+    "vocab": 129280,
+    "dtype": "bfloat16",
+    "quant": {
+     "method": "fp8"
+    }
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 1,
+    "do_sample": true
+   },
+   "sources": [
+    "https://huggingface.co/api/models/deepseek-ai/DeepSeek-V4-Flash-0731",
+    "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/raw/main/config.json"
+   ],
+   "missing": [
+    "chat template"
+   ]
+  },
+  {
+   "label": "deepseek-v4-pro",
+   "hf": "deepseek-ai/DeepSeek-V4-Pro-0813",
+   "builder": "DeepSeek",
+   "country": "CN",
+   "tier": 2,
+   "thinks": true,
+   "gated": false,
+   "license": "mit",
+   "created": "2026-08-13T03:05:06.000Z",
+   "lastModified": "2026-08-13T16:28:28.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 892.74,
+   "weightFiles": 66,
+   "paramsTotal": 1650497936906,
+   "paramsByDtype": {
+    "BF16": 2954820352,
+    "I64": 2327040,
+    "F32": 90530058,
+    "F8_E4M3": 23952621568,
+    "I8": 1623497637888
+   },
+   "arch": {
+    "modelType": "deepseek_v4",
+    "textModelType": "deepseek_v4",
+    "architectures": [
+     "DeepseekV4ForCausalLM"
+    ],
+    "layers": 61,
+    "hidden": 7168,
+    "heads": 128,
+    "kvHeads": 1,
+    "headDim": 512,
+    "slidingWindow": 128,
+    "maxPositions": 1048576,
+    "experts": 384,
+    "expertsPerToken": 6,
+    "sharedExperts": 1,
+    "ropeHeadDim": 64,
+    "vocab": 129280,
+    "dtype": "bfloat16",
+    "quant": {
+     "method": "fp8"
+    }
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 1,
+    "do_sample": true
+   },
+   "sources": [
+    "https://huggingface.co/api/models/deepseek-ai/DeepSeek-V4-Pro-0813",
+    "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813/raw/main/config.json"
+   ],
+   "missing": [
+    "chat template"
+   ]
+  },
+  {
+   "label": "ergo",
+   "hf": "Amazon-FMR/Ergo",
+   "builder": "Amazon",
+   "country": "US",
+   "tier": 2,
+   "thinks": true,
+   "gated": false,
+   "license": "other",
+   "created": "2026-11-23T19:59:25.000Z",
+   "lastModified": "2026-12-02T07:22:36.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 626.06,
+   "weightFiles": 65,
+   "paramsTotal": 1105550933760,
+   "paramsByDtype": {
+    "F32": 2283306752,
+    "BF16": 20935868416,
+    "U8": 1082331758592
+   },
+   "arch": {
+    "modelType": "ergo",
+    "textModelType": "ergo",
+    "architectures": [
+     "ErgoForCausalLM"
+    ],
+    "layers": 64,
+    "hidden": 8192,
+    "heads": 64,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 1048576,
+    "experts": 256,
+    "expertsPerToken": 8,
+    "vocab": 262144,
+    "dtype": "bfloat16",
+    "quant": {
+     "method": "mxfp4"
+    }
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 0.99,
+    "max_new_tokens": 131072
+   },
+   "template": {
+    "chars": 5978,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "enable_thinking",
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/Amazon-FMR/Ergo",
+    "https://huggingface.co/Amazon-FMR/Ergo/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "gpt-oss-120b",
+   "hf": "openai/gpt-oss-120b",
+   "builder": "OpenAI",
+   "country": "US",
+   "tier": 2,
+   "thinks": true,
+   "gated": false,
+   "license": "apache-2.0",
+   "created": "2025-08-04T22:33:06.000Z",
+   "lastModified": "2025-08-26T17:25:03.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 65.25,
+   "weightFiles": 15,
+   "paramsTotal": 116829156672,
+   "paramsByDtype": {
+    "BF16": 2167371072,
+    "U8": 114661785600
+   },
+   "arch": {
+    "modelType": "gpt_oss",
+    "textModelType": "gpt_oss",
+    "architectures": [
+     "GptOssForCausalLM"
+    ],
+    "layers": 36,
+    "hidden": 2880,
+    "heads": 64,
+    "kvHeads": 8,
+    "headDim": 64,
+    "layerTypes": {
+     "sliding_attention": 18,
+     "full_attention": 18
+    },
+    "slidingWindow": 128,
+    "maxPositions": 131072,
+    "experts": 128,
+    "expertsPerToken": 4,
+    "vocab": 201088,
+    "quant": {
+     "method": "mxfp4"
+    }
+   },
+   "sampling": {
+    "do_sample": true
+   },
+   "template": {
+    "chars": 16714,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "thinking",
+     "reasoning_effort"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/openai/gpt-oss-120b",
+    "https://huggingface.co/openai/gpt-oss-120b/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "mistral-medium-3-5",
+   "hf": "mistralai/Mistral-Medium-3.5-128B",
+   "builder": "Mistral",
+   "country": "FR",
+   "tier": 2,
+   "thinks": false,
+   "gated": false,
+   "license": "other",
+   "created": "2026-03-31T09:50:20.000Z",
+   "lastModified": "2026-11-24T08:50:01.000Z",
+   "storedGB": 267.21,
+   "weightFiles": 6,
+   "paramsTotal": 127704210176,
+   "paramsByDtype": {
+    "BF16": 5901622016,
+    "F8_E4M3": 121802588160
+   },
+   "arch": {
+    "modelType": "mistral3",
+    "textModelType": "ministral3",
+    "architectures": [
+     "Mistral3ForConditionalGeneration"
+    ],
+    "layers": 88,
+    "hidden": 12288,
+    "heads": 96,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 262144,
+    "vocab": 131072,
+    "dtype": "bfloat16",
+    "quant": {
+     "method": "fp8"
+    }
+   },
+   "sampling": {},
+   "template": {
+    "chars": 17211,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "thinking",
+     "reasoning_effort"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/mistralai/Mistral-Medium-3.5-128B",
+    "https://huggingface.co/mistralai/Mistral-Medium-3.5-128B/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "minimax-m2-7",
+   "hf": "MiniMaxAI/MiniMax-M2.7",
+   "builder": "MiniMax",
+   "country": "CN",
+   "tier": 2,
+   "thinks": true,
+   "gated": false,
+   "license": "other",
+   "created": "2026-04-09T03:37:12.000Z",
+   "lastModified": "2026-10-26T07:08:13.000Z",
+   "pipeline": "text-generation",
+   "storedGB": 230.13,
+   "weightFiles": 125,
+   "paramsTotal": 228689764864,
+   "paramsByDtype": {
+    "F32": 48774656,
+    "BF16": 1230021632,
+    "F8_E4M3": 227410968576
+   },
+   "arch": {
+    "modelType": "minimax_m2",
+    "textModelType": "minimax_m2",
+    "architectures": [
+     "MiniMaxM2ForCausalLM"
+    ],
+    "layers": 62,
+    "hidden": 3072,
+    "heads": 48,
+    "kvHeads": 8,
+    "headDim": 128,
+    "maxPositions": 204800,
+    "experts": 256,
+    "expertsPerToken": 8,
+    "vocab": 200064,
+    "dtype": "bfloat16",
+    "quant": {
+     "method": "fp8"
+    }
+   },
+   "sampling": {
+    "temperature": 1,
+    "top_p": 0.95,
+    "top_k": 40,
+    "do_sample": true
+   },
+   "template": {
+    "chars": 6512,
+    "mentionsTools": true,
+    "thinkingSwitch": [
+     "thinking"
+    ]
+   },
+   "sources": [
+    "https://huggingface.co/api/models/MiniMaxAI/MiniMax-M2.7",
+    "https://huggingface.co/MiniMaxAI/MiniMax-M2.7/raw/main/config.json"
+   ],
+   "missing": []
+  },
+  {
+   "label": "llama-4-scout",
+   "hf": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+   "builder": "Meta",
+   "country": "US",
+   "tier": 2,
+   "thinks": false,
+   "gated": "manual",
+   "license": "other",
+   "created": "2025-04-02T13:34:17.000Z",
+   "lastModified": "2025-05-22T23:44:50.000Z",
+   "pipeline": "image-text-to-text",
+   "storedGB": 217.28,
+   "weightFiles": 50,
+   "paramsTotal": 108641793536,
+   "paramsByDtype": {
+    "BF16": 108641793536
+   },
+   "template": {
+    "chars": 149,
+    "mentionsTools": false,
+    "thinkingSwitch": []
+   },
+   "sources": [
+    "https://huggingface.co/api/models/meta-llama/Llama-4-Scout-17B-16E-Instruct",
+    "config.json: status 401"
+   ],
+   "missing": [
+    "config.json",
+    "generation_config.json (the server then uses its own defaults)"
+   ]
+  }
+ ]
+}

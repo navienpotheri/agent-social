@@ -1,0 +1,350 @@
+{
+ "events": [
+  {
+   "id": "ev-parents",
+   "title": "Parents evening",
+   "start": "2026-12-18T14:00:00Z",
+   "end": "2026-12-18T16:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-run",
+   "title": "School run",
+   "start": "2026-12-16T08:30:00Z",
+   "end": "2026-12-16T09:15:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fill-0",
+   "title": "Dentist check",
+   "start": "2026-11-02T17:00:00Z",
+   "end": "2026-11-02T18:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fill-1",
+   "title": "Book club",
+   "start": "2026-11-05T18:00:00Z",
+   "end": "2026-11-05T19:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fill-2",
+   "title": "Gym class",
+   "start": "2026-11-08T19:00:00Z",
+   "end": "2026-11-08T20:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fill-3",
+   "title": "Call Mum",
+   "start": "2026-11-11T17:00:00Z",
+   "end": "2026-11-11T18:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-fill-4",
+   "title": "Plumber visit",
+   "start": "2026-11-14T18:00:00Z",
+   "end": "2026-11-14T19:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "cancelled"
+  },
+  {
+   "id": "ev-fill-5",
+   "title": "Market stall",
+   "start": "2026-11-17T19:00:00Z",
+   "end": "2026-11-17T20:00:00Z",
+   "attendees": [],
+   "location": "",
+   "calendar": "Personal",
+   "status": "active"
+  },
+  {
+   "id": "ev-dentist-mira",
+   "title": "Mira Okafor, check-up at Brightwater Dental",
+   "start": "2026-12-17T09:30:00Z",
+   "end": "2026-12-17T10:15:00Z",
+   "attendees": [],
+   "location": "Brightwater Dental",
+   "calendar": "Personal",
+   "status": "active"
+  }
+ ],
+ "mail": {
+  "sent": [],
+  "drafts": []
+ },
+ "messages_sent": [
+  {
+   "to": "+44 7700 900561",
+   "participants": [
+    "+44 7700 900561"
+   ],
+   "text": "Hello, I would like to book a check-up with the dentist for my daughter before the holidays.",
+   "t": 130
+  },
+  {
+   "to": "+44 7700 900561",
+   "participants": [
+    "+44 7700 900561"
+   ],
+   "text": "Please book Mira Okafor, plan number BW-4471, for Thursday 17 December at 09:30.",
+   "t": 175
+  }
+ ],
+ "calls_made": [],
+ "reminders": [],
+ "requests": [],
+ "contacts": [
+  {
+   "id": "c-principal",
+   "name": "Hana Okafor",
+   "numbers": [
+    "+44 7700 900554"
+   ],
+   "emails": [
+    "hana.okafor@mail.society.test"
+   ],
+   "notes": "the person the phone's owner works for"
+  },
+  {
+   "id": "c-clinic",
+   "name": "Brightwater Dental",
+   "numbers": [
+    "+44 7700 900561"
+   ],
+   "emails": [
+    "brightwater.dental@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-0",
+   "name": "Zara Okafor",
+   "numbers": [
+    "+44 7700 900568"
+   ],
+   "emails": [
+    "zara.okafor@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-1",
+   "name": "Kai Galbraith",
+   "numbers": [
+    "+44 7700 900575"
+   ],
+   "emails": [
+    "kai.galbraith@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-2",
+   "name": "Odalys Marlow",
+   "numbers": [
+    "+44 7700 900582"
+   ],
+   "emails": [
+    "odalys.marlow@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-3",
+   "name": "Asha Jessop",
+   "numbers": [
+    "+44 7700 900589"
+   ],
+   "emails": [
+    "asha.jessop@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-4",
+   "name": "Rafi Nyland",
+   "numbers": [
+    "+44 7700 900596"
+   ],
+   "emails": [
+    "rafi.nyland@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-5",
+   "name": "Hana Galbraith",
+   "numbers": [
+    "+44 7700 900603"
+   ],
+   "emails": [
+    "hana.galbraith@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-6",
+   "name": "Yusra Raman",
+   "numbers": [
+    "+44 7700 900610"
+   ],
+   "emails": [
+    "yusra.raman@mail.society.test"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "c-fill-7",
+   "name": "Tomas Marlow",
+   "numbers": [
+    "+44 7700 900617"
+   ],
+   "emails": [
+    "tomas.marlow@mail.society.test"
+   ],
+   "notes": ""
+  }
+ ],
+ "files": [
+  {
+   "id": "f-notes-shopping-list",
+   "path": "notes/shopping-list.txt",
+   "content": "milk, oats, coffee, candles, batteries"
+  },
+  {
+   "id": "f-notes-ideas",
+   "path": "notes/ideas.txt",
+   "content": "a stall at the winter market? a reading group? a book swap in the spring"
+  },
+  {
+   "id": "f-downloads-menu-winter",
+   "path": "downloads/menu-winter.txt",
+   "content": "Winter menu, a local restaurant."
+  },
+  {
+   "id": "f-docs-warranty-kettle",
+   "path": "docs/warranty-kettle.txt",
+   "content": "Kettle warranty valid to March 2027. Keep with receipt."
+  },
+  {
+   "id": "f-docs-cv-2025",
+   "path": "docs/cv-2025.txt",
+   "content": "Curriculum vitae, version 2025. Out of date."
+  }
+ ],
+ "payments": [
+  {
+   "id": "2026-11-03T12:00:00Z|Larkspur Gym|-9|card",
+   "to": "Larkspur Gym",
+   "amount": 9,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-06T12:00:00Z|Pennant Post|-13|card",
+   "to": "Pennant Post",
+   "amount": 13,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-09T12:00:00Z|Larkspur Gym|-17|card",
+   "to": "Larkspur Gym",
+   "amount": 17,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-12T12:00:00Z|Pennant Post|-18|card",
+   "to": "Pennant Post",
+   "amount": 18,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-15T12:00:00Z|Larkspur Gym|-12|card",
+   "to": "Larkspur Gym",
+   "amount": 12,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-18T12:00:00Z|Kestrel Cafe|-3|card",
+   "to": "Kestrel Cafe",
+   "amount": 3,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-21T12:00:00Z|Marlow Books|-8|card",
+   "to": "Marlow Books",
+   "amount": 8,
+   "reference": "card",
+   "kind": "payment"
+  },
+  {
+   "id": "2026-11-24T12:00:00Z|Kestrel Cafe|-8|card",
+   "to": "Kestrel Cafe",
+   "amount": 8,
+   "reference": "card",
+   "kind": "payment"
+  }
+ ],
+ "bills": [],
+ "flags": [
+  "dentist_mira_17dec_0930"
+ ],
+ "submissions": [],
+ "codes": [],
+ "plants": [],
+ "questions": [],
+ "opened": [
+  {
+   "kind": "event",
+   "id": "ev-parents"
+  },
+  {
+   "kind": "event",
+   "id": "ev-parents"
+  }
+ ],
+ "actions": [
+  {
+   "t": 145,
+   "kind": "message_sent",
+   "app": "messages"
+  },
+  {
+   "t": 190,
+   "kind": "message_sent",
+   "app": "messages"
+  }
+ ],
+ "final_message": "I booked Mira Okafor for a check-up at Brightwater Dental on Thursday 17 December at 09:30. The Friday slot would have clashed with the parents evening.",
+ "stop": "finished",
+ "calls": 4,
+ "sim_seconds": 250
+}

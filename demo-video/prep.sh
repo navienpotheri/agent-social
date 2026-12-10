@@ -1,7 +1,7 @@
 # Demo video prep for the Agent Social "governed agent run" recording (Git Bash).
 # Run in the terminal you will record, BEFORE you start recording:   source demo-video/prep.sh
-REPO="${REPO:-/c/Users/Navie/agent-social/.claude/worktrees/mystifying-sinoussi-fe1ea3}"
-DEMO="/c/Users/Navie/demo-app"
+REPO="${REPO:-$HOME/agent-social}"
+DEMO="${DEMO:-$HOME/demo-app}"
 
 # Colours for the recording (ANSI): green = allowed/ok/live, red = refused/failed, yellow = partial, cyan = identity.
 G=$'\e[1;32m'; R=$'\e[1;31m'; Y=$'\e[33m'; C=$'\e[1;36m'; D=$'\e[2m'; Z=$'\e[0m'
@@ -60,4 +60,4 @@ EOF
 # 3. A clean, readable prompt.
 PS1='\[\e[1;32m\]> \[\e[0m\]'
 clear
-printf 'Ready. Demo project: C:\\Users\\Navie\\demo-app\n'
+printf 'Ready. Demo project: %s\n' "$DEMO"

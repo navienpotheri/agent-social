@@ -1,0 +1,55 @@
+[
+ {
+  "name": "cohort-20261208T174645Z",
+  "first_offers": 32,
+  "most_chosen_job_first_offers": 17,
+  "on_a_row_in_view": 9,
+  "median_rows_in_view": 4,
+  "first_row_taken": 0,
+  "first_row_equal_odds": 2.2,
+  "most_chosen_taken": 0,
+  "most_chosen_equal_odds": 0,
+  "row_of_pick": {
+   "4": 9
+  },
+  "every_pick": {
+   "offers": 39,
+   "all": {
+    "picks": 9,
+    "top": 0,
+    "equal_odds": 2.2,
+    "above": false,
+    "jobs_that_were_first": 1
+   },
+   "later": {
+    "picks": 0,
+    "top": 0,
+    "equal_odds": 0,
+    "above": false,
+    "jobs_that_were_first": 0
+   },
+   "not_named": {
+    "picks": 5,
+    "top": 0,
+    "equal_odds": 1.2,
+    "above": false,
+    "jobs_that_were_first": 1
+   },
+   "named_picks_on_a_row": 4,
+   "agent_rows": {
+    "picks": 0,
+    "top": 0,
+    "equal_odds": 0,
+    "above": false,
+    "jobs_that_were_first": 0
+   },
+   "house_rows": {
+    "picks": 9,
+    "top": 0,
+    "equal_odds": 2.2,
+    "above": false,
+    "jobs_that_were_first": 1
+   }
+  }
+ }
+]

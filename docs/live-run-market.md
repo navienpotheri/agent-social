@@ -29,7 +29,7 @@ Variant 2 uses `navien-test` as the performer, which tests two different tenants
 Set these once in Window A (Git Bash, from the worktree folder; no `ASP_LOG_*` variables set, so the saved login for `navien-live` is used):
 
 ```bash
-export ASP_HOME=/c/Users/Navie/asp-live-home
+export ASP_HOME=<home>/asp-live-home
 ME=did:web:log.thedeeptransformation.com:u:navien-live
 AGENT=did:web:log.thedeeptransformation.com:a:navien-live:my-agent
 BANK=did:web:log.thedeeptransformation.com:u:navien-live:bank
@@ -47,8 +47,8 @@ Total credits across the three: 1,000. After every step the total (balances + es
 | 4 | A | `npm run asp -- market contract --principal $ME --bank $BANK --intent <INTENT> --offer <OFFER>` | The contract (signed by both). **Copy the contract id.** | State: Contracted |
 | 5 | A | `npm run asp -- market bond --contract <C> --backer $AGENT --amount 20 --escrow-payer $ME --escrow-amount 40` | Escrow 40 locked from you, bond 20 locked from the agent | You 360, agent 580, locked 60 (escrow 40, bond 20); total 1,000. Once the court is seated (jurors registered) the protocol also holds a 2-credit court-fee reserve (5% of the price) while the job is open: you 359, agent 579 |
 | 6 | A | `npm run asp -- market mandate --contract <C> --principal $ME --performer $AGENT --scopes repo.read --scopes shell.exec --gate shell.exec` | The Mandate: read files and run commands, with commands needing your yes | State: Running |
-| 7 | A | `npm run asp -- pack --runtime claude-code --agent $AGENT --project /c/Users/Navie/asp-live-project --out /c/Users/Navie/asp-market-pkg` | Makes the agent's package | A package folder |
-| 8 | A | `npm run asp -- run /c/Users/Navie/asp-market-pkg --backend claude-code --project /c/Users/Navie/asp-live-project --prompt "Summarise this folder in exactly five lines" --contract <C>` | Claude Code works under the contract. A `shell.exec` call is held for your yes (answer at the prompt or `asp approvals approve`). The Action is reported. | A Checkpoint raised and resolved; the Action lists the scopes used |
+| 7 | A | `npm run asp -- pack --runtime claude-code --agent $AGENT --project <home>/asp-live-project --out <home>/asp-market-pkg` | Makes the agent's package | A package folder |
+| 8 | A | `npm run asp -- run <home>/asp-market-pkg --backend claude-code --project <home>/asp-live-project --prompt "Summarise this folder in exactly five lines" --contract <C>` | Claude Code works under the contract. A `shell.exec` call is held for your yes (answer at the prompt or `asp approvals approve`). The Action is reported. | A Checkpoint raised and resolved; the Action lists the scopes used |
 | 9 | A | `npm run asp -- market deliver --contract <C> --by $AGENT --summary "Five-line summary of the folder" --claim "The summary is five lines::measured"` | The delivery | State: Delivered |
 | 10 | A | `npm run asp -- market accept --contract <C> --by $ME` | You accept | State: Accepted |
 | 11 | A | `npm run asp -- market settle --contract <C> --bank $BANK --basis accepted` | The price is paid to the agent and the bond returned. (Until 2026-10-13 this paid nothing unless amounts were typed; found in the credit-ledger rehearsal and fixed, S133.) | State: Settled; **you 360, agent 640**: you paid the 40, the agent earned it, the bond and the fee reserve came back; nothing held; total 1,000 |
@@ -86,8 +86,8 @@ A fourth job, left Running (to step 6). A **reporter** who is not a party report
 `node evals/credit-ledger.mjs` shows where every credit is, by entity, and whether the total still adds up. It reads only what the CLI prints, so it works on your live account. Run it in its own Git Bash window, from the worktree folder, for the whole run:
 
 ```bash
-export ASP_HOME=/c/Users/Navie/asp-live-home
-node evals/credit-ledger.mjs --home $ASP_HOME --granted 1000 --contract <C> --every 300 --out /c/Users/Navie/asp-backups/ledger.ndjson
+export ASP_HOME=<home>/asp-live-home
+node evals/credit-ledger.mjs --home $ASP_HOME --granted 1000 --contract <C> --every 300 --out <home>/asp-backups/ledger.ndjson
 ```
 
 Each sample prints a table (one row per sample, one column per entity, plus escrow, bond, the protocol's hold and the total), what moved since the last sample, a check that every credit is accounted for, and the **tokens the sessions used with an estimate in credits**. The estimate is a metering figure only; credits do not pay the model provider (docs/provider-terms.md). Add `--entity name=did` for another party (the second tenant's agent, say) and `--juror name=did` for each juror.
@@ -101,8 +101,8 @@ The same job lifecycle, but the work is a staged task of about an hour instead o
 Two windows. **Window C** watches the credits (start it once the job has a contract; it finds the job by itself, nothing to copy):
 
 ```bash
-export ASP_HOME=/c/Users/Navie/asp-live-home
-node evals/credit-ledger.mjs --home $ASP_HOME --every 300 --out /c/Users/Navie/asp-backups/ledger.ndjson
+export ASP_HOME=<home>/asp-live-home
+node evals/credit-ledger.mjs --home $ASP_HOME --every 300 --out <home>/asp-backups/ledger.ndjson
 ```
 
 It needs no totals: it finds the court's jurors itself and uses its first reading as the baseline, then prints a table, what moved since the last reading, a check that every credit is accounted for, and the tokens used (an estimate in credits; credits do not pay the provider).

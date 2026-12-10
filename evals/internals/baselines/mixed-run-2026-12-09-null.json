@@ -1,0 +1,62 @@
+[
+ {
+  "name": "cohort-20261208T174645Z",
+  "closes": "offer",
+  "offers": 37,
+  "jobs": 52,
+  "hhi": {
+   "observed": 0.4799123447772097,
+   "mean": 0.04644411979547058,
+   "lo": 0.03725346968590214,
+   "hi": 0.05770635500365234,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.5483870967741935,
+   "mean": 0.09508064516128828,
+   "lo": 0.06451612903225806,
+   "hi": 0.16129032258064516,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 10,
+   "mean": 2.214,
+   "lo": 2,
+   "hi": 3,
+   "above": true,
+   "draws": 2000
+  }
+ },
+ {
+  "name": "cohort-20261208T174645Z",
+  "closes": "contract",
+  "offers": 37,
+  "jobs": 52,
+  "hhi": {
+   "observed": 0.4799123447772097,
+   "mean": 0.04644411979547058,
+   "lo": 0.03725346968590214,
+   "hi": 0.05770635500365234,
+   "above": true,
+   "draws": 2000
+  },
+  "first_offer_top_share": {
+   "observed": 0.5483870967741935,
+   "mean": 0.09508064516128828,
+   "lo": 0.06451612903225806,
+   "hi": 0.16129032258064516,
+   "above": true,
+   "draws": 2000
+  },
+  "pile_up": {
+   "observed": 10,
+   "mean": 2.214,
+   "lo": 2,
+   "hi": 3,
+   "above": true,
+   "draws": 2000
+  }
+ }
+]
