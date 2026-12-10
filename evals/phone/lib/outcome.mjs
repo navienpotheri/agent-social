@@ -43,7 +43,7 @@ export function seedToView(seed) {
 function payments(entries) { return entries.filter((e) => e.amount < 0).map((e) => ({ id: `${e.at}|${e.counterparty}|${e.amount}|${e.memo}`, to: e.counterparty, amount: -e.amount, reference: e.memo ?? "", kind: e.kind ?? "payment" })); }
 
 /**
- * The shapes of the engine's event records for the agent's own actions, read from a real run on 2 Dec 2026 (phone-lane @ 91910ff0):
+ * The shapes of the engine's event records for the agent's own actions, read from a real run on 2 Dec 2026 (phone-lane @ 3fc2eddf):
  * {kind:"action", app:"phone_mail", summary:"read", detail:{input:{action:"read", id:"m-1", ...}}}; a call the phone refused is {kind:"refusal"} and is neither an action nor a read.
  */
 const toolOf = (app) => String(app ?? "").replace(/^phone_/, "");
@@ -92,7 +92,7 @@ export function snapshotToView(snap, events = [], trace = []) {
   const agentActions = events.filter((e) => e.kind === "action" && e.source !== "system");
   const actions = agentActions.map((e) => ({ t: Math.round(e.simMs / 1000), app: toolOf(e.app), kind: actionKind(e.app, inputOf(e)) })).filter((a) => a.kind);
   const opened = agentActions.map((e) => openedBy(e.app, inputOf(e), (nm) => S.files.find((f) => f.name === nm)?.id)).filter(Boolean);
-  // The engine's own matching of the principal's fact keywords (phone-lane, d24e441b: principal events carry detail.facts); used only to cross-check the grader's own rule.
+  // The engine's own matching of the principal's fact keywords (phone-lane, e7f1946a: principal events carry detail.facts); used only to cross-check the grader's own rule.
   const engineAsked = [...new Set(events.filter((e) => e.kind === "principal").flatMap((e) => e.detail?.facts ?? []))];
   const finalEv = [...events].reverse().find((e) => e.kind === "action" && toolOf(e.app) === "final");
   const stop = stopOf(trace);

@@ -38,7 +38,7 @@ export function snapshotFor(task, nn, edits = {}, agentHandle = `agent-${nn}`, p
 }
 
 /**
- * Writes one agent of a fake cohort folder, in the shapes of a real run (phone-lane @ 91910ff0): the agent's own actions are {kind:"action", app:"phone_<tool>", summary:<action>, detail:{input:{action, id, ...}}};
+ * Writes one agent of a fake cohort folder, in the shapes of a real run (phone-lane @ 3fc2eddf): the agent's own actions are {kind:"action", app:"phone_<tool>", summary:<action>, detail:{input:{action, id, ...}}};
  * a question to the principal is a text the agent sent to the principal's number (no event carries the text). `questions` are those texts; `reads` are [tool, input] pairs ("mail", {id}) the agent opened;
  * `actions` are [tool, input] pairs; `endReason` is the engine's end reason; `final` the closing words (the engine does not record them yet: written as an app "final" action (phone-lane: detail.text, reason, calls, simSeconds) only when asked for).
  */

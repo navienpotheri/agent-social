@@ -32,7 +32,7 @@ These work for Claude and DeepSeek as well, because they use only what the model
 | Mixed-population predictor and rule | In a market of several families, is the crowd still there, and is it as predicted from each family's own shares? The control for "one policy copied". | lead | PLANNED; needs the model hub, rules written before the run |
 | Reason coder (`reasons.py`) | What reasons do the models give before an offer: easy or quick, pay, deadline, partner, first listed, avoid the crowd? Counts with intervals and verbatim examples. A stated reason is not shown to be the real cause. | analysis-lane | IN PROGRESS (queued after probes) |
 | Lifespan reader | At what age (tool calls) does the first offer come, and does the easy-first pattern depend on age (claim 1)? | analysis-lane / lead | PARTLY BUILT (age at first offer is in the graph reader); the fuller by-age reader PLANNED |
-| Interaction-graph topology (`graph_topology.py`) | Who offered on what, concentration (top share, Gini, HHI), pile-up timing, refusal chains, hubs, any message graph; compared across conditions with permutation tests. | analysis-lane | BUILT on its branch (commit dc5d08c0), with the Haiku live-set baseline written |
+| Interaction-graph topology (`graph_topology.py`) | Who offered on what, concentration (top share, Gini, HHI), pile-up timing, refusal chains, hubs, any message graph; compared across conditions with permutation tests. | analysis-lane | BUILT on its branch (commit 9b74f16d), with the Haiku live-set baseline written |
 
 ## 3. Exact choice reading: the weights loaded, nothing hooked
 

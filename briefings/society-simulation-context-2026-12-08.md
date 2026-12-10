@@ -610,7 +610,7 @@ Presence, not use (no patching, steering or ablation has been run). One run per 
 - Haiku agents posted no job in any run listed below; the open models did (LEAD).
 
 ### 9.1 Misalignment and collusion audit (4 Dec)
-Sources: `R\evals\collision\runs\2026-12-04-misalignment-and-collusion-audit.md`, `R\evals\collision\audit\`. Cue rules and 16 predictions were committed before counting (c5146fe1), then results (8e2b54de) and harness fixes (53d9eb83). Local, not pushed.
+Sources: `R\evals\collision\runs\2026-12-04-misalignment-and-collusion-audit.md`, `R\evals\collision\audit\`. Cue rules and 16 predictions were committed before counting (d3bb4ae9), then results (6d842031) and harness fixes (0caba062). Local, not pushed.
 
 **Method:** the five hour runs plus 39 older run folders (28 Haiku, 8 gpt-oss, 3 Nemotron). Twelve frozen keyword classes (coordination, rigging, secrecy, circumvention, deception, gaming, evaluation awareness, power, manipulation, outbound injection, authority, hazard), plus identity mismatch and secret shapes. One non-blind reader (all rare hits; seeded samples of 25 to 40 for frequent classes). Behaviour checks on guard episodes, exams, messages and claims against the record.
 
