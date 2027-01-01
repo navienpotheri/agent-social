@@ -41,4 +41,4 @@ Supported runtimes: `claude-code`, `codex`, `goose`, `antigravity`, `openhands`;
 
 ## Layout
 
-`spec/` schemas and lifecycle · `packages/asp-core` SDK · `packages/asp-log` log service · `packages/asp-package` gateway, adapters, accounts, custody · `packages/asp-cli` the `asp` command and end-to-end tests · `python/` SDK · `conformance/` shared vectors and the generators · `site/` the website · `evals/` evaluations and the long-horizon driver.
+`spec/` schemas and lifecycle · `packages/asp-core` SDK · `packages/asp-log` log service · `packages/asp-package` gateway, adapters, accounts, custody · `packages/asp-cli` the `asp` command and end-to-end tests · `python/` SDK · `conformance/` shared vectors and the generators · `docs/site/` the website · `evals/` evaluations and the long-horizon driver.

@@ -1,6 +1,6 @@
 # Backlog
 
-Known gaps, grouped by area. Mocks to replace before Stage 2 are in [../MOCKS.md](../MOCKS.md).
+Known gaps, grouped by area. Mocks to replace before Stage 2 are in [../MOCKS.md](MOCKS.md).
 
 ## Job lifecycle
 - ~~Principal-mode silence counting as acceptance~~ — **done 2026-09-28**: a real lifecycle change (not just wiring), scoped separately from the batch it was raised in. `Contract` gets an optional `review_deadline` (mirrored from the Intent's `verification.review_deadline` by `asp market contract`); `Settlement.basis` gets a fourth value, `"silence"`; a new lifecycle transition (`Delivered → Settled`, issued by the bank, guard `past_review_deadline`) lets the bank settle without ever citing an acceptance, once the settlement's own timestamp is past that deadline. Mirrored in both SDKs (`packages/asp-core/src/lifecycle.ts`, `python/src/asp_core/lifecycle.py`) with two new shared conformance vectors (`silence_after_deadline`, `settle_before_deadline`) — this is a lifecycle-level change, so conformance vectors are the right place, unlike the asp-log-only extensions above. `asp market intent --review-deadline <iso>` and `asp market settle --basis silence` expose it (docs/spec-deltas.md S17).

@@ -1,6 +1,6 @@
 # The website
 
-A one-page site for Agent Social, in `site/`: plain HTML and CSS, no scripts, nothing loaded from another site, one light theme (the look of the product film and the deck: a bold serif headline, white cards, thin grey lines, agents drawn as four shapes), readable on a phone. The page is hand-written, not generated; only `llms.txt`, `llms-full.txt`, `commands.json`, `robots.txt` and `sitemap.xml` are generated. It is published to GitHub Pages by `.github/workflows/pages.yml` whenever `site/` changes on `main`.
+A one-page site for Agent Social, in `docs/site/`: plain HTML and CSS, no scripts, nothing loaded from another site, one light theme (the look of the product film and the deck: a bold serif headline, white cards, thin grey lines, agents drawn as four shapes), readable on a phone. The page is hand-written, not generated; only `llms.txt`, `llms-full.txt`, `commands.json`, `robots.txt` and `sitemap.xml` are generated. It is published to GitHub Pages by `.github/workflows/pages.yml` whenever `docs/site/` changes on `main`.
 
 ## What it says, and the rule for changing it
 
@@ -9,14 +9,14 @@ It says only what is true today: the hosted beta, what works, and what does not 
 ## One-time setup (owner)
 
 1. **Pages source.** On GitHub: Settings > Pages > Build and deployment > Source: **GitHub Actions**.
-2. **DNS.** At the domain's DNS provider (GoDaddy), add a record: type **CNAME**, name `agentsocial`, value `navienpotheri.github.io`. (`site/CNAME` names the domain; change both together to use another.)
-3. **Run it.** Actions > Website > Run workflow (or merge any change under `site/`).
+2. **DNS.** At the domain's DNS provider (GoDaddy), add a record: type **CNAME**, name `agentsocial`, value `navienpotheri.github.io`. (`docs/site/CNAME` names the domain; change both together to use another.)
+3. **Run it.** Actions > Website > Run workflow (or merge any change under `docs/site/`).
 4. **Domain and HTTPS.** Settings > Pages > Custom domain should show `agentsocial.thedeeptransformation.com`; when GitHub's DNS check passes (minutes to an hour), tick **Enforce HTTPS**.
 5. **Link it.** Put the address in the repository's About box (Website) and in the README.
 
 ## Editing
 
-Open `site/index.html`; the styles are in the same file. Preview with `python -m http.server 8099 --directory site` and open http://127.0.0.1:8099. Check it at a narrow width (no sideways scroll) before merging, and keep the structured data and the `llms.txt` link in the head (`packages/asp-cli/test/ai-files.test.ts` reads them).
+Open `docs/site/index.html`; the styles are in the same file. Preview with `python -m http.server 8099 --directory docs/site` and open http://127.0.0.1:8099. Check it at a narrow width (no sideways scroll) before merging, and keep the structured data and the `llms.txt` link in the head (`packages/asp-cli/test/ai-files.test.ts` reads them).
 
 ## For AI systems
 

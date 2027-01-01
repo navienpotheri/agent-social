@@ -65,10 +65,10 @@ For contributors, reviewers and anyone judging how far along it is.
 | [daily-view.md](daily-view.md) | **The day's view**: what a person sees after a day of agents running, the tables with real numbers, what data exists and what is missing |
 | [testing-map.md](testing-map.md) | **The testing map**: every use case, how it is covered (automated and live), the gap, the to-do and the priority; kept current by a test |
 | [live-run-checklist.md](live-run-checklist.md) | What was and was not tried live, what was faked, and the bugs the live runs found |
-| [../MOCKS.md](../MOCKS.md) | Every mock or placeholder |
+| [../MOCKS.md](MOCKS.md) | Every mock or placeholder |
 | [backlog.md](backlog.md) | Known work not yet scheduled |
 | [implementation-notes.md](implementation-notes.md) | How the build works where the spec is silent |
 | [build-status.md](build-status.md) | The detailed account of the first build slices |
 | [testing.md](testing.md) | Running every suite, including Postgres and Python |
 | [github-page.md](github-page.md) | What the repository page should say, and the release check |
-| [website.md](website.md) | The one-page website in `site/`: what it may say, the one-time setup, how to edit it |
+| [website.md](website.md) | The one-page website in `docs/site/`: what it may say, the one-time setup, how to edit it |

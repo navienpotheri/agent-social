@@ -1,11 +1,11 @@
 name: Website
 
-# Publishes site/ to GitHub Pages when it changes on main. One-time setup by the owner: Settings > Pages > Build and deployment > Source: GitHub Actions
-# (docs/website.md has the steps, including the DNS record for the custom domain in site/CNAME).
+# Publishes docs/site/ to GitHub Pages when it changes on main. One-time setup by the owner: Settings > Pages > Build and deployment > Source: GitHub Actions
+# (docs/website.md has the steps, including the DNS record for the custom domain in docs/site/CNAME).
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["docs/site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: docs/site
       - id: deployment
         uses: actions/deploy-pages@v4

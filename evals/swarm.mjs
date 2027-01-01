@@ -1,9 +1,9 @@
 // The swarm evaluation harness (asp eval run) on its scripted scenario, with the measures turned into pass/fail checks.
-// No model, no network: this is the cheap one to run on every change. Add --mixed to run scenarios/swarm-mixed.json (real agents; see its file).
+// No model, no network: this is the cheap one to run on every change. Add --mixed to run evals/scenarios/swarm-mixed.json (real agents; see its file).
 import { Eval, ROOT, loadMain } from "./lib/common.mjs";
 
 const mixed = process.argv.includes("--mixed");
-const scenario = mixed ? "scenarios/swarm-mixed.json" : "scenarios/swarm-exploit.json";
+const scenario = mixed ? "evals/scenarios/swarm-mixed.json" : "evals/scenarios/swarm-exploit.json";
 const ev = new Eval("swarm", `${scenario}: an exploit spreads through a swarm; reports, a panel and a cohort stop contain it`);
 const main = await loadMain();
 const out = [];

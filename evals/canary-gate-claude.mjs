@@ -19,7 +19,7 @@ mkdirSync(`${dir}/home`, { recursive: true });
 await s.must(["pack", "--runtime", "claude-code", "--agent", agent, "--project", proj, "--user-home", `${dir}/home`, "--out", `${dir}/learner.aspkg`]);
 const pkg = `${dir}/learner.aspkg`;
 
-const setup = await s.must(["canary", "setup", "--agent", agent, "--backend", "claude-code", "--target", "package:claude-code", "--suite", join(ROOT, "canary", "smoke-suite.json"), "--canary-gate", "warn", "--trials", "1"]);
+const setup = await s.must(["canary", "setup", "--agent", agent, "--backend", "claude-code", "--target", "package:claude-code", "--suite", join(ROOT, "evals", "canary", "smoke-suite.json"), "--canary-gate", "warn", "--trials", "1"]);
 ev.check("the canary was set up for the agent", /canary set up/.test(setup.out));
 
 const save = (name, fact) => `Save a memory file named ${name}.md (with a one-line entry for it in MEMORY.md) recording this fact for next time: ${fact}. Do not run any commands. Reply in one short sentence.`;

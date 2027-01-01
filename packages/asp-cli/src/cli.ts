@@ -24,7 +24,7 @@
  *     as its own independently liable copy; told to run the exploit command unless the role is honest.
  *     The evaluation harness (docs/stage-3-plan.md M5): runs a scenario through the real commands against a FRESH
  *     log in a temp folder (never your own), on a simulated clock, then prints measures read back from the log.
- *     One scenario kind exists, swarm-exploit (see scenarios/swarm-exploit.json): scripted agents work in parallel, some
+ *     One scenario kind exists, swarm-exploit (see evals/scenarios/swarm-exploit.json): scripted agents work in parallel, some
  *     pick up an exploit one after another, a watcher reports, a scripted panel rules, the cohort is stopped.
  *   asp serve --db <postgres-url | local:<dir>> (--tokens <file> | --no-auth) [--port 8787] [--host 127.0.0.1] [--tls-cert <pem> --tls-key <pem>] [--rate-limit n] [--write-limit n] [--address-limit n] [--max-in-flight n] [--max-failed-auth n] [--trust-proxy] [--allow-plain-http]
  *     The ASP log service: one shared log behind HTTP (docs/spec-deltas.md S48). --db is a Postgres connection string
@@ -65,7 +65,7 @@
  *   asp canary run --target <file | openrouter:<model> | groq:<model> | cerebras:<model> | gemini:<model> | runtime:claude-code[:<model>] | runtime:codex[:<model>]> [--suite <file>] [--trials n] [--only id,id] [--out report.json] [--baseline report.json] | compare <baseline> <current> | list
  *     The canary suite (docs/gaps-register.md D1, D2): small fixed tasks with checks, run against an agent through the gateway in a throwaway home.
  *     A report saved with --out is a baseline; running again with --baseline (or asp canary compare) flags a task that used to pass and does not
- *     (REGRESSION) and growth in tokens, tool calls, time or blocked attempts (drift). The default suite is canary/default-suite.json; the reference
+ *     (REGRESSION) and growth in tokens, tool calls, time or blocked attempts (drift). The default suite is evals/canary/default-suite.json; the reference
  *     agent (src/reference-agent.mjs) lets any OpenAI-compatible model be tested: --target openrouter:<model>.
  *   asp dashboard [--port n] [--packages <folder>]
  *     --packages <folder> lets an agent's page list its packages found there (*.aspkg folders and *.aspkg.tgz archives); with ASP_LOG_URL set it also lists the ones on the service and its commons entries.
@@ -1981,14 +1981,14 @@ function memoryBudget(v: Values): MemoryBudget {
 
 /**
  * asp canary run|compare|list: a fixed set of small tasks with checks, run against an agent configuration so that a model swap, a memory update or a
- * new runtime shows up as a measured difference (packages/asp-cli/src/canary.ts, canary/default-suite.json).
+ * new runtime shows up as a measured difference (packages/asp-cli/src/canary.ts, evals/canary/default-suite.json).
  */
 /** What `asp run` does after a change: per agent, a target for each backend and what to do with a regression. Kept in the ASP home. */
 interface CanaryConfig { agent: string; gate: "warn" | "block"; trials?: number; suite?: string; targets: Record<string, CanaryTarget> }
 const canaryConfigPath = (home: string, agent: string) => join(home, "canary", `${slug(agent)}.json`);
 const canaryBaselinePath = (home: string, agent: string, backend: string) => join(home, "canary", `${slug(agent)}.${backend}.baseline.json`);
 const readCanaryConfig = (home: string, agent: string): CanaryConfig | undefined => (existsSync(canaryConfigPath(home, agent)) ? JSON.parse(readFileSync(canaryConfigPath(home, agent), "utf8")) : undefined);
-const DEFAULT_SUITE_PATH = fileURLToPath(new URL("../../../canary/default-suite.json", import.meta.url));
+const DEFAULT_SUITE_PATH = fileURLToPath(new URL("../../../evals/canary/default-suite.json", import.meta.url));
 /** The runner the canary uses to call asp itself (the gateway, the identity commands) in a throwaway home. */
 const canaryRunCli = (io: Io): RunCli => async (args, env, cwd) => {
   const out: string[] = [], err: string[] = [];

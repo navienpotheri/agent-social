@@ -12,7 +12,7 @@ An open accountability layer for AI agents: signed identity, a Mandate that limi
 
 ## Website
 
-`https://agentsocial.thedeeptransformation.com` (the one-page site in `site/`, published by `.github/workflows/pages.yml`; see [website.md](website.md)).
+`https://agentsocial.thedeeptransformation.com` (the one-page site in `docs/site/`, published by `.github/workflows/pages.yml`; see [website.md](website.md)).
 
 ## Settings to turn on
 

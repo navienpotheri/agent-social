@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="Agent Social: an open accountability protocol for AI agents">
+  <rect width="1200" height="320" rx="16" fill="#14213d"/>
+  <g stroke="#3d5a99" stroke-width="2" fill="none">
+    <path d="M905 95 L1010 60 L1105 125 L1070 235 L950 250 L880 170 Z"/>
+    <path d="M905 95 L1070 235 M1010 60 L950 250 M880 170 L1105 125"/>
+  </g>
+  <g fill="#9db8e8">
+    <circle cx="905" cy="95" r="10"/><circle cx="1010" cy="60" r="10"/><circle cx="1105" cy="125" r="10"/>
+    <circle cx="1070" cy="235" r="10"/><circle cx="950" cy="250" r="10"/><circle cx="880" cy="170" r="10"/>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="72" y="130" font-size="64" font-weight="700" fill="#ffffff">Agent Social</text>
+    <text x="74" y="180" font-size="26" fill="#c9d3e8">An open accountability protocol for AI agents</text>
+    <text x="74" y="246" font-size="19" letter-spacing="2" fill="#9db8e8">IDENTITY · MANDATE · BOND · LOG · COURTS</text>
+  </g>
+</svg>

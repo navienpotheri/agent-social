@@ -11,7 +11,7 @@ test("the files for other AI systems are current: regenerate them with npm run a
 });
 
 test("llms.txt follows the convention and every file it points at exists", () => {
-  const t = read("site/llms.txt");
+  const t = read("docs/site/llms.txt");
   assert.match(t, /^# Agent Social\n\n> /, "an H1 and a summary block quote first");
   assert.match(t, /\n## Start here\n/);
   assert.match(t, /\n## Optional\n/);
@@ -20,13 +20,13 @@ test("llms.txt follows the convention and every file it points at exists", () =>
   for (const l of links) {
     const raw = l.replace("https://raw.githubusercontent.com/navienpotheri/agent-social/main/", "");
     if (l.startsWith("https://raw.githubusercontent.com/")) assert.ok(existsSync(new URL(raw, root)), `${raw} exists in the repo`);
-    if (l.startsWith(SITE + "/") && !l.endsWith("/")) assert.ok(existsSync(new URL("site/" + l.slice(SITE.length + 1), root)), `${l} is a file in site/`);
+    if (l.startsWith(SITE + "/") && !l.endsWith("/")) assert.ok(existsSync(new URL("docs/site/" + l.slice(SITE.length + 1), root)), `${l} is a file in docs/site/`);
   }
   assert.ok(t.includes(REPO));
 });
 
 test("commands.json parses, lists every command with a description, and matches docs/commands.md", () => {
-  const j = JSON.parse(read("site/commands.json"));
+  const j = JSON.parse(read("docs/site/commands.json"));
   assert.equal(j.name, "asp");
   const all = j.groups.flatMap((g: { commands: { command: string; description: string }[] }) => g.commands);
   assert.ok(all.length >= 80, `${all.length} commands`);
@@ -36,10 +36,10 @@ test("commands.json parses, lists every command with a description, and matches 
 });
 
 test("robots.txt welcomes AI crawlers and names the sitemap; the page carries structured data", () => {
-  const r = read("site/robots.txt");
+  const r = read("docs/site/robots.txt");
   for (const bot of ["GPTBot", "ClaudeBot", "Google-Extended", "PerplexityBot"]) assert.match(r, new RegExp(`User-agent: ${bot}\\nAllow: /`));
   assert.match(r, /Sitemap: https:\/\/agentsocial\.thedeeptransformation\.com\/sitemap\.xml/);
-  const html = read("site/index.html");
+  const html = read("docs/site/index.html");
   const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1];
   const data = JSON.parse(ld);
   assert.equal(data["@type"], "SoftwareSourceCode");

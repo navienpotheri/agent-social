@@ -1,6 +1,6 @@
 /**
- * Writes the files that make the project readable by other AI systems: docs/commands.json and site/commands.json (every command as data), site/llms.txt (the llmstxt.org summary),
- * site/llms-full.txt (the key documents in one plain-text file), site/robots.txt and site/sitemap.xml. `npm run ai-files` rewrites them; packages/asp-cli/test/ai-files.test.ts fails when
+ * Writes the files that make the project readable by other AI systems: docs/commands.json and docs/site/commands.json (every command as data), docs/site/llms.txt (the llmstxt.org summary),
+ * docs/site/llms-full.txt (the key documents in one plain-text file), docs/site/robots.txt and docs/site/sitemap.xml. `npm run ai-files` rewrites them; packages/asp-cli/test/ai-files.test.ts fails when
  * they are out of date.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -100,11 +100,11 @@ export function sitemapXml(): string {
 
 export const FILES: Record<string, () => string> = {
   "docs/commands.json": commandsJson,
-  "site/commands.json": commandsJson,
-  "site/llms.txt": llmsTxt,
-  "site/llms-full.txt": llmsFullTxt,
-  "site/robots.txt": robotsTxt,
-  "site/sitemap.xml": sitemapXml,
+  "docs/site/commands.json": commandsJson,
+  "docs/site/llms.txt": llmsTxt,
+  "docs/site/llms-full.txt": llmsFullTxt,
+  "docs/site/robots.txt": robotsTxt,
+  "docs/site/sitemap.xml": sitemapXml,
 };
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
