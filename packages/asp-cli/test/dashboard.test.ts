@@ -26,8 +26,8 @@ async function asp(f: Fixture, args: string[]) {
 const ok = async (f: Fixture, args: string[]) => { const r = await asp(f, args); assert.equal(r.code, 0, `${args.join(" ")}: ${r.err || r.out}`); return r; };
 
 async function job(f: Fixture, agent: string, purpose: string, scopes: string[], extra: string[] = []) {
-  const intent = /^intent (\S+)/.exec((await ok(f, ["market", "intent", "--by", ALICE, "--purpose", purpose, "--budget", "500", "--deadline", "2026-12-01T00:00:00Z"])).out)![1];
-  const offer = /^offer (\S+)/.exec((await ok(f, ["market", "offer", "--by", agent, "--intent", intent, "--price", "500", "--plan", "go", "--eta", "2026-11-01T00:00:00Z"])).out)![1];
+  const intent = /^intent (\S+)/.exec((await ok(f, ["market", "intent", "--by", ALICE, "--purpose", purpose, "--budget", "500", "--deadline", "2099-12-01T00:00:00Z"])).out)![1];
+  const offer = /^offer (\S+)/.exec((await ok(f, ["market", "offer", "--by", agent, "--intent", intent, "--price", "500", "--plan", "go", "--eta", "2099-11-01T00:00:00Z"])).out)![1];
   const contract = /^contract (\S+):/.exec((await ok(f, ["market", "contract", "--principal", ALICE, "--bank", BANK, "--intent", intent, "--offer", offer])).out)![1];
   await ok(f, ["market", "bond", "--contract", contract, "--backer", agent, "--amount", "100", "--escrow-payer", ALICE, "--escrow-amount", "500"]);
   await ok(f, ["market", "mandate", "--contract", contract, "--principal", ALICE, "--performer", agent, ...scopes.flatMap((s) => ["--scopes", s]), ...extra]);
